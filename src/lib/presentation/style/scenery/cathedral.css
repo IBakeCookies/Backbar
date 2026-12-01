@@ -1,0 +1,91 @@
+/* Cathedral: the light of a rose window above the frame — a band of its
+   jewels under the bar, god rays, and the jewels pooling on the floor. */
+.cathedral .theme-scenery {
+	display: block;
+
+	/* the window's light on the sill: its four jewels, each over the pool it
+	   feeds below. Not the window — see themes.css .cathedral — and not behind
+	   the bar, whose backdrop blur erases anything this thin. */
+	.theme-helper-1 {
+		position: absolute;
+		top: var(--cathedral-window-y);
+		inset-inline: 0;
+		height: var(--cathedral-window-size);
+		filter: drop-shadow(0 0 1rem oklch(0.85 0.1 85 / 0.5));
+		background: linear-gradient(
+			90deg,
+			transparent,
+			var(--cathedral-pool-1) 22%,
+			var(--cathedral-pool-2) 42%,
+			var(--cathedral-pool-3) 62%,
+			var(--cathedral-pool-4) 81%,
+			transparent
+		);
+	}
+
+	/* god rays falling from the window into the nave — from two rem under the
+	   band, fading in at its height. Both follow --cathedral-window-mid: rays
+	   that stay put when the light moves fall out of nothing. */
+	.theme-helper-2 {
+		position: absolute;
+		inset: 0;
+		background: conic-gradient(
+			from 143deg at 50% calc(var(--cathedral-window-mid) + 2rem),
+			transparent 0deg,
+			oklch(0.92 0.08 85 / 0.09) 6deg,
+			transparent 12deg,
+			oklch(0.92 0.08 85 / 0.06) 20deg,
+			transparent 27deg,
+			oklch(0.95 0.06 85 / 0.11) 35deg 39deg,
+			transparent 46deg,
+			oklch(0.92 0.08 85 / 0.06) 54deg,
+			transparent 61deg,
+			oklch(0.92 0.08 85 / 0.09) 68deg,
+			transparent 74deg
+		);
+		mask-image: linear-gradient(
+			to bottom,
+			transparent var(--cathedral-window-mid),
+			black 16rem 55%,
+			transparent 85%
+		);
+		animation: cathedral-rays 9s ease-in-out infinite alternate;
+	}
+
+	/* the window's colors pooling on the nave floor */
+	.theme-helper-3 {
+		position: absolute;
+		inset: 0;
+		filter: blur(28px);
+		background:
+			radial-gradient(
+				ellipse 30% 18% at 22% 97%,
+				oklch(from var(--cathedral-pool-1) l c h / 0.16),
+				transparent 70%
+			),
+			radial-gradient(
+				ellipse 26% 16% at 42% 100%,
+				oklch(from var(--cathedral-pool-2) l c h / 0.14),
+				transparent 70%
+			),
+			radial-gradient(
+				ellipse 30% 18% at 62% 97%,
+				oklch(from var(--cathedral-pool-3) l c h / 0.15),
+				transparent 70%
+			),
+			radial-gradient(
+				ellipse 26% 16% at 81% 100%,
+				oklch(from var(--cathedral-pool-4) l c h / 0.13),
+				transparent 70%
+			);
+	}
+}
+
+@keyframes cathedral-rays {
+	from {
+		opacity: 0.55;
+	}
+	to {
+		opacity: 1;
+	}
+}

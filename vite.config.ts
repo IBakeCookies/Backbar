@@ -1,0 +1,140 @@
+import { paraglideVitePlugin } from '@inlang/paraglide-js';
+import tailwindcss from '@tailwindcss/vite';
+import { defineConfig } from 'vitest/config';
+import { playwright } from '@vitest/browser-playwright';
+import node from '@sveltejs/adapter-node';
+import { sveltekit } from '@sveltejs/kit/vite';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
+
+const dirname =
+	typeof __dirname !== 'undefined' ? __dirname : path.dirname(fileURLToPath(import.meta.url));
+
+// More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
+export default defineConfig({
+	plugins: [
+		tailwindcss(),
+		sveltekit({
+			compilerOptions: {
+				// Force runes mode for the project, except for libraries. Can be removed in svelte 6.
+				runes: ({ filename }) =>
+					filename.split(/[/\\]/).includes('node_modules') ? undefined : true,
+			},
+			adapter: node(),
+			paths: {
+				// `resolve()` returns a ROOT-relative path, not SvelteKit's default
+				// page-relative one. Two things break on `./`: the nav compares
+				// `resolve('/')` against `page.url.pathname` to mark the active
+				// section, which `'/' === './'` can never satisfy, and paraglide's
+				// `localizeHref('./')` resolves the dot against the current URL, so
+				// SSR emits an absolute href with no `/de` prefix on the German page.
+				// The app is served from the domain root — nothing needs portability
+				// across base paths, and the crawler files want root paths anyway.
+				relative: false,
+			},
+		}),
+		paraglideVitePlugin({
+			project: './project.inlang',
+			outdir: './src/lib/paraglide',
+			// `url` first: German gets its own `/de/*` URLs, and the URL has to
+			// outrank the cookie or two visitors get different copy at the same
+			// address. The base locale stays unprefixed.
+			strategy: ['url', 'cookie', 'baseLocale'],
+		}),
+	],
+	server: {
+		// Dev transforms each unbundled module on its first request, which gates
+		// hydration. Transforming the route entries at server start (imports
+		// cascade via preTransformRequests) moves that cost off the first load.
+		warmup: {
+			// Route entries only: a `**/*.svelte` glob would pull in the
+			// `*.stories.svelte` files, whose Storybook deps then trip the dep
+			// optimizer into a mid-load full reload.
+			clientFiles: ['./src/routes/**/+*.svelte'],
+		},
+	},
+	test: {
+		maxWorkers: process.env.CI ? 1 : 6,
+		expect: {
+			requireAssertions: true,
+		},
+		reporters: ['default', 'html'],
+		outputFile: {
+			html: 'test-result/unit/index.html',
+		},
+		coverage: {
+			// CI-only: instrumenting every module slows every watch cycle.
+			// `npm run test:coverage` when you want it locally.
+			enabled: Boolean(process.env.CI),
+			provider: 'v8',
+			include: [
+				'src/lib/business/**/*.ts',
+				'src/lib/data/**/*.ts',
+				'src/lib/presentation/**/*.{ts,svelte}',
+			],
+			// Setting `exclude` replaces Vitest's defaults, so the test files
+			// themselves have to be listed back or they are measured as source.
+			exclude: ['**/*.{test,spec}.ts', '**/*.stories.svelte'],
+			reportsDirectory: 'test-result/coverage',
+			reporter: ['text', 'html'],
+		},
+		projects: [
+			{
+				extends: './vite.config.ts',
+				test: {
+					name: 'client',
+					browser: {
+						enabled: true,
+						provider: playwright(),
+						instances: [
+							{
+								browser: 'chromium',
+								headless: true,
+							},
+						],
+					},
+					include: ['src/**/*.svelte.{test,spec}.{js,ts}'],
+					exclude: ['src/lib/server/**'],
+				},
+			},
+			{
+				extends: './vite.config.ts',
+				test: {
+					name: 'server',
+					environment: 'node',
+					include: ['src/**/*.{test,spec}.{js,ts}'],
+					exclude: ['src/**/*.svelte.{test,spec}.{js,ts}'],
+				},
+			},
+			{
+				extends: true,
+				plugins: [
+					// The plugin will run tests for the stories defined in your Storybook config
+					// See options at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon#storybooktest
+					storybookTest({
+						configDir: path.join(dirname, '.storybook'),
+					}),
+				],
+				test: {
+					name: 'storybook',
+					browser: {
+						enabled: true,
+						headless: true,
+						// Reuse one page across story files instead of reloading
+						// per file. Safe because every story mounts its own
+						// component and `beforeEach` in .storybook/preview.ts
+						// restamps the theme and scenery.
+						isolate: false,
+						provider: playwright({}),
+						instances: [
+							{
+								browser: 'chromium',
+							},
+						],
+					},
+				},
+			},
+		],
+	},
+});

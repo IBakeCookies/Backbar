@@ -1,0 +1,17 @@
+node_modules
+.git
+.svelte-kit
+build
+.output
+test-result
+storybook-static
+dependency-graph.svg
+.env
+.env.*
+!.env.example
+*.log
+.claude
+.vscode
+Dockerfile*
+compose.yaml
+Makefile

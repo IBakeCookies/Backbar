@@ -1,0 +1,133 @@
+import { expect, test } from '@playwright/test';
+
+test('theme switch applies the chosen theme to <html>', async ({ page }) => {
+	await page.goto('/');
+	const html = page.locator('html');
+
+	await page
+		.getByRole('button', {
+			name: 'Switch theme',
+		})
+		.click();
+
+	await page
+		.getByRole('menuitemradio', {
+			name: 'Terminal',
+		})
+		.click();
+
+	await expect(html).toHaveClass(/terminal/);
+});
+
+test('language switch moves between the unprefixed and the /de URL', async ({ page }) => {
+	await page.goto('/');
+	const html = page.locator('html');
+	await expect(html).toHaveAttribute('lang', 'en');
+
+	await page
+		.getByRole('button', {
+			name: 'Switch language',
+		})
+		.click();
+
+	await page
+		.getByRole('menuitemradio', {
+			name: 'Deutsch',
+		})
+		.click();
+
+	await expect(page).toHaveURL(/\/de\/?$/);
+	await expect(html).toHaveAttribute('lang', 'de');
+	await expect(page.getByText('Sag uns, was in deiner Bar steht')).toBeVisible();
+
+	// switch back — the trigger label is German now
+	await page
+		.getByRole('button', {
+			name: 'Sprache wechseln',
+		})
+		.click();
+
+	await page
+		.getByRole('menuitemradio', {
+			name: 'English',
+		})
+		.click();
+
+	await expect(page).toHaveURL(/:\d+\/$/);
+	await expect(html).toHaveAttribute('lang', 'en');
+	await expect(page.getByText("Tell us what's in your bar")).toBeVisible();
+});
+
+test('/de is served German on a cold GET', async ({ page }) => {
+	const response = await page.goto('/de');
+
+	expect(response?.status()).toBe(200);
+	await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+	await expect(page.getByText('Sag uns, was in deiner Bar steht')).toBeVisible();
+});
+
+/* The root layout keys the app subtree on the locale, so a language switch
+   recreates everything inside it. The theme store lives OUTSIDE that boundary
+   (root +layout.svelte); owned by the keyed subtree, it would be rebuilt from
+   the load-time cookie snapshot and reset a theme picked since page load. */
+test('theme picked at runtime survives a language switch', async ({ page }) => {
+	await page.context().addCookies([
+		{
+			name: 'theme',
+			value: 'glass-dark',
+			url: 'http://localhost:4173',
+		},
+	]);
+
+	await page.goto('/');
+
+	const html = page.locator('html');
+	await expect(html).toHaveClass(/glass-dark/);
+
+	await page
+		.getByRole('button', {
+			name: 'Switch theme',
+		})
+		.click();
+
+	await page
+		.getByRole('menuitemradio', {
+			name: 'Terminal',
+		})
+		.click();
+
+	await expect(html).toHaveClass(/terminal/);
+
+	await page
+		.getByRole('button', {
+			name: 'Switch language',
+		})
+		.click();
+
+	await page
+		.getByRole('menuitemradio', {
+			name: 'Deutsch',
+		})
+		.click();
+
+	await expect(html).toHaveAttribute('lang', 'de');
+	await expect(html).toHaveClass(/terminal/);
+	await expect(html).not.toHaveClass(/glass-dark/);
+});
+
+/* First visit (no theme cookie) on a dark-preferring OS: app.html's pre-paint
+   script must swap the SSR-stamped default theme's classes for the dark
+   default's before first paint. */
+test.describe('dark-preferring first visit', () => {
+	test.use({
+		colorScheme: 'dark',
+	});
+
+	test('gets the dark default theme, not the light one', async ({ page }) => {
+		await page.goto('/');
+		const html = page.locator('html');
+
+		await expect(html).toHaveClass(/dark/);
+		await expect(html).not.toHaveClass(/fallow/);
+	});
+});

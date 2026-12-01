@@ -1,0 +1,491 @@
+/* Tailwind's utility contract: the theme variants and the semantic token →
+   utility mapping. Components only ever name what is generated here, so a
+   token added below is the one place a new semantic class comes from.
+
+   Adding a theme touches two files: the @custom-variant here and the palette
+   block in themes.css. */
+
+/* mode class — set alongside the theme class on <html>; drives shadcn dark: styles too */
+@custom-variant dark (&:is(.dark *));
+
+@custom-variant glass-dark (&:is(.glass-dark *));
+@custom-variant glass-light (&:is(.glass-light *));
+
+@custom-variant aurora (&:is(.aurora *));
+@custom-variant daybreak (&:is(.daybreak *));
+@custom-variant royal (&:is(.royal *));
+@custom-variant terminal (&:is(.terminal *));
+@custom-variant blueprint (&:is(.blueprint *));
+@custom-variant bubblegum (&:is(.bubblegum *));
+@custom-variant ukiyo (&:is(.ukiyo *));
+@custom-variant abyss (&:is(.abyss *));
+@custom-variant parchment (&:is(.parchment *));
+@custom-variant noir (&:is(.noir *));
+@custom-variant ember (&:is(.ember *));
+@custom-variant glacier (&:is(.glacier *));
+@custom-variant zenith (&:is(.zenith *));
+@custom-variant eclipse (&:is(.eclipse *));
+@custom-variant cathedral (&:is(.cathedral *));
+@custom-variant orbit (&:is(.orbit *));
+@custom-variant fallow (&:is(.fallow *));
+@custom-variant fallow-dark (&:is(.fallow-dark *));
+@custom-variant lantern-drift (&:is(.lantern-drift *));
+@custom-variant canopy (&:is(.canopy *));
+@custom-variant meridian (&:is(.meridian *));
+@custom-variant dunes (&:is(.dunes *));
+@custom-variant synthwave (&:is(.synthwave *));
+@custom-variant sundial (&:is(.sundial *));
+@custom-variant moonphase (&:is(.moonphase *));
+@custom-variant tide (&:is(.tide *));
+@custom-variant breath (&:is(.breath *));
+@custom-variant polaris (&:is(.polaris *));
+@custom-variant city-windows (&:is(.city-windows *));
+@custom-variant orrery (&:is(.orrery *));
+@custom-variant hourglass (&:is(.hourglass *));
+@custom-variant foliage (&:is(.foliage *));
+@custom-variant circuit (&:is(.circuit *));
+@custom-variant brutalist (&:is(.brutalist *));
+@custom-variant riso (&:is(.riso *));
+@custom-variant eink (&:is(.eink *));
+@custom-variant kintsugi (&:is(.kintsugi *));
+@custom-variant solarized-light (&:is(.solarized-light *));
+@custom-variant graph-pad (&:is(.graph-pad *));
+@custom-variant verdigris (&:is(.verdigris *));
+@custom-variant weathervane (&:is(.weathervane *));
+@custom-variant vectorframe (&:is(.vectorframe *));
+
+/* Tailwind utility generation — maps semantic tokens to theme variables.
+   Themes swap the variables, not the classes.
+
+   Every entry aliases an UNPREFIXED name that base.css/themes.css own
+   (`--color-danger: var(--danger)`). Never `--color-x: var(--color-x)`: that
+   only resolves because app.css imports this file before base.css, so the real
+   declaration wins on source order — flip the import order and the token
+   becomes a silent self-referential cycle. `--radius`/`--blur` below are the two
+   exceptions and have their own reason. */
+@theme inline {
+	--font-sans: 'Inter Variable', sans-serif;
+
+	--text-2xs: 0.6875rem; /* 11px */
+
+	/* page paddings (-sm/-md: the responsive ramp on narrow viewports) */
+	--spacing-page-sm: var(--spacer-page-sm);
+	--spacing-page-md: var(--spacer-page-md);
+	--spacing-page: var(--spacer-page);
+
+	--container-layout: var(--spacer-layout);
+
+	/* rhythm between major page sections (-lg: app UI ↔ below-the-fold content) */
+	--spacing-section: var(--spacer-section);
+	--spacing-section-lg: var(--spacer-section-lg);
+
+	/* vertical padding of empty-state placeholder blocks */
+	--spacing-empty-state: var(--spacer-empty-state);
+
+	/* The width at which the task form's fields sit in two columns — the work,
+	   then its place in the day — instead of one stack. A literal, for the same
+	   reason as above. Measured on the fields' own content box: the ledger's
+	   inline editor is past it on any desktop, the add-task dialog's field
+	   column never is. */
+	--container-task-fields: 42rem;
+
+	/* for cards, boxes paddings (-3xs/-2xs are the chip/pill insets below
+	   -xs, where the ladder used to run out and callers fell back to raw
+	   numbers like px-1.5) */
+	--spacing-box-3xs: var(--spacer-box-3xs);
+	--spacing-box-2xs: var(--spacer-box-2xs);
+	--spacing-box-xs: var(--spacer-box-xs);
+	--spacing-box-sm: var(--spacer-box-sm);
+	--spacing-box-md: var(--spacer-box-md);
+	--spacing-box-lg: var(--spacer-box-lg);
+	--spacing-box-xl: var(--spacer-box-xl);
+	--spacing-box-2xl: var(--spacer-box-2xl);
+
+	/* for layout gaps between blocks (grid/flex gaps, divider margins) */
+	--spacing-grid-2xs: var(--spacer-grid-2xs);
+	--spacing-grid-xs: var(--spacer-grid-xs);
+	--spacing-grid-sm: var(--spacer-grid-sm);
+	--spacing-grid-md: var(--spacer-grid-md);
+	--spacing-grid-lg: var(--spacer-grid-lg);
+	--spacing-grid-xl: var(--spacer-grid-xl);
+
+	/* for text/content rhythm: margins between headings, paragraphs, labels,
+	   sections and gaps in flex rows of inline text */
+	--spacing-text-3xs: var(--spacer-text-3xs);
+	--spacing-text-2xs: var(--spacer-text-2xs);
+	--spacing-text-xs: var(--spacer-text-xs);
+	--spacing-text-sm: var(--spacer-text-sm);
+	--spacing-text-md: var(--spacer-text-md);
+	--spacing-text-lg: var(--spacer-text-lg);
+	--spacing-text-xl: var(--spacer-text-xl);
+	--spacing-text-2xl: var(--spacer-text-2xl);
+
+	--blur: var(--blur);
+
+	/* Bare `rounded` / `blur` come from a DEPRECATED `@theme default inline
+	   reference` block in Tailwind's own theme.css, and `reference` inlines the
+	   value at build time — so without re-declaring them here they bake in
+	   Tailwind's v3-compat literals (0.25rem / 8px) and no theme can reach
+	   them. Re-declaring keeps them live as var(), like every other token. */
+	--radius: var(--radius);
+
+	/* typography */
+	--color-ty-primary: var(--ty-primary);
+	--color-ty-secondary: var(--ty-secondary);
+	--color-ty-silent: var(--ty-silent);
+	--color-ty-ghost: var(--ty-ghost);
+
+	/* surfaces */
+	--color-surface-page: var(--surface-page);
+	--color-surface-card: var(--surface-card);
+	--color-surface-inset: var(--surface-inset);
+	--color-surface-float: var(--surface-float);
+	--color-surface-wash: var(--surface-wash);
+	--color-surface-hover: var(--surface-hover);
+	--color-surface-card-hover: var(--surface-card-hover);
+	--color-scrim: var(--scrim);
+
+	/* borders */
+	--color-line-strong: var(--border);
+	--color-line-soft: var(--line-soft);
+
+	/* elevation — one shadow for all top-level cards; flat themes zero it */
+	--shadow-card: var(--card-shadow);
+
+	/* states. Three roles and three rungs — bare, -strong, -ink; -wash, -tint,
+	   -line — never a `/N` on the class: STYLE.md, the colour-roles rule. */
+	--color-danger: var(--danger);
+	--color-danger-strong: var(--danger-strong);
+	--color-danger-ink: var(--danger-ink);
+	--color-danger-wash: var(--danger-wash);
+	--color-danger-tint: var(--danger-tint);
+	--color-danger-line: var(--danger-line);
+	--color-warning: var(--warning);
+	--color-warning-strong: var(--warning-strong);
+	--color-warning-ink: var(--warning-ink);
+	--color-warning-wash: var(--warning-wash);
+	--color-warning-tint: var(--warning-tint);
+	--color-warning-line: var(--warning-line);
+	--color-success: var(--success);
+	--color-success-strong: var(--success-strong);
+	--color-success-ink: var(--success-ink);
+	--color-success-wash: var(--success-wash);
+	--color-success-tint: var(--success-tint);
+	--color-success-line: var(--success-line);
+	--color-info: var(--info);
+	--color-info-strong: var(--info-strong);
+	--color-info-ink: var(--info-ink);
+	--color-info-wash: var(--info-wash);
+	--color-info-tint: var(--info-tint);
+	--color-info-line: var(--info-line);
+
+	/* domain: Zenith concepts */
+	--color-mind: var(--mind);
+	--color-mind-strong: var(--mind-strong);
+	--color-mind-ink: var(--mind-ink);
+	--color-mind-wash: var(--mind-wash);
+	--color-mind-tint: var(--mind-tint);
+	--color-mind-line: var(--mind-line);
+	--color-body: var(--body);
+	--color-body-ink: var(--body-ink);
+	--color-body-wash: var(--body-wash);
+	--color-body-tint: var(--body-tint);
+	--color-body-line: var(--body-line);
+	--color-flow: var(--flow);
+	--color-flow-ink: var(--flow-ink);
+	--color-flow-wash: var(--flow-wash);
+	--color-flow-tint: var(--flow-tint);
+	--color-flow-line: var(--flow-line);
+	--color-mixed: var(--mixed);
+	--color-mixed-ink: var(--mixed-ink);
+	--color-mixed-wash: var(--mixed-wash);
+	--color-mixed-tint: var(--mixed-tint);
+	--color-mixed-line: var(--mixed-line);
+	--color-brand: var(--brand);
+	--color-brand-strong: var(--brand-strong);
+	--color-brand-ink: var(--brand-ink);
+	--color-brand-wash: var(--brand-wash);
+	--color-brand-tint: var(--brand-tint);
+	--color-brand-line: var(--brand-line);
+	--color-brand-counter: var(--brand-counter);
+
+	/* categorical scale — one hue per task in the energy plan, where the series
+	   must stay mutually distinguishable rather than carry domain meaning. Two
+	   values, light and dark, and no per-theme swap: `series-ink` is the paired
+	   foreground and only stays legible because each side's fills are fixed. */
+	--color-series-1: var(--series-1);
+	--color-series-2: var(--series-2);
+	--color-series-3: var(--series-3);
+	--color-series-4: var(--series-4);
+	--color-series-5: var(--series-5);
+	--color-series-6: var(--series-6);
+	--color-series-7: var(--series-7);
+	--color-series-8: var(--series-8);
+	--color-series-rest: var(--series-rest);
+	--color-series-ink: var(--series-ink);
+	--color-series-divider: var(--series-divider);
+
+	/* shadcn start */
+	--color-background: var(--surface-page);
+	--color-foreground: var(--ty-primary);
+	--color-card: var(--surface-card);
+	--color-card-foreground: var(--ty-primary);
+	/* popovers float over arbitrary content — opaque page surface, not translucent card */
+	--color-popover: var(--surface-page);
+	--color-popover-foreground: var(--ty-primary);
+
+	--color-primary: var(--primary);
+	--color-primary-hover: var(--primary-hover);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-hover: var(--secondary-hover);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	/* the danger control's fill: opaque, unlike every other fill here */
+	--color-destructive-soft: var(--destructive-soft);
+	--color-destructive-soft-hover: var(--destructive-soft-hover);
+	--color-destructive-foreground: var(--destructive-foreground);
+
+	--color-border: var(--border);
+	--color-input: var(--input);
+	/* the neutral control fill (= --input by default) and its hover partner */
+	--color-control: var(--control);
+	--color-control-hover: var(--control-hover);
+	--color-ring: var(--ring);
+
+	/* `rounded-full` is CIRCLES ONLY. It is the one radius no theme can reach:
+	   Tailwind compiles it to a literal `calc(infinity * 1px)`, not a lookup in
+	   this `--radius-*` namespace, so the four square themes (`--radius: 0` —
+	   terminal, vectorframe, brutalist, riso) drew pill-shaped bars inside
+	   hard-cornered cards. Keep it where the box is already square and a circle
+	   is the intent (a status dot, `figure-dot`); anything meant to follow the
+	   theme — bars, tracks, chart legend swatches, tag chips — takes
+	   `rounded-lg`, which is `var(--radius)` itself and so can never round
+	   harder than the card holding it. No pill is lost: every bar here is `h-3`
+	   or shorter, so a theme whose radius clears half the bar height still
+	   renders a full capsule. A `--radius-max` token was weighed and dropped —
+	   `rounded-lg` already saturates at these heights, so it would only have
+	   been a second name for the same pixels. */
+	--radius-sm: calc(var(--radius) * 0.6);
+	--radius-md: calc(var(--radius) * 0.8);
+	--radius-lg: var(--radius);
+	--radius-xl: calc(var(--radius) * 1.4);
+	--radius-2xl: calc(var(--radius) * 1.8);
+	--radius-3xl: calc(var(--radius) * 2.2);
+	--radius-4xl: calc(var(--radius) * 2.6);
+	/* shadcn end */
+}
+
+/* The "there is an explanation here" affordance: a dotted underline, plus the help
+   cursor where the element is only an explanation, on every tooltip-explained label
+   in the app. A utility rather than a component because the sites are an <h1>, an
+   <h3>, a <label for>, a <p>, an <a> and a <button> — one wrapper element would cost
+   the heading level, the label association, or the button. */
+@utility hint-underline {
+	@apply underline decoration-ty-ghost decoration-dotted underline-offset-4;
+	/* The help cursor only where the element is nothing BUT an explanation. Four
+	   of the sites are a link or a button that also carries a tooltip, and there
+	   the action owns the cursor — `?` over "Show all time" said the control did
+	   nothing. Scoped in here rather than overridden per site because two
+	   `cursor-*` utilities on one element are decided by Tailwind's sort order,
+	   not by the class attribute's. */
+	&:not(:any-link, button, [role='button']) {
+		cursor: help;
+	}
+}
+
+/* The run order's badge, both on a task row: `#N` (the whole-day plan's position)
+   and "Next" (position 1 of the mid-day re-plan). Both are
+   their own tooltip trigger, and the filled pill is the affordance — which is
+   why `cursor-help` is in here and `hint-underline` is not: a dotted underline
+   under a pill reads as damage. The worded one adds its own
+   `uppercase tracking-wide`; `#1` would be nothing but noise in caps. */
+@utility order-badge {
+	@apply cursor-help rounded-sm bg-flow-tint px-box-3xs py-text-3xs text-xs font-semibold text-flow;
+}
+
+/* The rail's warm-up segment and the legend's swatch for it. The hatch separates
+   warm-up from in-flow without colour (WCAG 1.4.1), and no Tailwind class expresses a
+   repeating gradient. It stripes in `currentColor`, so the ink is a `text-*` class at
+   the call site (`BAND_HATCH_CLASS`) and one utility serves every band. */
+@utility hatch {
+	background-image: repeating-linear-gradient(-45deg, currentColor 0 2px, transparent 2px 5px);
+}
+
+/* The app's horizontal frame: centred, capped at the layout width, and inset by
+   the responsive page gutter. Three sites spell it — the nav bar's row, the
+   content column in `(app)/+layout.svelte`, and the footer's row — and they have
+   to agree to the pixel, because the two bars are full-bleed and only their
+   inner rows line the chrome up with the content between them. A footer that
+   dropped `mx-auto` was left-aligned against a centred page for exactly as long
+   as this was three hand-copies (STYLE.md, "A repeated cluster becomes an
+   `@utility`").
+
+   VERTICAL padding is not in here: the bars carry `py-box-md` and the content
+   column `py-page`, which is the difference between chrome and a page. An
+   `@utility` and not a wrapper component, like every other cluster in this file
+   — a component would put a div between the bar and its own contents. */
+@utility page-column {
+	@apply mx-auto w-full max-w-layout px-page-sm sm:px-page-md lg:px-page;
+}
+
+/* The card surface every panel in the app sits on. Padding is deliberately not
+   in here — it genuinely varies per card — and the radius is the common 2xl;
+   smaller cards stack `rounded-xl` after it, which wins because single-property
+   utilities sort after multi-property ones. Chips and inputs that only borrow
+   the bg-surface-card colour (no shadow) are not this. */
+@utility card-shell {
+	@apply rounded-2xl border bg-surface-card shadow-card backdrop-blur;
+}
+
+/* One logged measurement in a list of them: the day and what it was measured on to
+   the left, the reading to the right. One list prints them now (the analytics range
+   history, all three kinds at once) — the three calibration cards each printed their
+   own kind until 2026-08-10. Kept a utility rather than folded back into that one
+   component because the shape is what made those three readable as one thing, and it
+   is what a fourth list would have to match (AGENTS.md R3).
+
+   `surface-inset` and not `surface-card`, because a row always sits INSIDE a
+   card and carries no border of its own: on a translucent theme a card on a
+   card separated by compositing its alpha twice, but on the opaque ones
+   (base.css `.solid-light`/`.solid-dark`, themes.css "the set-square themes"
+   and "the rounded opaque themes", plus blueprint and parchment) it is the same
+   flat ink and the rows vanished. The recessed rung is what a well cut into a
+   card is for, and deriving `--surface-inset` per side rather than hand-setting
+   it (STYLE.md) is what made the rung distinct on the dark themes, where it
+   used to measure 1.013-1.079 against its own card and this row was the
+   invisible thing this comment once claimed it was not. It is measured now
+   rather than asserted — scripts/inset-contrast.mjs — and
+   the step is 0.1 per side with `ukiyo` overriding it at 0.14, that being the
+   one card 0.1 leaves this row invisible on (base.css). */
+/* An advisory strip across the top of the page's column: the storage banner and the
+   example day's. Geometry only — each carries its own severity tokens, since one is a
+   failure and the other is a standing note (STYLE.md, "A repeated cluster becomes an
+   `@utility`"). The blur is geometry too, and shared: both banners are a tint at
+   low alpha over the page, so both need whatever is behind them smeared for the
+   same reason `card-shell` does. It sat on the example day's call site alone
+   long enough to be worth saying — one caller blurring and the other not is the
+   shape diverging, not a severity. */
+@utility banner-shell {
+	@apply mb-grid-lg flex items-center gap-grid-sm rounded-xl border p-box-md text-sm backdrop-blur;
+}
+
+/* The app's text field, and the recipe a new one has to match (STYLE.md, "A
+   repeated cluster becomes an `@utility`"): the add and ✎ titles, the tag field
+   they share, the analytics tag rename, and the day menu's date and routine-name
+   fields.
+
+   An `@utility` and not a component for the reason `hint-underline` is one: the
+   inputs sit INSIDE the `<label>` that names them, and an element between the two
+   is either the label's own content or the association is gone. The top margin
+   belongs in here because the label's text is above the field, which is the
+   layout and not a call-site choice — a field sharing a row with a button aligns
+   with `items-end` on the row, never by dropping the margin.
+
+   The narrow instrument inputs (`utils/measurement-prompt.ts`) are NOT this: each
+   carries the accent border of the quantity it reads and sits inline in a row of
+   text, so they share only `bg-input` and the focus recipe (STYLE.md). */
+@utility field-input {
+	@apply mt-text-xs w-full rounded-lg border border-line-strong bg-input px-box-md py-box-xs text-sm text-ty-primary transition outline-none placeholder:text-ty-silent focus:border-brand-line focus:ring-1 focus:ring-brand-line;
+}
+
+/* The bare track every `type="range"` in the app is. The thumb's colour is NOT in
+   here: the three task sliders each carry the capacity they set (`accent-mind`,
+   `accent-body`, `accent-brand`) and the budget slider carries `accent-brand`, so
+   the accent is the one thing a call site decides. */
+@utility range-track {
+	@apply h-1 w-full cursor-pointer appearance-none rounded-lg bg-surface-inset;
+}
+
+/* The read-only twin of `range-track`: a reading's own scale, under the number.
+   The fill's band is the one thing a call site decides (`BAND_BAR_CLASS`), and
+   its width the one thing a call site computes — the track clips, so a fill that
+   overruns cannot draw past the scale it is measured on. */
+@utility band-track {
+	@apply h-1 w-full overflow-hidden rounded-lg bg-surface-inset;
+}
+
+@utility band-fill {
+	@apply h-full rounded-lg;
+}
+
+/* A real checkbox or radio stretched invisibly over the label that paints it —
+   STYLE.md's `appearance-auto accent-brand` carve-out, where the native control
+   keeps its accessible name, its keys and its `.check()` while the label carries
+   the button recipe. Transparent rather than `sr-only`: Playwright clicks the box
+   the element reports, and a control shrunk into a corner lets the label swallow
+   the click. */
+@utility input-overlay {
+	@apply absolute inset-0 cursor-pointer appearance-none opacity-0;
+}
+
+/* The controls a row carries at its right edge — ⚡ 🪫 to log, ✎ to correct, ✕ to drop,
+   and the same pair on the analytics log rows and the tag rows; the ✕ on a tag chip in
+   the task form takes it too, for the tap target below. The hover is in the
+   COLOUR only, which the call site owns (`hover:text-danger` on a drop): `ghost`'s
+   `hover:bg-surface-hover` puts a second plate under the mark, inside a row that
+   already lifts on hover, and the two surfaces read as a button landing on the row
+   rather than belonging to it. The 24px box stays either way — it is the tap target a
+   bare glyph does not give, and it is invisible until focused. `h-6 min-w-6` and not
+   `size-6`: the armed confirm's two WORDS sit in the same 24px band, so the row keeps
+   its height when it arms and every control centres against the same box —
+   `items-center` concentres boxes, it does not align text, and a 12px word centred in
+   a 16px line box read as misaligned beside a 14px reading. `size-3` on the icon
+   because the group's other two marks are text at the row's inherited 14px, and a
+   16px pencil beside them reads as two sizes of control. A control that is already
+   an accent colour takes NO hover: grey lighting up is the cue, and an accent has
+   nothing to become — the armed confirm's `hover:text-danger-strong` is the one
+   exception, where deepening IS the warning. */
+@utility row-action {
+	@apply inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-md transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring [&_svg]:size-3 [&_svg]:shrink-0;
+}
+
+/* The ± either side of a number field — `number-input.svelte`'s composite field and
+   the session clock's length segment. Each stepper paints over its parent's own fill,
+   so the hover is the `surface-hover` family (STYLE.md, "Two hover families").
+   Padding and radius are the call site's: the composite field rounds its two ends,
+   the clock's field is square inside a larger object and grows for a thumb. */
+@utility number-step {
+	@apply text-ty-silent transition select-none hover:bg-surface-hover hover:text-ty-primary disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-ty-silent;
+}
+
+@utility log-row {
+	@apply flex items-center justify-between gap-text-xs rounded-sm bg-surface-inset px-box-2xs py-text-2xs text-xs text-ty-secondary;
+}
+
+/* One reading on one line — a quiet label at the left edge, the figure at the right —
+   in both add-task forms' reading panels. The ink is the call site's on both halves:
+   a banded row paints its figure from `BAND_TEXT_CLASS`, a plain one from
+   `text-ty-primary`. */
+@utility stat-line {
+	@apply flex items-baseline justify-between gap-grid-xs text-xs;
+}
+
+/* One figure with its unit and label — the Day Setup header's four cells. The
+   figure is the loud half, the rest is silent; a `figure-dot` before mind/body
+   carries the domain hue, filled at the call site (`bg-mind`, `bg-body`). */
+@utility figure-cell {
+	@apply flex items-baseline gap-text-xs text-xs whitespace-nowrap text-ty-silent;
+}
+@utility figure {
+	@apply text-sm font-medium text-ty-primary tabular-nums;
+}
+@utility figure-unit {
+	@apply ml-px text-xs font-normal text-ty-silent;
+}
+@utility figure-dot {
+	@apply inline-block size-2 shrink-0 self-center rounded-full;
+}
+
+/* One bar standing in for a reading that has not been read yet, so a page whose
+   data comes from IndexedDB can paint its frame server-side without claiming a
+   number it does not have. Size it at the call site (`skeleton-block h-3 w-20`).
+   Still on purpose: this is a focus app, and a pulse on every card would be the
+   busiest thing on the screen for the one second it exists. */
+@utility skeleton-block {
+	@apply rounded-md bg-surface-inset;
+}

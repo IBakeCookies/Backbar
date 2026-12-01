@@ -1,0 +1,36 @@
+<!doctype html>
+
+<html lang="%paraglide.lang%" dir="%paraglide.dir%" class="%theme% %scenery-motion%">
+	<head>
+		<meta charset="utf-8" />
+
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+		<meta name="text-scale" content="scale" />
+
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<meta name="theme-color" content="#f0f2f5" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#15151d" media="(prefers-color-scheme: dark)" />
+
+		<!-- no-FOUC: first visit (no theme cookie) on a dark-preferring OS gets
+		     the dark default before first paint instead of a light flash -->
+		<script>
+			if (
+				!document.cookie.includes('theme=') &&
+				matchMedia('(prefers-color-scheme: dark)').matches
+			) {
+				// swap only the classes this script owns: assigning className would
+				// wipe the motion class hooks.server.ts already stamped.
+				// hooks.server.ts fills both placeholders from the theme catalogue,
+				// so a default-theme change no longer needs a hand edit here.
+				document.documentElement.classList.remove(...%theme.default%);
+				document.documentElement.classList.add(...%theme.default-dark%);
+			}
+		</script>
+		%sveltekit.head%
+	</head>
+
+	<body data-sveltekit-preload-data="hover" class="min-h-screen">
+		<div style="display: contents">%sveltekit.body%</div>
+	</body>
+</html>

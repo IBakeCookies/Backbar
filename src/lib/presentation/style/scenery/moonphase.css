@@ -1,0 +1,81 @@
+/* Moonphase: tonight's actual moon. A lit disc with a sky-colored shadow
+   disc slid across it by the real lunar phase (--moon-shadow, in moon radii:
+   0 = new, ±2 = full — set from the clock in utils/scenery-time.ts). Changes
+   night to night; nothing animates.
+
+   The moon is drawn in the transparent gutter beside the content column, never
+   over it, and not at all below the width where the gutter fits it — STYLE.md,
+   the scenery gutter. */
+.moonphase .theme-scenery {
+	--moon-size: 7rem;
+
+	display: block;
+
+	/* static star field */
+	.theme-helper-1 {
+		position: absolute;
+		inset: 0;
+		background-image:
+			radial-gradient(1px 1px at 7% 34%, oklch(0.96 0.005 230 / 0.55), transparent),
+			radial-gradient(1.5px 1.5px at 22% 12%, oklch(0.96 0.005 230 / 0.6), transparent),
+			radial-gradient(1px 1px at 37% 52%, oklch(0.96 0.01 230 / 0.5), transparent),
+			radial-gradient(1px 1px at 49% 24%, oklch(0.96 0.005 230 / 0.55), transparent),
+			radial-gradient(1.5px 1.5px at 58% 68%, oklch(0.95 0.02 85 / 0.5), transparent),
+			radial-gradient(1px 1px at 71% 38%, oklch(0.96 0.005 230 / 0.6), transparent),
+			radial-gradient(1px 1px at 84% 56%, oklch(0.96 0.01 230 / 0.5), transparent),
+			radial-gradient(1px 1px at 93% 18%, oklch(0.96 0.005 230 / 0.55), transparent);
+		background-size: 30rem 24rem;
+	}
+
+	/* the moon: lit disc with faint maria; overflow clips the shadow disc */
+	.theme-helper-2 {
+		/* Narrower than the gutter there is nowhere to put it: over the column it
+		   washes out the labels behind it, and shrunk to fit it conveys no phase.
+		   The gutter query below is the only thing that draws it. */
+		display: none;
+		position: absolute;
+		left: var(--spacer-gutter);
+		/* clear of the app bar's right cluster — a disc tight to the top-right
+		   corner reads as a UI badge rather than sky */
+		top: 10rem;
+		width: var(--moon-size);
+		height: var(--moon-size);
+		border-radius: 50%;
+		overflow: hidden;
+		background:
+			radial-gradient(circle 1.1rem at 36% 30%, oklch(0.82 0.02 240 / 0.5), transparent 70%),
+			radial-gradient(circle 0.8rem at 62% 58%, oklch(0.82 0.02 240 / 0.4), transparent 70%),
+			radial-gradient(circle 0.6rem at 44% 72%, oklch(0.82 0.02 240 / 0.35), transparent 70%),
+			radial-gradient(
+				circle at 42% 38%,
+				oklch(0.97 0.01 95),
+				oklch(0.87 0.02 240) 75%,
+				oklch(0.82 0.03 250)
+			);
+	}
+
+	/* the shadow disc — the sky's own flat-band color, shared with the gradient
+	   that paints it (themes.css .moonphase) rather than copied */
+	.theme-helper-2::before {
+		content: '';
+		position: absolute;
+		inset: -6%;
+		border-radius: 50%;
+		background: var(--moonphase-sky-band);
+		translate: calc(var(--moon-shadow, -2) * var(--moon-size) / 2) 0;
+	}
+
+	/* 102rem: the narrowest viewport whose gutter takes a 7rem moon one rem clear
+	   of the card. 110rem: the narrowest that takes 11rem, where the moon reads as
+	   sky rather than a token. Both are 50% + 43rem (the card's edge) + 1rem +
+	   --moon-size — see STYLE.md, the scenery gutter. */
+	@media (min-width: 102rem) {
+		.theme-helper-2 {
+			display: block;
+		}
+	}
+
+	@media (min-width: 110rem) {
+		--moon-size: 11rem;
+	}
+}

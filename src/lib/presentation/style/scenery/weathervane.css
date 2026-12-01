@@ -1,0 +1,82 @@
+/* Weathervane: a field of vanes on a fixed grid, all turned to one bearing —
+   the hour hand's. --vane-angle (utils/scenery-time.ts) is 30°/h clockwise from
+   12, so at noon the whole field points straight up and at 03:00 it points
+   right. Nothing animates: it advances half a degree a minute with every
+   recompute, which is a position and not a motion.
+
+   Tiled conic gradients draw every vane, because a conic gradient turns about
+   the centre of each TILE — a transform would have rotated the grid along with
+   the blades and broken the alignment that makes the field read. The head is a
+   second tiled layer, and its background-position moves its gradient's CENTRE
+   onto the shaft's tip: the same primitive that sweeps a shaft out of the pivot
+   then sweeps a point back out of the tip. Both work precisely because every
+   tile is identical — one background-position puts every head on its own
+   shaft. */
+.weathervane .theme-scenery {
+	display: block;
+
+	--vane-grid: 7rem;
+	--vane-len: 2.4rem;
+	--vane-ink: oklch(0.38 0.04 305 / 0.32);
+	/* the tip, in the angle's own convention: +sin east, -cos north. Named
+	   because the head's fill and the mask that ends it must land on the same
+	   point, and a second copy of this arithmetic is a second thing to keep
+	   right. */
+	--vane-tip-x: calc(sin(var(--vane-angle, 0) * 1deg) * var(--vane-len));
+	--vane-tip-y: calc(cos(var(--vane-angle, 0) * 1deg) * var(--vane-len) * -1);
+
+	.theme-helper-1,
+	.theme-helper-2,
+	.theme-helper-3 {
+		position: absolute;
+		inset: 0;
+		background-size: var(--vane-grid) var(--vane-grid);
+	}
+
+	/* the shaft: one-sided, and 3° thin on purpose. A conic wedge cannot taper
+	   the other way — its width IS proportional to radius — so the weight goes
+	   in the head instead, and a wedge this narrow reads as a line whose growth
+	   you cannot see (0.13rem at the tip). The mask cuts it to length, which is
+	   the one thing a gradient cannot vary. */
+	.theme-helper-1 {
+		background-image: conic-gradient(
+			from calc((var(--vane-angle, 0) - 1.5) * 1deg),
+			var(--vane-ink) 0 3deg,
+			transparent 3deg
+		);
+		mask-image: radial-gradient(
+			circle at 50% 50%,
+			oklch(0 0 0) 0 calc(var(--vane-len) - 0.3rem),
+			transparent var(--vane-len)
+		);
+		mask-size: var(--vane-grid) var(--vane-grid);
+	}
+
+	/* the head: a 44° wedge opening BACKWARD from the tip (+158° to +202° about
+	   the bearing, so it straddles +180°), which puts its apex on the point and
+	   flares it back down the shaft. The mask is what ends it 0.6rem back —
+	   a wedge is unbounded, so without one it runs to the tile's corner — and it
+	   has to sit at the same offset as the fill or the two shapes come apart. */
+	.theme-helper-2 {
+		background-image: conic-gradient(
+			from calc((var(--vane-angle, 0) + 158) * 1deg),
+			var(--vane-ink) 0 44deg,
+			transparent 44deg
+		);
+		background-position: var(--vane-tip-x) var(--vane-tip-y);
+		mask-image: radial-gradient(circle at 50% 50%, oklch(0 0 0) 0 0.5rem, transparent 0.6rem);
+		mask-size: var(--vane-grid) var(--vane-grid);
+		mask-position: var(--vane-tip-x) var(--vane-tip-y);
+	}
+
+	/* the pivots — the fixed lattice the blades turn on, and the only part of
+	   the field that never moves. Three quarters of the blade ink: the same
+	   colour a shade back, which is a mix and not a second literal. */
+	.theme-helper-3 {
+		background-image: radial-gradient(
+			circle 0.1rem at 50% 50%,
+			color-mix(in oklch, var(--vane-ink) 75%, transparent) 0 55%,
+			transparent 70%
+		);
+	}
+}

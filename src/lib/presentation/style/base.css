@@ -1,0 +1,628 @@
+/* The default palette every theme overrides: :root (a complete light theme),
+   the element defaults in @layer base, and .dark — plus the two classes that
+   turn those seeds into the classic themes, .solid-light and .solid-dark.
+
+   Loaded between tokens.css and themes.css because the cascade order
+   :root < .dark < theme class is load-bearing — see the .dark comment. */
+
+/* ============================================================
+   :root is a COMPLETE light theme. Every token a component can
+   use resolves here, so a theme class is purely an override and
+   can never leave a token undefined.
+
+   A theme provides SEEDS (surfaces, text, primary, background
+   image); everything else derives via color-mix and only needs
+   overriding for a deliberate effect.
+   ============================================================ */
+/* .solid-light shares this block so a theme swatch can opt back into the
+   defaults from inside a themed subtree (theme-selector previews); what
+   makes it classic light rather than the seed is the second block below. */
+:root,
+.solid-light {
+	--spacer-2xs: 0.375rem; /* 6px */
+	--spacer-xs: 0.625rem; /* 10px */
+	--spacer-sm: 0.75rem; /* 12px */
+	--spacer-md: 1rem; /* 16px */
+	--spacer-lg: 1.25rem; /* 20px */
+	--spacer-xl: 1.5rem; /* 24px */
+	--spacer-2xl: 2rem; /* 32px */
+
+	/* Below -xs the ladder used to stop, so chips and dense controls fell back to
+	   raw px-1.5 / p-2. These two rungs close that gap and keep it monotonic:
+	   3xs 6px < 2xs 8px < xs 10px. Tighter insets than 6px are text rhythm
+	   (--spacer-text-3xs/2xs), not box padding. */
+	--spacer-box-3xs: var(--spacer-2xs); /* 6px */
+	--spacer-box-2xs: 0.5rem; /* 8px */
+	--spacer-box-xs: var(--spacer-xs);
+	--spacer-box-sm: var(--spacer-sm);
+	--spacer-box-md: var(--spacer-md);
+	--spacer-box-lg: var(--spacer-lg);
+	--spacer-box-xl: var(--spacer-xl);
+	--spacer-box-2xl: var(--spacer-2xl);
+
+	--spacer-page-sm: var(--spacer-md);
+	--spacer-page-md: var(--spacer-xl);
+	--spacer-page: var(--spacer-2xl);
+
+	/* The content column's width (tokens.css aliases it `--container-layout`),
+	   and the left edge of the transparent gutter beside it where a theme's
+	   focal scenery is drawn — STYLE.md, the scenery gutter. */
+	--spacer-layout: 90rem; /* 1440px */
+	--spacer-gutter: calc(50% + var(--spacer-layout) / 2 - var(--spacer-page) + 1rem);
+
+	--spacer-section: 2.5rem; /* 40px */
+	--spacer-section-lg: 4rem; /* 64px */
+
+	--spacer-empty-state: 3rem; /* 48px */
+
+	--spacer-grid-2xs: var(--spacer-2xs);
+	--spacer-grid-xs: var(--spacer-xs);
+	--spacer-grid-sm: var(--spacer-sm);
+	--spacer-grid-md: var(--spacer-md);
+	--spacer-grid-lg: var(--spacer-lg);
+	--spacer-grid-xl: var(--spacer-2xl);
+
+	/* text rhythm runs a finer ladder than boxes — line-height already
+	   provides breathing room, so the steps start hairline-small */
+	--spacer-text-3xs: 0.125rem; /* 2px */
+	--spacer-text-2xs: 0.25rem; /* 4px */
+	--spacer-text-xs: 0.5rem; /* 8px */
+	--spacer-text-sm: var(--spacer-sm);
+	--spacer-text-md: var(--spacer-md);
+	--spacer-text-lg: var(--spacer-lg);
+	--spacer-text-xl: var(--spacer-xl);
+	--spacer-text-2xl: var(--spacer-2xl);
+
+	--radius: 0.625rem;
+	--blur: 2rem;
+	--card-shadow: 0 16px 40px -12px oklch(0 0 0 / 0.2);
+
+	/* seeds */
+	--surface-page: oklch(0.96 0.005 260);
+	/* Translucent, like most themes': separation for a nested
+	   `bg-surface-card` — the task-definition panel — IS the alpha compositing
+	   a second time. The themes that are opaque instead pay for it another way:
+	   three distinct surface inks and a
+	   heavier border (see `.solid-light` below and, in themes.css, "the
+	   set-square themes" and "the rounded opaque themes"). */
+	--surface-card: oklch(1 0 0 / 0.7);
+
+	/* DERIVED — hand-set, this was black at alpha on most dark themes, which on
+	   a page already at L 0.09-0.16 is a well cut into a floor that is already
+	   the bottom: the range track measured 1.013-1.079 against its own card,
+	   i.e. invisible. Direction is the whole point and it flips with the page,
+	   exactly as `.solid-dark` says of its three rungs — an inset RECEDES on a
+	   light theme and CLIMBS on a dark one. The step is 0.1 on both sides and
+	   only the sign differs; the ALPHA gains are what differ by side.
+
+	   Both channels move for the same reason `--surface-card-hover` moves both:
+	   an opaque card has no alpha to scale and a white-at-6% card has no
+	   lightness left to raise, and every theme is one or the other. The alpha
+	   gains differ because the light side is white-on-white, where alpha buys
+	   almost nothing, and the dark side is white-on-near-black, where it buys
+	   almost everything. scripts/inset-contrast.mjs measures each side against
+	   its own card. Both sides ran 0.14 when the derivation landed and both came
+	   down: 0.14 put `blueprint`'s row label at 3.95:1 on the well it sits in,
+	   under AA. One theme cannot take 0.1 — `ukiyo` measures 1.007, a near-white
+	   translucent card (L 0.98 at alpha 0.6) being the white-on-white case above
+	   taken to its limit — so it overrides this with 0.14 (themes.css), and
+	   `blueprint` overrides the dark rule's sign. */
+	--surface-inset: oklch(
+		from var(--surface-card) calc(l - 0.1) c h / calc(alpha + (1 - alpha) * 0.4)
+	);
+
+	/* Chrome that floats OVER scrolling content — the sticky nav bar. A
+	   translucent card is only safe there because `backdrop-blur` smears what
+	   passes underneath — so on a `--blur: 0` theme, where that blur is a
+	   no-op, page text reads straight through the bar. Every other blur-0
+	   theme has an opaque `--surface-card` for exactly that reason and inherits this
+	   unchanged; `terminal` is the one that needs the split, because its
+	   scanlines showing THROUGH a card is the theme. */
+	--surface-float: var(--surface-card);
+
+	/* A bordered panel nested in a card: the page showing through at 40%, the rung
+	   between card and inset that presentation/AGENTS.md (`task-edit-form`) settled
+	   after both of those read as one flat plane. */
+	--surface-wash: color-mix(in oklch, var(--surface-page) 40%, transparent);
+
+	/* The modal scrim. One value for all 31 themes and no per-theme override: a
+	   scrim dims toward black on light and dark alike, so unlike every other
+	   surface here it is NOT derived from `--ty-primary` — an ink-derived wash
+	   would brighten the dark themes instead of dimming them. */
+	--scrim: oklch(0 0 0 / 0.5);
+	--ty-primary: oklch(0 0 0);
+	/* The seed pair, and the two are one decision: a white label is what the rest
+	   of the catalogue reaches for on a saturated fill, and it caps how light
+	   this green may be. At l 0.55 — glass-light's lightness, whose own white
+	   label measures 4.10:1 — this hue lands at 4.43:1, because a chroma this
+	   high is out of sRGB gamut and the browser maps it lighter than the oklch
+	   lightness reads. l 0.52 measures 5.0:1 at rest and 7.6:1 on the hover
+	   fill (`node scripts/hover-contrast.mjs solid-light`). Raising it again
+	   means re-running that. */
+	--primary: oklch(0.52 0.17 150);
+	--primary-foreground: var(--color-white);
+
+	/* The smallest alphas at which `--ty-secondary` and `--ty-silent` clear
+	   4.5:1 on every theme's card and inset with adjacent rungs still ≥ 1.03
+	   apart, per side, read by `scripts/inset-contrast.mjs`. `blueprint` alone
+	   sets its own pair (themes.css). */
+	--ty-secondary: color-mix(in oklch, var(--ty-primary) 80%, transparent);
+	--ty-silent: color-mix(in oklch, var(--ty-primary) 75%, transparent);
+	--ty-ghost: color-mix(in oklch, var(--ty-primary) 40%, transparent);
+
+	--surface-hover: color-mix(in oklch, var(--ty-primary) 6%, transparent);
+	--border: color-mix(in oklch, var(--ty-primary) 15%, transparent);
+	--line-soft: color-mix(in oklch, var(--ty-primary) 8%, transparent);
+	--input: color-mix(in oklch, var(--ty-primary) 10%, transparent);
+
+	/* The neutral control fill. Same value as a field — both answer "what does a
+	   control on this surface look like", and every theme tunes that once via
+	   `--input` — but under its own name, so a button does not have to claim to
+	   be an input and a theme can split the two by overriding this alone. */
+	--control: var(--input);
+
+	/* Every fill has a paired -hover, and for a TRANSLUCENT fill the step is more
+	   of its own alpha — not a tint mixed on top. Both alternatives were measured
+	   over the whole catalogue (scripts/hover-contrast.mjs) and both failed:
+
+	   - `surface-hover` (a fixed 6% ty-primary on transparent) is right only
+	     where the rest state IS transparent (ghost, list rows) or where it
+	     composites over a parent's fill (the number-input steppers). On an
+	     element that already has a fill, a hover background REPLACES that fill,
+	     and most themes re-tint `--input` — often to a light value (glass-light →
+	     55% white) — so hover dropped to a 6% dark tint and the control receded.
+	   - mixing ty-primary INTO the fill fixes the direction but not the size:
+	     the same 7% moved a 0.09-alpha fill by ΔL 0.012 (invisible) and a
+	     0.65-alpha one by 0.13, which on five light themes overshot until the
+	     hover fill matched the page behind it.
+
+	   Scaling alpha is proportional by construction, so one factor holds across
+	   the catalogue: a faint fill gains a little, an assertive one gains a lot,
+	   and the direction follows whatever tint the theme chose (whiter on dark
+	   themes, deeper on light ones).
+
+	   Alpha alone is not enough, and for the reason `--surface-card-hover` below
+	   moves two channels: a fill has whichever headroom its alpha left it. Scaling
+	   alpha is a no-op on an OPAQUE fill — the caveat this comment used to end on,
+	   which is why ten themes set the token themselves — and it is very nearly a
+	   no-op at the other end too, where a light theme writes `--input` as white at
+	   high alpha and more white over a near-white page goes nowhere: glass-light
+	   measured a step of exactly 1.000, no hover at all, with daybreak, bubblegum,
+	   glacier, sundial, hourglass, foliage and fallow all under the 1.03 bound.
+	   (Weathervane already dodged this locally by tinting its `--input` slate
+	   instead of white — see that theme.) So step the LIGHTNESS away from the page
+	   as well; between them one channel always has somewhere to go. The sign is
+	   the page's, as it is for `--surface-inset`, so `.dark` carries its own copy.
+	   Measured over all 46 after: min 1.089, none under 1.03. */
+	--control-hover: oklch(from var(--control) calc(l - 0.06) c h / calc(alpha * 1.7 + 0.04));
+
+	/* The card's own paired hover, and it LIFTS rather than tinting. A card is
+	   lighter than its page on every theme in the catalogue, so raising lightness
+	   is the one direction that always widens the separation which makes a card
+	   read as a card at all.
+
+	   Mixing ty-primary in is the obvious move and it fails the same way it failed
+	   for `--control` above, only more visibly: a light theme's card is already
+	   near the L ceiling, so a dark tint walks it straight THROUGH its page.
+	   Measured against their own pages, a 6% mix left solarized-light at 1.014 and
+	   parchment at 1.031 — a hovered card that stops reading as filled, which is
+	   the bug this token exists to avoid. Alpha carries the translucent cards,
+	   where L is already 1 and cannot lift.
+
+	   Alpha moves by its REMAINING HEADROOM and not by a factor, because a factor
+	   overshoots: `alpha * 1.9 + 0.06` clamped 14 translucent cards to fully
+	   opaque, which is a glass card losing its blur on hover. This form cannot
+	   reach 1, so a translucent card stays translucent.
+
+	   What this token CANNOT do is deliver an even step, and no version of it can:
+	   the same alpha delta swings 2.05 over meridian's near-black page and 1.017
+	   over weathervane's pale one, because the step depends on the page luminance
+	   behind the card and a token cannot see through the card. So a caller that
+	   needs a guaranteed-visible hover pairs this with a page-independent channel —
+	   the calendar ramps its border too, which is what holds the eight light
+	   translucent themes above 1.03. What this token does guarantee is direction:
+	   card-vs-page separation RISES on every theme, verified, so a hovered card can
+	   never stop reading as a card. Re-check that after retuning a
+	   `--surface-card`, since a white card at moderate alpha has little room. */
+	--surface-card-hover: oklch(
+		from var(--surface-card) calc(l + 0.07) c h / calc(alpha + (1 - alpha) * 0.22)
+	);
+
+	/* A SOLID fill has no alpha to scale, and its hover cannot chase ty-primary:
+	   on the themes where primary already sits at the text colour (terminal,
+	   blueprint) that mix is a no-op — measured ΔL 0.002 — and on solid-dark and
+	   noir it pushed the fill toward white beneath a white label, taking the
+	   label to 4.30:1 and 4.11:1. So step AWAY from the fill's own ink instead:
+	   that is the one direction which both reads as "stronger" and can only
+	   improve the label.
+
+	   The target is the achromatic EXTREME opposite the ink, not the ink's
+	   inverse lightness: `calc(1 - l)` on aurora's dark ink yields l 0.83, and
+	   14% of that mixed into a primary already at l 0.78 moved nothing (ΔL
+	   0.004 — invisible). The same clamp step-function the `-ink` tokens use
+	   picks a pole instead, so there is always headroom to travel. */
+	--primary-hover: color-mix(
+		in oklab,
+		oklch(from var(--primary-foreground) clamp(0, (0.58 - l) * 10000, 1) 0 h) 18%,
+		var(--primary)
+	);
+
+	/* Tonal secondary: the control fill carrying the theme's own accent. It used
+	   to be 10% ty-primary — the same value `--input` has here, so `secondary`
+	   and `outline` differed only by a border, and on the themes that re-tint
+	   the neutral fill light it stayed a dark grey blob. Built on `--control` so
+	   it inherits each theme's weight for a control on that surface, tinted with
+	   `--primary` so it can never collide with the neutral fills again. The
+	   emphasis ladder is then: default (solid primary) > secondary (tinted) >
+	   outline (neutral) > ghost (bare). NOT for a neutral/inert state — it
+	   carries accent meaning now; use `outline` there.
+
+	   22%, not the 30% it reads best at, is a contrast ceiling: `secondary-fg` is
+	   `ty-primary`, and on the dark themes whose primary is a light hue (aurora,
+	   terminal, polaris) a stronger tint lifts the composited fill until white
+	   label text falls under 4.5:1 — 3.59:1 at 45%. `in oklab`, not oklch,
+	   because the themes write the neutral fill as `oklch(1 0 0 / 0.55)`: chroma
+	   0 but hue *0*, and a polar space interpolates that 0 as a real angle, so
+	   30% of a green primary (h 155) landed at h≈46 and painted the button
+	   peach. oklab has no hue channel to drag. */
+	--secondary: color-mix(in oklab, var(--primary) 22%, var(--control));
+	/* Alpha only, unlike `--control-hover` above. This one never had that token's
+	   problem — its worst step across the catalogue measured 1.044, over the 1.03
+	   bound — and a lightness channel here is actively harmful: `--secondary` is a
+	   wash of the primary, `--secondary-foreground` is `ty-primary`, and on a dark
+	   theme lifting the fill walks it toward the near-white label. The themes with
+	   an opaque `--input` still set this pair themselves, as they always did. */
+	--secondary-hover: oklch(from var(--secondary) l c h / calc(alpha * 1.45));
+	--secondary-foreground: var(--ty-primary);
+	--muted: color-mix(in oklch, var(--ty-primary) 10%, transparent);
+	--muted-foreground: var(--ty-secondary);
+	--accent: color-mix(in oklch, var(--ty-primary) 10%, transparent);
+	--accent-foreground: var(--ty-primary);
+	--ring: color-mix(in oklch, var(--primary) 50%, transparent);
+	--destructive: var(--danger);
+	--destructive-foreground: var(--danger-strong);
+
+	/* The danger control's fill, and the one fill here that is deliberately
+	   OPAQUE: it mixes into `--surface-page`, the only surface every theme keeps
+	   opaque. A translucent red wash inherits whatever sits behind it, and on the
+	   themes with a photographic or gradient backdrop that put the `-strong` ink
+	   anywhere between 1.87:1 and 4.4:1 depending on which part of the picture
+	   the button landed on (measured, scripts/hover-contrast.mjs). Opaque makes
+	   the pairing a property of the palette instead of the wallpaper.
+
+	   Faint on purpose: the fill travels toward `--destructive` itself while the
+	   ink is a neighbouring shade of the same hue, so past ~18% over a LIGHT page
+	   a stronger fill costs more contrast than it buys. `.dark` doubles these,
+	   because over a dark page the same 18% is invisible — see there. Opaque is
+	   also why this fill cannot use the alpha-scaling hover rule. */
+	--destructive-soft: color-mix(in oklab, var(--destructive) 12%, var(--surface-page));
+	--destructive-soft-hover: color-mix(in oklab, var(--destructive) 18%, var(--surface-page));
+
+	/* states + domain accents (light shades; .dark swaps them) */
+
+	/* red-600 (L 0.577) is the shade the scale asks for here and it caps at
+	   4.30:1 against its best ink — under AA, on every light theme at once,
+	   which scripts/ink-contrast.mjs reports as fill-capped and passes by
+	   design (the cap is the fill's, not the ink derivation's). One step down
+	   clears it for all of them; `-strong` follows so the pair keeps its
+	   meaning. */
+	--danger: var(--color-red-700);
+	--danger-strong: var(--color-red-800);
+	--warning: var(--color-amber-600);
+	--warning-strong: var(--color-amber-700);
+	--success: var(--color-emerald-600);
+	--success-strong: var(--color-emerald-700);
+	--info: var(--color-sky-600);
+	--info-strong: var(--color-sky-700);
+
+	--mind: var(--color-blue-600);
+	--mind-strong: var(--color-blue-700);
+	--body: var(--color-emerald-600);
+	--flow: var(--color-amber-600);
+	--mixed: var(--color-violet-600);
+	--brand: var(--color-indigo-600);
+	--brand-strong: var(--color-indigo-700);
+
+	/* Ink for text sitting ON one of the solid fills above. Keyed to the FILL's
+	   lightness, not the theme's — that is where the two diverge: on this light
+	   theme white reads on danger (red-600, 4.8:1) but fails on warning
+	   (amber-600, 3.1:1). Derived rather than declared because themes.css
+	   re-states those fills 200+ times and a missed ink would fail silently on
+	   one theme; for the same reason there is no `.dark` block, the 400-level
+	   fills there flip on their own. `/ 1` so a translucent fill cannot yield
+	   translucent ink.
+
+	   clamp() is a step function, not a ramp: l above 0.58 → near-black, below →
+	   near-white, faintly tinted with the fill's own hue. The 10000 multiplier is
+	   what makes it a step — at 100 the transition band is ±0.01 wide, which is
+	   enough to catch emerald-600 (l 0.596) and hand it a mid-grey ink, the worst
+	   of both.
+
+	   0.58 is measured, not chosen: sweeping the threshold over every theme ×
+	   9 fills, it is the only value that picks the better of the two poles for
+	   every pair in the catalogue. Worst case is then solarized-light's published
+	   red at 4.21:1, and a small share of pairs cannot beat 4.5:1 with ANY ink —
+	   mid-luminance chromatic fills are simply capped, which is most of what
+	   Solarized's published accents are. So this is sound for a short bold label on a solid chip; body copy
+	   wants the soft pattern instead (`bg-danger-wash` + `text-danger-strong`).
+	   Re-run scripts/ink-contrast.mjs after changing a state or domain fill. */
+	--danger-ink: oklch(from var(--danger) clamp(0.16, (0.58 - l) * 10000, 0.97) 0.02 h / 1);
+	--warning-ink: oklch(from var(--warning) clamp(0.16, (0.58 - l) * 10000, 0.97) 0.02 h / 1);
+	--success-ink: oklch(from var(--success) clamp(0.16, (0.58 - l) * 10000, 0.97) 0.02 h / 1);
+	--info-ink: oklch(from var(--info) clamp(0.16, (0.58 - l) * 10000, 0.97) 0.02 h / 1);
+	--mind-ink: oklch(from var(--mind) clamp(0.16, (0.58 - l) * 10000, 0.97) 0.02 h / 1);
+	--body-ink: oklch(from var(--body) clamp(0.16, (0.58 - l) * 10000, 0.97) 0.02 h / 1);
+	--flow-ink: oklch(from var(--flow) clamp(0.16, (0.58 - l) * 10000, 0.97) 0.02 h / 1);
+	--mixed-ink: oklch(from var(--mixed) clamp(0.16, (0.58 - l) * 10000, 0.97) 0.02 h / 1);
+	--brand-ink: oklch(from var(--brand) clamp(0.16, (0.58 - l) * 10000, 0.97) 0.02 h / 1);
+
+	/* The three translucent rungs of every state and domain colour (STYLE.md, the
+	   colour-roles rule), derived so a theme swapping a fill carries its rungs. The
+	   full grid is declared, so no rung is ever a missing token. */
+	--danger-wash: color-mix(in oklch, var(--danger) 5%, transparent);
+	--danger-tint: color-mix(in oklch, var(--danger) 20%, transparent);
+	--danger-line: color-mix(in oklch, var(--danger) 50%, transparent);
+	--warning-wash: color-mix(in oklch, var(--warning) 5%, transparent);
+	--warning-tint: color-mix(in oklch, var(--warning) 20%, transparent);
+	--warning-line: color-mix(in oklch, var(--warning) 50%, transparent);
+	--success-wash: color-mix(in oklch, var(--success) 5%, transparent);
+	--success-tint: color-mix(in oklch, var(--success) 20%, transparent);
+	--success-line: color-mix(in oklch, var(--success) 50%, transparent);
+	--info-wash: color-mix(in oklch, var(--info) 5%, transparent);
+	--info-tint: color-mix(in oklch, var(--info) 20%, transparent);
+	--info-line: color-mix(in oklch, var(--info) 50%, transparent);
+	--mind-wash: color-mix(in oklch, var(--mind) 5%, transparent);
+	--mind-tint: color-mix(in oklch, var(--mind) 20%, transparent);
+	--mind-line: color-mix(in oklch, var(--mind) 50%, transparent);
+	--body-wash: color-mix(in oklch, var(--body) 5%, transparent);
+	--body-tint: color-mix(in oklch, var(--body) 20%, transparent);
+	--body-line: color-mix(in oklch, var(--body) 50%, transparent);
+	--flow-wash: color-mix(in oklch, var(--flow) 5%, transparent);
+	--flow-tint: color-mix(in oklch, var(--flow) 20%, transparent);
+	--flow-line: color-mix(in oklch, var(--flow) 50%, transparent);
+	--mixed-wash: color-mix(in oklch, var(--mixed) 5%, transparent);
+	--mixed-tint: color-mix(in oklch, var(--mixed) 20%, transparent);
+	--mixed-line: color-mix(in oklch, var(--mixed) 50%, transparent);
+	--brand-wash: color-mix(in oklch, var(--brand) 5%, transparent);
+	--brand-tint: color-mix(in oklch, var(--brand) 20%, transparent);
+	--brand-line: color-mix(in oklch, var(--brand) 50%, transparent);
+
+	/* The second line of a two-line chart, derived from `--brand` for the reason
+	   the ink above is: a theme swaps the accents, so any pairing of two DECLARED
+	   tokens is one colour on some theme (STYLE.md, the categorical-scale rule).
+	   Rotating the theme's own brand hue guarantees the gap in all of them, at
+	   the brand's lightness so neither line is the faded one; the chroma floor is
+	   what keeps the rotation visible on the muted brands (`polaris`, `moonphase`
+	   carry c≈0.05), where a hue nothing is saturated enough to show is no gap at
+	   all. A theme with no hue to rotate overrides it — see `eink`. */
+	--brand-counter: oklch(from var(--brand) l max(c, 0.09) calc(h + 150));
+
+	/* Categorical scale for the energy plan's per-task series, in two values and
+	   only two: no THEME re-declares these, only `.dark` does (below). The eight
+	   hues stay mutually distinguishable only while they keep their spacing, and
+	   `series-ink` (the label drawn on them) is fixed per side, legible only while
+	   the fills are fixed too — which is why alpha on a labelled fill is the same
+	   bug as a new hue. See STYLE.md, "a series fill under a label is opaque". */
+	--series-1: var(--color-indigo-300);
+	--series-2: var(--color-emerald-300);
+	--series-3: var(--color-amber-300);
+	--series-4: var(--color-rose-300);
+	--series-5: var(--color-sky-300);
+	--series-6: var(--color-fuchsia-300);
+	--series-7: var(--color-lime-300);
+	--series-8: var(--color-orange-300);
+	--series-rest: var(--color-zinc-300);
+	--series-ink: oklch(0.22 0.01 260);
+	/* The divider between two series blocks: the ink at 40%, fixed per side like
+	   the ink itself (STYLE.md, "A series fill under a label is opaque"). */
+	--series-divider: color-mix(in oklch, var(--series-ink) 40%, transparent);
+}
+
+/* ============================================================
+   Classic light and dark, the catalogue's two plain themes, are the seeds
+   above made OPAQUE. They are the only themes with no `--background-image`
+   at all, so a translucent surface has nothing to reveal but the flat page
+   behind it and the blur has nothing to soften — it cost a full-viewport
+   filter pass to show grey through white. Solid instead, which also makes
+   the sticky nav genuinely solid.
+
+   What alpha was doing has to be paid for, and both halves are paid here
+   rather than argued away (same bargain as themes.css, "the square-cornered
+   three"):
+
+   - A `bg-surface-card` nested on another one — the task-definition panel —
+     separated by compositing the same fill twice. Here page/card/inset are
+     three DISTINCT inks, so the rungs read by value, and that panel also
+     carries a border. A nested card WITHOUT one has nothing left to separate
+     it and must use the inset rung instead —
+     that is why `log-row` does (tokens.css).
+   - `--control-hover` used to be set here, because scaling alpha is a no-op on
+     an opaque fill and these two blocks are the opaque ones. It now carries a
+     lightness channel as well (see `:root`), which an opaque fill can always
+     move, so both blocks inherit it. `--secondary-hover` is still set in each:
+     that one stays alpha-only on purpose, so the opaque bargain still applies
+     to it.
+
+   Same specificity as the block above and later in the file, so these win;
+   `.solid-dark` sits after `.dark` for the same reason.
+   ============================================================ */
+.solid-light {
+	--blur: 0;
+
+	/* The surfaces are the composite they replace, so nothing shifts colour: 70%
+	   white over the page IS 0.988, an 8% black well over that IS 0.928. Read
+	   off rendered pixels, not lerped in oklch — compositing happens in
+	   gamma-encoded sRGB, and the two disagree by ~0.03 L on this end of the
+	   ramp, which is a visibly heavier field. The near-zero chroma is that
+	   arithmetic too: white over a faintly blue page washes the hue out. */
+	--surface-card: oklch(0.988 0.001 286);
+	--surface-inset: oklch(0.928 0.001 286);
+
+	/* The exception: fields, dropdown triggers and neutral buttons are LIGHTER
+	   than the 10%-black composite (0.913) they replace. That value is a grey
+	   slab on a white card, and it only ever looked right because a translucent
+	   card let the page tint it. Opaque now, so the border draws the field and
+	   the fill only has to be a tint — which is what the rest of this block is
+	   about: print separates by rule, not by weight. */
+	--input: oklch(0.955 0.001 286);
+	--secondary-hover: color-mix(in oklab, var(--primary) 45%, var(--control));
+}
+
+@layer base {
+	* {
+		@apply border-border outline-ring;
+	}
+	body,
+	.innerZoomElementWrapper {
+		@apply bg-surface-page bg-cover bg-fixed bg-center bg-no-repeat text-ty-primary;
+		background-image: var(--background-image);
+	}
+
+	html {
+		@apply font-sans;
+	}
+
+	/* Tailwind v4's Preflight gives buttons `cursor: default` — the spec reading,
+	   where the hand means "link". This app takes the other side: the hand marks
+	   anything clickable, uniformly, so no component has to re-argue whether its
+	   own affordance is loud enough. Disabled keeps the arrow. */
+	button:not(:disabled),
+	[role='button']:not(:disabled) {
+		cursor: pointer;
+	}
+
+	/* Number inputs: hide the native spinner arrows everywhere — stepping is
+	   provided by the NumberInput component's custom −/+ buttons instead. */
+	input[type='number']::-webkit-outer-spin-button,
+	input[type='number']::-webkit-inner-spin-button {
+		appearance: none;
+		margin: 0;
+	}
+	input[type='number'] {
+		-moz-appearance: textfield;
+		appearance: textfield;
+	}
+
+	/* Slim, theme-aware scrollbar for any scrollable panel — the theme dropdown, the
+	   analytics log history. Thumb uses the semantic line color and only appears on
+	   hover. Raw `var()` names the UNPREFIXED token: `--color-line-strong` is a
+	   `@theme` alias, emitted only while some utility still references it, and this
+	   file is the one place the class scanner never reads. */
+	.nice-scrollbar {
+		scrollbar-width: thin;
+		scrollbar-color: transparent transparent;
+	}
+	.nice-scrollbar:hover {
+		scrollbar-color: var(--border) transparent;
+	}
+	.nice-scrollbar::-webkit-scrollbar {
+		width: 0.5rem;
+		height: 0.5rem;
+	}
+	.nice-scrollbar::-webkit-scrollbar-track {
+		background: transparent;
+	}
+	.nice-scrollbar::-webkit-scrollbar-thumb {
+		border: 2px solid transparent;
+		background-clip: padding-box;
+		border-radius: var(--radius);
+		background-color: transparent;
+	}
+	.nice-scrollbar:hover::-webkit-scrollbar-thumb {
+		background-color: var(--border);
+	}
+	.nice-scrollbar::-webkit-scrollbar-thumb:hover {
+		background-color: var(--ty-secondary, var(--border));
+	}
+}
+
+/* Dark mode defaults: the seed every theme that stamps `.dark` shares, NOT a
+   theme of its own — classic dark adds `.solid-dark` below. Cascade order is
+   load-bearing and must mirror this file's structure: :root < .dark < theme
+   classes — all equal specificity, so the later block wins. Keep .dark above
+   the theme blocks (and never use a higher-specificity selector here). */
+.dark {
+	/* black-on-dark needs more weight to read as depth */
+	--card-shadow: 0 16px 40px -12px oklch(0 0 0 / 0.5);
+
+	/* The two control hovers with the lightness step flipped — on a dark page the
+	   direction away from it is up. See `:root` for why the channel exists. */
+	--control-hover: oklch(from var(--control) calc(l + 0.06) c h / calc(alpha * 1.7 + 0.04));
+
+	--surface-page: oklch(0.2 0.015 285);
+	/* translucent for the same reason as :root, and WHITE on both rungs: on a
+	   dark page the recessed surface is the lighter one, which is what the
+	   opaque pair it replaces (0.26 card, 0.32 inset) already said */
+	--surface-card: oklch(1 0 0 / 0.06);
+	/* The light rule with the sign flipped — see `:root`. The alpha gain is
+	   smaller because a white card over a near-black page gains far more per
+	   point of alpha than a white card over a white one. */
+	--surface-inset: oklch(
+		from var(--surface-card) calc(l + 0.1) c h / calc(alpha + (1 - alpha) * 0.06)
+	);
+	--ty-primary: oklch(1 0 0);
+	/* The dark side needs less alpha for the same ratio — white over
+	   near-black gains more per point — so it re-derives both content rungs. */
+	--ty-secondary: color-mix(in oklch, var(--ty-primary) 70%, transparent);
+	--ty-silent: color-mix(in oklch, var(--ty-primary) 65%, transparent);
+	--primary: oklch(0.55 0.2 285);
+	--primary-foreground: var(--color-white);
+
+	--danger: var(--color-red-400);
+	--danger-strong: var(--color-red-300);
+
+	/* The danger fill carries more of the hue here, and the reason is luminance
+	   headroom, not taste: red is dark, so over a dark page 12% of it is within
+	   ΔL 0.004 of the page — a fill you cannot see and a hover you cannot see
+	   either. Over a light page the same 12% is a visible pink and cannot go
+	   higher, because there the ink is dark red and the fill is what it has to
+	   contrast against. This is the one asymmetry the derived tokens cannot
+	   bridge, so it rides on `.dark`, which already swaps `--danger` itself. */
+	--destructive-soft: color-mix(in oklab, var(--destructive) 20%, var(--surface-page));
+	--destructive-soft-hover: color-mix(in oklab, var(--destructive) 36%, var(--surface-page));
+	--warning: var(--color-amber-400);
+	--warning-strong: var(--color-amber-300);
+	--success: var(--color-emerald-400);
+	--success-strong: var(--color-emerald-300);
+	--info: var(--color-sky-400);
+	--info-strong: var(--color-sky-300);
+
+	--mind: var(--color-blue-400);
+	--mind-strong: var(--color-blue-300);
+	--body: var(--color-emerald-400);
+	--flow: var(--color-amber-400);
+	--mixed: var(--color-violet-400);
+	--brand: var(--color-indigo-400);
+	--brand-strong: var(--color-indigo-300);
+
+	/* The categorical scale's dark half — a pale pastel is a plate of light on
+	   a dark page. The same eight hues at 900, ink to white, and `rest` tracking
+	   the middle of the band as it does above. What the tier costs: STYLE.md. */
+	--series-1: var(--color-indigo-900);
+	--series-2: var(--color-emerald-900);
+	--series-3: var(--color-amber-900);
+	--series-4: var(--color-rose-900);
+	--series-5: var(--color-sky-900);
+	--series-6: var(--color-fuchsia-900);
+	--series-7: var(--color-lime-900);
+	--series-8: var(--color-orange-900);
+	--series-rest: var(--color-zinc-700);
+	--series-ink: oklch(0.98 0 0);
+}
+
+/* Classic dark — see `.solid-light` for the bargain. The three rungs climb
+   here where they descend there: on a dark page the recessed surface is the
+   lighter one, which is what the alpha pair this replaces already said.
+
+   The inset rung is NOT set here, where `.solid-light` still sets its own: at
+   a 0.1 step the derived `.dark` rule reproduces this card's own flattening
+   (0.26 -> 0.36, against the 0.363 this block used to declare), while
+   `.solid-light`'s well is only 0.06 deep and the derived rule would deepen
+   it. Arithmetic on the declared values, not a rendered-pixel run. */
+.solid-dark {
+	--blur: 0;
+
+	--surface-card: oklch(0.26 0.015 285);
+	--input: oklch(0.347 0.012 286);
+	--secondary-hover: color-mix(in oklab, var(--primary) 45%, var(--control));
+}

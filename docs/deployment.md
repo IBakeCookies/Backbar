@@ -1,0 +1,66 @@
+# Rendering, locales, deployment
+
+Settled decisions about how pages are served. Read with the root
+[AGENTS.md](../AGENTS.md); do not re-litigate these.
+
+## No page is prerendered
+
+Every page goes through a root layout that personalises the response per
+cookie — the theme class, the scenery seed and motion are stamped into the HTML
+by `hooks.server.ts`, so the first paint is already right. A build-time render
+would bake the defaults in, and hydration would repair them with exactly the
+flash of the wrong theme that server stamping exists to avoid.
+
+## `app.html`'s pre-paint script names no theme
+
+A first visit with no `theme` cookie on a dark-preferring OS swaps the default
+theme's classes for the dark default's before first paint. `hooks.server.ts`
+fills the `%theme.default%` / `%theme.default-dark%` placeholders with JS array
+literals from the catalogue in `business/model/theme.ts`, so a default-theme
+change is a one-place edit. The script swaps only the classes it owns:
+assigning `className` would wipe the server-stamped scenery-motion class.
+
+## `/de/*` is a real URL, not a cookie state
+
+The paraglide strategy is `['url', 'cookie', 'baseLocale']`; `en` stays
+unprefixed. Consequences that are easy to get wrong:
+
+- Every internal `href` goes through `localizeHref`, and every comparison
+  against a pathname goes through `deLocalizeUrl`. A raw `===` on
+  `page.url.pathname` is wrong on every prefixed locale.
+- Switching language is a client-side `goto` (`switchLocale` in
+  `presentation/utils/locale.svelte.ts`), and the root layout keys the app on
+  the locale so every `m.*()` re-resolves without a reload. `ThemeStore` is
+  created outside that `{#key}`, or a switch would reset it.
+- Adding a locale is three edits and no new component: `messages/<locale>.json`
+  (key-for-key with `en.json`), `locales` in `project.inlang/settings.json`,
+  and `LOCALE_LABEL` in `presentation/utils/locale.svelte.ts` — a total
+  record keyed by `Locale`, so it fails to compile until filled in. The
+  language menu is derived from the runtime's `locales`.
+- The strategy is declared **twice** — in `vite.config.ts` for
+  build/dev/vitest, and in the `paraglide` npm script for `check`/`prepare`.
+  paraglide 2.x has no config file for it, so this is a deliberate exception to
+  R3; change one and you must change the other.
+- `paths.relative: false` in `vite.config.ts`: with SvelteKit's page-relative
+  default, `localizeHref('./')` resolves against the current URL and SSR emits
+  an href with no `/de` prefix on the German page.
+
+## The adapter is `@sveltejs/adapter-node`, served from Docker
+
+The `prod` stage of the `Dockerfile` builds once and runs `node build` on port
+3000 as the `node` user. Self-hosting is the deployment; there is no
+platform-specific adapter to keep in step.
+
+## Docker owns `node_modules`
+
+- The dev and test services bind-mount the source but shadow `node_modules`
+  with an anonymous volume, so the container's install (Alpine, musl) never
+  mixes with a host one. After a `package.json` change, `make deps` rebuilds
+  and renews it.
+- The image runs as `node`, so files the dev server writes into the mount
+  (`.svelte-kit`, `src/lib/paraglide`) stay owned by the host user.
+- Browser tests run in `Dockerfile.e2e` (Playwright's Ubuntu image): its
+  Chromium has no musl build. Its `PLAYWRIGHT_VERSION` must equal the
+  installed `@playwright/test`, and the build fails when they drift.
+- Every compose service sits behind a profile, so a bare `docker compose up`
+  starts nothing by accident.

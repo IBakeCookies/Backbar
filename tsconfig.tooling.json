@@ -1,0 +1,14 @@
+{
+	// SvelteKit's generated tsconfig never includes `scripts/` or `e2e/`, so
+	// without this `npm run check` would not type-check the theme tooling or the
+	// specs that drive the app.
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		// `@types/node`: scripts and Playwright specs read the filesystem and
+		// `process`. `vite/client`: paraglide's Vite plugin emits a `runtime.js`
+		// reading `import.meta.env`.
+		"types": ["node", "vite/client"],
+		"noEmit": true
+	},
+	"include": ["scripts/**/*.ts", "scripts/**/*.mjs", "e2e/**/*.ts"]
+}

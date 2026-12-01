@@ -1,0 +1,64 @@
+# Data layer — rules
+
+Owns storage primitives (`storage/`) and repositories with `$`-prefixed
+controllers (`repository/`). Today that is the cookie backend
+(`storage/cookie.ts`) and the appearance cookies
+(`repository/appearance-repository.ts`). Read with the root
+[AGENTS.md](../../../AGENTS.md).
+
+## R1 — this layer never imports upward
+
+Not from `business`, not from `presentation`. Model defaults a migration or a
+read needs are **passed in as parameters**. Framework objects come in as
+structural types — `CookieSource` is anything with `get(name)`, which
+SvelteKit's `event.cookies` and the browser's `documentCookies()` both satisfy —
+so the layer never depends on SvelteKit.
+
+## Naming — `$` + a verb
+
+Enforced by eslint on `repository/**`: an exported repository function is `$`
+plus one of `create`, `read`, `update`, `delete`, `export`, `import`,
+`restore`. An upsert is `$updateX` and its doc comment says so.
+
+Inside `.svelte`/`.svelte.ts` the `$` prefix is reserved for runes, so import
+the repository as a namespace:
+`import * as appearanceRepository from '$lib/data/repository/appearance-repository'`.
+
+## R4 — Model inputs are persisted data, not preferences
+
+Anything a calculation reads is persisted through a repository here, in
+storage that survives a reload. Which backend holds the first such shape is
+decided when it lands, and recorded in this file.
+
+- **Cookies** (via `repository/appearance-repository.ts`): only what SSR must
+  know before hydration — `hooks.server.ts` stamps the theme and scenery
+  classes so the first paint is already correct. Nothing else.
+- **localStorage**: only values whose loss costs at most a gesture (a view
+  preference).
+- **sessionStorage**: only what must survive exactly one reload.
+
+### Validate on read, in the business layer that owns the shape
+
+Persisted values are user-reachable — hand-edited, or written by a build since
+deployed over. The data layer **parses** (the seed cookie accepts strict digits
+only; `Number('')` is 0); it does not know what a valid value means. The
+business layer that owns the shape validates every read:
+`resolveThemeName` (`business/model/theme.ts`) turns a stored theme that a
+deploy has since deleted into `undefined`, so it never resolves to no CSS.
+
+**Add a validator with each new persisted shape** and route every read through
+it — the repository's return type describes a well-formed record, never
+guarantees one.
+
+### No store talks to a storage API directly
+
+Not `document.cookie`, not `localStorage`, not anything that comes later. Key
+names, cookie attributes and schema live in exactly one repository: they are
+read on the server and written in the browser, and would otherwise be spelled
+at every call site. The cookie write attributes (`path`, one-year `max-age`,
+`SameSite=Lax`) live once in `storage/cookie.ts`, for both the browser write
+and SvelteKit's `cookies.set`.
+
+## Settled decisions — do not re-litigate
+
+None yet.

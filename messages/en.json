@@ -1,0 +1,20 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"app_name": "Cocktail Finder",
+	"home_intro": "Tell us what's in your bar — we'll show what you can mix now, and what one, two, three or four more bottles would unlock.",
+	"nav_switch_language": "Switch language",
+	"nav_switch_theme": "Switch theme",
+	"theme_reroll_scenery": "Reroll scenery",
+	"theme_pause_animations": "Pause animations",
+	"theme_resume_animations": "Resume animations",
+	"error_404_title": "Page not found",
+	"error_title": "Something went wrong",
+	"error_404_body": "This page doesn't exist.",
+	"error_body": "An unexpected error occurred. Reloading usually fixes it.",
+	"error_reload": "Reload page",
+	"error_home": "Back to start",
+	"toast_region_label": "Notifications",
+	"common_close": "Close",
+	"number_input_decrease": "Decrease",
+	"number_input_increase": "Increase"
+}

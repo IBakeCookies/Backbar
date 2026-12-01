@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run lint
+      - run: npm run depcheck
+      # chromium for vitest browser mode + playwright e2e (webServer builds
+      # the app). Browsers are cached per Playwright version; `install` skips
+      # the download on a cache hit and only the apt deps re-install.
+      - id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ steps.playwright.outputs.version }}
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:unit -- --run
+      - run: npm run test:e2e
+
+      # Unit, e2e (incl. failure traces/videos), and coverage reports all
+      # land in test-result/ — upload them even when a test step fails.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-reports
+          path: test-result/
+          if-no-files-found: ignore
+
+      # Published to GitHub Pages by the pages job below (main only).
+      - name: Add report index
+        if: github.ref == 'refs/heads/main'
+        run: |
+          cat > test-result/index.html <<'EOF'
+          <!doctype html>
+          <title>Cocktail Finder test reports</title>
+          <h1>Cocktail Finder test reports</h1>
+          <ul>
+            <li><a href="unit/">Unit</a></li>
+            <li><a href="coverage/">Coverage</a></li>
+            <li><a href="e2e/report/">E2E</a></li>
+          </ul>
+          EOF
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: test-result/
+
+      # The dependency graph is generated, never committed — download it from
+      # this run's artifacts. `dot` is not on the runner by default.
+      - name: Render the dependency graph
+        run: sudo apt-get install -y --no-install-recommends graphviz && npm run depgraph
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dependency-graph
+          path: dependency-graph.svg
+          if-no-files-found: error
+
+  pages:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
