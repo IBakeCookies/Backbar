@@ -5,11 +5,7 @@ import { playwright } from '@vitest/browser-playwright';
 import node from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
-
-const dirname =
-	typeof __dirname !== 'undefined' ? __dirname : path.dirname(fileURLToPath(import.meta.url));
 
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
@@ -24,11 +20,9 @@ export default defineConfig({
 			adapter: node(),
 			paths: {
 				// `resolve()` returns a ROOT-relative path, not SvelteKit's default
-				// page-relative one. Two things break on `./`: the nav compares
-				// `resolve('/')` against `page.url.pathname` to mark the active
-				// section, which `'/' === './'` can never satisfy, and paraglide's
-				// `localizeHref('./')` resolves the dot against the current URL, so
-				// SSR emits an absolute href with no `/de` prefix on the German page.
+				// page-relative one: on `./`, paraglide's `localizeHref('./')`
+				// resolves the dot against the current URL, so SSR emits an
+				// absolute href with no `/de` prefix on the German page.
 				// The app is served from the domain root — nothing needs portability
 				// across base paths, and the crawler files want root paths anyway.
 				relative: false,
@@ -113,7 +107,7 @@ export default defineConfig({
 					// The plugin will run tests for the stories defined in your Storybook config
 					// See options at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon#storybooktest
 					storybookTest({
-						configDir: path.join(dirname, '.storybook'),
+						configDir: path.join(import.meta.dirname, '.storybook'),
 					}),
 				],
 				test: {

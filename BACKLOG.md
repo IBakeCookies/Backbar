@@ -4,41 +4,6 @@ Open work only. Delete an item in the change that finishes it; when the app is
 done this file is close to empty. Items carry the decisions settled in grilling
 until `/plan` turns them into failing tests.
 
-## Release 0
-
-- Upgrade to SvelteKit 3. Checked 2026-12-01; sources are in the session
-  transcript.
-  - Run `npx sv migrate sveltekit-3`. It updates `package.json`, tsconfig
-    (which must extend `$app/tsconfig` with `include`/`exclude`) and
-    `$app/environment` → `$app/env`, and rewrites `$lib` → `#lib`
-    (`package.json` `imports`, explicit extensions, `.storybook/` too). It
-    leaves `@migration-task` comments.
-  - Bump:
-    - kit ^3.4.1, adapter-node ^6.0.6
-    - svelte ^5.57.1, vite ^8.0.12
-    - paraglide ≥2.29, which accepts the readonly `page.url`
-    - Storybook 11 everywhere. 10.6 breaks on Kit 3; 11.0.0 is from
-      2026-12-01. `addon-svelte-csf` 5.1.6 already allows 11.
-  - Delete `svelte.config.js`: Kit 3 throws a build error when it exists.
-    - svelte-check ≥4.6 reads the Vite config instead.
-    - ESLint passes `svelteConfig` from `loadConfig` in
-      `@sveltejs/load-config`.
-    - Fix the docs that mention the file.
-  - Hand fixes:
-    - Hook types now come from `@sveltejs/kit/hooks`, and `RequestEvent` is
-      readonly. Paraglide's handle becomes
-      `resolve({ ...event, request }, …)`.
-    - `handleError` now gets expected `error()`s too.
-    - `goto` options were renamed (`replace`, `refreshAll`, `reset`).
-    - `$app/paths` pathnames lose the leading `/`.
-    - Cookies use `cookie` v2, and the default path is `/`.
-    - `no-navigation-without-resolve` is turned on.
-    - Storybook 11: `$app/stores` mock is gone, and
-      `parameters.sveltekit_experimental` moves to `beforeEach`; its
-      automigration handles that.
-  - Done when every gate is green: check, lint, depcheck, the unit projects,
-    Storybook, e2e, and `make test` / `make e2e` / the prod image.
-
 ## Release 1: shelf and matching
 
 - Import, from Bar Assistant data (github.com/bar-assistant/data, MIT), pinned
@@ -100,10 +65,28 @@ until `/plan` turns them into failing tests.
   once by the agent and committed. A missing one falls back to English.
   Instructions and descriptions stay English.
 - Name search over all cocktails.
+- Ingredient filter ("With") on `/cocktails`: narrows every bucket and the
+  search to cocktails that use all the chosen ingredients, without touching
+  the shelf. A chosen ingredient also matches its variants (Vodka catches
+  Vodka Citron).
+- "Without" ingredient filter beside it: drops cocktails that use any chosen
+  ingredient or one of its variants.
+- Strength filter (non-alcoholic / weak / medium / strong) from upstream
+  `abv`; settle the cut-offs in `/plan` and keep them one definition with the
+  Release 3 preferred-ABV bands.
 - Cocktail page data: the recipe, the photo with its credit, and which
   substitute was used.
 
 ## Release 2
+
+- Taste filter on `/cocktails`, next to the ingredient filter. Upstream cocktail
+  `tags` are too inconsistent for it (Daiquiri carries no taste tag), so a
+  cocktail's taste is derived from its ingredients' `taste_descriptors`
+  (lime juice: sour; simple syrup: sweet; Campari: bitter), and sweetness can
+  also use `sugar_g_per_ml` (really g/L). Upstream `acidity` was empty in
+  every sample. The import keeps both fields. Before `/plan`: check how
+  complete they are across the whole data set, and settle the derivation rule
+  (for example a volume share of ingredients carrying the descriptor).
 
 - Unlock ranking:
   - The score is how many cocktails one more ingredient makes ready,

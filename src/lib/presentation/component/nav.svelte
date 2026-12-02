@@ -3,11 +3,15 @@
 	import { resolve } from '$app/paths';
 	import Languages from '@lucide/svelte/icons/languages';
 	import Martini from '@lucide/svelte/icons/martini';
-	import * as m from '$lib/paraglide/messages.js';
-	import { locales, localizeHref, type Locale } from '$lib/paraglide/runtime';
-	import * as DropdownMenu from '$lib/presentation/component/ui/dropdown-menu';
-	import { cn } from '$lib/presentation/utils';
-	import { activeLocale, switchLocale, localeLabel } from '$lib/presentation/utils/locale.svelte';
+	import * as m from '#lib/paraglide/messages.js';
+	import { locales, localizeHref, type Locale } from '#lib/paraglide/runtime.js';
+	import * as DropdownMenu from '#lib/presentation/component/ui/dropdown-menu/index.ts';
+	import { cn } from '#lib/presentation/utils/index.ts';
+	import {
+		activeLocale,
+		switchLocale,
+		localeLabel,
+	} from '#lib/presentation/utils/locale.svelte.ts';
 
 	interface Props {
 		// Right-side controls (theme switcher) — wired by the layout
@@ -26,7 +30,7 @@
 >
 	<div class="page-column flex items-center justify-between gap-grid-md py-box-md">
 		<!-- The href carries the locale: on /de/* an unprefixed one drops the visitor back to English. -->
-		<a href={localizeHref(resolve('/'))} class="flex items-center gap-text-xs">
+		<a href={localizeHref(resolve(''))} class="flex items-center gap-text-xs">
 			<Martini class="h-6 w-6 shrink-0 text-brand" aria-hidden="true" />
 			<span class="text-lg font-bold tracking-tight text-ty-primary">{m.app_name()}</span>
 		</a>

@@ -3,7 +3,7 @@ import {
 	readOrMintScenerySeed,
 	readRequestAppearance,
 	type AppearanceSnapshot,
-} from '$lib/business/appearance';
+} from '#lib/business/appearance.ts';
 
 export const load: LayoutServerLoad = async (event) => {
 	const appearance = readRequestAppearance(event.cookies);

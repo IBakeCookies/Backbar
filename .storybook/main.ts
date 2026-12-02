@@ -3,12 +3,7 @@ import type { StorybookConfig } from '@storybook/sveltekit';
 const config: StorybookConfig = {
 	// Stories live beside the component they document.
 	stories: ['../src/**/*.stories.svelte'],
-	addons: [
-		'@storybook/addon-svelte-csf',
-		'@storybook/addon-vitest',
-		'@storybook/addon-a11y',
-		'@storybook/addon-docs',
-	],
+	addons: ['@storybook/addon-vitest', '@storybook/addon-a11y', '@storybook/addon-docs'],
 	framework: '@storybook/sveltekit',
 };
 

@@ -21,7 +21,7 @@ Everything runs in Docker — no node or npm needed on the host.
 | `make shell` | a shell in the dev image, source mounted                            |
 | `make down`  | stop everything and drop the `node_modules` volume                  |
 
-Without Docker, the npm scripts work directly on the host (node ≥ 22):
+Without Docker, the npm scripts work directly on the host (node ≥ 22.17):
 
 ```sh
 npm ci
@@ -34,7 +34,7 @@ npm run storybook  # http://localhost:6006
 
 ## Stack
 
-SvelteKit 2 + Svelte 5 (runes), Tailwind 4 with shadcn-svelte components,
+SvelteKit 3 + Svelte 5 (runes), Tailwind 4 with shadcn-svelte components,
 Paraglide i18n (`en` at `/`, `de` at `/de/*`), Vitest (node, browser and
 Storybook projects), Playwright, eslint + dependency-cruiser layer rules.
 

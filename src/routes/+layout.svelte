@@ -1,13 +1,13 @@
 <script lang="ts">
 	import type { LayoutProps } from './$types';
-	import '$lib/presentation/style/app.css';
-	import { browser } from '$app/environment';
+	import '#lib/presentation/style/app.css';
+	import { browser } from '$app/env';
 	import { onMount } from 'svelte';
-	import { readClientAppearance } from '$lib/business/appearance';
-	import { setThemeStore } from '$lib/business/store/theme-store.svelte';
-	import { activeLocale } from '$lib/presentation/utils/locale.svelte';
-	import { sceneryStyle } from '$lib/presentation/utils/scenery-seed';
-	import { dataSceneryStyle, nowInTimeZone } from '$lib/presentation/utils/scenery-time';
+	import { readClientAppearance } from '#lib/business/appearance.ts';
+	import { setThemeStore } from '#lib/business/store/theme-store.svelte.ts';
+	import { activeLocale } from '#lib/presentation/utils/locale.svelte.ts';
+	import { sceneryStyle } from '#lib/presentation/utils/scenery-seed.ts';
+	import { dataSceneryStyle, nowInTimeZone } from '#lib/presentation/utils/scenery-time.ts';
 
 	let { children, data }: LayoutProps = $props();
 

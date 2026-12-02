@@ -1,5 +1,5 @@
 <script module lang="ts">
-	import { defineMeta } from '@storybook/addon-svelte-csf';
+	import { defineMeta } from '@storybook/sveltekit';
 
 	/* Not in style/: the Tailwind scanner skips the directory holding the CSS
 	   entry point, so the h-[100rem] below would never be emitted (STYLE.md). */
@@ -71,7 +71,7 @@
 	   swatch there composites over the PAGE. It renders the real consumer,
 	   `log-row` inside `card-shell`, wide enough that the strip between the two
 	   labels is clear of glyphs for the script to sample. A note here rather
-	   than above the markup: addon-svelte-csf would take a markup comment as
+	   than above the markup: Svelte CSF would take a markup comment as
 	   the next story's description (docs/testing.md). */
 </script>
 

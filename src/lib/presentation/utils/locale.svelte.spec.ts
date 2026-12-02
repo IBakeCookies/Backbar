@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { activeLocale, localeLabel } from '$lib/presentation/utils/locale.svelte';
+import { activeLocale, localeLabel } from '#lib/presentation/utils/locale.svelte.ts';
 
 const mock = vi.hoisted(() => ({
 	url: new URL('http://localhost/'),

@@ -14,12 +14,17 @@
 
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
-import { extractLocaleFromUrl, getLocale, localizeHref, type Locale } from '$lib/paraglide/runtime';
+import {
+	extractLocaleFromUrl,
+	getLocale,
+	localizeHref,
+	type Locale,
+} from '#lib/paraglide/runtime.js';
 
 /** The active locale as a reactive source (read `.value` in $derived/$effect). */
 export const activeLocale = {
 	get value(): Locale {
-		return extractLocaleFromUrl(page.url) ?? getLocale();
+		return extractLocaleFromUrl(page.url.href) ?? getLocale();
 	},
 };
 

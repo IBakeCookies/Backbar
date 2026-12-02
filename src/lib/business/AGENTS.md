@@ -20,7 +20,7 @@ and what lets the SSR path import a model without pulling in a store
 is `randomScenerySeed`, because minting is its whole point; keep any new
 randomness or clock reads out of `model/` and pass them in.
 
-## R1 — never imports `$lib/presentation/*`
+## R1 — never imports `#lib/presentation/*`
 
 ### `src/lib/logger.ts` sits below all three layers
 
@@ -59,7 +59,7 @@ reading `document.cookie` behind a `browser` check. The layout is the module
 that genuinely runs in both places; a store handed two snapshots reconciles
 them by precedence alone, and its spec needs no module mock to do it.
 
-`$app/environment`'s `browser` is fine where a module really does run in both
+`$app/env`'s `browser` is fine where a module really does run in both
 places. **Never inside an `$effect`**: effects do not run during SSR, so a
 `browser` guard in one is dead code.
 

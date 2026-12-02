@@ -1,7 +1,7 @@
 # Presentation layer — rules
 
-UI only (this directory and `src/routes`). **Never** imports `$lib/data/*`.
-When persisted entity types exist, they come from `$lib/business/type` — the
+UI only (this directory and `src/routes`). **Never** imports `#lib/data/*`.
+When persisted entity types exist, they come from `#lib/business/type` — the
 one place; never re-export an entity type from a model as a convenience. Read
 with the root [AGENTS.md](../../../AGENTS.md).
 
@@ -26,7 +26,7 @@ a page of `$derived` chains computing policy is still legal and still wrong.
 
 Reads end at a store: `presentation-not-to-business-model` in
 `.dependency-cruiser.cjs` is an **error** when a route or component
-value-imports `$lib/business/model/*` (stores, state, `utils`, and
+value-imports `#lib/business/model/*` (stores, state, `utils`, and
 `import type` are fine). `.server.ts` and `+server.ts` are the composition root
 and may import a model; so may specs and `.stories.svelte`, which build their
 own fixtures.

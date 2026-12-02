@@ -22,7 +22,7 @@ plus one of `create`, `read`, `update`, `delete`, `export`, `import`,
 
 Inside `.svelte`/`.svelte.ts` the `$` prefix is reserved for runes, so import
 the repository as a namespace:
-`import * as appearanceRepository from '$lib/data/repository/appearance-repository'`.
+`import * as appearanceRepository from '#lib/data/repository/appearance-repository.ts'`.
 
 ## R4 — Model inputs are persisted data, not preferences
 

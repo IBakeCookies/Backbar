@@ -81,7 +81,7 @@ only, because it renders every fill/ink pair on purpose. Axe sees only the
 toolbar default (`DEFAULT_THEME`) and only a story's rest state; the other
 themes and the hover states are the contrast scripts' job (STYLE.md).
 
-- **A note in a story file never goes in an HTML comment.** `addon-svelte-csf`
+- **A note in a story file never goes in an HTML comment.** Svelte CSF
   writes the last markup comment it walked past into the next story's docs
   description. Put it at the top of the story's `play` body, inside its `args`,
   or in the module script labelled `// <Story name="…"> — …`.
@@ -135,16 +135,16 @@ the file you ran; do not report a green tree you never saw.
 
 Notes on `check`:
 
-- `tsconfig.tooling.json` type-checks `scripts/` and `e2e/`, which SvelteKit's
-  generated tsconfig never includes.
-- `svelte.config.js` exists only so svelte-check and eslint compile in the same
-  runes mode the build forces from `vite.config.ts`. Keep `runes` in step.
+- `tsconfig.tooling.json` type-checks `scripts/` and `e2e/`, which
+  `tsconfig.json`'s `include` leaves out.
+- There is no `svelte.config.js`: Kit 3 refuses to build with one. svelte-check
+  and eslint read the compiler options from `vite.config.ts`.
 - **A message value in `messages/*.json` must not end with `@`.** Paraglide
   inlines it into a JSDoc table where `@"` is an unterminated tag, so `check`
   fails inside generated code. Mid-value is fine.
 
 `depcheck` catches what eslint cannot. `no-restricted-imports` matches the
-`$lib/...` **specifier string**, so a dynamic `import('$lib/data/...')` is
+`#lib/...` **specifier string**, so a dynamic `import('#lib/data/...')` is
 invisible to it. `.dependency-cruiser.cjs` resolves modules to disk; its
 directional rules (`data-not-to-upper-layers`, `business-not-to-presentation`,
 `presentation-not-to-data`, `presentation-not-to-business-model`) are all

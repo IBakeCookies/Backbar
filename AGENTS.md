@@ -82,8 +82,8 @@ functionality — is in [docs/design.md](docs/design.md).
 ## 1. Hard rules
 
 **R1 — Layers point one way: presentation → business → data.** `presentation`
-(and `src/routes`, the hooks) never imports `$lib/data/*`. `business` never
-imports `$lib/presentation/*` — a presentation concern a store needs (a toast,
+(and `src/routes`, the hooks) never imports `#lib/data/*`. `business` never
+imports `#lib/presentation/*` — a presentation concern a store needs (a toast,
 copy) is an injected thunk. `data` never imports upward; model defaults it
 needs are passed in as parameters. `src/lib/logger.ts` sits below all three and
 is the only file allowed to touch `console` (`scripts/` and `.claude/hooks/`
@@ -132,7 +132,7 @@ SSR needs before hydration. Tiers and validators:
 
 **R5 — Business code does not import SvelteKit routing.** Stores take what they
 need as arguments — `ThemeStore` takes both appearance snapshots — so they stay
-testable without module mocks. `$app/environment`'s `browser` is fine where a
+testable without module mocks. `$app/env`'s `browser` is fine where a
 module really runs in both places, but **never inside an `$effect`**.
 [business/AGENTS.md](src/lib/business/AGENTS.md).
 
@@ -171,10 +171,9 @@ abbreviations, boolean prefixes and import order.
 
 - Named exports only; default exports are for Svelte components. Root
   `*.config.{js,ts}` and `.storybook/` are exempt: their tool dictates it.
-- Import through `$lib`, never a relative path — including a sibling.
-  Exemptions where the alias does not resolve: `./$types` (generated per
-  route), `e2e/` (Playwright has no Vite aliases), `.storybook/`, and
-  `component/ui/` (`shadcn add` rewrites those barrels relative).
+- Import through `#lib`, never a relative path — including a sibling.
+  Exemptions: `./$types` (generated per route, no alias) and `component/ui/`
+  (`shadcn add` rewrites those barrels relative).
 - `const` over `let`. Early returns over nested `if`.
 - One responsibility per function. A function that _does_ something is an
   **action**; one that _reacts_ is a **handler**, named `onClick`,
@@ -200,7 +199,7 @@ is the only type check the repo has. **`lint` and `test:e2e` are the user's and
 CI's**: they re-prove the whole tree to check one diff.
 
 Everything runs in Docker (`make test`, `make e2e`); when Docker is not
-available, the same npm scripts run on the host with node ≥ 22.
+available, the same npm scripts run on the host with node ≥ 22.17.
 
 A `Stop` hook blocks finishing while `prettier --check` or `eslint` (on the
 files you changed), `check`, or the three doc scripts fail. `depcheck` and the

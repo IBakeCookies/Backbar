@@ -1,5 +1,5 @@
 {
-	// SvelteKit's generated tsconfig never includes `scripts/` or `e2e/`, so
+	// tsconfig.json's `include` leaves out `scripts/` and `e2e/`, so
 	// without this `npm run check` would not type-check the theme tooling or the
 	// specs that drive the app.
 	"extends": "./tsconfig.json",

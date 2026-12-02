@@ -15,5 +15,5 @@ RUN --mount=type=cache,target=/npm,mode=0777 \
     --mount=type=bind,source=package-lock.json,target=package-lock.json \
     npm ci --ignore-scripts --cache /npm \
     && test "$(node -p "require('@playwright/test/package.json').version")" = "$PLAYWRIGHT_VERSION"
-COPY . .
+COPY --chown=ubuntu:ubuntu . .
 CMD ["npm", "test"]

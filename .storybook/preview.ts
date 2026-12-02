@@ -4,10 +4,10 @@ import {
 	getClassesToAdd,
 	themes,
 	type ThemeName,
-} from '../src/lib/business/model/theme';
-import { sceneryStyle } from '../src/lib/presentation/utils/scenery-seed';
-import { dataSceneryStyle } from '../src/lib/presentation/utils/scenery-time';
-import '../src/lib/presentation/style/app.css';
+} from '#lib/business/model/theme.ts';
+import { sceneryStyle } from '#lib/presentation/utils/scenery-seed.ts';
+import { dataSceneryStyle } from '#lib/presentation/utils/scenery-time.ts';
+import '#lib/presentation/style/app.css';
 
 /* Fixed, so a story's background is identical on every run. */
 const SCENERY_SEED = 42;

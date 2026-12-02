@@ -4,11 +4,11 @@
 	import Dices from '@lucide/svelte/icons/dices';
 	import Pause from '@lucide/svelte/icons/pause';
 	import Play from '@lucide/svelte/icons/play';
-	import * as m from '$lib/paraglide/messages.js';
-	import type { ThemeName } from '$lib/business/model/theme';
-	import { getThemeStore } from '$lib/business/store/theme-store.svelte';
-	import Nav from '$lib/presentation/component/nav.svelte';
-	import * as DropdownMenu from '$lib/presentation/component/ui/dropdown-menu';
+	import * as m from '#lib/paraglide/messages.js';
+	import type { ThemeName } from '#lib/business/model/theme.ts';
+	import { getThemeStore } from '#lib/business/store/theme-store.svelte.ts';
+	import Nav from '#lib/presentation/component/nav.svelte';
+	import * as DropdownMenu from '#lib/presentation/component/ui/dropdown-menu/index.ts';
 
 	let { children }: LayoutProps = $props();
 
