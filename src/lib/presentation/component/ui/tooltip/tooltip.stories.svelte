@@ -49,9 +49,7 @@
 		<Tooltip.Root>
 			<Tooltip.Trigger>
 				{#snippet child({ props })}
-					<h1 {...props} class="hint-underline text-2xl font-bold text-ty-primary">
-						Cocktail Finder
-					</h1>
+					<h1 {...props} class="hint-underline text-2xl font-bold text-ty-primary">Backbar</h1>
 				{/snippet}
 			</Tooltip.Trigger>
 			<Tooltip.Content side="bottom" align="start" class="max-w-md">

@@ -6,15 +6,38 @@ until `/plan` turns them into failing tests.
 
 ## Release 0
 
-- Upgrade to SvelteKit 3. If a tool does not support it, stay on 2 and keep
-  this item. Checked 2026-12-01:
-  - `@sveltejs/kit` 3.4.1 (3.0.0 shipped 2026-10-01) needs vite ^8.0.12,
-    svelte ^5.57.1, TypeScript ^6, vite-plugin-svelte ^7 and Node >=22.17.
-  - `@sveltejs/adapter-node` 6.0.6.
-  - `@storybook/sveltekit` 10.6.10 sets no Kit peer. 11.0.0 needs Kit ^3 but
-    is only a day old; prefer 10.6 if it works.
-  - Still open: the breaking changes in the migration guide, and whether
-    Paraglide 2 works with Kit 3 or 3.x is needed.
+- Upgrade to SvelteKit 3. Checked 2026-12-01; sources are in the session
+  transcript.
+  - Run `npx sv migrate sveltekit-3`. It updates `package.json`, tsconfig
+    (which must extend `$app/tsconfig` with `include`/`exclude`) and
+    `$app/environment` → `$app/env`, and rewrites `$lib` → `#lib`
+    (`package.json` `imports`, explicit extensions, `.storybook/` too). It
+    leaves `@migration-task` comments.
+  - Bump:
+    - kit ^3.4.1, adapter-node ^6.0.6
+    - svelte ^5.57.1, vite ^8.0.12
+    - paraglide ≥2.29, which accepts the readonly `page.url`
+    - Storybook 11 everywhere. 10.6 breaks on Kit 3; 11.0.0 is from
+      2026-12-01. `addon-svelte-csf` 5.1.6 already allows 11.
+  - Delete `svelte.config.js`: Kit 3 throws a build error when it exists.
+    - svelte-check ≥4.6 reads the Vite config instead.
+    - ESLint passes `svelteConfig` from `loadConfig` in
+      `@sveltejs/load-config`.
+    - Fix the docs that mention the file.
+  - Hand fixes:
+    - Hook types now come from `@sveltejs/kit/hooks`, and `RequestEvent` is
+      readonly. Paraglide's handle becomes
+      `resolve({ ...event, request }, …)`.
+    - `handleError` now gets expected `error()`s too.
+    - `goto` options were renamed (`replace`, `refreshAll`, `reset`).
+    - `$app/paths` pathnames lose the leading `/`.
+    - Cookies use `cookie` v2, and the default path is `/`.
+    - `no-navigation-without-resolve` is turned on.
+    - Storybook 11: `$app/stores` mock is gone, and
+      `parameters.sveltekit_experimental` moves to `beforeEach`; its
+      automigration handles that.
+  - Done when every gate is green: check, lint, depcheck, the unit projects,
+    Storybook, e2e, and `make test` / `make e2e` / the prod image.
 
 ## Release 1: shelf and matching
 

@@ -54,8 +54,8 @@ jobs:
         run: |
           cat > test-result/index.html <<'EOF'
           <!doctype html>
-          <title>Cocktail Finder test reports</title>
-          <h1>Cocktail Finder test reports</h1>
+          <title>Backbar test reports</title>
+          <h1>Backbar test reports</h1>
           <ul>
             <li><a href="unit/">Unit</a></li>
             <li><a href="coverage/">Coverage</a></li>

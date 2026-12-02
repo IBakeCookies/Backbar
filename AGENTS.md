@@ -1,4 +1,4 @@
-# AGENTS.md — working rules for Cocktail Finder
+# AGENTS.md — working rules for Backbar
 
 The brief every change reads. It holds the **rules**; the argument behind each
 one lives in the file that owns it, and you read that file only when your task

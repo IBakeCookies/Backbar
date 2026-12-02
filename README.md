@@ -1,4 +1,4 @@
-# Cocktail Finder
+# Backbar
 
 Tell it which spirits and mixers you have; it lists the cocktails you can make
 right now, and the ones you are 1, 2, 3 or 4 ingredients away from.

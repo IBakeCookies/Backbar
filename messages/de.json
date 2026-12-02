@@ -1,6 +1,6 @@
 {
 	"$schema": "https://inlang.com/schema/inlang-message-format",
-	"app_name": "Cocktail Finder",
+	"app_name": "Backbar",
 	"home_intro": "Sag uns, was in deiner Bar steht — wir zeigen dir, was du jetzt mixen kannst und was ein, zwei, drei oder vier weitere Flaschen freischalten würden.",
 	"nav_switch_language": "Sprache wechseln",
 	"nav_switch_theme": "Design wechseln",

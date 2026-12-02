@@ -1,4 +1,4 @@
-# STYLE.md — styling rules for Cocktail Finder
+# STYLE.md — styling rules for Backbar
 
 Read this before touching markup, classes, or anything under
 `src/lib/presentation/style/`. It is the styling half of

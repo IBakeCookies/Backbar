@@ -1,9 +1,9 @@
 ---
 name: verify
-description: How to build, launch, and drive the Cocktail Finder app to verify changes end-to-end in a real browser.
+description: How to build, launch, and drive the Backbar app to verify changes end-to-end in a real browser.
 ---
 
-# Verifying Cocktail Finder changes
+# Verifying Backbar changes
 
 ## Launch
 
@@ -41,7 +41,7 @@ scratchpad, outside the repo):
 
 ```js
 import { createRequire } from 'module';
-const require = createRequire('/home/shadi/hobby/cocktail-finder/package.json');
+const require = createRequire(`${process.cwd()}/package.json`); // run from the repo root
 const { chromium } = require('playwright');
 ```
 

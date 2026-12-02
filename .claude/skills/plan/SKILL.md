@@ -1,6 +1,6 @@
 ---
 name: plan
-description: Interview the user and write the failing tests that define a Cocktail Finder change — e2e for a flow, a unit test for a model or a repair — with the build brief in the test file's header. Use when starting new work or fixing a known bug, before any code is written.
+description: Interview the user and write the failing tests that define a Backbar change — e2e for a flow, a unit test for a model or a repair — with the build brief in the test file's header. Use when starting new work or fixing a known bug, before any code is written.
 ---
 
 # Planning a change

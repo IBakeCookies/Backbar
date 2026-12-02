@@ -1,6 +1,6 @@
 ---
 name: build
-description: Make a planned Cocktail Finder change's failing tests green — red once, dispatch, review, land. Takes the test file `/plan` wrote. Not for `npm run build`.
+description: Make a planned Backbar change's failing tests green — red once, dispatch, review, land. Takes the test file `/plan` wrote. Not for `npm run build`.
 ---
 
 # Building a planned change

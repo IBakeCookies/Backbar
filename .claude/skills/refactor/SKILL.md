@@ -1,6 +1,6 @@
 ---
 name: refactor
-description: Consolidate or restructure shipped Cocktail Finder code with no behaviour change — pin, price, dispatch, review, land. Use for merging a mirrored definition, extracting general-purpose code into a shared module, splitting or joining a module, or moving logic across layers.
+description: Consolidate or restructure shipped Backbar code with no behaviour change — pin, price, dispatch, review, land. Use for merging a mirrored definition, extracting general-purpose code into a shared module, splitting or joining a module, or moving logic across layers.
 ---
 
 # Refactoring shipped code
