@@ -3,7 +3,9 @@
 Owns storage primitives (`storage/`) and repositories with `$`-prefixed
 controllers (`repository/`). Today that is the cookie backend
 (`storage/cookie.ts`) and the appearance cookies
-(`repository/appearance-repository.ts`). Read with the root
+(`repository/appearance-repository.ts`). It also owns the catalogue: the
+import from Bar Assistant behind `npm run data:update` and the files it commits
+(`catalogue/`), its types (`type/`) and general helpers (`utils/`). Read with the root
 [AGENTS.md](../../../AGENTS.md).
 
 ## R1 — this layer never imports upward
@@ -61,4 +63,10 @@ and SvelteKit's `cookies.set`.
 
 ## Settled decisions — do not re-litigate
 
-None yet.
+### The catalogue is upstream at one commit, re-parented on import
+
+`npm run data:update` writes `catalogue/catalogue.json` from Bar Assistant with
+`catalogue/override.json` applied, so each ingredient has one `parentId` that
+matching and the filters both read. Only oz converts (30 ml); every other unit
+keeps upstream's word, spellings merged. Photos stay upstream, linked at the
+pinned commit.

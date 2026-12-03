@@ -6,39 +6,12 @@ until `/plan` turns them into failing tests.
 
 ## Release 1: shelf and matching
 
-- Import, from Bar Assistant data (github.com/bar-assistant/data, MIT), pinned
-  to one upstream version, into one normalised JSON file:
-  - Keep ingredient ids, `_parent_id`, strength, `optional`, `substitutes`,
-    `is_specified`, tags, glass, method, `abv`.
-  - Drop upstream's `category`; it disagrees with `_parent_id`.
-  - Amounts in oz go to ml at 30 ml per oz. Every other upstream unit stays
-    as written: dash, barspoon, top-up, drops, leaves, slice and about 40
-    more. Spellings of one unit are merged: singular and plural ("1 drop",
-    not "1 drops"), `tsp` → teaspoon, `topup`/`top` → top-up. Unit names
-    are translated like the other names.
-  - Photos are linked from GitHub at the pinned version, not committed.
-    Offline, a glass icon shows instead.
-- `npm run data:update`. It:
-  - pulls the latest upstream and reapplies the overrides;
-  - reports new or removed ids and untranslated names;
-  - warns when a variant under a parent that recipes name is at least
-    100 g/L sweeter than that parent;
-  - fails when an override names an id upstream no longer has.
-- Hierarchy overrides: a committed map from child `_id` to new `_parent_id`,
-  from Fable's review.
-  - Sweet or flavoured:
-    - `sloe-gin`, `apricot-brandy` and `coconut-rum` → `liqueurs`
-    - `orgeat-syrup`, `cinnamon-syrup`, `vanilla-syrup`, `honey-syrup`,
-      `citrus-basil-syrup`, `hot-honey-clove-syrup` and `spiced-brown-nectar`
-      → `syrups`
-    - `cocchi-aperitivo-americano` and `pedro-ximenez` → `fortified-wine`
-    - `vanilla-vodka` and `vodka-citron` → `spirits`
-    - `sage-infused-vodka`, `fig-infused-mezcal` and
-      `bacon-fat-infused-bourbon` → `infusions`
-    - `pineapple-rum` → `sugarcane-based-spirits`
-  - Style: `tequila`, `fruit-brandy`, `grappa` and `pisco` → `spirits`
-  - Judgement calls: `blue-curacao` → `liqueurs`; `fernet-branca` →
-    `aperitif`
+- Import repair: upstream writes `amount_max: 0` for "no range" on every line
+  of 3 cocktails (`as-kingston-negroni`, `savoy-special-1`, `the-infante`), and
+  the catalogue keeps it, so a line would read "30–0 ml". Map 0 to null.
+- `data:update` flags `agave-syrup` (750 g/L under `simple-syrup` at 600) and
+  `gardenia-mix` (400 under `batter` at 100) as sweeter variants. Decide
+  whether either earns an override in `src/lib/data/catalogue/override.json`.
 - Matching rules:
   - "Ready now" and "missing exactly 1–4" distinct ingredients; more than 4
     is hidden from the results.
@@ -81,9 +54,6 @@ until `/plan` turns them into failing tests.
   - Each row carries how many recipe lines name exactly it, and a family's
     rows sort by that count (Tequila Blanco 47, Tequila Reposado 19,
     Tequila 1).
-- German names for ingredients, tags, glasses, methods and units, translated
-  once by the agent and committed. A missing one falls back to English.
-  Instructions and descriptions stay English.
 - Name search over all cocktails: each typed word matches anywhere in the
   name, ignoring case, accents and apostrophes; results sort by name.
 - Ingredient filter ("With") on `/cocktails`: narrows every bucket and the
@@ -99,7 +69,8 @@ until `/plan` turns them into failing tests.
   weak. A cocktail with no `abv` matches no strength. Upstream ABV bugs
   (Benton's Old Fashioned 0.34 %) are left as upstream has them.
 - Cocktail page data: the recipe, the photo with its credit, and which
-  substitute was used.
+  substitute was used. When reading the catalogue, a name without German
+  falls back to English; offline, a glass icon replaces the photo.
 
 ## Release 2
 

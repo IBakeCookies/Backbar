@@ -1,0 +1,2030 @@
+{
+	"commit": "230f2d223eeac45ea29b104cbb464901b823afcc",
+	"cocktails": [
+		{
+			"_id": "margarita",
+			"name": "Margarita",
+			"instructions": "1. Add all ingredients into a shaker with ice.\n2. Shake and strain into a chilled cocktail glass",
+			"created_at": null,
+			"updated_at": null,
+			"description": "The true Margarita—a blend of fresh lime juice, tequila and orange liqueur with an optional sweetener—is a potent, well-built entry in the cocktail canon. Plenty claim credit for its invention: a restaurateur based south of Tijuana in the 1930s, a socialite in Acapulco in the 1940s. Others believe it evolved as a south-of-the-border twist on the then-popular Daisy (the Spanish word for “daisy” is “Margarita,” after all), dreamed up during Prohibition when Americans would travel abroad to drink. The Margarita was named Esquire’s cocktail of the month in December 1953, and it has hardly flagged in popularity since, rising in stature alongside tequila, which got a pop-culture boost from the Eagles (“Tequila Sunrise”), Rolling Stones (the Cocaine and Tequila Sunrise Tour of ’72), and of course, Jimmy Buffet (“Margaritaville”).",
+			"source": "https://iba-world.com/margarita/",
+			"garnish": "Half salt rim (Optional)",
+			"abv": 24,
+			"tags": ["Contemporary Classics", "IBA Cocktail", "Margarita"],
+			"glass": "Margarita",
+			"method": "Shake",
+			"utensils": [],
+			"parent_cocktail_id": null,
+			"year": 1953,
+			"author": "",
+			"origin_bar": "",
+			"images": [
+				{
+					"uri": "file:///margarita.webp",
+					"sort": 1,
+					"placeholder_hash": "GAgODwJVh4h/d4d2iXeId4h4iPtm/cYJ",
+					"copyright": "Punch"
+				}
+			],
+			"ingredients": [
+				{
+					"_id": "tequila-blanco",
+					"name": "Tequila Blanco",
+					"sort": 1,
+					"amount": 60,
+					"units": "ml",
+					"optional": false,
+					"is_specified": false,
+					"amount_max": null,
+					"note": null,
+					"substitutes": []
+				},
+				{
+					"_id": "triple-sec",
+					"name": "Triple Sec",
+					"sort": 2,
+					"amount": 22.5,
+					"units": "ml",
+					"optional": false,
+					"is_specified": false,
+					"amount_max": null,
+					"note": null,
+					"substitutes": []
+				},
+				{
+					"_id": "lime-juice",
+					"name": "Lime juice",
+					"sort": 3,
+					"amount": 22.5,
+					"units": "ml",
+					"optional": false,
+					"is_specified": false,
+					"amount_max": null,
+					"note": null,
+					"substitutes": []
+				},
+				{
+					"_id": "agave-syrup",
+					"name": "Agave Syrup",
+					"sort": 4,
+					"amount": 1,
+					"units": "barspoon",
+					"optional": true,
+					"is_specified": false,
+					"amount_max": null,
+					"note": null,
+					"substitutes": []
+				}
+			]
+		},
+		{
+			"_id": "whiskey-sour",
+			"name": "Whiskey Sour",
+			"instructions": "1. Pour all ingredients into a cocktail shaker filled with ice.\n2. Shake well.\n3. Strain into cobbler glass.\n4. If served “On the rocks”, strain ingredients into an old fashioned glass filled with ice.\n\nNOTE:\nIf egg white is used shake little harder to release and incorporate the foam from the egg white.",
+			"created_at": null,
+			"updated_at": null,
+			"description": "The oldest historical mention of a whiskey sour was published in the Wisconsin newspaper, Waukesha Plain Dealer, in 1870. With egg white included, it is sometimes called a Boston Sour; when the whiskey used is a Scotch, it is called a Scotch Sour. With a few bar spoons of full-bodied red wine floated on top, it is often referred to as a New York Sour. It is shaken and served either straight up or over ice.",
+			"source": "https://iba-world.com/whiskey-sour/",
+			"garnish": "Garnish with a half orange slice and maraschino cherry, optionally use orange zest.",
+			"abv": 16,
+			"tags": ["IBA Cocktail", "The Unforgettables", "Sour"],
+			"glass": "Lowball",
+			"method": "Shake",
+			"utensils": [],
+			"parent_cocktail_id": null,
+			"year": null,
+			"author": null,
+			"origin_bar": null,
+			"images": [
+				{
+					"uri": "file:///whiskey-sour.webp",
+					"sort": 1,
+					"placeholder_hash": "ZKcJNxBHiYh0cYeVf5eJeKV3aSAHNnAD",
+					"copyright": "VinePair"
+				}
+			],
+			"ingredients": [
+				{
+					"_id": "bourbon-whiskey",
+					"name": "Bourbon Whiskey",
+					"sort": 1,
+					"amount": 45,
+					"units": "ml",
+					"optional": false,
+					"is_specified": false,
+					"amount_max": null,
+					"note": null,
+					"substitutes": []
+				},
+				{
+					"_id": "lemon-juice",
+					"name": "Lemon juice",
+					"sort": 2,
+					"amount": 25,
+					"units": "ml",
+					"optional": false,
+					"is_specified": false,
+					"amount_max": null,
+					"note": null,
+					"substitutes": []
+				},
+				{
+					"_id": "simple-syrup",
+					"name": "Simple Syrup",
+					"sort": 3,
+					"amount": 20,
+					"units": "ml",
+					"optional": false,
+					"is_specified": false,
+					"amount_max": null,
+					"note": null,
+					"substitutes": []
+				},
+				{
+					"_id": "egg-white",
+					"name": "Egg White",
+					"sort": 4,
+					"amount": 1,
+					"units": "drops",
+					"optional": true,
+					"is_specified": false,
+					"amount_max": null,
+					"note": null,
+					"substitutes": []
+				}
+			]
+		},
+		{
+			"_id": "boothby",
+			"name": "Boothby",
+			"instructions": "1. In an ice-filled mixing glass, combine the first four ingredients and stir to chill. Strain into a chilled coupe and top with sparkling wine. Garnish with the skewered cherry.",
+			"created_at": null,
+			"updated_at": null,
+			"description": "Proof that tinkering with classic cocktails is an evergreen endeavor, the Boothby is a pre-Prohibition Manhattan variant with an effervescent crown. Bartender, author, and erstwhile California State Assemblyman William T. Boothby is believed to have created the drink while working at San Francisco’s Palace Hotel around the turn of the 20th century. “Boothby was an interesting character,” says H. Joseph Ehrmann, proprietor of Elixir in San Francisco, California, where the Boothby has long been a menu staple. “He started out as a performer and didn’t start bartending until around 1890.” His namesake cocktail has a flair for the dramatic, too. The spirit-forward drink combines whiskey, sweet vermouth, and two types of bitters with a Champagne float. “You add bubbles to anything and make it better,” says Ehrmann, who jokes that he’s pleased that Boothby didn’t end up naming the drink a Manhattan Royale. When making a Boothby, Ehrmann prefers to use 90- to 100-proof rye and dry sparkling wine. “I like the complexity, spice, and punch that a bonded rye brings to the table, and the brut sparkling keeps the drink at the right balance while adding the necessary texture,” he says. Boozy and bubbly, it’s a drink for the ages.",
+			"source": "https://imbibemagazine.com/recipe/boothby-cocktail/",
+			"garnish": "Skewered maraschino cherry",
+			"abv": 20.48,
+			"tags": ["Bitter", "Sweet"],
+			"glass": "Coupe",
+			"method": "Stir",
+			"utensils": [],
+			"parent_cocktail_id": null,
+			"year": null,
+			"author": null,
+			"origin_bar": null,
+			"images": [
+				{
+					"uri": "file:///boothby.webp",
+					"sort": 1,
+					"placeholder_hash": "DOgFJwgVyIaAWoiVfCa39zWLRcYIZJ4A",
+					"copyright": "Imbibe Magazine"
+				}
+			],
+			"ingredients": [
+				{
+					"_id": "rye-whiskey",
+					"name": "Rye whiskey",
+					"sort": 0,
+					"amount": 2,
+					"units": "oz",
+					"optional": false,
+					"is_specified": false,
+					"amount_max": null,
+					"note": "preferably 90 or 100 proof",
+					"substitutes": []
+				},
+				{
+					"_id": "sweet-vermouth",
+					"name": "Sweet Vermouth",
+					"sort": 0,
+					"amount": 1,
+					"units": "oz",
+					"optional": false,
+					"is_specified": false,
+					"amount_max": null,
+					"note": null,
+					"substitutes": []
+				},
+				{
+					"_id": "orange-bitters",
+					"name": "Orange bitters",
+					"sort": 0,
+					"amount": 2,
+					"units": "dash",
+					"optional": false,
+					"is_specified": false,
+					"amount_max": null,
+					"note": null,
+					"substitutes": []
+				},
+				{
+					"_id": "angostura-aromatic-bitters",
+					"name": "Angostura aromatic bitters",
+					"sort": 0,
+					"amount": 1,
+					"units": "dash",
+					"optional": false,
+					"is_specified": false,
+					"amount_max": null,
+					"note": null,
+					"substitutes": []
+				},
+				{
+					"_id": "sparkling-wine",
+					"name": "Sparkling wine",
+					"sort": 0,
+					"amount": 1,
+					"units": "oz",
+					"optional": false,
+					"is_specified": false,
+					"amount_max": 2,
+					"note": "such as Prosecco, Cava, or Champagne",
+					"substitutes": []
+				}
+			]
+		},
+		{
+			"_id": "field-trip",
+			"name": "Field Trip",
+			"instructions": "1. Shake all ingredients with ice.\n2. Strain into an old fashioned glass.\n3. Garnish with a salted lime wedge (or unsalted lime wheel).",
+			"created_at": null,
+			"updated_at": null,
+			"description": "The Field Trip is a modern tequila-and-mezcal sour from Old Pal in Athens, Georgia, featured on their Fall 2023 menu. It combines reposado tequila, mezcal, blanc vermouth, Suze, lime, and agave syrup, yielding lime, vanilla, and herbal aromas with vegetal agave, bitter herbal notes, and a smoky lime finish.",
+			"source": "https://cocktailvirgin.blogspot.com/2026/09/field-trip.html",
+			"garnish": "Salted lime wedge (or unsalted lime wheel)",
+			"abv": 14.67,
+			"tags": ["Citrusy", "Bitter", "Herbal"],
+			"glass": "Lowball",
+			"method": "Shake",
+			"utensils": [],
+			"parent_cocktail_id": null,
+			"year": 2023,
+			"author": "",
+			"origin_bar": "Old Pal, Athens",
+			"images": [
+				{
+					"uri": "file:///field-trip.webp",
+					"sort": 1,
+					"placeholder_hash": "5xgKDwKOaoeDeImQjGe5Z4hYV0BMgJIL",
+					"copyright": "AI (gemini)"
+				}
+			],
+			"ingredients": [
+				{
+					"_id": "tequila-reposado",
+					"name": "Tequila Reposado",
+					"sort": 1,
+					"amount": 0.5,
+					"units": "oz",
+					"optional": false,
+					"is_specified": false,
+					"amount_max": null,
+					"note": null,
+					"substitutes": []
+				},
+				{
+					"_id": "mezcal",
+					"name": "Mezcal",
+					"sort": 2,
+					"amount": 15,
+					"units": "ml",
+					"optional": false,
+					"is_specified": true,
+					"amount_max": null,
+					"note": null,
+					"substitutes": []
+				},
+				{
+					"_id": "vermouth-bianco",
+					"name": "Vermouth Bianco",
+					"sort": 3,
+					"amount": 0.5,
+					"units": "oz",
+					"optional": false,
+					"is_specified": false,
+					"amount_max": null,
+					"note": null,
+					"substitutes": []
+				},
+				{
+					"_id": "suze",
+					"name": "Suze",
+					"sort": 4,
+					"amount": 0.5,
+					"units": "oz",
+					"optional": false,
+					"is_specified": false,
+					"amount_max": null,
+					"note": null,
+					"substitutes": []
+				},
+				{
+					"_id": "lime-juice",
+					"name": "Lime juice",
+					"sort": 5,
+					"amount": 0.5,
+					"units": "oz",
+					"optional": false,
+					"is_specified": false,
+					"amount_max": null,
+					"note": null,
+					"substitutes": []
+				},
+				{
+					"_id": "agave-syrup",
+					"name": "Agave Syrup",
+					"sort": 6,
+					"amount": 0.5,
+					"units": "oz",
+					"optional": false,
+					"is_specified": false,
+					"amount_max": null,
+					"note": null,
+					"substitutes": []
+				}
+			]
+		},
+		{
+			"_id": "reno",
+			"name": "Reno",
+			"instructions": "1. Throw all ingredients with ice.\n2. Strain into over a large cube ice.\n3. Garnish.",
+			"created_at": null,
+			"updated_at": null,
+			"description": "The story which inspired this cocktail took place during WWII on 21st April 1945, when the allied forces planned to retake Bologna. Polish, English, American and French troops helped Italian partisans to capture the city in a very unusual battlefield, a river called Reno. I used ingredients that remind me of the forces involved in the battle. Amaro Montenegro symbolises the city. Cocchi Americano to celebrate the partisan's movement born in Asti. Italicus represents braveness. And finally, Suze, this sophisticated liqueur de gentian, used to remember the aid received by the allies. Without this strong bitter touch, my cocktail wouldn't be the same, and the battle wouldn't have been won!",
+			"source": "https://www.diffordsguide.com/cocktails/recipe/4676/reno",
+			"garnish": "Garnish with scorched lemon wedge.",
+			"abv": null,
+			"tags": ["Bitter", "Herbacious", "Citrusy"],
+			"glass": "Lowball",
+			"method": null,
+			"utensils": [],
+			"parent_cocktail_id": null,
+			"year": 2018,
+			"author": "Giorgio Ferrarese",
+			"origin_bar": null,
+			"images": [
+				{
+					"uri": "file:///reno.webp",
+					"sort": 1,
+					"placeholder_hash": "ojkGHwSfb8dnRqx2d7eoiYiZJYA4A4gD",
+					"copyright": "AI (Gemini)"
+				}
+			],
+			"ingredients": [
+				{
+					"_id": "amaro-montenegro",
+					"name": "Amaro Montenegro",
+					"sort": 1,
+					"amount": 35,
+					"units": "ml",
+					"optional": false,
+					"is_specified": false,
+					"amount_max": null,
+					"note": null,
+					"substitutes": []
+				},
+				{
+					"_id": "gentian-liqueur",
+					"name": "Gentian Liqueur",
+					"sort": 2,
+					"amount": 20,
+					"units": "ml",
+					"optional": false,
+					"is_specified": false,
+					"amount_max": null,
+					"note": null,
+					"substitutes": []
+				},
+				{
+					"_id": "vermouth-bianco",
+					"name": "Vermouth Bianco",
+					"sort": 3,
+					"amount": 25,
+					"units": "ml",
+					"optional": false,
+					"is_specified": false,
+					"amount_max": null,
+					"note": null,
+					"substitutes": []
+				},
+				{
+					"_id": "italicus-rosolio-di-bergamotto",
+					"name": "Italicus Rosolio di Bergamotto",
+					"sort": 4,
+					"amount": 5,
+					"units": "ml",
+					"optional": false,
+					"is_specified": false,
+					"amount_max": null,
+					"note": null,
+					"substitutes": []
+				}
+			]
+		},
+		{
+			"_id": "boulevardier",
+			"name": "Boulevardier",
+			"instructions": "Pour all ingredients into mixing glass with ice cubes. Stir well. Strain into a chilled cocktail glass.",
+			"created_at": null,
+			"updated_at": null,
+			"description": "The boulevardier is similar to a Negroni, sharing two of its three ingredients. It is differentiated by its use of bourbon whiskey or rye whiskey as its principal component instead of gin. Paul Clark, writing for the food blog Serious Eats, says, &quot;This isn&#039;t a Negroni. It is, however, the Negroni&#039;s long-lost autumnal cousin.&quot;",
+			"source": "https://iba-world.com/boulevardier/",
+			"garnish": "Garnish with orange zest, optionally a lemon zest.",
+			"abv": 24.52,
+			"tags": ["IBA Cocktail", "The Unforgettables", "Negroni"],
+			"glass": "Lowball",
+			"method": "Stir",
+			"utensils": [],
+			"parent_cocktail_id": "negroni",
+			"year": null,
+			"author": null,
+			"origin_bar": null,
+			"images": [
+				{
+					"uri": "file:///boulevardier.webp",
+					"sort": 1,
+					"placeholder_hash": "TygKFwY4h3e/lJVnand3iYZ7mFYJSZYA",
+					"copyright": "Reddit"
+				}
+			],
+			"ingredients": [
+				{
+					"_id": "bourbon-whiskey",
+					"name": "Bourbon Whiskey",
+					"sort": 1,
+					"amount": 45,
+					"units": "ml",
+					"optional": false,
+					"is_specified": false,
+					"amount_max": null,
+					"note": null,
+					"substitutes": [
+						{
+							"_id": "rye-whiskey",
+							"name": "Rye whiskey",
+							"amount": null,
+							"units": null,
+							"amount_max": null
+						}
+					]
+				},
+				{
+					"_id": "campari",
+					"name": "Campari",
+					"sort": 2,
+					"amount": 30,
+					"units": "ml",
+					"optional": false,
+					"is_specified": false,
+					"amount_max": null,
+					"note": null,
+					"substitutes": []
+				},
+				{
+					"_id": "sweet-vermouth",
+					"name": "Sweet Vermouth",
+					"sort": 3,
+					"amount": 30,
+					"units": "ml",
+					"optional": false,
+					"is_specified": false,
+					"amount_max": null,
+					"note": null,
+					"substitutes": []
+				}
+			]
+		},
+		{
+			"_id": "daiquiri",
+			"name": "Daiquiri",
+			"instructions": "1. In a cocktail shaker add all ingredients.\n2. Stir well to dissolve the sugar.\n3. Add ice and shake.\n4. Strain into chilled cocktail glass.",
+			"created_at": null,
+			"updated_at": null,
+			"description": "Daiquirí is also the name of a beach and an iron mine near Santiago de Cuba, and is a word of Taíno origin. The drink was supposedly invented by an American mining engineer named Jennings Cox, who was in Cuba (then at the tail-end of the Spanish Captaincy-General government) at the time of the Spanish–American War. It is also possible that William A. Chanler, a US congressman who purchased the Santiago iron mines in 1902, introduced the daiquiri to clubs in New York in that year.",
+			"source": "https://iba-world.com/daiquiri/",
+			"garnish": "Lime wedge",
+			"abv": 18.29,
+			"tags": ["IBA Cocktail", "The Unforgettables"],
+			"glass": "Coupe",
+			"method": "Shake",
+			"utensils": [],
+			"parent_cocktail_id": null,
+			"year": null,
+			"author": null,
+			"origin_bar": null,
+			"images": [
+				{
+					"uri": "file:///daiquiri.webp",
+					"sort": 1,
+					"placeholder_hash": "p4YJFwRWh4dvdneDiGenV4h4OCf8RJMP",
+					"copyright": "A Couple Cooks"
+				}
+			],
+			"ingredients": [
+				{
+					"_id": "light-rum",
+					"name": "Light Rum",
+					"sort": 1,
+					"amount": 60,
+					"units": "ml",
+					"optional": false,
+					"is_specified": false,
+					"amount_max": null,
+					"note": null,
+					"substitutes": []
+				},
+				{
+					"_id": "lime-juice",
+					"name": "Lime juice",
+					"sort": 2,
+					"amount": 22.5,
+					"units": "ml",
+					"optional": false,
+					"is_specified": false,
+					"amount_max": null,
+					"note": null,
+					"substitutes": []
+				},
+				{
+					"_id": "simple-syrup",
+					"name": "Simple Syrup",
+					"sort": 3,
+					"amount": 22.5,
+					"units": "ml",
+					"optional": false,
+					"is_specified": false,
+					"amount_max": null,
+					"note": null,
+					"substitutes": [
+						{
+							"_id": "sugar",
+							"name": "Sugar",
+							"amount": 2,
+							"units": "barspoon",
+							"amount_max": null
+						}
+					]
+				}
+			]
+		}
+	],
+	"ingredients": [
+		{
+			"_id": "agave-syrup",
+			"_parent_id": "simple-syrup",
+			"name": "Agave Syrup",
+			"strength": 0,
+			"description": "Agave syrup, also known as agave nectar, is a sweetener that is derived from the sap of the agave plant, primarily the blue agave plant native to Mexico. The syrup is a popular alternative to traditional sweeteners like sugar and honey, particularly in the context of natural and organic food products.\n\nAgave syrup is praised for its sweetness and versatility. It is sweeter than sugar, so smaller amounts can be used to achieve the same level of sweetness. Additionally, it has a lower glycemic index compared to some other sweeteners, meaning it has a smaller impact on blood sugar levels.\n\nAgave syrup has a mild, neutral flavor, making it suitable for a variety of culinary applications. It is commonly used as a sweetener in beverages, baked goods, and desserts. However, it's essential to note that agave syrup, like any sweetener, should be consumed in moderation due to its high fructose content.",
+			"origin": "Mexico",
+			"color": "#deca3f",
+			"category": "Syrups > Simple Syrup",
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///agave-syrup.webp",
+					"sort": 1,
+					"placeholder_hash": "6HqKRQo8iXaAeXioh3mPh/Z3CCiHd4d3eA",
+					"copyright": "Monin"
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 750,
+			"acidity": null,
+			"distillery": null,
+			"units": "ml",
+			"taste_descriptors": ["sweet", "simple"]
+		},
+		{
+			"_id": "amaro",
+			"_parent_id": "aperitif",
+			"name": "Amaro",
+			"strength": 27,
+			"description": "Amaro (plural: Amari) is a broad category of bittersweet Italian herbal liqueurs, with \"amaro\" literally meaning \"bitter\" in Italian. These spirits are traditionally consumed as a digestif after meals, believed to aid digestion.\n\nAmaro is made by macerating (soaking) a complex, often secret, blend of botanicals—including herbs, roots, flowers, bark, and citrus peels—in an alcohol base (often neutral spirits or wine/grape brandy). This infusion is then typically sweetened with sugar syrup and aged, sometimes for extended periods.\n\nThe flavor profiles of amari are incredibly diverse, ranging from intensely bitter and medicinal to more subtle, sweet, and citrusy. Common tasting notes can include anything from gentian, cinchona, rhubarb, and wormwood (for bitterness) to orange peel, mint, licorice, caramel, and various baking spices. Each amaro brand offers a unique character, often reflecting the regional ingredients and traditional recipes of its origin.\n\nIn cocktails, amari are prized for their ability to add depth, complexity, and a balancing bittersweet note. They can act as a bridge between other ingredients, provide a backbone of bitterness, or introduce intriguing herbal and aromatic layers.",
+			"origin": null,
+			"color": null,
+			"category": "Apéritif",
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///amaro.webp",
+					"sort": 1,
+					"placeholder_hash": "5AeGBQAmSOiFeYL6eHiScNj2BxhyiXGZaA",
+					"copyright": "AI Generated"
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 240,
+			"acidity": null,
+			"distillery": null,
+			"units": null,
+			"taste_descriptors": [
+				"bitter",
+				"herbal",
+				"complex",
+				"herbaceous",
+				"caramel",
+				"medicinal",
+				"citrusy"
+			]
+		},
+		{
+			"_id": "amaro-montenegro",
+			"_parent_id": "amaro",
+			"name": "Amaro Montenegro",
+			"strength": 23,
+			"description": "Although not as popular as Averna, Montenegro packs an incredible bouquet of flavors ranging from carmel and chocolate to chartreuse-like herbals, all at a very workable price. As an added bonus, Montenegro is delicious on the rocks and sports an eye-catching bottle.",
+			"origin": "Italy",
+			"color": "#3c130a",
+			"category": "Apéritif > Amaro",
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///amaro-montenegro.webp",
+					"sort": 1,
+					"placeholder_hash": "XBmGBQA0d4qJd4T6V3eLgAgoB8h1iYeIhw",
+					"copyright": "Amaro Montenegro"
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 240,
+			"acidity": null,
+			"distillery": null,
+			"units": "ml",
+			"taste_descriptors": [
+				"herbal",
+				"chocolatey",
+				"caramel",
+				"complex",
+				"herbaceous",
+				"sweet",
+				"bitter"
+			]
+		},
+		{
+			"_id": "angostura-aromatic-bitters",
+			"_parent_id": "bitters",
+			"name": "Angostura aromatic bitters",
+			"strength": 44.7,
+			"description": "Angostura bitters is a concentrated bitters (herbal alcoholic preparation) and highly aromatic flavoring agent used in the preparation of cocktails and various culinary applications. It is a dark brown liquid made from a secret blend of herbs and spices, created by the House of Angostura in Trinidad and Tobago. Despite its name, Angostura bitters does not contain angostura bark; instead, it features a proprietary combination of botanical ingredients.\n\nAngostura bitters typically comes in small bottles with a distinctive oversized label and a built-in dasher top, allowing for controlled and precise pouring.\n\nDespite the name, Angostura bitters is non-alcoholic in the sense that it is not consumed in large quantities and is used as a flavoring agent rather than a beverage on its own.\n\nAngostura bitters has become an iconic and essential ingredient in the world of cocktails, appreciated for its ability to elevate and enhance the overall drinking experience.",
+			"origin": "Trinidad & Tobago",
+			"color": "#e95310",
+			"category": "Bitters",
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///angostura-aromatic-bitters.webp",
+					"sort": 1,
+					"placeholder_hash": "MQiGBQAPaQd5iHeYxwl2qPb8CQmWlod3eA",
+					"copyright": "Angostura"
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 3,
+			"acidity": null,
+			"distillery": "Angostura",
+			"units": "dash",
+			"taste_descriptors": [
+				"bitter",
+				"herbaceous",
+				"herbal",
+				"complex",
+				"spicy",
+				"clove",
+				"warming"
+			]
+		},
+		{
+			"_id": "aperitif",
+			"_parent_id": null,
+			"name": "Apéritif",
+			"strength": 0,
+			"description": "Aperitif/digestif bitters is a generic category for bitter-sweet spirit- or wine-based beverage bitters. Consumed straight or in mixed drinks in larger proportions than aromatic bitters or fruit bitters. Prominent examples are Amer Picon, Fernet Branca, Unicum, and Campari.\n\nNearly all aperitif/digestif bitters are complex, proprietary formulas and even products that aim to copy better-known brands tend to noticeably distinct. Factoring the extreme flavor potency of all these liqueurs, none are true substitutes for each other, but often, with careful discretion, not willy-nilly, one can be substituted for a similar one to different (but satisfying) effect.",
+			"origin": null,
+			"color": "#000",
+			"category": null,
+			"created_at": null,
+			"updated_at": null,
+			"images": [],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 0.25,
+			"acidity": null,
+			"distillery": null,
+			"units": null,
+			"taste_descriptors": [
+				"bitter",
+				"complex",
+				"herbal",
+				"herbaceous",
+				"sweet",
+				"medicinal",
+				"funky"
+			]
+		},
+		{
+			"_id": "bitters",
+			"_parent_id": null,
+			"name": "Bitters",
+			"strength": 0,
+			"description": "Bitters are concentrated alcoholic tinctures made by infusing a high-proof spirit with a diverse array of botanicals, including aromatic herbs, roots, fruits, spices, and barks. While often containing bittering agents like gentian or cinchona, they are not solely bitter; rather, they serve as a highly concentrated seasoning for cocktails, used in very small quantities (typically dashes or drops). Their purpose is to enhance and balance flavors, add aromatic complexity, and sometimes provide a unifying bridge between disparate ingredients in a drink.\n\nThere's a vast spectrum of bitters available, ranging from classic aromatic bitters like Angostura and Peychaud's (which offer notes of baking spices, citrus, and a hint of bitterness) to orange bitters, and an ever-growing variety of \"new wave\" or \"craft\" bitters featuring specific flavors such as chocolate, celery, or various fruit and floral notes. Despite their small volume in a drink, bitters are considered an indispensable ingredient in mixology, often referred to as the \"salt and pepper\" of the cocktail world, due to their profound impact on a drink's overall character and balance.",
+			"origin": null,
+			"color": null,
+			"category": null,
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///bitters.webp",
+					"sort": 1,
+					"placeholder_hash": "5AeGBQAmSOiFeYL6eHiScNj2BxhyiXGZaA",
+					"copyright": "AI Generated"
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 5,
+			"acidity": null,
+			"distillery": null,
+			"units": null,
+			"taste_descriptors": [
+				"complex",
+				"herbal",
+				"bitter",
+				"herbaceous",
+				"balanced",
+				"spicy",
+				"citrusy"
+			]
+		},
+		{
+			"_id": "bourbon-whiskey",
+			"_parent_id": "whiskey",
+			"name": "Bourbon Whiskey",
+			"strength": 40,
+			"description": "A type of American whiskey, primarily made from corn and aged in new charred oak barrels. Bourbon has a sweet and full-bodied flavor profile.\n\nTo be labeled as bourbon, a whiskey must meet the following criteria:\n\n1. Grain Mash Composition: Bourbon must be made from a grain mash that is at least 51% corn. The remaining portion of the mash can include other grains such as barley, rye, and wheat.\n\n2. Distillation: Bourbon must be distilled to no more than 160 proof (80% alcohol by volume) and entered into the barrel for aging at no more than 125 proof (62.5% alcohol by volume).\n\n3. Barrel Aging: Bourbon must be aged in new charred oak barrels. There is no minimum aging requirement for bourbon, but to be labeled as \"straight bourbon,\" it must be aged for at least two years.\n\n4. No Additives: Bourbon must not contain any additives except water to adjust the proof.\n\n5. Bottling Strength: Bourbon must be bottled at a minimum of 80 proof (40% alcohol by volume).\n\n6. Geographic Origin: While bourbon can be produced anywhere in the United States, it is strongly associated with Kentucky, and many consider Kentucky bourbon to be a distinctive category.",
+			"origin": "North America",
+			"color": "#d54a06",
+			"category": "Spirits > Whiskey",
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///bourbon-whiskey.webp",
+					"sort": 1,
+					"placeholder_hash": "H6qKFQosinZgiYupd2uPgNcIB1eBhXNmeA",
+					"copyright": "Buffalo Trace"
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 0,
+			"acidity": null,
+			"distillery": null,
+			"units": "ml",
+			"taste_descriptors": [
+				"full body",
+				"sweet",
+				"caramel",
+				"woody",
+				"vanilla",
+				"warming",
+				"complex"
+			]
+		},
+		{
+			"_id": "campari",
+			"_parent_id": "aperitif",
+			"name": "Campari",
+			"strength": 25,
+			"description": "Campari is an Italian bright red aperitif known for its distinctive bitter and herbal flavor profile. It is made from a proprietary blend of herbs, spices, and fruit peels, with a secret recipe that has been closely guarded since its creation in 1860. The primary flavor component in Campari comes from the infusion of bitter herbs, resulting in a bold and complex taste.\n\nCampari has a strong and memorable flavor that elicits strong reactions, making it a beloved ingredient in classic and contemporary cocktails. It has become a symbol of Italian aperitif culture and is enjoyed worldwide for its unique and iconic taste.",
+			"origin": "Italy",
+			"color": "#ca101e",
+			"category": "Apéritif",
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///campari.webp",
+					"sort": 1,
+					"placeholder_hash": "HomGDQRGaLZzjHf4eIeNb/joCKeGeHZ4dw",
+					"copyright": "Campari"
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 249,
+			"acidity": null,
+			"distillery": "Campari Group",
+			"units": "ml",
+			"taste_descriptors": [
+				"bitter",
+				"complex",
+				"herbaceous",
+				"herbal",
+				"astringent",
+				"lingering finish",
+				"medicinal"
+			]
+		},
+		{
+			"_id": "citrus-juice",
+			"_parent_id": "juices",
+			"name": "Citrus juice",
+			"strength": 0,
+			"description": "Citrus juice is a liquid extracted from citrus fruits like oranges, lemons, limes, and grapefruits, known for their refreshing taste and high vitamin C content. It can be enjoyed on its own or used as an ingredient in various beverages and dishes.",
+			"origin": null,
+			"color": "#000",
+			"category": "Juices",
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///citrus-juice.webp",
+					"sort": 1,
+					"placeholder_hash": "5AeGBQAmSOiFeYL6eHiScNj2BxhyiXGZaA",
+					"copyright": "AI Generated"
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 25,
+			"acidity": null,
+			"distillery": null,
+			"units": null,
+			"taste_descriptors": ["citrusy", "refreshing", "sour", "fruity"]
+		},
+		{
+			"_id": "dairy",
+			"_parent_id": null,
+			"name": "Dairy",
+			"strength": 0,
+			"description": "Dairy refers to food products made from milk, such as milk, cheese, yogurt, and butter.",
+			"origin": null,
+			"color": "#ffffff",
+			"category": null,
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///dairy.webp",
+					"sort": 0,
+					"placeholder_hash": "thiCDQA0WcVuonoGmrDCBStbB6iFeYaZVw",
+					"copyright": ""
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 50,
+			"acidity": null,
+			"distillery": null,
+			"units": null,
+			"taste_descriptors": ["creamy", "smooth"]
+		},
+		{
+			"_id": "egg",
+			"_parent_id": "dairy",
+			"name": "Egg",
+			"strength": 0,
+			"description": "Chicken eggs are a versatile and commonly consumed food product, used in various culinary applications for their nutritional content and cooking properties.\n\nWhole egg is commonly used in \"flip\" style of cocktails.\n\nThe term \"flip\" refers to a category of cocktails that traditionally includes a combination of spirits, sweeteners, and a whole egg. Flips are characterized by their smooth and frothy texture, achieved by vigorously shaking or \"flipping\" the ingredients, which incorporates air and emulsifies the egg.\n\nThe ingredients are shaken together without ice first (a \"dry shake\") to emulsify the egg, and then ice is added for a second round of shaking to chill the mixture. The final drink is strained into a glass, and a sprinkle of nutmeg on top is a common finishing touch.",
+			"origin": "Worldwide",
+			"color": "#e19f26",
+			"category": "Dairy",
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///egg.webp",
+					"sort": 1,
+					"placeholder_hash": "HnuCBQA5w0hPppgmWi+k8wFLR3iKeYBXZw",
+					"copyright": ""
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 0,
+			"acidity": null,
+			"distillery": null,
+			"units": "whole",
+			"taste_descriptors": ["creamy"]
+		},
+		{
+			"_id": "egg-white",
+			"_parent_id": "dairy",
+			"name": "Egg White",
+			"strength": 0,
+			"description": "Egg white is the clear liquid part of an egg that surrounds the yolk. It is rich in proteins and is commonly used in cooking and baking for its ability to add structure, foam, and a smooth texture to various dishes.",
+			"origin": "Worldwide",
+			"color": null,
+			"category": "Dairy",
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///egg-white.webp",
+					"sort": 1,
+					"placeholder_hash": "KOiFDQJXV9iIZqf4lnNj/1hpB3iHd4eIeA",
+					"copyright": ""
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 0,
+			"acidity": null,
+			"distillery": null,
+			"units": "ml",
+			"taste_descriptors": []
+		},
+		{
+			"_id": "fortified-wine",
+			"_parent_id": null,
+			"name": "Fortified wine",
+			"strength": 0,
+			"description": "Fortified wine is a type of wine that has had a distilled spirit, usually brandy, added to it, increasing its alcohol content and often enhancing its flavor. Common varieties include port, sherry, and Madeira, which can range from sweet to dry.",
+			"origin": null,
+			"color": null,
+			"category": null,
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///fortified-wine.webp",
+					"sort": 1,
+					"placeholder_hash": "5AeGBQAmSOiFeYL6eHiScNj2BxhyiXGZaA",
+					"copyright": "AI Generated"
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 120,
+			"acidity": null,
+			"distillery": null,
+			"units": null,
+			"taste_descriptors": ["complex", "warming"]
+		},
+		{
+			"_id": "fruits-and-vegetables",
+			"_parent_id": null,
+			"name": "Fruits and vegetables",
+			"strength": 0,
+			"description": "Fruits and vegetables are fundamental to cocktail creation, contributing far more than just aesthetic appeal. They are crucial for providing balance, depth, and a wide spectrum of flavors and aromas. Citrus fruits like lemons, limes, oranges, and grapefruits are indispensable, offering essential acidity to brighten drinks and cut through sweetness, creating the sour component in countless classic cocktails. Berries, stone fruits, and tropical fruits bring natural sweetness, tartness, and vibrant fruit notes, along with beautiful colors and textures, whether muddled, juiced, or used as garnishes.\n\n\nBeyond fruits, vegetables are increasingly embraced by modern mixologists for their unique savory, earthy, and sometimes spicy profiles. Cucumbers lend a refreshing, clean note; bell peppers can add a subtle sweetness and vegetal aroma; and root vegetables like beets or carrots contribute earthy depth and vibrant hues. Herbs such as mint, basil, and rosemary, often categorized with vegetables in this context, offer aromatic complexity. Together, fruits and vegetables allow for endless creativity, enabling bartenders to craft innovative and balanced drinks that range from crisp and refreshing to complex and savory.",
+			"origin": null,
+			"color": null,
+			"category": null,
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///fruits-and-vegetables.webp",
+					"sort": 0,
+					"placeholder_hash": "HFqGDQI4YoqGaJy3BwqKd2CIJ2h2iICIaA",
+					"copyright": "AI"
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 10,
+			"acidity": null,
+			"distillery": null,
+			"units": null,
+			"taste_descriptors": [
+				"fruity",
+				"refreshing",
+				"complex",
+				"vegetal",
+				"citrusy",
+				"crisp",
+				"sweet"
+			]
+		},
+		{
+			"_id": "gentian-liqueur",
+			"_parent_id": "liqueurs",
+			"name": "Gentian Liqueur",
+			"strength": 0,
+			"description": "Gentian root is a common beverage flavouring for bitters. The soft drink Moxie contains gentian root. The French apéritif Suze is made with gentian. Americano apéritifs contain gentian root for bitter flavoring. It is an ingredient in the Italian liqueur Aperol. It is also used as the main flavor in the German after-dinner digestif called Underberg, and the main ingredient in Angostura bitters and Peychaud's Bitters.",
+			"origin": null,
+			"color": null,
+			"category": "Liqueurs",
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///gentian-liqueur.webp",
+					"sort": 1,
+					"placeholder_hash": "5AeGBQAmSOiFeYL6eHiScNj2BxhyiXGZaA",
+					"copyright": "AI Generated"
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 200,
+			"acidity": null,
+			"distillery": null,
+			"units": "ml",
+			"taste_descriptors": [
+				"bitter",
+				"herbal",
+				"medicinal",
+				"herbaceous",
+				"earthy",
+				"astringent",
+				"complex"
+			]
+		},
+		{
+			"_id": "gin",
+			"_parent_id": "spirits",
+			"name": "Gin",
+			"strength": 40,
+			"description": "Gin is a distilled alcoholic beverage that derives its predominant flavor from juniper berries and other botanicals. It falls under the category of distilled spirits and is known for its diverse and complex flavor profile, which can include herbal, floral, citrus, and spicy notes. The production of gin involves distilling a neutral spirit with botanicals, with juniper being the key botanical required for a spirit to be classified as gin.\n\nThe defining characteristic of gin is the prominent presence of juniper berries in its flavor profile. The name \"gin\" is derived from the French word \"genièvre,\" meaning juniper.\n\nThere are several styles of gin, including London Dry Gin, Plymouth Gin, and New Western or Contemporary-style Gin. Each style has its own production methods and regulations.\n\nGin has a long history and has evolved over centuries, becoming one of the most popular and beloved spirits globally. Its association with a wide array of cocktails makes it a staple in bars and households alike.\n\nHistorical note: dry gin was not really part of the American bar until the 1890s. All references to “gin” before this period are to genever. The other gin of that era was “old tom gin”, which was nearly always refered to as such or as “tom gin”.",
+			"origin": "Worldwide",
+			"color": "#ffffff",
+			"category": "Spirits",
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///gin.webp",
+					"sort": 1,
+					"placeholder_hash": "ZwiGDQBIxgqIdnlGWEeFXwH4B2iGeIZ4eA",
+					"copyright": "Plymouth"
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 0,
+			"acidity": null,
+			"distillery": null,
+			"units": "ml",
+			"taste_descriptors": [
+				"complex",
+				"herbal",
+				"piney",
+				"herbaceous",
+				"floral",
+				"spicy",
+				"citrusy"
+			]
+		},
+		{
+			"_id": "italicus-rosolio-di-bergamotto",
+			"_parent_id": "liqueurs",
+			"name": "Italicus Rosolio di Bergamotto",
+			"strength": 20,
+			"description": "Italicus Rosolio di Bergamotto is an Italian liqueur based around the brilliance of bergamot! By combining Italian bergamot alongside a selection of other tasty botanicals including chamomile, lavender, Melissa balm and more, the producers have made a tipple excellent for enjoying on toasty evenings in the summer. Enjoy over ice, or splashed in a glass of Prosecco.",
+			"origin": "Italy",
+			"color": "#ffffff",
+			"category": "Liqueurs",
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///italicus-rosolio-di-bergamotto.webp",
+					"sort": 1,
+					"placeholder_hash": "Z5iBBQBFWfV2iYtkZjl7cPQYCLeGeHZ4dw",
+					"copyright": "Italicus"
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 250,
+			"acidity": null,
+			"distillery": null,
+			"units": "ml",
+			"taste_descriptors": [
+				"citrusy",
+				"floral",
+				"herbal",
+				"sweet",
+				"fruity",
+				"herbaceous",
+				"complex"
+			]
+		},
+		{
+			"_id": "juices",
+			"_parent_id": null,
+			"name": "Juices",
+			"strength": 0,
+			"description": "Drinks made from the extraction or pressing of the natural liquid contained in fruit and vegetables.",
+			"origin": null,
+			"color": null,
+			"category": null,
+			"created_at": null,
+			"updated_at": null,
+			"images": [],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 100,
+			"acidity": null,
+			"distillery": null,
+			"units": null,
+			"taste_descriptors": ["fruity", "sweet", "sour"]
+		},
+		{
+			"_id": "lemon-juice",
+			"_parent_id": "citrus-juice",
+			"name": "Lemon juice",
+			"strength": 0,
+			"description": "Freshly squeezed lemon juice.",
+			"origin": null,
+			"color": "#f3efda",
+			"category": "Juices > Citrus juice",
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///lemon-juice.webp",
+					"sort": 1,
+					"placeholder_hash": "NxmCDQBXXKBetaLZRaPALwrrB5iHeHd4eA",
+					"copyright": ""
+				}
+			],
+			"ingredient_parts": [
+				{
+					"_id": "lemon",
+					"_parent_id": null,
+					"name": "Lemon",
+					"strength": 0,
+					"description": "Lemon is a citrus fruit known for its bright yellow color and tart flavor.",
+					"origin": null,
+					"color": "#fdf26f",
+					"category": null,
+					"created_at": null,
+					"updated_at": null,
+					"images": [],
+					"ingredient_parts": [],
+					"prices": [],
+					"calculator_id": null,
+					"sugar_g_per_ml": 25,
+					"acidity": null,
+					"distillery": null,
+					"units": null
+				}
+			],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 25,
+			"acidity": null,
+			"distillery": null,
+			"units": "ml",
+			"taste_descriptors": ["sour", "citrusy", "fruity", "refreshing", "simple"]
+		},
+		{
+			"_id": "light-rum",
+			"_parent_id": "rum",
+			"name": "Light Rum",
+			"strength": 40,
+			"description": "White rum, also known as light or silver rum, is a type of rum that is clear and colorless. It is often unaged or aged for a very short period in stainless steel or other neutral containers, which prevents it from developing the color and flavor that result from prolonged aging in wooden barrels.",
+			"origin": "Caribbean",
+			"color": "#ffffff",
+			"category": "Spirits > Sugarcane-based spirits > Rum",
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///light-rum.webp",
+					"sort": 1,
+					"placeholder_hash": "7QeKDQQPtTqfYHiHVwhziCCHBwd4eHd3dw",
+					"copyright": "Captain Morgan"
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 2,
+			"acidity": null,
+			"distillery": null,
+			"units": "ml",
+			"taste_descriptors": []
+		},
+		{
+			"_id": "lime",
+			"_parent_id": "fruits-and-vegetables",
+			"name": "Lime",
+			"strength": 0,
+			"description": "Lime is a citrus fruit known for its small size, vibrant green color, and tart flavor.",
+			"origin": null,
+			"color": "#c9f27b",
+			"category": "Fruits and vegetables",
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///lime.webp",
+					"sort": 1,
+					"placeholder_hash": "YuuFBQI7N81UaiDWuFJ8sAVXSWeVaJCGWQ",
+					"copyright": "CC License"
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 1,
+			"acidity": null,
+			"distillery": null,
+			"units": "wedge",
+			"taste_descriptors": ["sour", "citrusy", "fruity", "refreshing"]
+		},
+		{
+			"_id": "lime-juice",
+			"_parent_id": "citrus-juice",
+			"name": "Lime juice",
+			"strength": 0,
+			"description": "Freshly squeezed lime juice.",
+			"origin": null,
+			"color": "#e9f1d7",
+			"category": "Juices > Citrus juice",
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///lime-juice.webp",
+					"sort": 1,
+					"placeholder_hash": "9/iBBQBWi3BfwqHsNmSgjvsFB5iHeHd4eA",
+					"copyright": ""
+				}
+			],
+			"ingredient_parts": [
+				{
+					"_id": "lime",
+					"_parent_id": null,
+					"name": "Lime",
+					"strength": 0,
+					"description": "Lime is a citrus fruit known for its small size, vibrant green color, and tart flavor.",
+					"origin": null,
+					"color": "#c9f27b",
+					"category": null,
+					"created_at": null,
+					"updated_at": null,
+					"images": [],
+					"ingredient_parts": [],
+					"prices": [],
+					"calculator_id": null,
+					"sugar_g_per_ml": null,
+					"acidity": null,
+					"distillery": null,
+					"units": null
+				}
+			],
+			"prices": [],
+			"calculator_id": "lime-super-juice-kevin-koss-3",
+			"sugar_g_per_ml": 17,
+			"acidity": null,
+			"distillery": null,
+			"units": "ml",
+			"taste_descriptors": ["sour", "citrusy", "fruity", "refreshing", "clean finish"]
+		},
+		{
+			"_id": "liqueurs",
+			"_parent_id": null,
+			"name": "Liqueurs",
+			"strength": 0,
+			"description": "Alcoholic drinks composed of spirits (often rectified spirit) and additional flavorings such as sugar, fruits, herbs, and spices.",
+			"origin": null,
+			"color": null,
+			"category": null,
+			"created_at": null,
+			"updated_at": null,
+			"images": [],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 250,
+			"acidity": null,
+			"distillery": null,
+			"units": null,
+			"taste_descriptors": ["sweet", "complex", "fruity"]
+		},
+		{
+			"_id": "mezcal",
+			"_parent_id": "spirits",
+			"name": "Mezcal",
+			"strength": 40,
+			"description": "Mezcal is a distilled alcoholic beverage that originates from Mexico, known for its distinctive smoky flavor. It is made from the agave plant, primarily the species Agave espadin, although other agave varieties can be used. The production of mezcal involves roasting the agave hearts (piñas) in underground pits, which imparts a smoky character to the final product. After roasting, the agave is crushed, fermented, and then distilled, resulting in a spirit with a wide range of flavors, including earthy, fruity, and herbal notes.\n\nThe traditional production methods involve cooking the agave in earthen pits lined with lava rocks and filled with wood and charcoal. This underground roasting process gives mezcal its distinctive smoky taste.\n\nMezcal is produced in specific regions of Mexico, with Oaxaca being a particularly renowned area for its high-quality mezcals. The production of mezcal is regulated, and the spirit has a Denomination of Origin (DO) to ensure authenticity and quality.\n\nUnlike some other agave spirits, such as tequila, which is made from Blue Agave, mezcal can be produced from a variety of agave types, contributing to the spirit's diversity.\n\nMezcal is deeply rooted in Mexican culture and has gained international recognition for its artisanal production methods and diverse flavor profile.",
+			"origin": "Mexico",
+			"color": "#ffffff",
+			"category": "Spirits",
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///mezcal.webp",
+					"sort": 1,
+					"placeholder_hash": "HpqFFQZLzQFbpImGKFlTnwh4Bzd3h4d3eA",
+					"copyright": "Del Maguey"
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 0,
+			"acidity": null,
+			"distillery": null,
+			"units": "ml",
+			"taste_descriptors": [
+				"smoky",
+				"earthy",
+				"roasty",
+				"complex",
+				"herbal",
+				"herbaceous",
+				"fruity"
+			]
+		},
+		{
+			"_id": "old-tom-gin",
+			"_parent_id": "gin",
+			"name": "Old Tom Gin",
+			"strength": 40,
+			"description": "It is slightly sweeter than London Dry, but slightly drier than the Dutch Jenever, thus is sometimes called \"the missing link\".",
+			"origin": "UK",
+			"color": "#ffffff",
+			"category": "Spirits > Gin",
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///old-tom-gin.webp",
+					"sort": 1,
+					"placeholder_hash": "HTmCBQA0eJd/gYD+p2eCfyf4B8iGeYZ4iA",
+					"copyright": ""
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 10,
+			"acidity": null,
+			"distillery": null,
+			"units": "ml",
+			"taste_descriptors": ["sweet", "dry", "balanced"]
+		},
+		{
+			"_id": "orange-bitters",
+			"_parent_id": "bitters",
+			"name": "Orange bitters",
+			"strength": 28,
+			"description": "Orange bitters is a form of bitters, a cocktail flavoring made from such ingredients as the peels of Seville oranges, cardamom, caraway seed, coriander, anise, and burnt sugar in an alcohol base.",
+			"origin": "Worldwide",
+			"color": "#ed8300",
+			"category": "Bitters",
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///orange-bitters.webp",
+					"sort": 1,
+					"placeholder_hash": "6SiOPQoPWVhveHeIeXWQSge6AwMlJVRUZQ",
+					"copyright": ""
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 5,
+			"acidity": null,
+			"distillery": null,
+			"units": "dash",
+			"taste_descriptors": [
+				"bitter",
+				"citrusy",
+				"complex",
+				"herbal",
+				"fruity",
+				"herbaceous",
+				"spicy"
+			]
+		},
+		{
+			"_id": "orange-curacao",
+			"_parent_id": "liqueurs",
+			"name": "Orange Curaçao",
+			"strength": 20,
+			"description": "Liqueur flavored with the dried peel of the bitter orange laraha, a citrus fruit grown on the Dutch island of Curaçao. Curaçao is used by liqueur makers overt the world as a generic name for orange-flavoured liqueurs.",
+			"origin": "Netherlands",
+			"color": "#edaa53",
+			"category": "Liqueurs",
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///orange-curacao.webp",
+					"sort": 1,
+					"placeholder_hash": "XYqCDQI6SYZ2emc3CPSFNh0JCIeAdIeYeA",
+					"copyright": ""
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 250,
+			"acidity": null,
+			"distillery": null,
+			"units": "ml",
+			"taste_descriptors": ["citrusy", "sweet", "fruity", "bitter"]
+		},
+		{
+			"_id": "rum",
+			"_parent_id": "sugarcane-based-spirits",
+			"name": "Rum",
+			"strength": 0,
+			"description": "Rum is a generic category for rums of any style or origin. For mixed drink use, the unqualified term typically indicates a light-bodied Cuban-style rum, but whether specified or not, the other components in a given recipe will suggest what style of rum ought to be used in order to be in balance with the flavors of those ingredients. Rum is traditionally made all over the tropics, and where it is produced, its weather, soil, rainfall, cane preparation, fermentation, distillation, and aging methods all contribute to the wide range of flavors rum as a spirit embraces.",
+			"origin": null,
+			"color": "#000",
+			"category": "Spirits > Sugarcane-based spirits",
+			"created_at": null,
+			"updated_at": null,
+			"images": [],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 2,
+			"acidity": null,
+			"distillery": null,
+			"units": null,
+			"taste_descriptors": ["complex", "tropical"]
+		},
+		{
+			"_id": "rye-whiskey",
+			"_parent_id": "whiskey",
+			"name": "Rye whiskey",
+			"strength": 40,
+			"description": "Rye whiskey is a type of whiskey made primarily from rye grain. To be labeled as rye whiskey in the United States, the mash (grain mixture fermented to make alcohol) must be composed of at least 51% rye. The remaining ingredients in the mash can include other grains such as corn and barley. Rye whiskey is aged in new charred oak barrels, and the final product must be distilled to no more than 160 proof and entered into the barrel for aging at no more than 125 proof.\n\nAmerican rye whiskey tends to have a spicier and more robust flavor profile compared to bourbon, which is primarily made from corn.\n\nIn Canada, the term \"rye\" is often used broadly and doesn't necessarily mean that the whiskey is made predominantly from rye grain. Canadian rye whisky can contain a mix of grains, and the flavor profile may vary. Some Canadian whiskies labeled as \"rye\" are made with little or no rye content.\n\nRye whiskey is known for its distinctive taste, which can include spicy, fruity, and sometimes peppery notes. It can be enjoyed neat, on the rocks, or used in various cocktails such as the classic Manhattan or Old Fashioned.",
+			"origin": "North America",
+			"color": "#d54a06",
+			"category": "Spirits > Whiskey",
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///rye-whiskey.webp",
+					"sort": 1,
+					"placeholder_hash": "JDqGHQRHOfiGaoOrp2h/iPd3B4iGiIZ4iA",
+					"copyright": ""
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 0,
+			"acidity": null,
+			"distillery": null,
+			"units": "ml",
+			"taste_descriptors": ["spicy", "peppery", "fruity", "warming", "complex"]
+		},
+		{
+			"_id": "simple-syrup",
+			"_parent_id": "syrups",
+			"name": "Simple Syrup",
+			"strength": 0,
+			"description": "Syrup made with sugar and water. Usually in 1:1 or 2:1 ratio.",
+			"origin": null,
+			"color": "#e6dfcc",
+			"category": "Syrups",
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///simple-syrup.webp",
+					"sort": 1,
+					"placeholder_hash": "shiGBQI8T0SeYnd654pAhweHCCiHd4d3eA",
+					"copyright": ""
+				}
+			],
+			"ingredient_parts": [
+				{
+					"_id": "sugar",
+					"_parent_id": null,
+					"name": "Sugar",
+					"strength": 0,
+					"description": "White sugar",
+					"origin": null,
+					"color": null,
+					"category": null,
+					"created_at": null,
+					"updated_at": null,
+					"images": [],
+					"ingredient_parts": [],
+					"prices": [],
+					"calculator_id": null,
+					"sugar_g_per_ml": null,
+					"acidity": null,
+					"distillery": null,
+					"units": null
+				},
+				{
+					"_id": "water",
+					"_parent_id": null,
+					"name": "Water",
+					"strength": 0,
+					"description": "It's water.",
+					"origin": "Worldwide",
+					"color": "#fff",
+					"category": null,
+					"created_at": null,
+					"updated_at": null,
+					"images": [],
+					"ingredient_parts": [],
+					"prices": [],
+					"calculator_id": null,
+					"sugar_g_per_ml": null,
+					"acidity": null,
+					"distillery": null,
+					"units": null
+				}
+			],
+			"prices": [],
+			"calculator_id": "simple-syrup-1",
+			"sugar_g_per_ml": 600,
+			"acidity": null,
+			"distillery": null,
+			"units": "ml",
+			"taste_descriptors": ["sweet", "simple"]
+		},
+		{
+			"_id": "sparkling-wine",
+			"_parent_id": "wines",
+			"name": "Sparkling wine",
+			"strength": 0,
+			"description": "Sparkling wine, encompassing everything from Champagne and Prosecco to Cava and Cremant, is a dynamic and essential component in cocktails, primarily valued for its effervescence and ability to add a celebratory lift. Beyond just bubbles, it contributes varying degrees of sweetness, acidity, and specific flavor notes—be it the crisp apple of Prosecco, the yeasty complexity of Champagne, or the citrusy brightness of Cava. In cocktails, sparkling wine lightens heavier spirits, extends refreshing drinks, and adds a luxurious texture, making it perfect for spritzes, fizzes, and iconic drinks like the French 75 or Mimosa, instantly elevating the perceived sophistication and occasion of a drink.",
+			"origin": null,
+			"color": "#000",
+			"category": "Wines",
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///sparkling-wine.webp",
+					"sort": 1,
+					"placeholder_hash": "5AeGBQAmSOiFeYL6eHiScNj2BxhyiXGZaA",
+					"copyright": "AI Generated"
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 12,
+			"acidity": null,
+			"distillery": null,
+			"units": null,
+			"taste_descriptors": [
+				"fizzy",
+				"crisp",
+				"refreshing",
+				"yeasty",
+				"fruity",
+				"complex",
+				"light body"
+			]
+		},
+		{
+			"_id": "spirits",
+			"_parent_id": null,
+			"name": "Spirits",
+			"strength": 0,
+			"description": "Alcoholic drinks produced by distillation of grains, fruits, vegetables, or sugar, that have already gone through alcoholic fermentation.",
+			"origin": null,
+			"color": null,
+			"category": null,
+			"created_at": null,
+			"updated_at": null,
+			"images": [],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 0,
+			"acidity": null,
+			"distillery": null,
+			"units": null,
+			"taste_descriptors": ["warming"]
+		},
+		{
+			"_id": "sugar",
+			"_parent_id": "sweeteners",
+			"name": "Sugar",
+			"strength": 0,
+			"description": "White sugar",
+			"origin": null,
+			"color": null,
+			"category": "Sweeteners",
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///sugar.webp",
+					"sort": 1,
+					"placeholder_hash": "dgiCBQA0mXN8hGoER1NwNAVIB5iId4F7hw",
+					"copyright": ""
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 1000,
+			"acidity": null,
+			"distillery": null,
+			"units": "cube",
+			"taste_descriptors": ["sweet", "simple"]
+		},
+		{
+			"_id": "sugarcane-based-spirits",
+			"_parent_id": "spirits",
+			"name": "Sugarcane-based spirits",
+			"strength": 40,
+			"description": "These are distilled alcoholic beverages made from fermented sugarcane juice, syrup, or molasses. They include rum, cachaça, rhum agricole, and aguardiente, with flavors ranging from grassy and fresh to caramel, vanilla, and spice depending on raw material and aging. They are used in cocktails such as daiquiris, caipirinhas, and rum-based tiki drinks.",
+			"origin": null,
+			"color": "#000000",
+			"category": "Spirits",
+			"created_at": null,
+			"updated_at": null,
+			"images": [],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 2,
+			"acidity": null,
+			"distillery": null,
+			"units": null,
+			"taste_descriptors": ["complex", "caramel", "vegetal", "vanilla"]
+		},
+		{
+			"_id": "suze",
+			"_parent_id": "gentian-liqueur",
+			"name": "Suze",
+			"strength": 15,
+			"description": "Bitter flavored drink made with the roots of the plant gentian.",
+			"origin": "Switzerland",
+			"color": "#f5dda1",
+			"category": "Liqueurs > Gentian Liqueur",
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///suze.webp",
+					"sort": 1,
+					"placeholder_hash": "rEmOPQgeZ2d0eHBJeGd7j7f3CwqIiHiIiA",
+					"copyright": ""
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 200,
+			"acidity": null,
+			"distillery": null,
+			"units": "ml",
+			"taste_descriptors": ["bitter", "herbal", "herbaceous", "earthy", "medicinal", "funky"]
+		},
+		{
+			"_id": "sweet-vermouth",
+			"_parent_id": "fortified-wine",
+			"name": "Sweet Vermouth",
+			"strength": 18,
+			"description": "Sweet vermouth, often simply referred to as \"vermouth,\" is a fortified and aromatized wine that is flavored with a variety of botanicals, herbs, and spices. It belongs to the category of vermouth, which includes both sweet (red) and dry (white) vermouth.\n\nVermouth is a wine-based product, and like wine, it should be stored in a cool, dark place, and once opened, it is often recommended to be refrigerated to maintain its freshness.",
+			"origin": "Worldwide",
+			"color": "#8e4201",
+			"category": "Fortified wine",
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///sweet-vermouth.webp",
+					"sort": 1,
+					"placeholder_hash": "XhiOFQIPiAdzeXRpeAh0dZCXCQmGhod3dw",
+					"copyright": "Cocchi"
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 150,
+			"acidity": null,
+			"distillery": null,
+			"units": "ml",
+			"taste_descriptors": ["sweet", "herbal", "herbaceous", "complex", "bitter"]
+		},
+		{
+			"_id": "sweeteners",
+			"_parent_id": null,
+			"name": "Sweeteners",
+			"strength": 0,
+			"description": "Sweeteners are crucial for balancing the acidity and bitterness in cocktails, providing the necessary sugar component to create a harmonious drink. They can range from simple sugars like granulated sugar and simple syrup to more complex options such as honey, agave nectar, maple syrup, or various liqueurs, each contributing unique flavors and textures to the final concoction.",
+			"origin": null,
+			"color": null,
+			"category": null,
+			"created_at": null,
+			"updated_at": null,
+			"images": [],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 600,
+			"acidity": null,
+			"distillery": null,
+			"units": null,
+			"taste_descriptors": ["sweet", "balanced", "complex"]
+		},
+		{
+			"_id": "syrups",
+			"_parent_id": "sweeteners",
+			"name": "Syrups",
+			"strength": 0,
+			"description": "Condiment that is a thick, viscous liquid consisting primarily of a solution of sugar in water, containing a large amount of dissolved sugars but showing little tendency to deposit crystals.",
+			"origin": null,
+			"color": null,
+			"category": "Sweeteners",
+			"created_at": null,
+			"updated_at": null,
+			"images": [],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 600,
+			"acidity": null,
+			"distillery": null,
+			"units": null,
+			"taste_descriptors": ["sweet"]
+		},
+		{
+			"_id": "tequila",
+			"_parent_id": "mezcal",
+			"name": "Tequila",
+			"strength": 40,
+			"description": "Tequila is a generic category for mescal from Jalisco, Mexico, distilled in whole (100% Blue Agave) or in part (Mixto/Mixed) from the fermented blue agave succulent. The production characteristics of Tequila are very specific and regulated depending on style. The four primary styles of Tequila are blanco (also known as silver or plata), oro (joven or gold), reposado (rested), and añejo (old). A new style, “extra añejo”, was recently added (in 2006) for Tequilas that are aged beyond three years, a recent phenomenon.",
+			"origin": "South America",
+			"color": "#000",
+			"category": "Spirits > Mezcal",
+			"created_at": null,
+			"updated_at": null,
+			"images": [],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 0,
+			"acidity": null,
+			"distillery": null,
+			"units": "ml",
+			"taste_descriptors": ["vegetal", "warming", "earthy"]
+		},
+		{
+			"_id": "tequila-blanco",
+			"_parent_id": "tequila",
+			"name": "Tequila Blanco",
+			"strength": 40,
+			"description": "Tequila is a distilled alcoholic beverage made from the fermented juice of the blue agave plant, primarily grown in the Jalisco region of Mexico. The production of tequila is regulated by Mexican law, specifying the geographical areas where it can be produced and the methods used in its production.\n\nTequila Blanco, also known as Tequila Silver or Tequila Plata, is a type of tequila that is typically unaged or aged for a very short period. It is the purest expression of the blue agave flavor, as it is not influenced by the characteristics of aging in oak barrels.\n\nBlanco tequila is a popular choice for those who want to experience the true essence of the agave plant without the influence of aging. It provides a lively and authentic representation of tequila's primary ingredient.",
+			"origin": "Mexico",
+			"color": "#ffffff",
+			"category": "Spirits > Mezcal > Tequila",
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///tequila-blanco.webp",
+					"sort": 1,
+					"placeholder_hash": "7+aFDQJIh2mMZHwDGLabf6v4B2iFiIZ4eA",
+					"copyright": "1800"
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 3,
+			"acidity": null,
+			"distillery": null,
+			"units": "ml",
+			"taste_descriptors": ["vegetal", "earthy", "herbal", "sweet", "herbaceous"]
+		},
+		{
+			"_id": "tequila-reposado",
+			"_parent_id": "tequila",
+			"name": "Tequila Reposado",
+			"strength": 40,
+			"description": "Tequila Reposado is a type of tequila that has been aged or \"rested\" in oak barrels for a specific period, giving it a mellower and more complex flavor compared to Tequila Blanco (unaged tequila). The term \"reposado\" translates to \"rested\" in Spanish.\n\nReposado occupies a middle ground between the youthful vibrancy of Blanco tequila and the more mature and complex characteristics of Añejo tequila. It appeals to those who appreciate a balance of agave flavor and the influence of oak aging.",
+			"origin": "Mexico",
+			"color": "#d8cca6",
+			"category": "Spirits > Mezcal > Tequila",
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///tequila-reposado.webp",
+					"sort": 1,
+					"placeholder_hash": "cimGDQI5Z0aAjYV7d+9a9tpkB2hyh3aIhw",
+					"copyright": "Patron"
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 3,
+			"acidity": null,
+			"distillery": null,
+			"units": "ml",
+			"taste_descriptors": ["complex", "balanced", "woody", "smooth", "toasty"]
+		},
+		{
+			"_id": "triple-sec",
+			"_parent_id": "orange-curacao",
+			"name": "Triple Sec",
+			"strength": 40,
+			"description": "Triple sec is usually made from orange peels steeped in a spirit derived from sugar beet due to its neutral flavor.",
+			"origin": "France",
+			"color": "#ffffff",
+			"category": "Liqueurs > Orange Curaçao",
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///triple-sec.webp",
+					"sort": 1,
+					"placeholder_hash": "3QmCBQJFZquJd4D9NwlxguDXCJd1iYaIhw",
+					"copyright": ""
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 250,
+			"acidity": null,
+			"distillery": null,
+			"units": "ml",
+			"taste_descriptors": ["citrusy", "fruity", "sweet", "bitter", "warming"]
+		},
+		{
+			"_id": "vermouth-bianco",
+			"_parent_id": "fortified-wine",
+			"name": "Vermouth Bianco",
+			"strength": 15,
+			"description": "First launched way back in 1910, Bianco is a wonderful style of vermouth. First inspired by the white flowers of vanilla plants, the bottling has been nicknamed ‘Bianchissimo’, meaning “the whitest of the white”.\n\nWhilst it looks like a dry vermouth, this is a sweeter style, which offers flavours of juicy citrus, berries, peaches and apricots, some mixed herbs, a touch of charcoal, vanilla, honey, apples, and some faint herby bitterness.\n\nDelicate and well balanced, this vermouth is a bartender’s dream, offering sweet complexity that is perfect in White Negronis and Martini style drinks.",
+			"origin": "Italy",
+			"color": "#ffffff",
+			"category": "Fortified wine",
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///vermouth-bianco.webp",
+					"sort": 1,
+					"placeholder_hash": "bQiGBQBFiWR3iHhnB5Z/g1YICLd2iHZ4eA",
+					"copyright": ""
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 140,
+			"acidity": null,
+			"distillery": null,
+			"units": "ml",
+			"taste_descriptors": [
+				"sweet",
+				"balanced",
+				"citrusy",
+				"fruity",
+				"vanilla",
+				"complex",
+				"herbaceous"
+			]
+		},
+		{
+			"_id": "vodka",
+			"_parent_id": "spirits",
+			"name": "Vodka",
+			"strength": 40,
+			"description": "Vodka is a distilled spirit that is known for its clear and colorless appearance. It is typically produced from the fermentation and distillation of grains, potatoes, or sometimes fruits. The resulting alcohol is then often filtered and diluted with water to achieve the desired alcohol content.\n\nVodka is characterized by its relatively neutral taste and aroma. It is intentionally distilled to be a clean and pure spirit, allowing it to take on the characteristics of its base ingredients.",
+			"origin": "Russia",
+			"color": "#ffffff",
+			"category": "Spirits",
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///vodka.webp",
+					"sort": 1,
+					"placeholder_hash": "ceeJHQIPvIp2iH/0mNdyfy73Bwd3d3VlaA",
+					"copyright": "Absolut"
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 0,
+			"acidity": null,
+			"distillery": null,
+			"units": "ml",
+			"taste_descriptors": ["simple", "clean finish"]
+		},
+		{
+			"_id": "vodka-citron",
+			"_parent_id": "vodka",
+			"name": "Vodka Citron",
+			"strength": 40,
+			"description": "Vodka with added lemon essence.",
+			"origin": "Sweden",
+			"color": "#ffffff",
+			"category": "Spirits > Vodka",
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///vodka-citron.webp",
+					"sort": 1,
+					"placeholder_hash": "dwiCDQAziVRxjXc3CHd6gJcHCMd2iXaJeA",
+					"copyright": "Absolut"
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 0,
+			"acidity": null,
+			"distillery": null,
+			"units": null,
+			"taste_descriptors": ["citrusy", "fruity", "refreshing"]
+		},
+		{
+			"_id": "whiskey",
+			"_parent_id": "spirits",
+			"name": "Whiskey",
+			"strength": 40,
+			"description": "Whiskey is a distilled alcoholic beverage made from fermented grain mash. The grains used in whiskey production can include barley, corn, rye, and wheat. The production process involves mashing the grains, fermenting the mash, distilling the liquid, and aging it in wooden barrels, usually made of oak. The aging process imparts flavors and character to the whiskey.\n\nThe flavor, aroma, and characteristics of whiskey can vary widely based on factors such as the type of grains used, the distillation process, the type of barrels used for aging, and the duration of maturation. Whiskey is enjoyed in various ways, including neat, on the rocks, or as a key ingredient in cocktails.",
+			"origin": "Worldwide",
+			"color": "#d54a06",
+			"category": "Spirits",
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///whiskey.webp",
+					"sort": 1,
+					"placeholder_hash": "zyiCDQJFeoJ8hHBOZ3iPcPcHB7eGeXd4iA",
+					"copyright": ""
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 0,
+			"acidity": null,
+			"distillery": null,
+			"units": "ml",
+			"taste_descriptors": ["complex", "woody", "warming", "cereal"]
+		},
+		{
+			"_id": "wines",
+			"_parent_id": null,
+			"name": "Wines",
+			"strength": 0,
+			"description": "Wines, in the context of cocktails, extend beyond just the sparkling varieties, offering a diverse palette of flavors and textures. Still wines—red, white, and rosé—can contribute acidity, fruit notes, tannins, and body, allowing for lower-alcohol drinks or a nuanced complexity not easily achieved with spirits alone. Fortified wines like Sherry and Port are particularly versatile, adding richness, nuttiness, or oxidative notes that can elevate a cocktail's depth and mouthfeel, often acting as a bridge between spirits and other ingredients. While often used for spritzers or Sangrias, modern mixology increasingly explores wine's full potential to create sophisticated, balanced, and unique libations.",
+			"origin": null,
+			"color": null,
+			"category": null,
+			"created_at": null,
+			"updated_at": null,
+			"images": [
+				{
+					"uri": "file:///wines.webp",
+					"sort": 0,
+					"placeholder_hash": "jFiGDQI3N8hwinRopwZqYbAmJ4h/d3l5iA",
+					"copyright": ""
+				}
+			],
+			"ingredient_parts": [],
+			"prices": [],
+			"calculator_id": null,
+			"sugar_g_per_ml": 10,
+			"acidity": null,
+			"distillery": null,
+			"units": null,
+			"taste_descriptors": ["complex", "fruity", "nutty", "full body"]
+		}
+	]
+}
