@@ -11,8 +11,11 @@ until `/plan` turns them into failing tests.
   - Keep ingredient ids, `_parent_id`, strength, `optional`, `substitutes`,
     `is_specified`, tags, glass, method, `abv`.
   - Drop upstream's `category`; it disagrees with `_parent_id`.
-  - Amounts go to ml at 30 ml per oz. Dashes, barspoons and top-ups stay as
-    they are.
+  - Amounts in oz go to ml at 30 ml per oz. Every other upstream unit stays
+    as written: dash, barspoon, top-up, drops, leaves, slice and about 40
+    more. Spellings of one unit are merged: singular and plural ("1 drop",
+    not "1 drops"), `tsp` → teaspoon, `topup`/`top` → top-up. Unit names
+    are translated like the other names.
   - Photos are linked from GitHub at the pinned version, not committed.
     Offline, a glass icon shows instead.
 - `npm run data:update`. It:
@@ -43,12 +46,22 @@ until `/plan` turns them into failing tests.
     count like anything else; upstream has no plain ice. Optional lines never
     count.
   - A variant stands in for its parent, never the reverse and never a sibling.
-  - Recipe-level `substitutes` count, and `is_specified` blocks variants.
+    A ticked Tequila does not fill a Tequila Blanco line. Decided 2026-12-02
+    on Fable's advice: the reverse would let Bitters fill Peychaud's and Amaro
+    fill Fernet. Instead, the shelf steers you to tick the exact bottle (see
+    the `/shelf` list below).
+  - Recipe-level `substitutes` count, and `is_specified: true` keeps a line
+    exact, with no variants. Upstream sets it on 1 of 3,120 lines.
   - Interchangeable groups:
-    - `cointreau` / `triple-sec` / `dry-curacao`
-    - `champagne` / `prosecco`
+    - `cointreau` / `triple-sec` / `dry-curacao` / `orange-curacao` (holds
+      only because of the `blue-curacao` → `liqueurs` override)
+    - `champagne` / `prosecco` / `sparkling-wine`
+    - `tequila-blanco` / `tequila-reposado`, without `tequila`
     - `lillet-blanc` / `cocchi-aperitivo-americano`
     - `brown-rum` / `dark-rum`
+    - Through the chain, a parent in a group makes every one of its children a
+      mate. Add a parent only when all its children belong (with `tequila`,
+      añejo would join).
   - "Makes":
     - `lime` → `lime-juice`, `lemon` → `lemon-juice`, `orange` →
       `orange-juice`, `grapefruit` → `grapefruit-juice`
@@ -61,19 +74,30 @@ until `/plan` turns them into failing tests.
     "from Lime").
 - Shelf repository on IndexedDB: bring back Fallow's IndexedDB rule and
   `fake-indexeddb`.
+- Data for the `/shelf` list, which is one grouped list where a tick means
+  you own it:
+  - A node is a heading only when ticking it could fill no recipe line.
+    Every other node can be ticked.
+  - Each row carries how many recipe lines name exactly it, and a family's
+    rows sort by that count (Tequila Blanco 47, Tequila Reposado 19,
+    Tequila 1).
 - German names for ingredients, tags, glasses, methods and units, translated
   once by the agent and committed. A missing one falls back to English.
   Instructions and descriptions stay English.
-- Name search over all cocktails.
+- Name search over all cocktails: each typed word matches anywhere in the
+  name, ignoring case, accents and apostrophes; results sort by name.
 - Ingredient filter ("With") on `/cocktails`: narrows every bucket and the
   search to cocktails that use all the chosen ingredients, without touching
-  the shelf. A chosen ingredient also matches its variants (Vodka catches
-  Vodka Citron).
+  the shelf. A chosen ingredient also matches its variants (Gin catches Old
+  Tom Gin). Filters use the same overridden tree as matching, so Vodka does
+  not catch Vodka Citron.
 - "Without" ingredient filter beside it: drops cocktails that use any chosen
   ingredient or one of its variants.
 - Strength filter (non-alcoholic / weak / medium / strong) from upstream
-  `abv`; settle the cut-offs in `/plan` and keep them one definition with the
-  Release 3 preferred-ABV bands.
+  `abv`: non-alcoholic ≤ 0.5 %, weak ≤ 13 %, medium ≤ 20 %, strong above.
+  One definition with the Release 3 bands, whose "low" is non-alcoholic plus
+  weak. A cocktail with no `abv` matches no strength. Upstream ABV bugs
+  (Benton's Old Fashioned 0.34 %) are left as upstream has them.
 - Cocktail page data: the recipe, the photo with its credit, and which
   substitute was used.
 
@@ -102,8 +126,8 @@ until `/plan` turns them into failing tests.
 
 ## Release 3
 
-- Like and dislike. Disliked cocktails drop out of the results and the
-  ranking.
+- Like and dislike, as buttons on the cocktail page. Disliked cocktails drop
+  out of the results and the ranking.
 - Stats:
   - availability (ready ÷ all)
   - shelf by top-level group
