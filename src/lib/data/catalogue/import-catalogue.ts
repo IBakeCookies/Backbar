@@ -164,7 +164,8 @@ function importLine(line: UpstreamLine, unitTranslations: Record<string, string>
 	return {
 		ingredientId: line._id,
 		amount: line.amount * factor,
-		amountMax: line.amount_max === null ? null : line.amount_max * factor,
+		// Upstream writes 0 for "no range".
+		amountMax: line.amount_max ? line.amount_max * factor : null,
 		unit: createName(unit, unitTranslations[unit]),
 		isOptional: line.optional,
 		isSpecified: line.is_specified,

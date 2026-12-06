@@ -126,6 +126,17 @@ describe('importCatalogue', () => {
 			});
 		});
 
+		// Upstream writes `amount_max: 0` for "no range" on 12 lines across 3 cocktails.
+		it("reads upstream's max of 0 as no range", () => {
+			expect(
+				importFirstLine({
+					amount: 30,
+					units: 'ml',
+					amount_max: 0,
+				}).amountMax,
+			).toBeNull();
+		});
+
 		it('keeps ml amounts as they are', () => {
 			expect(
 				importFirstLine({
@@ -517,6 +528,17 @@ describe('the committed catalogue', () => {
 		);
 
 		expect(units).not.toContain('oz');
+	});
+
+	it('has no range ending at 0', () => {
+		const catalogue = readCommitted('catalogue.json');
+
+		const maxima = catalogue.cocktails.flatMap(
+			(cocktail: { lines: { amountMax: number | null }[] }) =>
+				cocktail.lines.map((line) => line.amountMax),
+		);
+
+		expect(maxima).not.toContain(0);
 	});
 
 	it('has a German name for every ingredient, tag, glass, method and unit', () => {

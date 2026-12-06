@@ -4124,7 +4124,7 @@
 				{
 					"ingredientId": "overproof-rum",
 					"amount": 30,
-					"amountMax": 0,
+					"amountMax": null,
 					"unit": {
 						"en": "ml",
 						"de": "ml"
@@ -4137,7 +4137,7 @@
 				{
 					"ingredientId": "campari",
 					"amount": 30,
-					"amountMax": 0,
+					"amountMax": null,
 					"unit": {
 						"en": "ml",
 						"de": "ml"
@@ -4150,7 +4150,7 @@
 				{
 					"ingredientId": "sweet-vermouth",
 					"amount": 22.5,
-					"amountMax": 0,
+					"amountMax": null,
 					"unit": {
 						"en": "ml",
 						"de": "ml"
@@ -4163,7 +4163,7 @@
 				{
 					"ingredientId": "sherry",
 					"amount": 7.5,
-					"amountMax": 0,
+					"amountMax": null,
 					"unit": {
 						"en": "ml",
 						"de": "ml"
@@ -46477,7 +46477,7 @@
 				{
 					"ingredientId": "gin",
 					"amount": 60,
-					"amountMax": 0,
+					"amountMax": null,
 					"unit": {
 						"en": "ml",
 						"de": "ml"
@@ -46490,7 +46490,7 @@
 				{
 					"ingredientId": "dry-vermouth",
 					"amount": 30,
-					"amountMax": 0,
+					"amountMax": null,
 					"unit": {
 						"en": "ml",
 						"de": "ml"
@@ -46503,7 +46503,7 @@
 				{
 					"ingredientId": "grenadine-syrup",
 					"amount": 7.5,
-					"amountMax": 0,
+					"amountMax": null,
 					"unit": {
 						"en": "ml",
 						"de": "ml"
@@ -46516,7 +46516,7 @@
 				{
 					"ingredientId": "absinthe",
 					"amount": 1,
-					"amountMax": 0,
+					"amountMax": null,
 					"unit": {
 						"en": "barspoon",
 						"de": "Barlöffel"
@@ -54285,7 +54285,7 @@
 				{
 					"ingredientId": "tequila-blanco",
 					"amount": 60,
-					"amountMax": 0,
+					"amountMax": null,
 					"unit": {
 						"en": "ml",
 						"de": "ml"
@@ -54298,7 +54298,7 @@
 				{
 					"ingredientId": "lime-juice",
 					"amount": 22.5,
-					"amountMax": 0,
+					"amountMax": null,
 					"unit": {
 						"en": "ml",
 						"de": "ml"
@@ -54311,7 +54311,7 @@
 				{
 					"ingredientId": "orgeat-syrup",
 					"amount": 22.5,
-					"amountMax": 0,
+					"amountMax": null,
 					"unit": {
 						"en": "ml",
 						"de": "ml"
@@ -54324,7 +54324,7 @@
 				{
 					"ingredientId": "rose-water",
 					"amount": 2,
-					"amountMax": 0,
+					"amountMax": null,
 					"unit": {
 						"en": "dash",
 						"de": "Spritzer"

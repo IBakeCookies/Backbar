@@ -6,9 +6,6 @@ until `/plan` turns them into failing tests.
 
 ## Release 1: shelf and matching
 
-- Import repair: upstream writes `amount_max: 0` for "no range" on every line
-  of 3 cocktails (`as-kingston-negroni`, `savoy-special-1`, `the-infante`), and
-  the catalogue keeps it, so a line would read "30–0 ml". Map 0 to null.
 - `data:update` flags `agave-syrup` (750 g/L under `simple-syrup` at 600) and
   `gardenia-mix` (400 under `batter` at 100) as sweeter variants. Decide
   whether either earns an override in `src/lib/data/catalogue/override.json`.
