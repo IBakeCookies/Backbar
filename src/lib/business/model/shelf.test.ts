@@ -1,5 +1,4 @@
-/* Validates a stored shelf on read (src/lib/data/AGENTS.md, R4). The brief
-   is in src/lib/data/repository/shelf-repository.test.ts. */
+// Validates a stored shelf on read (src/lib/data/AGENTS.md, R4).
 
 import { describe, expect, it } from 'vitest';
 import { resolveShelf } from '#lib/business/model/shelf.ts';

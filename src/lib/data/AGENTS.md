@@ -2,10 +2,12 @@
 
 Owns storage primitives (`storage/`) and repositories with `$`-prefixed
 controllers (`repository/`). Today that is the cookie backend
-(`storage/cookie.ts`) and the appearance cookies
-(`repository/appearance-repository.ts`). It also owns the catalogue: the
-import from Bar Assistant behind `npm run data:update` and the files it commits
-(`catalogue/`), its types (`type/`) and general helpers (`utils/`). Read with the root
+(`storage/cookie.ts`) with the appearance cookies
+(`repository/appearance-repository.ts`), and the IndexedDB connection
+(`storage/indexed-db.ts`) with the shelf (`repository/shelf-repository.ts`).
+It also owns the catalogue: the import from Bar Assistant behind
+`npm run data:update` and the files it commits (`catalogue/`), its types
+(`type/`) and general helpers (`utils/`). Read with the root
 [AGENTS.md](../../../AGENTS.md).
 
 ## R1 — this layer never imports upward
@@ -29,9 +31,10 @@ the repository as a namespace:
 ## R4 — Model inputs are persisted data, not preferences
 
 Anything a calculation reads is persisted through a repository here, in
-storage that survives a reload. Which backend holds the first such shape is
-decided when it lands, and recorded in this file.
+storage that survives a reload.
 
+- **IndexedDB** (via a repository over `storage/indexed-db.ts`): everything a
+  calculation reads — the shelf (`shelf` store).
 - **Cookies** (via `repository/appearance-repository.ts`): only what SSR must
   know before hydration — `hooks.server.ts` stamps the theme and scenery
   classes so the first paint is already correct. Nothing else.
@@ -46,20 +49,30 @@ deployed over. The data layer **parses** (the seed cookie accepts strict digits
 only; `Number('')` is 0); it does not know what a valid value means. The
 business layer that owns the shape validates every read:
 `resolveThemeName` (`business/model/theme.ts`) turns a stored theme that a
-deploy has since deleted into `undefined`, so it never resolves to no CSS.
+deploy has since deleted into `undefined`, so it never resolves to no CSS;
+`resolveShelf` (`business/model/shelf.ts`) keeps only the ids the catalogue
+still has.
 
 **Add a validator with each new persisted shape** and route every read through
-it — the repository's return type describes a well-formed record, never
-guarantees one.
+it — a typed return describes a well-formed record, never guarantees one.
 
 ### No store talks to a storage API directly
 
-Not `document.cookie`, not `localStorage`, not anything that comes later. Key
-names, cookie attributes and schema live in exactly one repository: they are
-read on the server and written in the browser, and would otherwise be spelled
-at every call site. The cookie write attributes (`path`, one-year `max-age`,
+Not IndexedDB, not `document.cookie`, not `localStorage`, not anything that
+comes later. Key names, cookie attributes and schema live in exactly one
+data-layer module, or they would be spelled at every call site; a cookie is
+also read on the server and written in the browser. The cookie write attributes (`path`, one-year `max-age`,
 `SameSite=Lax`) live once in `storage/cookie.ts`, for both the browser write
 and SvelteKit's `cookies.set`.
+
+## Changing the IndexedDB schema
+
+1. Bump `DATABASE_VERSION` in `storage/indexed-db.ts`.
+2. Add the store inside `onupgradeneeded`, guarded by
+   `if (!database.objectStoreNames.contains(...))` — upgrades are additive and
+   idempotent, never destructive.
+3. On the first bump, port Zenith's `reloadStaleBuild` and `onblocked` too:
+   a tab still on the old build otherwise gets `VersionError` on every read.
 
 ## Settled decisions — do not re-litigate
 

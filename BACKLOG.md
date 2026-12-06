@@ -45,8 +45,6 @@ until `/plan` turns them into failing tests.
   - One bottle may fill two lines.
   - Each match records what stood in for what ("X instead of Y",
     "from Lime").
-- Shelf repository on IndexedDB: bring back Fallow's IndexedDB rule and
-  `fake-indexeddb`.
 - Data for the `/shelf` list, which is one grouped list where a tick means
   you own it:
   - A node is a heading only when ticking it could fill no recipe line.

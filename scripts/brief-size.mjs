@@ -15,7 +15,7 @@ import { readFileSync } from 'fs';
 
 const BUDGETS = {
 	'AGENTS.md': 255,
-	'src/lib/data/AGENTS.md': 75,
+	'src/lib/data/AGENTS.md': 90,
 	'src/lib/business/AGENTS.md': 145,
 	'src/lib/presentation/AGENTS.md': 105,
 	'src/lib/presentation/style/STYLE.md': 235,
