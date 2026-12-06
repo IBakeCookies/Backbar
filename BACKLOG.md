@@ -20,9 +20,7 @@ until `/plan` turns them into failing tests.
   `buildShelfTree` gives every node its count, the page flattens it.
 - `/cocktails` filter column: search, With, Without and strength narrow every
   bucket without touching the shelf; `business/model/cocktail-filter.ts` says
-  which cocktails pass. Two of its tests are weak: the sort test also passes
-  sorted by id, and the apostrophe test only covers ’, not '. Strengthen
-  them with `/plan` (the code already handles both).
+  which cocktails pass.
 - Cocktail page data: the recipe, the photo with its credit, and which
   substitute was used. When reading the catalogue, a name without German
   falls back to English; offline, a glass icon replaces the photo.

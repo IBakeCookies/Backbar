@@ -139,6 +139,10 @@ export const catalogueFixture = {
 			line('club-soda'),
 		]),
 		cocktail('reno', 'Reno', null, [line('campari'), line('sweet-vermouth')]),
+		// Its id sorts after every other sour and its raw name after every ASCII name,
+		// so only a sort by folded name puts it third among the sours.
+		cocktail('z-ecume-sour', 'Écume Sour', 15, [line('campari')]),
+		cocktail('dead-mans-handle', "Dead Man's Handle", 20, [line('light-rum')]),
 		cocktail('five-away', 'Five Away', 20, [
 			line('gin'),
 			line('vodka'),

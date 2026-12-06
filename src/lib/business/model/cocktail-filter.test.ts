@@ -40,12 +40,15 @@ describe('filterCocktails', () => {
 			).toEqual(['pina-colada']);
 		});
 
-		it('ignores apostrophes', () => {
+		it.each([
+			['tommys', 'tommys-margarita'],
+			['dead mans', 'dead-mans-handle'],
+		])('ignores apostrophes: %j finds %s', (query, cocktailId) => {
 			expect(
 				filterIds({
-					query: 'tommys',
+					query,
 				}),
-			).toEqual(['tommys-margarita']);
+			).toEqual([cocktailId]);
 		});
 
 		it('matches each typed word on its own', () => {
@@ -61,7 +64,7 @@ describe('filterCocktails', () => {
 				filterIds({
 					query: 'sour',
 				}),
-			).toEqual(['citron-sour', 'curacao-sour', 'tom-sour', 'whiskey-sour']);
+			).toEqual(['citron-sour', 'curacao-sour', 'z-ecume-sour', 'tom-sour', 'whiskey-sour']);
 		});
 
 		it.each(['', '   '])('shows every cocktail for the query %j', (query) => {
@@ -177,7 +180,7 @@ describe('filterCocktails', () => {
 				query: 'sour',
 				withoutIds: ['vodka-citron'],
 			}),
-		).toEqual(['curacao-sour', 'tom-sour', 'whiskey-sour']);
+		).toEqual(['curacao-sour', 'z-ecume-sour', 'tom-sour', 'whiskey-sour']);
 	});
 });
 
