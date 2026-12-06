@@ -137,3 +137,8 @@ ticking Bitters must not fill Peychaud's, nor Amaro fill Fernet (the user, on
 Fable's advice). Its groups and makes are defined there once. A parent joins a
 group only when every child belongs, because the chain makes them all mates:
 with `tequila` in, Añejo would fill Tequila Blanco.
+
+### Search matches anywhere; strength is one definition
+
+Each typed word matches anywhere in the folded name (the user, over word
+starts); `getStrength` in `model/cocktail-filter.ts` also sets Release 3's bands.

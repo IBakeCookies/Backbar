@@ -1,0 +1,72 @@
+import type { Cocktail, Ingredient, RecipeLine } from '#lib/data/type/catalogue.ts';
+import { foldText } from '#lib/business/utils/fold.ts';
+import { traceReach } from '#lib/business/utils/reach.ts';
+
+type FilterCatalogue = {
+	ingredients: readonly Pick<Ingredient, 'id' | 'parentId'>[];
+	cocktails: readonly (Pick<Cocktail, 'id' | 'name' | 'abv'> & {
+		lines: readonly Pick<RecipeLine, 'ingredientId' | 'isOptional'>[];
+	})[];
+};
+
+type Strength = NonNullable<ReturnType<typeof getStrength>>;
+
+type CocktailFilter = {
+	query: string;
+	withIds: readonly string[];
+	withoutIds: readonly string[];
+	strengths: readonly Strength[];
+};
+
+export function getStrength(abv: Cocktail['abv']) {
+	if (abv === null) return null;
+
+	if (abv <= 0.5) return 'non-alcoholic';
+
+	if (abv <= 13) return 'weak';
+
+	if (abv <= 20) return 'medium';
+
+	return 'strong';
+}
+
+export function filterCocktails(
+	catalogue: FilterCatalogue,
+	{ query, withIds, withoutIds, strengths }: CocktailFilter,
+) {
+	const words = foldText(query).split(/\s+/);
+
+	const parentIdById = new Map(
+		catalogue.ingredients.map((ingredient) => [ingredient.id, ingredient.parentId]),
+	);
+
+	return catalogue.cocktails
+		.map((cocktail) => ({
+			cocktail,
+			foldedName: foldText(cocktail.name),
+		}))
+		.filter(({ cocktail, foldedName }) => {
+			// Required lines' ids and their ancestors: a chosen id in here, or a variant of it, is used.
+			const usedIds = traceReach(
+				cocktail.lines.filter((line) => !line.isOptional).map((line) => line.ingredientId),
+				(id) => [parentIdById.get(id)].filter((parentId) => parentId != null),
+			);
+
+			const strength = getStrength(cocktail.abv);
+
+			return (
+				words.every((word) => foldedName.includes(word)) &&
+				withIds.every((id) => usedIds.has(id)) &&
+				!withoutIds.some((id) => usedIds.has(id)) &&
+				(strengths.length === 0 || (strength !== null && strengths.includes(strength)))
+			);
+		})
+		.toSorted((first, second) => {
+			if (first.foldedName !== second.foldedName) {
+				return first.foldedName < second.foldedName ? -1 : 1;
+			}
+
+			return first.cocktail.id < second.cocktail.id ? -1 : 1;
+		})
+		.map(({ cocktail }) => cocktail);
+}

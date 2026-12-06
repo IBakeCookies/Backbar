@@ -18,20 +18,11 @@ until `/plan` turns them into failing tests.
 - `/shelf` list order: within a family the parent row sorts among its
   children by line count (Tequila Blanco 47, Tequila Reposado 19, Tequila 1);
   `buildShelfTree` gives every node its count, the page flattens it.
-- Name search over all cocktails: each typed word matches anywhere in the
-  name, ignoring case, accents and apostrophes; results sort by name.
-- Ingredient filter ("With") on `/cocktails`: narrows every bucket and the
-  search to cocktails that use all the chosen ingredients, without touching
-  the shelf. A chosen ingredient also matches its variants (Gin catches Old
-  Tom Gin). Filters use the same overridden tree as matching, so Vodka does
-  not catch Vodka Citron.
-- "Without" ingredient filter beside it: drops cocktails that use any chosen
-  ingredient or one of its variants.
-- Strength filter (non-alcoholic / weak / medium / strong) from upstream
-  `abv`: non-alcoholic ≤ 0.5 %, weak ≤ 13 %, medium ≤ 20 %, strong above.
-  One definition with the Release 3 bands, whose "low" is non-alcoholic plus
-  weak. A cocktail with no `abv` matches no strength. Upstream ABV bugs
-  (Benton's Old Fashioned 0.34 %) are left as upstream has them.
+- `/cocktails` filter column: search, With, Without and strength narrow every
+  bucket without touching the shelf; `business/model/cocktail-filter.ts` says
+  which cocktails pass. Two of its tests are weak: the sort test also passes
+  sorted by id, and the apostrophe test only covers ’, not '. Strengthen
+  them with `/plan` (the code already handles both).
 - Cocktail page data: the recipe, the photo with its credit, and which
   substitute was used. When reading the catalogue, a name without German
   falls back to English; offline, a glass icon replaces the photo.
