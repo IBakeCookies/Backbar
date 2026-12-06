@@ -62415,7 +62415,7 @@
 		},
 		{
 			"id": "agave-syrup",
-			"parentId": "simple-syrup",
+			"parentId": "syrups",
 			"name": {
 				"en": "Agave Syrup",
 				"de": "Agavensirup"

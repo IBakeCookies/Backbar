@@ -6,12 +6,6 @@ until `/plan` turns them into failing tests.
 
 ## Release 1: shelf and matching
 
-- `data:update` flags `agave-syrup` (750 g/L under `simple-syrup` at 600) and
-  `gardenia-mix` (400 under `batter` at 100) as sweeter variants. Decide
-  whether either earns an override in `src/lib/data/catalogue/override.json`.
-- `demerara-rum` (child of `dark-rum`) fills Brown rum lines through the
-  `brown-rum` / `dark-rum` group, against the rule that a parent joins a group
-  only when every child belongs. Decide: keep it, or drop `dark-rum`'s group.
 - `/shelf` list order: within a family the parent row sorts among its
   children by line count (Tequila Blanco 47, Tequila Reposado 19, Tequila 1);
   `buildShelfTree` gives every node its count, the page flattens it.
