@@ -1,5 +1,4 @@
-/* Data for the `/shelf` list. The brief is in
-   src/lib/business/model/matching.test.ts. */
+// Data for the `/shelf` list.
 
 import { describe, expect, it } from 'vitest';
 import { catalogueFixture } from '#lib/business/model/catalogue.fixture.ts';

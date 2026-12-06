@@ -3,59 +3,7 @@
    it: the bottle itself, a stand-in ("Triple Sec instead of Cointreau"), a
    recipe substitute, or something made from a bottle ("from Lime"). The
    `/shelf` list knows which entries are only headings and how often recipes
-   name each one.
-
-   Tests: src/lib/business/model/matching.test.ts (this file),
-     src/lib/business/model/shelf-tree.test.ts; both arrange from
-     src/lib/business/model/catalogue.fixture.ts.
-   Pins: none.
-   Out of scope:
-   - Stores, the catalogue loader and any page: they come with the UI.
-   - Unlock ranking and similar cocktails (BACKLOG.md, Release 2).
-   - Dislikes dropping cocktails out (Release 3).
-   - Search and the With/Without/strength filters
-     (business/model/cocktail-filter.test.ts).
-   Read before building:
-   - BACKLOG.md, Release 1, "Matching rules" and the `/shelf` list item: the
-     exact group and makes ids live there, not in this file.
-   - src/lib/data/catalogue/import-catalogue.test.ts: the catalogue's field
-     names. Type the model's parameters from the catalogue type that slice
-     defines, narrowed to the fields used (ingredients' `id` and `parentId`;
-     cocktails' `id` and `lines`; lines' `ingredientId`, `isOptional`,
-     `isSpecified`, `substituteIds`), so this fixture type-checks against it.
-   - src/lib/business/AGENTS.md, "Models": pure functions, no storage.
-   Decisions:
-   - `matchCocktails(catalogue, shelf: ReadonlySet<string>)` returns one
-     match per cocktail: `{ cocktailId, missing, lines }`. `missing` holds
-     distinct ingredient ids in recipe order. Each line is
-     `{ ingredientId, filledBy, via }`: `filledBy` is the shelf bottle that
-     fills it (null when missing or optional and absent); `via` is null when
-     the bottle is the line's own ingredient, 'make' when the line is made
-     straight from the bottle, 'substitute' for a recipe substitute, and
-     'instead' for any other route through the chain.
-   - `bucketMatches(matches)` returns `{ ready, away }`, where `away[n]` holds
-     the matches missing exactly n for n in 1–4. A match missing more is in
-     neither.
-   - The expansion (makes, then parents, then group mates, repeated until
-     nothing is added) is one exported function, which shelf-tree.ts reuses
-     to decide what ticking a node could fill. It records, for every id it
-     reaches, the shelf bottle it came from; the bottle itself wins over any
-     route.
-   - A ticked parent never fills a line naming its variant (the user,
-     02:30 on 2026-12-02, on Fable's advice: the reverse let Bitters fill
-     Peychaud's and Amaro fill Fernet). Rejected: the direct-parent
-     exception planned earlier that night.
-   - An `isSpecified` line takes no variant (BACKLOG.md). Nothing else is
-     decided for it, and upstream's only such line (Field Trip's mezcal) has
-     no group mate or make, so build nothing more for it.
-   - `water` is never missing and never needs a bottle; nothing else is
-     assumed.
-   - The tree: roots are the parentless ingredients, children nest under
-     `parentId`. Siblings sort by how many recipe lines name exactly them,
-     most first, ties by id. Optional lines count in both the line count and
-     "could fill". A node is a heading when the expansion of that node alone
-     reaches no id that any recipe line names, as its ingredient or as a
-     substitute. */
+   name each one. */
 
 import { describe, expect, it } from 'vitest';
 import { catalogueFixture } from '#lib/business/model/catalogue.fixture.ts';

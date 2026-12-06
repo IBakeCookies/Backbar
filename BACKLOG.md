@@ -12,46 +12,12 @@ until `/plan` turns them into failing tests.
 - `data:update` flags `agave-syrup` (750 g/L under `simple-syrup` at 600) and
   `gardenia-mix` (400 under `batter` at 100) as sweeter variants. Decide
   whether either earns an override in `src/lib/data/catalogue/override.json`.
-- Matching rules:
-  - "Ready now" and "missing exactly 1–4" distinct ingredients; more than 4
-    is hidden from the results.
-  - Only `water` is assumed and never missing. Salt, sugar and crushed ice
-    count like anything else; upstream has no plain ice. Optional lines never
-    count.
-  - A variant stands in for its parent, never the reverse and never a sibling.
-    A ticked Tequila does not fill a Tequila Blanco line. Decided 2026-12-02
-    on Fable's advice: the reverse would let Bitters fill Peychaud's and Amaro
-    fill Fernet. Instead, the shelf steers you to tick the exact bottle (see
-    the `/shelf` list below).
-  - Recipe-level `substitutes` count, and `is_specified: true` keeps a line
-    exact, with no variants. Upstream sets it on 1 of 3,120 lines.
-  - Interchangeable groups:
-    - `cointreau` / `triple-sec` / `dry-curacao` / `orange-curacao` (holds
-      only because of the `blue-curacao` → `liqueurs` override)
-    - `champagne` / `prosecco` / `sparkling-wine`
-    - `tequila-blanco` / `tequila-reposado`, without `tequila`
-    - `lillet-blanc` / `cocchi-aperitivo-americano`
-    - `brown-rum` / `dark-rum`
-    - Through the chain, a parent in a group makes every one of its children a
-      mate. Add a parent only when all its children belong (with `tequila`,
-      añejo would join).
-  - "Makes":
-    - `lime` → `lime-juice`, `lemon` → `lemon-juice`, `orange` →
-      `orange-juice`, `grapefruit` → `grapefruit-juice`
-    - `sugar` → `simple-syrup`
-    - `egg` → `egg-white`
-  - Swaps chain. The shelf is expanded with makes, then parents, then group
-    mates, repeated until nothing new is added.
-  - One bottle may fill two lines.
-  - Each match records what stood in for what ("X instead of Y",
-    "from Lime").
-- Data for the `/shelf` list, which is one grouped list where a tick means
-  you own it:
-  - A node is a heading only when ticking it could fill no recipe line.
-    Every other node can be ticked.
-  - Each row carries how many recipe lines name exactly it, and a family's
-    rows sort by that count (Tequila Blanco 47, Tequila Reposado 19,
-    Tequila 1).
+- `demerara-rum` (child of `dark-rum`) fills Brown rum lines through the
+  `brown-rum` / `dark-rum` group, against the rule that a parent joins a group
+  only when every child belongs. Decide: keep it, or drop `dark-rum`'s group.
+- `/shelf` list order: within a family the parent row sorts among its
+  children by line count (Tequila Blanco 47, Tequila Reposado 19, Tequila 1);
+  `buildShelfTree` gives every node its count, the page flattens it.
 - Name search over all cocktails: each typed word matches anywhere in the
   name, ignoring case, accents and apostrophes; results sort by name.
 - Ingredient filter ("With") on `/cocktails`: narrows every bucket and the
