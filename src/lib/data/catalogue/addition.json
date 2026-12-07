@@ -163,7 +163,7 @@
 		{
 			"id": "advocaat",
 			"parentId": "liqueurs",
-			"name": { "en": "Advocaat", "de": "Eierlikör" },
+			"name": { "en": "Advocaat", "de": "Eierlikör (Advokat)" },
 			"strength": 20,
 			"sugarGramsPerLitre": null,
 			"tasteDescriptors": ["creamy", "sweet", "smooth", "full body"]
