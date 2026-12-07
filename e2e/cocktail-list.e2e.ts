@@ -4,10 +4,16 @@
    Undo takes it back. Search finds any cocktail by name, however far away it
    is. In German at /de/cocktails. */
 
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import {
+	getCard,
+	getList,
+	getSearchBox,
+	openCocktails,
+	PHOTO_HOST,
+	WELL_STOCKED,
+} from '#e2e/cocktail-page.ts';
 import { readSavedShelf, stockShelf } from '#e2e/shelf-storage.ts';
-
-const PHOTO_HOST = 'https://raw.githubusercontent.com/**';
 
 // A 1×1 transparent PNG.
 const PIXEL = Buffer.from(
@@ -19,47 +25,6 @@ const PIXEL = Buffer.from(
 const READY_GIMLET = ['gin', 'lime-juice', 'simple-syrup'];
 // Gimlet is 1 away, missing Simple Syrup, third by name in a list of 6.
 const GIN_AND_LIME = ['gin', 'lime-juice'];
-
-// Makes 14 cocktails.
-const WELL_STOCKED = [
-	'gin',
-	'lime-juice',
-	'simple-syrup',
-	'light-rum',
-	'dry-vermouth',
-	'tonic',
-	'sweet-vermouth',
-	'campari',
-	'angostura-aromatic-bitters',
-	'bourbon-whiskey',
-	'lemon-juice',
-];
-
-function list(page: Page, title: RegExp) {
-	return page.getByRole('region', {
-		name: title,
-	});
-}
-
-function card(page: Page, name: string, scope: Locator | Page = page) {
-	return scope.getByRole('article').filter({
-		has: page.getByRole('heading', {
-			name,
-			exact: true,
-		}),
-	});
-}
-
-function searchBox(page: Page) {
-	return page.getByRole('searchbox', {
-		name: 'Search all cocktails',
-	});
-}
-
-async function openCocktails(page: Page, shelf: string[]) {
-	await stockShelf(page, shelf);
-	await page.goto('/cocktails');
-}
 
 // Photos come from GitHub; blocked, no test needs the network.
 test.beforeEach(async ({ page }) => {
@@ -111,7 +76,7 @@ test.describe('a first visit', () => {
 			}),
 		).toBeVisible();
 
-		await expect(list(page, /^Ready now\b/)).toHaveCount(0);
+		await expect(getList(page, /^Ready now\b/)).toHaveCount(0);
 	});
 });
 
@@ -145,7 +110,7 @@ test.describe('the lists', () => {
 	test('a cocktail you have everything for is under Ready now', async ({ page }) => {
 		await openCocktails(page, READY_GIMLET);
 
-		await expect(card(page, 'Gimlet', list(page, /^Ready now\b/))).toBeVisible();
+		await expect(getCard(page, 'Gimlet', getList(page, /^Ready now\b/))).toBeVisible();
 	});
 
 	for (const [missing, title, name] of [
@@ -157,7 +122,7 @@ test.describe('the lists', () => {
 		test(`a cocktail ${missing} short is under “${title}”`, async ({ page }) => {
 			await openCocktails(page, GIN_AND_LIME);
 
-			await expect(card(page, name, list(page, new RegExp(`^${title}\\b`)))).toBeVisible();
+			await expect(getCard(page, name, getList(page, new RegExp(`^${title}\\b`)))).toBeVisible();
 		});
 	}
 
@@ -165,7 +130,7 @@ test.describe('the lists', () => {
 		await openCocktails(page, READY_GIMLET);
 
 		await expect(
-			list(page, /^Ready now\b/).getByRole('heading', {
+			getList(page, /^Ready now\b/).getByRole('heading', {
 				level: 2,
 			}),
 		).toHaveText(/^Ready now\s*2$/);
@@ -174,19 +139,19 @@ test.describe('the lists', () => {
 	test('a list shows its first three cocktails', async ({ page }) => {
 		await openCocktails(page, GIN_AND_LIME);
 
-		await expect(list(page, /^1 ingredient away\b/).getByRole('article')).toHaveCount(3);
+		await expect(getList(page, /^1 ingredient away\b/).getByRole('article')).toHaveCount(3);
 	});
 
 	test('Ready now shows its first six cocktails', async ({ page }) => {
 		await openCocktails(page, WELL_STOCKED);
 
-		await expect(list(page, /^Ready now\b/).getByRole('article')).toHaveCount(6);
+		await expect(getList(page, /^Ready now\b/).getByRole('article')).toHaveCount(6);
 	});
 
 	test('Show all lists every cocktail in the list', async ({ page }) => {
 		await openCocktails(page, GIN_AND_LIME);
 
-		const oneAway = list(page, /^1 ingredient away\b/);
+		const oneAway = getList(page, /^1 ingredient away\b/);
 
 		await oneAway
 			.getByRole('button', {
@@ -200,7 +165,7 @@ test.describe('the lists', () => {
 	test('Show fewer folds the list back to three', async ({ page }) => {
 		await openCocktails(page, GIN_AND_LIME);
 
-		const oneAway = list(page, /^1 ingredient away\b/);
+		const oneAway = getList(page, /^1 ingredient away\b/);
 
 		await oneAway
 			.getByRole('button', {
@@ -221,14 +186,14 @@ test.describe('the lists', () => {
 		// Campari alone makes nothing.
 		await openCocktails(page, ['campari']);
 
-		await expect(list(page, /^Ready now\b/)).toContainText('Nothing here yet.');
+		await expect(getList(page, /^Ready now\b/)).toContainText('Nothing here yet.');
 	});
 
 	test('the lists speak German at /de/cocktails', async ({ page }) => {
 		await stockShelf(page, READY_GIMLET);
 		await page.goto('/de/cocktails');
 
-		await expect(list(page, /^Jetzt mixbar\b/)).toBeVisible();
+		await expect(getList(page, /^Jetzt mixbar\b/)).toBeVisible();
 	});
 });
 
@@ -237,7 +202,7 @@ test.describe('a card', () => {
 		await openCocktails(page, GIN_AND_LIME);
 
 		await expect(
-			card(page, 'Gimlet').getByRole('button', {
+			getCard(page, 'Gimlet').getByRole('button', {
 				name: 'Add Simple Syrup to your shelf',
 			}),
 		).toBeVisible();
@@ -246,20 +211,20 @@ test.describe('a card', () => {
 	test('says what is made from a bottle on the shelf', async ({ page }) => {
 		await openCocktails(page, ['gin', 'lime', 'sugar']);
 
-		await expect(card(page, 'Gimlet')).toContainText('Lime juice from Lime');
+		await expect(getCard(page, 'Gimlet')).toContainText('Lime juice from Lime');
 	});
 
 	test('says which bottle stands in for another', async ({ page }) => {
 		await openCocktails(page, ['old-tom-gin', 'lime-juice', 'simple-syrup']);
 
-		await expect(card(page, 'Gimlet')).toContainText('Old Tom Gin instead of Gin');
+		await expect(getCard(page, 'Gimlet')).toContainText('Old Tom Gin instead of Gin');
 	});
 
 	test('shows the glass and the strength', async ({ page }) => {
 		await openCocktails(page, READY_GIMLET);
 
 		await expect(
-			card(page, 'Gimlet').getByText('Coupe · 21%', {
+			getCard(page, 'Gimlet').getByText('Coupe · 21%', {
 				exact: true,
 			}),
 		).toBeVisible();
@@ -267,10 +232,10 @@ test.describe('a card', () => {
 
 	test('without a known glass shows just the strength', async ({ page }) => {
 		await page.goto('/cocktails');
-		await searchBox(page).fill('blue hawaii');
+		await getSearchBox(page).fill('blue hawaii');
 
 		await expect(
-			card(page, 'Blue Hawaii').getByText('9%', {
+			getCard(page, 'Blue Hawaii').getByText('9%', {
 				exact: true,
 			}),
 		).toBeVisible();
@@ -287,29 +252,29 @@ test.describe('a card', () => {
 		await openCocktails(page, READY_GIMLET);
 
 		await expect(
-			card(page, 'Gimlet').locator('img[src$="/cocktails/gimlet/gimlet.webp"]'),
+			getCard(page, 'Gimlet').locator('img[src$="/cocktails/gimlet/gimlet.webp"]'),
 		).toBeVisible();
 	});
 
 	test('whose photo cannot load shows no broken image', async ({ page }) => {
 		await openCocktails(page, READY_GIMLET);
-		await expect(card(page, 'Gimlet')).toBeVisible();
+		await expect(getCard(page, 'Gimlet')).toBeVisible();
 
-		await expect(card(page, 'Gimlet').locator('img')).toHaveCount(0);
+		await expect(getCard(page, 'Gimlet').locator('img')).toHaveCount(0);
 	});
 });
 
 test.describe('search', () => {
 	test('finds a cocktail by name', async ({ page }) => {
 		await page.goto('/cocktails');
-		await searchBox(page).fill('gimlet');
+		await getSearchBox(page).fill('gimlet');
 
-		await expect(card(page, 'Gimlet')).toBeVisible();
+		await expect(getCard(page, 'Gimlet')).toBeVisible();
 	});
 
 	test('says how many cocktails it found', async ({ page }) => {
 		await page.goto('/cocktails');
-		await searchBox(page).fill('gimlet');
+		await getSearchBox(page).fill('gimlet');
 
 		await expect(
 			page.getByRole('heading', {
@@ -320,21 +285,21 @@ test.describe('search', () => {
 
 	test('finds a cocktail far from your shelf', async ({ page }) => {
 		await page.goto('/cocktails');
-		await searchBox(page).fill('zombie');
+		await getSearchBox(page).fill('zombie');
 
-		await expect(card(page, 'Zombie')).toBeVisible();
+		await expect(getCard(page, 'Zombie')).toBeVisible();
 	});
 
 	test('says how many ingredients a result is missing', async ({ page }) => {
 		await page.goto('/cocktails');
-		await searchBox(page).fill('zombie');
+		await getSearchBox(page).fill('zombie');
 
-		await expect(card(page, 'Zombie')).toContainText('9 missing');
+		await expect(getCard(page, 'Zombie')).toContainText('9 missing');
 	});
 
 	test('lists what you can mix first', async ({ page }) => {
 		await openCocktails(page, READY_GIMLET);
-		await searchBox(page).fill('gimlet');
+		await getSearchBox(page).fill('gimlet');
 
 		// By name alone, Creole Gimlet would come first.
 		await expect(
@@ -346,22 +311,22 @@ test.describe('search', () => {
 
 	test('says so when no cocktail matches', async ({ page }) => {
 		await page.goto('/cocktails');
-		await searchBox(page).fill('zzzz');
+		await getSearchBox(page).fill('zzzz');
 
 		await expect(page.getByText('No cocktail is called “zzzz”.')).toBeVisible();
 	});
 
 	test('puts the lists aside while it runs', async ({ page }) => {
 		await openCocktails(page, READY_GIMLET);
-		await searchBox(page).fill('gimlet');
-		await expect(card(page, 'Gimlet')).toBeVisible();
+		await getSearchBox(page).fill('gimlet');
+		await expect(getCard(page, 'Gimlet')).toBeVisible();
 
-		await expect(list(page, /^Ready now\b/)).toHaveCount(0);
+		await expect(getList(page, /^Ready now\b/)).toHaveCount(0);
 	});
 
 	test('cleared, brings the lists back', async ({ page }) => {
 		await openCocktails(page, READY_GIMLET);
-		await searchBox(page).fill('gimlet');
+		await getSearchBox(page).fill('gimlet');
 
 		await page
 			.getByRole('button', {
@@ -369,7 +334,7 @@ test.describe('search', () => {
 			})
 			.click();
 
-		await expect(list(page, /^Ready now\b/)).toBeVisible();
+		await expect(getList(page, /^Ready now\b/)).toBeVisible();
 	});
 });
 
@@ -377,7 +342,7 @@ test.describe('adding a missing ingredient', () => {
 	async function addSimpleSyrup(page: Page) {
 		await openCocktails(page, GIN_AND_LIME);
 
-		const add = card(page, 'Gimlet').getByRole('button', {
+		const add = getCard(page, 'Gimlet').getByRole('button', {
 			name: 'Add Simple Syrup to your shelf',
 		});
 
@@ -389,7 +354,7 @@ test.describe('adding a missing ingredient', () => {
 	test('makes the cocktail ready', async ({ page }) => {
 		await addSimpleSyrup(page);
 
-		await expect(card(page, 'Gimlet', list(page, /^Ready now\b/))).toBeVisible();
+		await expect(getCard(page, 'Gimlet', getList(page, /^Ready now\b/))).toBeVisible();
 	});
 
 	test('says so', async ({ page }) => {
@@ -403,12 +368,12 @@ test.describe('adding a missing ingredient', () => {
 		await expect.poll(() => readSavedShelf(page)).toContain('simple-syrup');
 		await page.reload();
 
-		await expect(card(page, 'Gimlet', list(page, /^Ready now\b/))).toBeVisible();
+		await expect(getCard(page, 'Gimlet', getList(page, /^Ready now\b/))).toBeVisible();
 	});
 
 	test('can be undone', async ({ page }) => {
 		await addSimpleSyrup(page);
-		await expect(card(page, 'Gimlet', list(page, /^Ready now\b/))).toBeVisible();
+		await expect(getCard(page, 'Gimlet', getList(page, /^Ready now\b/))).toBeVisible();
 
 		await page
 			.getByRole('button', {
@@ -416,7 +381,7 @@ test.describe('adding a missing ingredient', () => {
 			})
 			.click();
 
-		await expect(card(page, 'Gimlet', list(page, /^1 ingredient away\b/))).toBeVisible();
+		await expect(getCard(page, 'Gimlet', getList(page, /^1 ingredient away\b/))).toBeVisible();
 	});
 
 	test('undone, stays off the shelf after a reload', async ({ page }) => {
@@ -432,7 +397,7 @@ test.describe('adding a missing ingredient', () => {
 		await expect.poll(() => readSavedShelf(page)).not.toContain('simple-syrup');
 		await page.reload();
 
-		await expect(card(page, 'Gimlet', list(page, /^1 ingredient away\b/))).toBeVisible();
+		await expect(getCard(page, 'Gimlet', getList(page, /^1 ingredient away\b/))).toBeVisible();
 	});
 
 	test('undone after an untick on the shelf, stays off the shelf', async ({ page }) => {

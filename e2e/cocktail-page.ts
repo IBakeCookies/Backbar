@@ -1,0 +1,45 @@
+import type { Locator, Page } from '@playwright/test';
+import { stockShelf } from '#e2e/shelf-storage.ts';
+
+export const PHOTO_HOST = 'https://raw.githubusercontent.com/**';
+
+// Makes 14 cocktails.
+export const WELL_STOCKED = [
+	'gin',
+	'lime-juice',
+	'simple-syrup',
+	'light-rum',
+	'dry-vermouth',
+	'tonic',
+	'sweet-vermouth',
+	'campari',
+	'angostura-aromatic-bitters',
+	'bourbon-whiskey',
+	'lemon-juice',
+];
+
+export function getList(page: Page, title: RegExp) {
+	return page.getByRole('region', {
+		name: title,
+	});
+}
+
+export function getCard(page: Page, name: string, scope: Locator | Page = page) {
+	return scope.getByRole('article').filter({
+		has: page.getByRole('heading', {
+			name,
+			exact: true,
+		}),
+	});
+}
+
+export function getSearchBox(page: Page) {
+	return page.getByRole('searchbox', {
+		name: 'Search all cocktails',
+	});
+}
+
+export async function openCocktails(page: Page, shelf: string[]) {
+	await stockShelf(page, shelf);
+	await page.goto('/cocktails');
+}

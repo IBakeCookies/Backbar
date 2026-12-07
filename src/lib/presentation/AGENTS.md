@@ -91,5 +91,12 @@ the wrong file.
 
 - **Search on `/cocktails` replaces the lists with every cocktail whose name
   matches, fewest missing first** (`searchCocktails`). It never narrows each
-  list, which would hide cocktails more than 4 away. Pinned by
-  `cocktail-list.e2e.ts`, "search › finds a cocktail far from your shelf".
+  list, which would hide cocktails more than 4 away. The filters narrow the
+  results, never the distance they reach. Pinned by
+  `cocktail-list.e2e.ts`, "search › finds a cocktail far from your shelf", and
+  `cocktail-filter.e2e.ts`, "search › under a filter still finds a cocktail far
+  from your shelf".
+- **The `/cocktails` ingredient picker is buttons under an input, not an ARIA
+  combobox**, which would promise arrow keys the design lacks; Enter adds the
+  first. It offers every catalogue ingredient, kinds included, so "Without
+  Spirits" can be asked. Strength is one radio choice, not checkboxes.

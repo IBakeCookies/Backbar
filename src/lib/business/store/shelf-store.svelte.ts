@@ -4,7 +4,12 @@ import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 import { logError, logWarning } from '#lib/logger.ts';
 import * as catalogueRepository from '#lib/data/repository/catalogue-repository.ts';
 import * as shelfRepository from '#lib/data/repository/shelf-repository.ts';
-import { listCocktailBuckets, searchCocktails } from '#lib/business/model/cocktail-list.ts';
+import {
+	listCocktailBuckets,
+	searchCocktails,
+	type ListFilter,
+} from '#lib/business/model/cocktail-list.ts';
+import { suggestIngredients } from '#lib/business/model/ingredient-suggestion.ts';
 import { resolveShelf } from '#lib/business/model/shelf.ts';
 import {
 	buildShelfTree,
@@ -119,12 +124,37 @@ export class ShelfStore {
 		return this.#buckets.away[1].length;
 	}
 
-	get buckets() {
-		return this.#buckets;
+	/** The lists the filter narrows, each beside its unfiltered size for "N of M". */
+	filterBuckets(filter: ListFilter) {
+		const { ready, away } = listCocktailBuckets(
+			this.#catalogue ?? EMPTY_CATALOGUE,
+			this.#shelf,
+			filter,
+		);
+
+		// Both bucketings key `away` by the same missing counts, in the same order.
+		const allAway = Object.values(this.#buckets.away);
+
+		return {
+			ready: {
+				matches: ready,
+				totalCount: this.#buckets.ready.length,
+			},
+			away: Object.entries(away).map(([missingCount, matches], index) => ({
+				missingCount: Number(missingCount),
+				matches,
+				totalCount: allAway[index].length,
+			})),
+		};
 	}
 
-	search(query: string) {
-		return searchCocktails(this.#catalogue ?? EMPTY_CATALOGUE, this.#shelf, query);
+	search(query: string, filter: ListFilter) {
+		return searchCocktails(this.#catalogue ?? EMPTY_CATALOGUE, this.#shelf, query, filter);
+	}
+
+	/** What a filter's ingredient picker offers for the typed text, past the ids it already holds. */
+	suggestIngredients(query: string, chosenIds: readonly string[]) {
+		return suggestIngredients(this.#catalogue ?? EMPTY_CATALOGUE, query, chosenIds);
 	}
 
 	has(ingredientId: string): boolean {

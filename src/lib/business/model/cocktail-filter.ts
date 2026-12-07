@@ -10,9 +10,9 @@ export type FilterCatalogue = {
 	})[];
 };
 
-type Strength = NonNullable<ReturnType<typeof getStrength>>;
+export type Strength = NonNullable<ReturnType<typeof getStrength>>;
 
-type CocktailFilter = {
+export type CocktailFilter = {
 	query: string;
 	withIds: readonly string[];
 	withoutIds: readonly string[];

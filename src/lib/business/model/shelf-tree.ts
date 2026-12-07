@@ -1,6 +1,6 @@
-import type { TranslatableName } from '#lib/data/type/catalogue.ts';
+import type { RecipeLine, TranslatableName } from '#lib/data/type/catalogue.ts';
 import type { MatchingCatalogue } from '#lib/business/model/matching.ts';
-import { createWordMatcher } from '#lib/business/utils/word-match.ts';
+import { createNameMatcher } from '#lib/business/utils/word-match.ts';
 import { ASSUMED_INGREDIENT_ID, expandShelf } from '#lib/business/model/matching.ts';
 
 type ShelfNode = {
@@ -10,9 +10,24 @@ type ShelfNode = {
 	children: ShelfNode[];
 };
 
+/** How many recipe lines name each ingredient, substitutes aside. */
+export function countLinesByIngredientId(
+	cocktails: readonly {
+		lines: readonly Pick<RecipeLine, 'ingredientId'>[];
+	}[],
+): Map<string, number> {
+	const lineCountById = new Map<string, number>();
+
+	for (const { ingredientId } of cocktails.flatMap((cocktail) => cocktail.lines)) {
+		lineCountById.set(ingredientId, (lineCountById.get(ingredientId) ?? 0) + 1);
+	}
+
+	return lineCountById;
+}
+
 export function buildShelfTree(catalogue: MatchingCatalogue): ShelfNode[] {
 	const lines = catalogue.cocktails.flatMap((cocktail) => cocktail.lines);
-	const linesByIngredientId = Map.groupBy(lines, (line) => line.ingredientId);
+	const lineCountById = countLinesByIngredientId(catalogue.cocktails);
 	const namedIds = new Set(lines.flatMap((line) => [line.ingredientId, ...line.substituteIds]));
 
 	const ingredientsByParentId = Map.groupBy(
@@ -25,7 +40,7 @@ export function buildShelfTree(catalogue: MatchingCatalogue): ShelfNode[] {
 			.filter(({ id }) => id !== ASSUMED_INGREDIENT_ID)
 			.map(({ id }) => ({
 				id,
-				lineCount: linesByIngredientId.get(id)?.length ?? 0,
+				lineCount: lineCountById.get(id) ?? 0,
 				isHeading: !expandShelf(catalogue.ingredients, new Set([id]))
 					.keys()
 					.some((reachedId) => namedIds.has(reachedId)),
@@ -98,7 +113,7 @@ export function filterShelfGroups(
 	nameById: ReadonlyMap<string, TranslatableName>,
 	query: string,
 ): ShelfGroup[] {
-	const isMatch = createWordMatcher(query);
+	const { isMatch } = createNameMatcher(query);
 
 	return groups
 		.map((group) => ({
@@ -106,9 +121,7 @@ export function filterShelfGroups(
 			rows: group.rows.filter((row) => {
 				const name = nameById.get(row.id);
 
-				return (
-					name !== undefined && (isMatch(name.en) || (name.de !== undefined && isMatch(name.de)))
-				);
+				return name !== undefined && isMatch(name);
 			}),
 		}))
 		.filter((group) => group.rows.length > 0);
