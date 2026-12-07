@@ -1,5 +1,4 @@
-/* Home's Buy next: the bottles one purchase away from more ready cocktails.
-   The brief is in e2e/buy-next.e2e.ts. */
+/* Home's Buy next: the bottles one purchase away from more ready cocktails. */
 
 import { describe, expect, it } from 'vitest';
 import { catalogueFixture } from '#lib/business/model/catalogue.fixture.ts';
