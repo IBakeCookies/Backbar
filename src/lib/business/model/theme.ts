@@ -8,6 +8,8 @@
  */
 
 export type ThemeName =
+	| 'backbar'
+	| 'backbar-dark'
 	| 'fallow'
 	| 'fallow-dark'
 	| 'solid-light'
@@ -63,6 +65,16 @@ export interface ThemeItem {
 }
 
 export const themes: ThemeItem[] = [
+	{
+		name: 'backbar',
+		label: 'Backbar',
+		css: ['backbar'],
+	},
+	{
+		name: 'backbar-dark',
+		label: 'Backbar After Hours',
+		css: ['backbar-dark', 'dark'],
+	},
 	{
 		name: 'fallow',
 		label: 'Fallow',
@@ -301,9 +313,9 @@ export const themes: ThemeItem[] = [
 
 /* Defaults for first visit (no cookie). hooks.server.ts injects both as class
    literals for app.html's pre-paint script, so this stays the only spelling. */
-export const DEFAULT_THEME: ThemeName = 'fallow';
+export const DEFAULT_THEME: ThemeName = 'backbar';
 
-export const DEFAULT_DARK_THEME: ThemeName = 'solid-dark';
+export const DEFAULT_DARK_THEME: ThemeName = 'backbar-dark';
 
 /* 32-bit scenery seed. The store only mints and persists the number;
    mapping it to CSS vars is presentation's job (utils/scenery-seed.ts).

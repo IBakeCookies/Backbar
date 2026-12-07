@@ -1,13 +1,13 @@
 // Check the recessed surface rung against the card it is cut into, in every
 // theme:
 //   npm run storybook   # this one drives :6006, like hover-contrast.mjs
-//   node scripts/inset-contrast.mjs           # all 46
+//   node scripts/inset-contrast.mjs           # every theme
 //   node scripts/inset-contrast.mjs abyss     # one theme
 // Same chromium prerequisite as hover-contrast.mjs (see .claude/skills/verify/SKILL.md).
 //
 // `--surface-inset` is DERIVED from `--surface-card` per side — a step down on a
 // light page and up on a dark one (base.css) — so no theme declares the pair
-// this measures and changing the step changes all 46 at once. That derivation
+// this measures and changing the step changes every theme at once. That derivation
 // replaced 45 hand-set declarations, 22 of which put black at alpha over a page
 // already at L 0.09-0.16: a well cut into a floor that was already the bottom,
 // measured 1.013-1.079 against its own card, i.e. invisible. This script is the

@@ -115,6 +115,24 @@ test('theme picked at runtime survives a language switch', async ({ page }) => {
 	await expect(html).not.toHaveClass(/glass-dark/);
 });
 
+/* Whole class tokens: a bare /backbar/ also matches `backbar-dark`. */
+const backbarClass = /(^|\s)backbar(\s|$)/;
+const backbarDarkClass = /(^|\s)backbar-dark(\s|$)/;
+
+test.describe('light-preferring first visit', () => {
+	test.use({
+		colorScheme: 'light',
+	});
+
+	test('gets the Backbar theme', async ({ page }) => {
+		await page.goto('/');
+		const html = page.locator('html');
+
+		await expect(html).toHaveClass(backbarClass);
+		await expect(html).not.toHaveClass(/(^|\s)dark(\s|$)/);
+	});
+});
+
 /* First visit (no theme cookie) on a dark-preferring OS: app.html's pre-paint
    script must swap the SSR-stamped default theme's classes for the dark
    default's before first paint. */
@@ -123,11 +141,11 @@ test.describe('dark-preferring first visit', () => {
 		colorScheme: 'dark',
 	});
 
-	test('gets the dark default theme, not the light one', async ({ page }) => {
+	test('gets Backbar Dark, not the light Backbar', async ({ page }) => {
 		await page.goto('/');
 		const html = page.locator('html');
 
-		await expect(html).toHaveClass(/dark/);
-		await expect(html).not.toHaveClass(/fallow/);
+		await expect(html).toHaveClass(backbarDarkClass);
+		await expect(html).not.toHaveClass(backbarClass);
 	});
 });

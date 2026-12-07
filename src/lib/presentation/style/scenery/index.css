@@ -3,6 +3,7 @@
    the app (negative z-index, no pointer events). Hidden unless a
    theme opts in — each theme's effect lives in its own file here. */
 
+@import './backbar.css';
 @import './cathedral.css';
 @import './aurora.css';
 @import './terminal.css';

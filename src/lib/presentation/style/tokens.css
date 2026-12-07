@@ -2,8 +2,7 @@
    utility mapping. Components only ever name what is generated here, so a
    token added below is the one place a new semantic class comes from.
 
-   Adding a theme touches two files: the @custom-variant here and the palette
-   block in themes.css. */
+   Adding a theme touches more than this file: STYLE.md lists every place. */
 
 /* mode class — set alongside the theme class on <html>; drives shadcn dark: styles too */
 @custom-variant dark (&:is(.dark *));
@@ -27,6 +26,8 @@
 @custom-variant eclipse (&:is(.eclipse *));
 @custom-variant cathedral (&:is(.cathedral *));
 @custom-variant orbit (&:is(.orbit *));
+@custom-variant backbar (&:is(.backbar *));
+@custom-variant backbar-dark (&:is(.backbar-dark *));
 @custom-variant fallow (&:is(.fallow *));
 @custom-variant fallow-dark (&:is(.fallow-dark *));
 @custom-variant lantern-drift (&:is(.lantern-drift *));

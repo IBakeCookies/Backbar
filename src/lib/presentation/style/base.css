@@ -193,7 +193,7 @@
 	   instead of white — see that theme.) So step the LIGHTNESS away from the page
 	   as well; between them one channel always has somewhere to go. The sign is
 	   the page's, as it is for `--surface-inset`, so `.dark` carries its own copy.
-	   Measured over all 46 after: min 1.089, none under 1.03. */
+	   scripts/hover-contrast.mjs measured min 1.089, none under 1.03. */
 	--control-hover: oklch(from var(--control) calc(l - 0.06) c h / calc(alpha * 1.7 + 0.04));
 
 	/* The card's own paired hover, and it LIFTS rather than tinting. A card is

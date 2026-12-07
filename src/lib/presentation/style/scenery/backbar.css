@@ -1,0 +1,67 @@
+/* Backbar: the back bar's backlight breathing, and bubbles rising slowly.
+   Colours come from each palette's --backbar-glow and --backbar-bubble. */
+.backbar .theme-scenery,
+.backbar-dark .theme-scenery {
+	display: block;
+
+	/* the backlight — a soft wash with no edge, so it may cross the column */
+	.theme-helper-1 {
+		position: absolute;
+		inset: 0;
+		background: radial-gradient(ellipse 85% 45% at 50% -8%, var(--backbar-glow), transparent 70%);
+		animation: backbar-breathe 7s ease-in-out infinite alternate;
+	}
+
+	/* bubbles — two layers whose tiles share no small multiple, at two speeds,
+	   so the repeat never lines up into a grid */
+	.theme-helper-2,
+	.theme-helper-3 {
+		position: absolute;
+		inset: 0;
+		mask-image: linear-gradient(to top, black 30%, transparent 90%);
+	}
+
+	.theme-helper-2 {
+		background-image:
+			radial-gradient(3px 3px at 9% 30%, transparent 40%, var(--backbar-bubble) 70%, transparent),
+			radial-gradient(2px 2px at 37% 63%, transparent 40%, var(--backbar-bubble) 70%, transparent),
+			radial-gradient(4px 4px at 58% 88%, transparent 40%, var(--backbar-bubble) 70%, transparent),
+			radial-gradient(3px 3px at 76% 12%, transparent 40%, var(--backbar-bubble) 70%, transparent),
+			radial-gradient(2px 2px at 93% 47%, transparent 40%, var(--backbar-bubble) 70%, transparent);
+		background-size: 47rem 29rem;
+		animation: backbar-rise-near 34s linear infinite;
+	}
+
+	.theme-helper-3 {
+		opacity: 0.6;
+		background-image:
+			radial-gradient(2px 2px at 83% 17%, transparent 40%, var(--backbar-bubble) 70%, transparent),
+			radial-gradient(2px 2px at 29% 71%, transparent 40%, var(--backbar-bubble) 70%, transparent),
+			radial-gradient(3px 3px at 52% 39%, transparent 40%, var(--backbar-bubble) 70%, transparent),
+			radial-gradient(2px 2px at 6% 94%, transparent 40%, var(--backbar-bubble) 70%, transparent);
+		background-size: 61rem 37rem;
+		animation: backbar-rise-far 58s linear infinite;
+	}
+}
+
+@keyframes backbar-breathe {
+	from {
+		opacity: 0.55;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+/* the travel must be a whole tile height or the loop jumps */
+@keyframes backbar-rise-near {
+	to {
+		background-position-y: -29rem;
+	}
+}
+
+@keyframes backbar-rise-far {
+	to {
+		background-position-y: -37rem;
+	}
+}

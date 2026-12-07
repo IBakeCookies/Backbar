@@ -5,6 +5,55 @@
 /* ---- themes --------------------------------------------------
    solid-light shares the :root block above, solid-dark = .dark. */
 
+/* The namesake pair. By day a cream wall behind brass shelves; after hours a
+   walnut-black room lit by the back bar's amber glow (scenery/backbar.css).
+   Missing reads copper, not amber, so it never blurs into the brass. */
+.backbar {
+	--background-image: linear-gradient(oklch(0.97 0.015 85), oklch(0.93 0.025 70));
+
+	--surface-page: oklch(0.95 0.02 80);
+	--surface-card: oklch(1 0.01 85 / 0.6);
+	--ty-primary: oklch(0.26 0.035 55);
+
+	--input: oklch(1 0 0 / 0.65);
+	--border: oklch(0.45 0.07 65 / 0.22);
+
+	/* deep brass, dark enough for white label text */
+	--primary: oklch(0.5 0.1 70);
+	--primary-foreground: var(--color-white);
+
+	--brand: oklch(0.5 0.1 70);
+	--brand-strong: oklch(0.42 0.09 65);
+	--warning: oklch(0.53 0.15 45);
+	--warning-strong: oklch(0.45 0.14 42);
+
+	--backbar-glow: oklch(0.85 0.12 75 / 0.45);
+	--backbar-bubble: oklch(0.6 0.12 70 / 0.35);
+}
+
+.backbar-dark {
+	--background-image: linear-gradient(oklch(0.17 0.02 55), oklch(0.12 0.015 45));
+
+	--surface-page: oklch(0.15 0.018 52);
+	--surface-card: oklch(0.95 0.04 75 / 0.06);
+	--ty-primary: oklch(0.95 0.025 85);
+
+	--input: oklch(1 0.02 80 / 0.1);
+	--border: oklch(0.8 0.08 80 / 0.2);
+
+	/* brass */
+	--primary: oklch(0.8 0.12 85);
+	--primary-foreground: oklch(0.22 0.04 60);
+
+	--brand: oklch(0.8 0.12 85);
+	--brand-strong: oklch(0.88 0.1 88);
+	--warning: oklch(0.74 0.15 50);
+	--warning-strong: oklch(0.82 0.12 55);
+
+	--backbar-glow: oklch(0.7 0.15 65 / 0.3);
+	--backbar-bubble: oklch(0.85 0.1 85 / 0.5);
+}
+
 .glass-light {
 	--background-image: url('/themes/glass-light.jpg');
 
