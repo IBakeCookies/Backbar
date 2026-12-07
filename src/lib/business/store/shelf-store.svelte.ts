@@ -30,7 +30,7 @@ type ReportStorageError = () => void;
 export class ShelfStore {
 	#reportStorageError: ReportStorageError;
 	#hasReportedStorageError = false;
-	// After a failed read the shelf in memory starts empty; saving it would wipe the stored one.
+	// After a failed read nothing is saved, as the notice tells the user: ticks are lost on reload.
 	#canSave = true;
 
 	#catalogue = $state.raw<Catalogue>();
@@ -90,12 +90,17 @@ export class ShelfStore {
 		this.#reportStorageError();
 	}
 
-	#saveShelf() {
+	/** Writes only this ingredient's tick, so another tab's ticks stay as it left them. */
+	#saveIngredient(ingredientId: string) {
 		if (!this.#canSave) return;
 
-		shelfRepository
-			.$updateShelf([...this.#shelf])
-			.catch((error: unknown) => this.#onStorageError('Failed to save the shelf', error));
+		const save = this.#shelf.has(ingredientId)
+			? shelfRepository.$updateShelfIngredient
+			: shelfRepository.$deleteShelfIngredient;
+
+		save(ingredientId).catch((error: unknown) =>
+			this.#onStorageError('Failed to save the shelf', error),
+		);
 	}
 
 	get isLoaded() {
@@ -154,18 +159,18 @@ export class ShelfStore {
 
 	add(ingredientId: string): void {
 		this.#shelf.add(ingredientId);
-		this.#saveShelf();
+		this.#saveIngredient(ingredientId);
 	}
 
 	remove(ingredientId: string): void {
 		this.#shelf.delete(ingredientId);
-		this.#saveShelf();
+		this.#saveIngredient(ingredientId);
 	}
 
 	toggle(ingredientId: string): void {
 		if (!this.#shelf.delete(ingredientId)) this.#shelf.add(ingredientId);
 
-		this.#saveShelf();
+		this.#saveIngredient(ingredientId);
 	}
 
 	/** Ticks the query's first tickable, unticked row; false for a blank query or when none is left. */
@@ -179,7 +184,7 @@ export class ShelfStore {
 		if (!row) return false;
 
 		this.#shelf.add(row.id);
-		this.#saveShelf();
+		this.#saveIngredient(row.id);
 
 		return true;
 	}

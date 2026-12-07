@@ -238,32 +238,9 @@ test('the nav counts the bottles on the shelf', async ({ page }) => {
 	).toContainText('1');
 });
 
-/* Two open tabs no longer undo each other's ticks: a bottle ticked or unticked in
-   one tab stays that way when another tab ticks something. A tab still shows the
-   other's ticks only after a reload.
-
-   Tests: e2e/shelf.e2e.ts, the two under 'with two tabs open';
-   src/lib/data/repository/shelf-repository.test.ts, all but its first
-   Pins: 'a ticked bottle is still ticked after a reload', 'an unticked bottle
-   stays off the shelf after a reload', the three under 'when the browser refuses
-   storage'; 'reads an empty shelf on first run'
-   Out of scope:
-   - Live sync: a tab shows another tab's ticks only once reloaded (the user).
-   - #canSave, nothing saved after a failed read: the guard stays; its comment
-     ("would wipe the stored one") goes false under per-bottle writes, so it
-     changes with them.
-   Read before building:
-   - src/lib/data/repository/shelf-repository.ts — $updateShelf clears the store
-     and rewrites the tab's whole set: the bug. It gives way to
-     $updateShelfIngredient (a put, an upsert) and $deleteShelfIngredient.
-   - src/lib/business/store/shelf-store.svelte.ts — #saveShelf, called by toggle
-     and tickFirstMatch, sends the whole set.
-   - src/lib/data/AGENTS.md — repository names are `$` + a verb; an upsert is
-     $updateX.
-   - src/lib/data/storage/indexed-db.ts — withStore resolves on commit.
-   Decisions: a tick puts that one bottle's key and an untick deletes it; nothing
-   else is written. Rejected read-merge-write of the whole set, because it brings
-   back a bottle the other tab unticked. Rejected live sync (the user). */
+/* Two open tabs do not undo each other's ticks: a bottle ticked or unticked in
+   one tab stays that way when another tab ticks something. A tab shows the
+   other's ticks after a reload. */
 test.describe('with two tabs open', () => {
 	test('a bottle ticked in one tab stays ticked when another tab ticks one', async ({
 		page,
