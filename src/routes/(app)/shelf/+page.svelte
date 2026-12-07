@@ -5,6 +5,7 @@
 	import ShelfHeader from '#lib/presentation/component/shelf-header.svelte';
 	import { cn } from '#lib/presentation/utils/index.ts';
 	import { localizeName } from '#lib/presentation/utils/locale.svelte.ts';
+	import { getShelfGroupName } from '#lib/presentation/utils/shelf-group.ts';
 
 	const shelfStore = getShelfStore();
 
@@ -58,7 +59,7 @@
 						class="mb-text-2xs flex justify-between gap-grid-xs text-xs font-bold tracking-wide uppercase"
 					>
 						<span>
-							{group.id === null ? m.shelf_other() : localizeName(shelfStore.getName(group.id))}
+							{getShelfGroupName(shelfStore, group.id)}
 						</span>
 						<span class="tabular-nums">
 							{m.shelf_group_count({

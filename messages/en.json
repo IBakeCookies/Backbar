@@ -1,7 +1,11 @@
 {
 	"$schema": "https://inlang.com/schema/inlang-message-format",
 	"app_name": "Backbar",
-	"home_intro": "Tell us what's in your bar — we'll show what you can mix now, and what one, two, three or four more bottles would unlock.",
+	"home_see_all": "See all {count}",
+	"home_owned": "On my shelf",
+	"home_add_ingredients": "Add ingredients",
+	"home_remove": "Remove {name} from your shelf",
+	"home_removed": "{name} removed from your shelf",
 	"nav_switch_language": "Switch language",
 	"nav_switch_theme": "Switch theme",
 	"theme_reroll_scenery": "Reroll scenery",

@@ -1,7 +1,11 @@
 {
 	"$schema": "https://inlang.com/schema/inlang-message-format",
 	"app_name": "Backbar",
-	"home_intro": "Sag uns, was in deiner Bar steht — wir zeigen dir, was du jetzt mixen kannst und was ein, zwei, drei oder vier weitere Flaschen freischalten würden.",
+	"home_see_all": "Alle {count} ansehen",
+	"home_owned": "In meiner Bar",
+	"home_add_ingredients": "Zutaten hinzufügen",
+	"home_remove": "{name} aus der Bar entfernen",
+	"home_removed": "{name} ist nicht mehr in deiner Bar",
 	"nav_switch_language": "Sprache wechseln",
 	"nav_switch_theme": "Design wechseln",
 	"theme_reroll_scenery": "Szenerie neu würfeln",

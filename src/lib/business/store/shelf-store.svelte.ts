@@ -121,6 +121,11 @@ export class ShelfStore {
 		return this.#buckets.ready.length;
 	}
 
+	/** Ready now, unfiltered, in /cocktails' order. */
+	get readyMatches() {
+		return this.#buckets.ready;
+	}
+
 	get oneAwayCount() {
 		return this.#buckets.away[1].length;
 	}
@@ -149,7 +154,7 @@ export class ShelfStore {
 		};
 	}
 
-	search(query: string, filter: ListFilter) {
+	search(query: string, filter?: ListFilter) {
 		return searchCocktails(this.#catalogue ?? EMPTY_CATALOGUE, this.#shelf, query, filter);
 	}
 
@@ -189,16 +194,29 @@ export class ShelfStore {
 		return filterShelfGroups(this.#groups, this.#nameById, query);
 	}
 
+	/** A heading row is never owned: it has no tick. */
+	#isOwned(row: { id: string; isHeading: boolean }) {
+		return !row.isHeading && this.#shelf.has(row.id);
+	}
+
 	/** Owned of tickable rows, over the whole group whatever the filter shows. */
 	countGroup(groupId: string | null) {
-		const tickableIds = (this.#groups.find((group) => group.id === groupId)?.rows ?? [])
-			.filter((row) => !row.isHeading)
-			.map((row) => row.id);
+		const rows = this.#groups.find((group) => group.id === groupId)?.rows ?? [];
 
 		return {
-			ownedCount: tickableIds.filter((id) => this.#shelf.has(id)).length,
-			tickableCount: tickableIds.length,
+			ownedCount: rows.filter((row) => this.#isOwned(row)).length,
+			tickableCount: rows.filter((row) => !row.isHeading).length,
 		};
+	}
+
+	/** /shelf's groups cut to the bottles on the shelf, in its order; a group left with none drops out. */
+	get ownedGroups() {
+		return this.#groups
+			.map((group) => ({
+				...group,
+				rows: group.rows.filter((row) => this.#isOwned(row)),
+			}))
+			.filter((group) => group.rows.length > 0);
 	}
 
 	add(ingredientId: string): void {

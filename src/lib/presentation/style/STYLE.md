@@ -138,9 +138,10 @@ has-focus-visible:ring-ring`; the field keeps `outline-none focus:ring-0`
   `svelte-ignore` for `a11y_no_noninteractive_tabindex`.
 - **A general-purpose class cluster becomes an `@utility` at its first use
   (AGENTS.md §0), not a wrapper component** —
-  `page-column`, `card-shell`, `banner-shell`, `field-input`, `range-track`,
-  `hint-underline`. A wrapper would cost each caller a level it cannot always
-  afford (a heading level, a label association).
+  `page-column`, `card-shell`, `card-grid`, `list-heading`, `count-badge`,
+  `banner-shell`, `field-input`, `range-track`, `hint-underline`. A wrapper
+  would cost each caller a level it cannot always afford (a heading level, a
+  label association).
 - **The hand cursor marks anything clickable** — `base.css` puts
   `cursor: pointer` back on every enabled `button` and `[role=button]`, which
   Tailwind v4's Preflight resets. Two `cursor-*` utilities on one element are

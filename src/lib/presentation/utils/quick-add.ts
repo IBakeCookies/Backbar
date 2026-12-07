@@ -16,3 +16,17 @@ export function addIngredientToShelf(shelfStore: ShelfStore, ingredientId: strin
 		() => shelfStore.remove(ingredientId),
 	);
 }
+
+/** Takes an ingredient off the shelf and raises a toast whose Undo puts it back. */
+export function removeIngredientFromShelf(shelfStore: ShelfStore, ingredientId: string) {
+	shelfStore.remove(ingredientId);
+
+	showUndoToast(
+		m.home_removed({
+			name: localizeName(shelfStore.getName(ingredientId)),
+		}),
+		m.common_undo(),
+		// Never a toggle, as above.
+		() => shelfStore.add(ingredientId),
+	);
+}

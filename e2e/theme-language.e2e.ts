@@ -38,7 +38,12 @@ test('language switch moves between the unprefixed and the /de URL', async ({ pa
 
 	await expect(page).toHaveURL(/\/de\/?$/);
 	await expect(html).toHaveAttribute('lang', 'de');
-	await expect(page.getByText('Sag uns, was in deiner Bar steht')).toBeVisible();
+
+	await expect(
+		page.getByRole('searchbox', {
+			name: 'Alle Cocktails durchsuchen',
+		}),
+	).toBeVisible();
 
 	// switch back — the trigger label is German now
 	await page
@@ -55,7 +60,12 @@ test('language switch moves between the unprefixed and the /de URL', async ({ pa
 
 	await expect(page).toHaveURL(/:\d+\/$/);
 	await expect(html).toHaveAttribute('lang', 'en');
-	await expect(page.getByText("Tell us what's in your bar")).toBeVisible();
+
+	await expect(
+		page.getByRole('searchbox', {
+			name: 'Search all cocktails',
+		}),
+	).toBeVisible();
 });
 
 test('/de is served German on a cold GET', async ({ page }) => {
@@ -63,7 +73,12 @@ test('/de is served German on a cold GET', async ({ page }) => {
 
 	expect(response?.status()).toBe(200);
 	await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-	await expect(page.getByText('Sag uns, was in deiner Bar steht')).toBeVisible();
+
+	await expect(
+		page.getByRole('searchbox', {
+			name: 'Alle Cocktails durchsuchen',
+		}),
+	).toBeVisible();
 });
 
 /* The root layout keys the app subtree on the locale, so a language switch
