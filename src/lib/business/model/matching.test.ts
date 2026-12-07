@@ -7,7 +7,12 @@
 
 import { describe, expect, it } from 'vitest';
 import { catalogueFixture } from '#lib/business/model/catalogue.fixture.ts';
-import { bucketMatches, listStandIns, matchCocktails } from '#lib/business/model/matching.ts';
+import {
+	bucketMatches,
+	expandShelf,
+	listStandIns,
+	matchCocktails,
+} from '#lib/business/model/matching.ts';
 
 function match(shelf: string[], cocktailId: string) {
 	const found = matchCocktails(catalogueFixture, new Set(shelf)).find(
@@ -221,5 +226,13 @@ describe('listStandIns', () => {
 				via: 'make',
 			},
 		]);
+	});
+});
+
+describe('expandShelf', () => {
+	it('lets Dark Crème de Cacao stand in for White, which tastes the same', () => {
+		const bottleById = expandShelf(catalogueFixture.ingredients, new Set(['creme-de-cacao-dark']));
+
+		expect(bottleById.get('creme-de-cacao-white')).toBe('creme-de-cacao-dark');
 	});
 });

@@ -65,6 +65,10 @@ describe('buildShelfTree', () => {
 		expect(nodeOf('egg-white').lineCount).toBe(1);
 	});
 
+	it('leaves out water, which no recipe counts as missing', () => {
+		expect(findNode(buildShelfTree(catalogueFixture), 'water')).toBeUndefined();
+	});
+
 	it.each(['spirits', 'tequila', 'juices'])(
 		'makes %s a heading, since ticking it could fill no recipe line',
 		(id) => {

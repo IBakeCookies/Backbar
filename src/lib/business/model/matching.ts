@@ -36,7 +36,11 @@ export const INTERCHANGEABLE_GROUPS: readonly (readonly string[])[] = [
 	['tequila-blanco', 'tequila-reposado'],
 	['lillet-blanc', 'cocchi-aperitivo-americano'],
 	['brown-rum', 'dark-rum'],
+	['creme-de-cacao-dark', 'creme-de-cacao-white'],
 ];
+
+/** Every kitchen has it, so it is never missing and never on the shelf. */
+export const ASSUMED_INGREDIENT_ID = 'water';
 
 export const MAKES: ReadonlyMap<string, string> = new Map([
 	['lime', 'lime-juice'],
@@ -118,7 +122,9 @@ export function matchCocktails(
 		const missing = cocktail.lines
 			.filter(
 				(line, index) =>
-					lines[index].filledBy === null && !line.isOptional && line.ingredientId !== 'water',
+					lines[index].filledBy === null &&
+					!line.isOptional &&
+					line.ingredientId !== ASSUMED_INGREDIENT_ID,
 			)
 			.map((line) => line.ingredientId);
 

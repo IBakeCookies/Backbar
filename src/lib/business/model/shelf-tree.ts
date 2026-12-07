@@ -1,7 +1,7 @@
 import type { TranslatableName } from '#lib/data/type/catalogue.ts';
 import type { MatchingCatalogue } from '#lib/business/model/matching.ts';
 import { createWordMatcher } from '#lib/business/utils/word-match.ts';
-import { expandShelf } from '#lib/business/model/matching.ts';
+import { ASSUMED_INGREDIENT_ID, expandShelf } from '#lib/business/model/matching.ts';
 
 type ShelfNode = {
 	id: string;
@@ -22,6 +22,7 @@ export function buildShelfTree(catalogue: MatchingCatalogue): ShelfNode[] {
 
 	function buildNodes(parentId: string | null): ShelfNode[] {
 		return (ingredientsByParentId.get(parentId) ?? [])
+			.filter(({ id }) => id !== ASSUMED_INGREDIENT_ID)
 			.map(({ id }) => ({
 				id,
 				lineCount: linesByIngredientId.get(id)?.length ?? 0,
