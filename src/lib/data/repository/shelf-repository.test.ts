@@ -28,32 +28,36 @@ describe('shelf-repository', () => {
 
 	it('reads back the ingredients it saved', async () => {
 		const shelf = await openFreshBrowser();
-		await shelf.$updateShelf(['gin', 'lime']);
+		await shelf.$updateShelfIngredient('gin');
+		await shelf.$updateShelfIngredient('lime');
 
 		expect([...((await shelf.$readShelf()) as string[])].sort()).toEqual(['gin', 'lime']);
 	});
 
 	it('keeps the shelf across a reload', async () => {
 		const before = await openFreshBrowser();
-		await before.$updateShelf(['gin', 'lime']);
+		await before.$updateShelfIngredient('gin');
+		await before.$updateShelfIngredient('lime');
 		const after = await reload();
 
 		expect([...((await after.$readShelf()) as string[])].sort()).toEqual(['gin', 'lime']);
 	});
 
-	it('replaces the whole shelf on save', async () => {
+	it('removing one ingredient keeps the others', async () => {
 		const shelf = await openFreshBrowser();
-		await shelf.$updateShelf(['gin', 'lime']);
-		await shelf.$updateShelf(['light-rum']);
+		await shelf.$updateShelfIngredient('gin');
+		await shelf.$updateShelfIngredient('lime');
+		await shelf.$deleteShelfIngredient('gin');
 
-		expect(await shelf.$readShelf()).toEqual(['light-rum']);
+		expect(await shelf.$readShelf()).toEqual(['lime']);
 	});
 
-	it('saves an emptied shelf', async () => {
+	// Two tabs ticking the same bottle.
+	it('saving an ingredient already on the shelf keeps it once', async () => {
 		const shelf = await openFreshBrowser();
-		await shelf.$updateShelf(['gin']);
-		await shelf.$updateShelf([]);
+		await shelf.$updateShelfIngredient('gin');
+		await shelf.$updateShelfIngredient('gin');
 
-		expect(await shelf.$readShelf()).toEqual([]);
+		expect(await shelf.$readShelf()).toEqual(['gin']);
 	});
 });

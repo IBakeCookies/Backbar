@@ -3,9 +3,11 @@
 Tell it which spirits and mixers you have; it lists the cocktails you can make
 right now, and the ones you are 1, 2, 3 or 4 ingredients away from.
 
-**Status:** scaffold. The app shell (SvelteKit, 46 themes, English and German,
-Storybook, tests, Docker) is in place; the cocktail features are specified next,
-as failing tests.
+**Status:** in progress. You can tick your bottles on `/shelf` (saved in the
+browser) and see on `/cocktails` what they mix: ready now, 1 to 4 ingredients
+away, searchable by name, with one-click adds. Next: filters on `/cocktails`, a
+page per cocktail, and the home dashboard. Cocktail data comes from
+[Bar Assistant](https://github.com/bar-assistant/data) (MIT).
 
 ## Run it
 

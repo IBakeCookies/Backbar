@@ -242,10 +242,11 @@ test('the nav counts the bottles on the shelf', async ({ page }) => {
    one tab stays that way when another tab ticks something. A tab still shows the
    other's ticks only after a reload.
 
-   Tests: e2e/shelf.e2e.ts, the two under 'with two tabs open'
+   Tests: e2e/shelf.e2e.ts, the two under 'with two tabs open';
+   src/lib/data/repository/shelf-repository.test.ts, all but its first
    Pins: 'a ticked bottle is still ticked after a reload', 'an unticked bottle
    stays off the shelf after a reload', the three under 'when the browser refuses
-   storage'
+   storage'; 'reads an empty shelf on first run'
    Out of scope:
    - Live sync: a tab shows another tab's ticks only once reloaded (the user).
    - #canSave, nothing saved after a failed read: the guard stays; its comment
@@ -253,10 +254,8 @@ test('the nav counts the bottles on the shelf', async ({ page }) => {
      changes with them.
    Read before building:
    - src/lib/data/repository/shelf-repository.ts — $updateShelf clears the store
-     and rewrites the tab's whole set: the bug.
-   - src/lib/data/repository/shelf-repository.test.ts — 'replaces the whole shelf
-     on save' and 'saves an emptied shelf' pin the replace-all contract this
-     removes: rewrite them for per-bottle writes, red first. The other three stay.
+     and rewrites the tab's whole set: the bug. It gives way to
+     $updateShelfIngredient (a put, an upsert) and $deleteShelfIngredient.
    - src/lib/business/store/shelf-store.svelte.ts — #saveShelf, called by toggle
      and tickFirstMatch, sends the whole set.
    - src/lib/data/AGENTS.md — repository names are `$` + a verb; an upsert is
