@@ -2,7 +2,11 @@
 
 import { describe, expect, it } from 'vitest';
 import { catalogueFixture } from '#lib/business/model/catalogue.fixture.ts';
-import { buildShelfTree } from '#lib/business/model/shelf-tree.ts';
+import {
+	buildShelfTree,
+	filterShelfGroups,
+	listShelfGroups,
+} from '#lib/business/model/shelf-tree.ts';
 
 type ShelfNode = ReturnType<typeof buildShelfTree>[number];
 
@@ -76,5 +80,174 @@ describe('buildShelfTree', () => {
 		['rye-whiskey', 'a recipe allows it as a substitute'],
 	])('lets %s be ticked because %s', (id) => {
 		expect(nodeOf(id).isHeading).toBe(false);
+	});
+});
+
+// The list /shelf renders: built from a hand-made tree so line counts are explicit.
+
+function node(id: string, lineCount: number, children: ShelfNode[] = []): ShelfNode {
+	return {
+		id,
+		lineCount,
+		isHeading: lineCount === 0,
+		children,
+	};
+}
+
+const SHELF_TREE = [
+	node('spirits', 0, [
+		node('tequila', 1, [
+			node('tequila-blanco', 47),
+			node('tequila-reposado', 19),
+			node('tequila-anejo', 0),
+		]),
+		node('gin', 138, [node('old-tom-gin', 2)]),
+		node('whiskey', 8, [node('bourbon-whiskey', 51, [node('wheated-bourbon', 3)])]),
+	]),
+	node('bitters', 2, [node('aromatic-bitters', 300)]),
+	node('juices', 0, [node('lime-juice', 200)]),
+	node('salt', 5),
+	node('fish-sauce', 0),
+];
+
+function groupOf(id: string | null) {
+	const group = listShelfGroups(SHELF_TREE).find((candidate) => candidate.id === id);
+
+	if (!group) throw new Error(`${id} is not a group`);
+
+	return group;
+}
+
+function rowIdsOf(id: string | null) {
+	return groupOf(id).rows.map((row) => row.id);
+}
+
+describe('listShelfGroups', () => {
+	it('makes a group of each top-level ingredient that has variants', () => {
+		const groupIds = listShelfGroups(SHELF_TREE)
+			.map((group) => group.id)
+			.filter((id) => id !== null);
+
+		expect(groupIds.toSorted()).toEqual(['bitters', 'juices', 'spirits']);
+	});
+
+	it('orders the groups by how many recipe lines name their rows, most first', () => {
+		expect(listShelfGroups(SHELF_TREE).map((group) => group.id)).toEqual([
+			'bitters',
+			'spirits',
+			'juices',
+			null,
+		]);
+	});
+
+	it('gathers the top-level ingredients without variants in a last group, Other', () => {
+		expect(listShelfGroups(SHELF_TREE).at(-1)).toMatchObject({
+			id: null,
+			rows: [
+				{
+					id: 'salt',
+				},
+				{
+					id: 'fish-sauce',
+				},
+			],
+		});
+	});
+
+	it('keeps a family together, by line count, so Tequila Blanco comes before Tequila', () => {
+		expect(rowIdsOf('spirits').filter((id) => id.startsWith('tequila'))).toEqual([
+			'tequila-blanco',
+			'tequila-reposado',
+			'tequila',
+			'tequila-anejo',
+		]);
+	});
+
+	it('puts a variant at any depth into its family', () => {
+		const rowIds = rowIdsOf('spirits');
+
+		expect(
+			rowIds.slice(rowIds.indexOf('bourbon-whiskey'), rowIds.indexOf('bourbon-whiskey') + 3),
+		).toEqual(['bourbon-whiskey', 'whiskey', 'wheated-bourbon']);
+	});
+
+	it('orders the families in a group by their busiest bottle', () => {
+		const familyStarts = groupOf('spirits')
+			.rows.filter((row) => row.isFamilyStart)
+			.map((row) => row.id);
+
+		expect(familyStarts).toEqual(['gin', 'bourbon-whiskey', 'tequila-blanco']);
+	});
+
+	it("lists a group's own ingredient as a row when a recipe can use it", () => {
+		expect(rowIdsOf('bitters')).toEqual(['aromatic-bitters', 'bitters']);
+	});
+
+	it("leaves out a group's own ingredient that fills nothing", () => {
+		expect(rowIdsOf('spirits')).not.toContain('spirits');
+	});
+
+	it('keeps whether a row can be ticked', () => {
+		expect(groupOf(null).rows.find((row) => row.id === 'fish-sauce')?.isHeading).toBe(true);
+	});
+});
+
+const NAME_BY_ID = new Map([
+	[
+		'lime-juice',
+		{
+			en: 'Lime juice',
+			de: 'Limettensaft',
+		},
+	],
+	[
+		'gin',
+		{
+			en: 'Gin',
+			de: 'Gin',
+		},
+	],
+	[
+		'old-tom-gin',
+		{
+			en: 'Old Tom Gin',
+		},
+	],
+]);
+
+describe('filterShelfGroups', () => {
+	function listGroups() {
+		return listShelfGroups([
+			node('spirits', 0, [node('gin', 138, [node('old-tom-gin', 2)])]),
+			node('juices', 0, [node('lime-juice', 200)]),
+		]);
+	}
+
+	function filterRowIds(query: string) {
+		return filterShelfGroups(listGroups(), NAME_BY_ID, query).flatMap((group) =>
+			group.rows.map((row) => row.id),
+		);
+	}
+
+	it('keeps the rows whose name holds every typed word', () => {
+		expect(filterRowIds('juice lime')).toEqual(['lime-juice']);
+	});
+
+	it('finds a row by its German name too', () => {
+		expect(filterRowIds('limettensaft')).toEqual(['lime-juice']);
+	});
+
+	it('finds a row with no German name by its English one', () => {
+		expect(filterRowIds('old tom')).toEqual(['old-tom-gin']);
+	});
+
+	it('drops a group left with no row', () => {
+		expect(filterShelfGroups(listGroups(), NAME_BY_ID, 'gin').map((group) => group.id)).toEqual([
+			'spirits',
+		]);
+	});
+
+	it('keeps every row for an empty query', () => {
+		expect(filterShelfGroups(listGroups(), NAME_BY_ID, ' ')).toEqual(listGroups());
 	});
 });

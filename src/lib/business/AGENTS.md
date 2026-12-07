@@ -1,10 +1,10 @@
 # Business layer — rules
 
 Domain logic: pure models (`model/`), reactive stores (`store/`), pure helpers
-(`utils/`), and app-wide reactive state derived from the environment
-(`state/`, none yet). Read with the root [AGENTS.md](../../../AGENTS.md).
+(`utils/`), entity types (`type/`), app-wide reactive state from the
+environment (`state/`, none yet). Read with [AGENTS.md](../../../AGENTS.md).
 
-The layer's **root** is the fifth category and the easy one to get wrong:
+The layer's **root** is the sixth category and the easy one to get wrong:
 composed, stateless facades over the data layer — `appearance.ts`, which
 resolves the appearance cookies into what a request renders as. Not a store: no
 reactive state. Not `utils/`: `utils/` is pure — which is what lets a route
@@ -123,12 +123,12 @@ it.
 
 ## Settled decisions — do not re-litigate
 
-### `ThemeStore` is created in the root layout, outside the locale `{#key}`
+### `ThemeStore` and `ShelfStore` live in the root layout, outside the `{#key}`
 
 The root layout keys the app subtree on the locale so a language switch
 re-resolves every message without a reload. A store created inside that
-subtree would be recreated on every switch, resetting to the load-time cookie
-snapshot.
+subtree would be recreated on every switch: the theme would reset to the
+load-time cookie snapshot, and the shelf would re-read IndexedDB.
 
 ### A ticked parent never fills its variant, outside an interchangeable group
 

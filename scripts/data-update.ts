@@ -1,13 +1,21 @@
 // Imports Bar Assistant's data at its latest commit into catalogue.json and
 // prints what changed (`npm run data:update`).
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+	copyFileSync,
+	existsSync,
+	mkdtempSync,
+	readdirSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
 	importCatalogue,
 	reportCatalogue,
-	UPSTREAM_REPOSITORY,
+	UPSTREAM_URL,
 } from '#lib/data/catalogue/import-catalogue.ts';
 
 const DIRECTORY = 'src/lib/data/catalogue';
@@ -33,7 +41,7 @@ try {
 		'--depth=1',
 		'--filter=blob:none',
 		'--sparse',
-		`https://github.com/${UPSTREAM_REPOSITORY}.git`,
+		`${UPSTREAM_URL}.git`,
 		checkout,
 	]);
 
@@ -45,6 +53,7 @@ try {
 		'--no-cone',
 		'/data/cocktails/*/data.json',
 		'/data/ingredients/*/data.json',
+		'/LICENSE',
 	]);
 
 	const upstream = {
@@ -70,6 +79,7 @@ try {
 	);
 
 	writeFileSync(CATALOGUE, `${JSON.stringify(next, null, '\t')}\n`);
+	copyFileSync(join(checkout, 'LICENSE'), join(DIRECTORY, 'LICENSE'));
 	console.log(JSON.stringify(reportCatalogue(previous, next), null, '\t'));
 } finally {
 	rmSync(checkout, {

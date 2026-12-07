@@ -6,8 +6,10 @@ controllers (`repository/`). Today that is the cookie backend
 (`repository/appearance-repository.ts`), and the IndexedDB connection
 (`storage/indexed-db.ts`) with the shelf (`repository/shelf-repository.ts`).
 It also owns the catalogue: the import from Bar Assistant behind
-`npm run data:update` and the files it commits (`catalogue/`), its types
-(`type/`) and general helpers (`utils/`). Read with the root
+`npm run data:update`, the files it commits (`catalogue/`, with upstream's
+`LICENSE`), the read the browser loads them by
+(`repository/catalogue-repository.ts`), its types (`type/`) and general
+helpers (`utils/`). Read with the root
 [AGENTS.md](../../../AGENTS.md).
 
 ## R1 — this layer never imports upward

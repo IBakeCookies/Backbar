@@ -3,11 +3,14 @@
 	import '#lib/presentation/style/app.css';
 	import { browser } from '$app/env';
 	import { onMount } from 'svelte';
+	import * as m from '#lib/paraglide/messages.js';
 	import { readClientAppearance } from '#lib/business/appearance.ts';
+	import { setShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
 	import { setThemeStore } from '#lib/business/store/theme-store.svelte.ts';
 	import { activeLocale } from '#lib/presentation/utils/locale.svelte.ts';
 	import { sceneryStyle } from '#lib/presentation/utils/scenery-seed.ts';
 	import { dataSceneryStyle, nowInTimeZone } from '#lib/presentation/utils/scenery-time.ts';
+	import { showToast } from '#lib/presentation/utils/toast.ts';
 
 	let { children, data }: LayoutProps = $props();
 
@@ -15,6 +18,9 @@
 	// store owned by it would reset to the load-time cookie snapshot.
 	// svelte-ignore state_referenced_locally
 	const themeStore = setThemeStore(data.appearance, readClientAppearance());
+
+	// Outside the {#key} too, so a language switch does not re-read storage.
+	setShelfStore(() => showToast.warning(m.shelf_storage_error()));
 
 	// Hydration never re-patches the SSR'd style attribute, so the mount below
 	// re-derives from the client's real clock; a change after that does update it.

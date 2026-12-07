@@ -1,0 +1,273 @@
+/* On /shelf a user ticks the bottles they own, in one list grouped by kind, and
+   the ticks are still there after a reload. A filter box narrows the list and
+   Enter ticks the top match; the header says how many cocktails the shelf
+   mixes. In German at /de/shelf. */
+
+import { expect, test, type Page } from '@playwright/test';
+
+function bottle(page: Page, name: RegExp) {
+	return page.getByRole('checkbox', {
+		name,
+	});
+}
+
+/** The ids the shelf has saved. A test reloads faster than any person, so it waits on this or races the write. */
+function readSavedShelf(page: Page) {
+	return page.evaluate(
+		() =>
+			new Promise<IDBValidKey[]>((resolve, reject) => {
+				const request = indexedDB.open('backbar');
+
+				request.onerror = () => reject(request.error);
+
+				request.onsuccess = () => {
+					const keys = request.result.transaction('shelf').objectStore('shelf').getAllKeys();
+
+					keys.onsuccess = () => {
+						request.result.close();
+						resolve(keys.result);
+					};
+				};
+			}),
+	);
+}
+
+test('a first visit asks what is in your bar', async ({ page }) => {
+	await page.goto('/shelf');
+
+	await expect(
+		page.getByRole('heading', {
+			level: 1,
+		}),
+	).toHaveText("What's in your bar?");
+});
+
+test('a first visit has nothing ticked', async ({ page }) => {
+	await page.goto('/shelf');
+	await expect(bottle(page, /^Gin\b/)).toBeVisible();
+
+	await expect(
+		page.getByRole('checkbox', {
+			checked: true,
+		}),
+	).toHaveCount(0);
+});
+
+test('a ticked bottle is still ticked after a reload', async ({ page }) => {
+	await page.goto('/shelf');
+	await bottle(page, /^Gin\b/).check();
+	await expect.poll(() => readSavedShelf(page)).toContain('gin');
+	await page.reload();
+
+	await expect(bottle(page, /^Gin\b/)).toBeChecked();
+});
+
+test('an unticked bottle stays off the shelf after a reload', async ({ page }) => {
+	await page.goto('/shelf');
+	await bottle(page, /^Gin\b/).check();
+	await expect.poll(() => readSavedShelf(page)).toContain('gin');
+	await bottle(page, /^Gin\b/).uncheck();
+	await expect.poll(() => readSavedShelf(page)).not.toContain('gin');
+	await page.reload();
+
+	await expect(bottle(page, /^Gin\b/)).not.toBeChecked();
+});
+
+test('bottles are grouped by kind', async ({ page }) => {
+	await page.goto('/shelf');
+
+	await expect(
+		page
+			.getByRole('region', {
+				name: /^Spirits\b/,
+			})
+			.getByRole('checkbox', {
+				name: /^Gin\b/,
+			}),
+	).toBeVisible();
+});
+
+test('ingredients of no kind are grouped under Other', async ({ page }) => {
+	await page.goto('/shelf');
+
+	await expect(
+		page
+			.getByRole('region', {
+				name: /^Other\b/,
+			})
+			.getByRole('checkbox', {
+				name: /^Saline solution\b/,
+			}),
+	).toBeVisible();
+});
+
+test('each bottle shows how many recipes name it', async ({ page }) => {
+	await page.goto('/shelf');
+
+	await expect(
+		page.getByRole('listitem').filter({
+			has: bottle(page, /^Tequila Blanco\b/),
+		}),
+	).toContainText(/\d+ recipes/);
+});
+
+test('a family lists its most-used bottle first, so Tequila Blanco comes before Tequila', async ({
+	page,
+}) => {
+	await page.goto('/shelf');
+	await expect(bottle(page, /^Tequila Blanco\b/)).toBeVisible();
+
+	const rows = (await page.getByRole('listitem').allTextContents()).map((text) => text.trim());
+	const blanco = rows.findIndex((text) => text.startsWith('Tequila Blanco'));
+	const tequila = rows.findIndex((text) => /^Tequila\s*\d/.test(text));
+
+	expect(blanco).toBeGreaterThan(-1);
+
+	expect(blanco).toBeLessThan(tequila);
+});
+
+test('an ingredient no recipe can use is listed without a checkbox', async ({ page }) => {
+	await page.goto('/shelf');
+	await expect(bottle(page, /^Saline solution\b/)).toBeVisible();
+
+	await expect(
+		page.getByText('Fish sauce', {
+			exact: true,
+		}),
+	).toBeVisible();
+
+	// Not Fish sauce syrup, a tickable sweetener.
+	await expect(bottle(page, /^Fish sauce(?! syrup)/)).toHaveCount(0);
+});
+
+test('the header counts the bottles on the shelf', async ({ page }) => {
+	await page.goto('/shelf');
+	await bottle(page, /^Gin\b/).check();
+
+	await expect(page.getByText(/from 1 bottle\b/)).toBeVisible();
+});
+
+test('the header says how many cocktails the shelf mixes', async ({ page }) => {
+	await page.goto('/shelf');
+
+	// Gin, lime juice and simple syrup make a Gimlet, so the count is above 0.
+	for (const name of [/^Gin\b/, /^Lime juice\b/, /^Simple Syrup\b/]) {
+		await bottle(page, name).check();
+	}
+
+	await expect(
+		page.getByRole('heading', {
+			level: 1,
+		}),
+	).toHaveText(/^You can mix [1-9]\d* cocktails?$/);
+});
+
+test('the filter narrows the list to matching bottles', async ({ page }) => {
+	await page.goto('/shelf');
+
+	await page
+		.getByRole('textbox', {
+			name: 'Filter ingredients',
+		})
+		.fill('lime juice');
+
+	await expect(bottle(page, /^Lime juice\b/)).toBeVisible();
+	await expect(bottle(page, /^Gin\b/)).toHaveCount(0);
+});
+
+test('Enter in the filter ticks the top match', async ({ page }) => {
+	await page.goto('/shelf');
+
+	const filter = page.getByRole('textbox', {
+		name: 'Filter ingredients',
+	});
+
+	await filter.fill('lime juice');
+	await filter.press('Enter');
+
+	await expect(bottle(page, /^Lime juice\b/)).toBeChecked();
+});
+
+test('the filter empties once Enter has ticked', async ({ page }) => {
+	await page.goto('/shelf');
+
+	const filter = page.getByRole('textbox', {
+		name: 'Filter ingredients',
+	});
+
+	await filter.fill('lime juice');
+	await filter.press('Enter');
+
+	await expect(filter).toHaveValue('');
+});
+
+test('the shelf speaks German at /de/shelf', async ({ page }) => {
+	await page.goto('/de/shelf');
+
+	await expect(
+		page.getByRole('heading', {
+			level: 1,
+		}),
+	).toHaveText('Was steht in deiner Bar?');
+
+	await expect(bottle(page, /^Limettensaft\b/)).toBeVisible();
+});
+
+test('the nav leads to the shelf', async ({ page }) => {
+	await page.goto('/');
+
+	await page
+		.getByRole('navigation')
+		.getByRole('link', {
+			name: /^Shelf\b/,
+		})
+		.click();
+
+	await expect(page).toHaveURL(/\/shelf$/);
+});
+
+test('the nav counts the bottles on the shelf', async ({ page }) => {
+	await page.goto('/shelf');
+	await bottle(page, /^Gin\b/).check();
+
+	await expect(
+		page.getByRole('navigation').getByRole('link', {
+			name: /^Shelf\b/,
+		}),
+	).toContainText('1');
+});
+
+test.describe('when the browser refuses storage', () => {
+	test.beforeEach(async ({ page }) => {
+		await page.addInitScript(() => {
+			IDBFactory.prototype.open = () => {
+				throw new DOMException('Storage is blocked', 'SecurityError');
+			};
+		});
+	});
+
+	test('ticks still work', async ({ page }) => {
+		await page.goto('/shelf');
+		await bottle(page, /^Gin\b/).check();
+
+		await expect(bottle(page, /^Gin\b/)).toBeChecked();
+	});
+
+	test('a notice says the ticks are lost on reload', async ({ page }) => {
+		await page.goto('/shelf');
+
+		await expect(page.getByText(/ticks are lost on reload/)).toBeVisible();
+	});
+
+	test('the notice shows once, however many ticks fail to save', async ({ page }) => {
+		await page.goto('/shelf');
+		await bottle(page, /^Gin\b/).check();
+		await bottle(page, /^Lime juice\b/).check();
+		await expect(bottle(page, /^Lime juice\b/)).toBeChecked();
+
+		// toHaveCount(1) passes on the first notice; give a late second one time to land.
+		await page.waitForTimeout(500);
+
+		await expect(page.getByText(/ticks are lost on reload/)).toHaveCount(1);
+	});
+});

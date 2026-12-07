@@ -6,9 +6,6 @@ until `/plan` turns them into failing tests.
 
 ## Release 1: shelf and matching
 
-- `/shelf` list order: within a family the parent row sorts among its
-  children by line count (Tequila Blanco 47, Tequila Reposado 19, Tequila 1);
-  `buildShelfTree` gives every node its count, the page flattens it.
 - `/cocktails` filter column: search, With, Without and strength narrow every
   bucket without touching the shelf; `business/model/cocktail-filter.ts` says
   which cocktails pass.
@@ -55,7 +52,6 @@ until `/plan` turns them into failing tests.
 
 ## Platform
 
-- Credit the data source and keep its licence notice.
 - UI for everything above, built with the design skill, not before.
 - Prune the Fallow-only style tokens listed in `STYLE.md`.
 - A weekly GitHub job that runs `data:update` and opens a PR, once the repo is

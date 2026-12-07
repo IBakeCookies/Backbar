@@ -1,6 +1,7 @@
 import type { Cocktail, Ingredient, RecipeLine } from '#lib/data/type/catalogue.ts';
 import { foldText } from '#lib/business/utils/fold.ts';
 import { traceReach } from '#lib/business/utils/reach.ts';
+import { createWordMatcher } from '#lib/business/utils/word-match.ts';
 
 type FilterCatalogue = {
 	ingredients: readonly Pick<Ingredient, 'id' | 'parentId'>[];
@@ -34,7 +35,7 @@ export function filterCocktails(
 	catalogue: FilterCatalogue,
 	{ query, withIds, withoutIds, strengths }: CocktailFilter,
 ) {
-	const words = foldText(query).split(/\s+/);
+	const isNameMatch = createWordMatcher(query);
 
 	const parentIdById = new Map(
 		catalogue.ingredients.map((ingredient) => [ingredient.id, ingredient.parentId]),
@@ -45,7 +46,7 @@ export function filterCocktails(
 			cocktail,
 			foldedName: foldText(cocktail.name),
 		}))
-		.filter(({ cocktail, foldedName }) => {
+		.filter(({ cocktail }) => {
 			// Required lines' ids and their ancestors: a chosen id in here, or a variant of it, is used.
 			const usedIds = traceReach(
 				cocktail.lines.filter((line) => !line.isOptional).map((line) => line.ingredientId),
@@ -55,7 +56,7 @@ export function filterCocktails(
 			const strength = getStrength(cocktail.abv);
 
 			return (
-				words.every((word) => foldedName.includes(word)) &&
+				isNameMatch(cocktail.name) &&
 				withIds.every((id) => usedIds.has(id)) &&
 				!withoutIds.some((id) => usedIds.has(id)) &&
 				(strengths.length === 0 || (strength !== null && strengths.includes(strength)))

@@ -1,0 +1,163 @@
+import type { Catalogue } from '#lib/data/type/catalogue.ts';
+import { getContext, onMount, setContext } from 'svelte';
+import { SvelteMap, SvelteSet } from 'svelte/reactivity';
+import { logError, logWarning } from '#lib/logger.ts';
+import * as catalogueRepository from '#lib/data/repository/catalogue-repository.ts';
+import * as shelfRepository from '#lib/data/repository/shelf-repository.ts';
+import { bucketMatches, matchCocktails } from '#lib/business/model/matching.ts';
+import { resolveShelf } from '#lib/business/model/shelf.ts';
+import {
+	buildShelfTree,
+	filterShelfGroups,
+	listShelfGroups,
+} from '#lib/business/model/shelf-tree.ts';
+
+const CONTEXT_KEY = Symbol();
+
+/** Raises the notice that the shelf is not being saved. */
+type ReportStorageError = () => void;
+
+/**
+ * The catalogue and the bottles ticked on it. Reads in the browser only: there
+ * is no IndexedDB during SSR, so the server paints the loading state.
+ */
+export class ShelfStore {
+	#reportStorageError: ReportStorageError;
+	#hasReportedStorageError = false;
+	// After a failed read the shelf in memory starts empty; saving it would wipe the stored one.
+	#canSave = true;
+
+	#catalogue = $state.raw<Catalogue>();
+	readonly #shelf = new SvelteSet<string>();
+	#isLoaded = $state(false);
+
+	#groups = $derived(this.#catalogue ? listShelfGroups(buildShelfTree(this.#catalogue)) : []);
+
+	#nameById = $derived(
+		new SvelteMap(
+			this.#catalogue?.ingredients.map((ingredient) => [ingredient.id, ingredient.name]),
+		),
+	);
+
+	#buckets = $derived(
+		bucketMatches(this.#catalogue ? matchCocktails(this.#catalogue, this.#shelf) : []),
+	);
+
+	constructor(reportStorageError: ReportStorageError) {
+		this.#reportStorageError = reportStorageError;
+
+		onMount(() => {
+			this.#load().catch((error: unknown) => logError('Failed to load the catalogue', error));
+		});
+	}
+
+	async #load() {
+		const [catalogue, stored] = await Promise.all([
+			catalogueRepository.$readCatalogue(),
+			// Storage refused: the visit starts from an empty shelf, and ticks still work.
+			shelfRepository.$readShelf().catch((error: unknown) => {
+				this.#canSave = false;
+				this.#onStorageError('Failed to read the shelf', error);
+
+				return [];
+			}),
+		]);
+
+		this.#catalogue = catalogue;
+
+		const ingredientIds = new SvelteSet(catalogue.ingredients.map((ingredient) => ingredient.id));
+
+		for (const ingredientId of resolveShelf(stored, ingredientIds)) this.#shelf.add(ingredientId);
+
+		this.#isLoaded = true;
+	}
+
+	/** Every failure logs; only the first one per page load notifies. */
+	#onStorageError(message: string, error: unknown) {
+		logWarning(message, error);
+
+		if (this.#hasReportedStorageError) return;
+
+		this.#hasReportedStorageError = true;
+		this.#reportStorageError();
+	}
+
+	#saveShelf() {
+		if (!this.#canSave) return;
+
+		shelfRepository
+			.$updateShelf([...this.#shelf])
+			.catch((error: unknown) => this.#onStorageError('Failed to save the shelf', error));
+	}
+
+	get isLoaded() {
+		return this.#isLoaded;
+	}
+
+	get bottleCount() {
+		return this.#shelf.size;
+	}
+
+	get readyCount() {
+		return this.#buckets.ready.length;
+	}
+
+	get oneAwayCount() {
+		return this.#buckets.away[1].length;
+	}
+
+	has(ingredientId: string): boolean {
+		return this.#shelf.has(ingredientId);
+	}
+
+	/** Ids come from this catalogue, so every one has a name. */
+	getName(ingredientId: string) {
+		return this.#nameById.get(ingredientId)!;
+	}
+
+	filterGroups(query: string) {
+		return filterShelfGroups(this.#groups, this.#nameById, query);
+	}
+
+	/** Owned of tickable rows, over the whole group whatever the filter shows. */
+	countGroup(groupId: string | null) {
+		const tickableIds = (this.#groups.find((group) => group.id === groupId)?.rows ?? [])
+			.filter((row) => !row.isHeading)
+			.map((row) => row.id);
+
+		return {
+			ownedCount: tickableIds.filter((id) => this.#shelf.has(id)).length,
+			tickableCount: tickableIds.length,
+		};
+	}
+
+	toggle(ingredientId: string): void {
+		if (!this.#shelf.delete(ingredientId)) this.#shelf.add(ingredientId);
+
+		this.#saveShelf();
+	}
+
+	/** Ticks the query's first tickable, unticked row; false for a blank query or when none is left. */
+	tickFirstMatch(query: string): boolean {
+		if (query.trim() === '') return false;
+
+		const row = this.filterGroups(query)
+			.flatMap((group) => group.rows)
+			.find((candidate) => !candidate.isHeading && !this.#shelf.has(candidate.id));
+
+		if (!row) return false;
+
+		this.#shelf.add(row.id);
+		this.#saveShelf();
+
+		return true;
+	}
+}
+
+export function setShelfStore(reportStorageError: ReportStorageError): ShelfStore {
+	return setContext<ShelfStore>(CONTEXT_KEY, new ShelfStore(reportStorageError));
+}
+
+export function getShelfStore(): ShelfStore {
+	return getContext<ShelfStore>(CONTEXT_KEY);
+}

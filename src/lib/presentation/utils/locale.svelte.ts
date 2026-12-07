@@ -12,6 +12,7 @@
  * `business`, not in `presentation`.
  */
 
+import type { TranslatableName } from '#lib/business/type/catalogue.ts';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
 import {
@@ -49,3 +50,8 @@ const LOCALE_LABEL: Record<Locale, string> = {
 };
 
 export const localeLabel = (locale: Locale) => LOCALE_LABEL[locale];
+
+/** A catalogue name in the active locale; one without a translation yet reads in English. */
+export function localizeName(name: TranslatableName): string {
+	return name[activeLocale.value] ?? name.en;
+}

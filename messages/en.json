@@ -16,5 +16,63 @@
 	"toast_region_label": "Notifications",
 	"common_close": "Close",
 	"number_input_decrease": "Decrease",
-	"number_input_increase": "Increase"
+	"number_input_increase": "Increase",
+	"nav_main": "Main",
+	"nav_home": "Home",
+	"nav_shelf": "Shelf",
+	"footer_credit": "Cocktail data from Bar Assistant (MIT licence)",
+	"shelf_empty_headline": "What's in your bar?",
+	"shelf_empty_subline": "Tick what you have. Backbar shows what you can mix, and what is one to four ingredients away.",
+	"shelf_headline": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "You can mix {count} cocktail",
+				"countPlural=other": "You can mix {count} cocktails"
+			}
+		}
+	],
+	"shelf_subline": [
+		{
+			"declarations": [
+				"input bottles",
+				"input oneAwayCount",
+				"local oneAwayPlural = oneAwayCount: plural"
+			],
+			"selectors": ["oneAwayPlural"],
+			"match": {
+				"oneAwayPlural=one": "from {bottles} · {oneAwayCount} more needs just one ingredient",
+				"oneAwayPlural=other": "from {bottles} · {oneAwayCount} more need just one ingredient"
+			}
+		}
+	],
+	"shelf_bottles": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} bottle",
+				"countPlural=other": "{count} bottles"
+			}
+		}
+	],
+	"shelf_loading": "Loading your shelf…",
+	"shelf_filter": "Filter ingredients",
+	"shelf_filter_hint": "Enter ticks the top match.",
+	"shelf_rule": "Tick the exact bottle. A specific bottle also counts when a recipe asks for its kind, never the reverse.",
+	"shelf_no_match": "No ingredient matches.",
+	"shelf_other": "Other",
+	"shelf_group_count": "{ownedCount} of {tickableCount}",
+	"shelf_recipes": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} recipe",
+				"countPlural=other": "{count} recipes"
+			}
+		}
+	],
+	"shelf_storage_error": "This browser can't save your shelf, so ticks are lost on reload."
 }

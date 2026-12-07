@@ -5,18 +5,22 @@
 	import Pause from '@lucide/svelte/icons/pause';
 	import Play from '@lucide/svelte/icons/play';
 	import * as m from '#lib/paraglide/messages.js';
+	import { CATALOGUE_SOURCE_URL } from '#lib/business/catalogue-source.ts';
 	import type { ThemeName } from '#lib/business/model/theme.ts';
+	import { getShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
 	import { getThemeStore } from '#lib/business/store/theme-store.svelte.ts';
 	import Nav from '#lib/presentation/component/nav.svelte';
 	import * as DropdownMenu from '#lib/presentation/component/ui/dropdown-menu/index.ts';
+	import { Toaster } from '#lib/presentation/component/ui/sonner/index.ts';
 
 	let { children }: LayoutProps = $props();
 
 	const themeStore = getThemeStore();
+	const shelfStore = getShelfStore();
 </script>
 
-<main class="flex min-h-screen flex-col text-ty-secondary antialiased">
-	<Nav>
+<div class="flex min-h-screen flex-col text-ty-secondary antialiased">
+	<Nav bottleCount={shelfStore.bottleCount}>
 		{#snippet actions()}
 			<DropdownMenu.Root>
 				<DropdownMenu.Trigger aria-label={m.nav_switch_theme()}>
@@ -77,7 +81,14 @@
 			</DropdownMenu.Root>
 		{/snippet}
 	</Nav>
-	<div class="page-column flex flex-1 flex-col py-page">
+	<main class="page-column flex flex-1 flex-col py-page">
 		{@render children()}
-	</div>
-</main>
+	</main>
+	<!-- Outside <main>, so it is the page's contentinfo. -->
+	<footer class="page-column pb-page text-xs text-ty-silent">
+		<a href={CATALOGUE_SOURCE_URL} class="hover:text-ty-primary hover:underline">
+			{m.footer_credit()}
+		</a>
+	</footer>
+</div>
+<Toaster containerAriaLabel={m.toast_region_label()} />

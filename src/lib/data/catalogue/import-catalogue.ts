@@ -58,6 +58,8 @@ type Translations = Record<
 
 export const UPSTREAM_REPOSITORY = 'bar-assistant/data';
 
+export const UPSTREAM_URL = `https://github.com/${UPSTREAM_REPOSITORY}`;
+
 const MILLILITRES_PER_OUNCE = 30;
 const SWEETER_VARIANT_GRAMS_PER_LITRE = 100;
 

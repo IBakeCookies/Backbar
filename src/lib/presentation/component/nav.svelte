@@ -1,10 +1,11 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import Languages from '@lucide/svelte/icons/languages';
 	import Martini from '@lucide/svelte/icons/martini';
 	import * as m from '#lib/paraglide/messages.js';
-	import { locales, localizeHref, type Locale } from '#lib/paraglide/runtime.js';
+	import { deLocalizeUrl, locales, localizeHref, type Locale } from '#lib/paraglide/runtime.js';
 	import * as DropdownMenu from '#lib/presentation/component/ui/dropdown-menu/index.ts';
 	import { cn } from '#lib/presentation/utils/index.ts';
 	import {
@@ -16,11 +17,29 @@
 	interface Props {
 		// Right-side controls (theme switcher) — wired by the layout
 		actions?: Snippet;
+		bottleCount: number;
 		class?: string;
 	}
 
-	let { actions, class: className }: Props = $props();
+	let { actions, bottleCount, class: className }: Props = $props();
 </script>
+
+{#snippet link(path: '' | 'shelf', label: string, count = 0)}
+	{@const isCurrent = deLocalizeUrl(page.url).pathname === resolve(path)}
+	<a
+		href={localizeHref(resolve(path))}
+		aria-current={isCurrent ? 'page' : undefined}
+		class={cn(
+			'inline-flex min-h-11 flex-1 items-center justify-center gap-text-xs rounded-lg px-box-sm text-sm font-semibold transition-colors md:min-h-10 md:flex-none',
+			isCurrent ? 'bg-control text-ty-primary' : 'hover:bg-surface-hover hover:text-ty-primary',
+		)}
+	>
+		<span>{label}</span>
+		{#if count}
+			<span class="text-ty-silent tabular-nums">{count}</span>
+		{/if}
+	</a>
+{/snippet}
 
 <header
 	class={cn(
@@ -28,14 +47,25 @@
 		className,
 	)}
 >
-	<div class="page-column flex items-center justify-between gap-grid-md py-box-md">
+	<div
+		class="page-column flex flex-wrap items-center gap-x-grid-xl gap-y-grid-xs py-box-md md:flex-nowrap"
+	>
 		<!-- The href carries the locale: on /de/* an unprefixed one drops the visitor back to English. -->
 		<a href={localizeHref(resolve(''))} class="flex items-center gap-text-xs">
 			<Martini class="h-6 w-6 shrink-0 text-brand" aria-hidden="true" />
 			<span class="text-lg font-bold tracking-tight text-ty-primary">{m.app_name()}</span>
 		</a>
 
-		<div class="flex items-center gap-grid-xs">
+		<!-- Its own full-width row on a phone, beside the logo from md up. -->
+		<nav
+			aria-label={m.nav_main()}
+			class="order-last flex w-full gap-text-2xs rounded-lg bg-surface-inset p-text-3xs md:order-none md:w-auto md:bg-transparent md:p-0"
+		>
+			{@render link('', m.nav_home())}
+			{@render link('shelf', m.nav_shelf(), bottleCount)}
+		</nav>
+
+		<div class="ml-auto flex items-center gap-grid-xs">
 			<DropdownMenu.Root>
 				<DropdownMenu.Trigger>
 					<Languages class="h-4 w-4 shrink-0" />

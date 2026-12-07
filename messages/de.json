@@ -16,5 +16,63 @@
 	"toast_region_label": "Benachrichtigungen",
 	"common_close": "Schließen",
 	"number_input_decrease": "Verringern",
-	"number_input_increase": "Erhöhen"
+	"number_input_increase": "Erhöhen",
+	"nav_main": "Hauptmenü",
+	"nav_home": "Start",
+	"nav_shelf": "Bar",
+	"footer_credit": "Cocktail-Daten von Bar Assistant (MIT-Lizenz)",
+	"shelf_empty_headline": "Was steht in deiner Bar?",
+	"shelf_empty_subline": "Hak an, was du hast. Backbar zeigt, was du mixen kannst und was ein bis vier Zutaten entfernt ist.",
+	"shelf_headline": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Du kannst {count} Cocktail mixen",
+				"countPlural=other": "Du kannst {count} Cocktails mixen"
+			}
+		}
+	],
+	"shelf_subline": [
+		{
+			"declarations": [
+				"input bottles",
+				"input oneAwayCount",
+				"local oneAwayPlural = oneAwayCount: plural"
+			],
+			"selectors": ["oneAwayPlural"],
+			"match": {
+				"oneAwayPlural=one": "aus {bottles} · {oneAwayCount} weiterer braucht nur noch eine Zutat",
+				"oneAwayPlural=other": "aus {bottles} · {oneAwayCount} weitere brauchen nur noch eine Zutat"
+			}
+		}
+	],
+	"shelf_bottles": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} Flasche",
+				"countPlural=other": "{count} Flaschen"
+			}
+		}
+	],
+	"shelf_loading": "Deine Bar wird geladen…",
+	"shelf_filter": "Zutaten filtern",
+	"shelf_filter_hint": "Enter hakt den ersten Treffer an.",
+	"shelf_rule": "Hak die genaue Flasche an. Eine bestimmte Flasche zählt auch, wenn ein Rezept nur ihre Sorte verlangt, nie umgekehrt.",
+	"shelf_no_match": "Keine Zutat passt.",
+	"shelf_other": "Sonstiges",
+	"shelf_group_count": "{ownedCount} von {tickableCount}",
+	"shelf_recipes": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} Rezept",
+				"countPlural=other": "{count} Rezepte"
+			}
+		}
+	],
+	"shelf_storage_error": "Dieser Browser kann deine Bar nicht speichern, darum gehen die Haken beim Neuladen verloren."
 }

@@ -118,7 +118,10 @@ export function showToastAfterReload(severity: ToastSeverity, message: string) {
 	}
 }
 
-/** Fire and clear everything queued. Called once, from the `(app)` layout's mount. */
+/**
+ * Fire and clear everything queued. Not called yet: the first `showToastAfterReload`
+ * caller also calls this once, from the `(app)` layout's mount.
+ */
 export function flushPendingToasts() {
 	const raw = readRawQueue();
 

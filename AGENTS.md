@@ -152,7 +152,8 @@ abbreviations, boolean prefixes and import order.
 
 - No abbreviations.
 - Files and folders: singular, `kebab-case` — except where a tool dictates the
-  name (`+page.svelte`, `(app)/`, dot files, the uppercase `.md` rule files).
+  name (`+page.svelte`, `(app)/`, dot files, the uppercase `.md` rule files,
+  `LICENSE`).
 - Slot names and emitted events: `kebab-case`.
 - Functions: _imperative verb + object [+ from|to|by + target]_ — `getUser()`,
   `addItemToCart()`, `sortCompaniesByName()`.
