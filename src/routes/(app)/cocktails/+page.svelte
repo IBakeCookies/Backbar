@@ -104,7 +104,7 @@
 			{@const cocktail = shelfStore.getCocktail(match.cocktailId)}
 			<!-- The name's link stretches over the whole card; the chips sit above it. -->
 			<article
-				class="relative flex min-w-0 card-shell gap-box-sm rounded-xl p-box-sm hover:bg-surface-card-hover"
+				class="relative flex min-w-0 card-shell gap-box-sm rounded-xl p-box-sm transition-colors hover:bg-surface-card-hover"
 			>
 				<CocktailPhoto
 					photo={cocktail.photo}
