@@ -10,8 +10,9 @@ import {
 	type ListFilter,
 } from '#lib/business/model/cocktail-list.ts';
 import { suggestIngredients } from '#lib/business/model/ingredient-suggestion.ts';
-import { matchRecipe } from '#lib/business/model/matching.ts';
+import { matchCocktails, matchRecipe } from '#lib/business/model/matching.ts';
 import { resolveShelf } from '#lib/business/model/shelf.ts';
+import { listSimilarCocktails } from '#lib/business/model/similar-cocktail.ts';
 import {
 	buildShelfTree,
 	filterShelfGroups,
@@ -196,6 +197,28 @@ export class ShelfStore {
 			// A cocktail is only found once the catalogue has loaded.
 			...matchRecipe(this.#catalogue!.ingredients, cocktail, this.#shelf),
 		};
+	}
+
+	/** The cocktails most like a found one, each beside its missing count, as its card counts it. */
+	listSimilarCocktails(cocktailId: string) {
+		// A cocktail is only found once the catalogue has loaded.
+		const catalogue = this.#catalogue!;
+		const similarCocktails = listSimilarCocktails(catalogue, cocktailId);
+		const cocktails = similarCocktails.map((similar) => this.getCocktail(similar.cocktailId));
+
+		const matches = matchCocktails(
+			{
+				ingredients: catalogue.ingredients,
+				cocktails,
+			},
+			this.#shelf,
+		);
+
+		return similarCocktails.map((similar, index) => ({
+			cocktail: cocktails[index],
+			sharedIds: similar.sharedIds,
+			missingCount: matches[index].missing.length,
+		}));
 	}
 
 	filterGroups(query: string) {

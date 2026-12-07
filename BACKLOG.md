@@ -15,11 +15,6 @@ until `/plan` turns them into failing tests.
   complete they are across the whole data set, and settle the derivation rule
   (for example a volume share of ingredients carrying the descriptor).
 
-- Similar cocktails: overlap share (Jaccard) of non-optional ingredients. Each
-  ingredient counts as its family: the highest ancestor that some recipe
-  names, or itself if there is none (Old Tom Gin → Gin, Cointreau → Orange
-  Curaçao). Top 5, ties broken by name.
-
 ## Release 3
 
 - Like and dislike, as buttons on the cocktail page. Disliked cocktails drop

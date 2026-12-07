@@ -179,6 +179,9 @@
 	"cocktail_top_up": "Top up",
 	"cocktail_garnish": "Garnish",
 	"cocktail_instructions": "Instructions",
+	"cocktail_similar": "Similar cocktails",
+	"cocktail_similar_hint": "By shared ingredients; a variant counts as its family.",
+	"cocktail_shares": "Shares {names}",
 	"cocktail_about": "About",
 	"cocktail_read_more": "Read more",
 	"cocktail_show_less": "Show less"

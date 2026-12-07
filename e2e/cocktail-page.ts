@@ -49,3 +49,8 @@ export async function openCocktails(page: Page, shelf: string[]) {
 	await stockShelf(page, shelf);
 	await page.goto('/cocktails');
 }
+
+export async function openCocktail(page: Page, cocktailId: string, shelf: string[]) {
+	await stockShelf(page, shelf);
+	await page.goto(`/cocktail/${cocktailId}`);
+}

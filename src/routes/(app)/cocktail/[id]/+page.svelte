@@ -2,6 +2,7 @@
 	import type { PageProps } from './$types';
 	import type { RecipeRow } from '#lib/business/model/matching.ts';
 	import type { RecipeLine } from '#lib/business/type/catalogue.ts';
+	import { onNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import ArrowRightLeft from '@lucide/svelte/icons/arrow-right-left';
@@ -14,6 +15,7 @@
 	import { splitSteps } from '#lib/business/utils/step.ts';
 	import { getShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
 	import CocktailPhoto from '#lib/presentation/component/cocktail-photo.svelte';
+	import ReadinessBadge from '#lib/presentation/component/readiness-badge.svelte';
 	import { formatAbv, formatAmount } from '#lib/presentation/utils/amount.ts';
 	import { cn } from '#lib/presentation/utils/index.ts';
 	import { localizeName } from '#lib/presentation/utils/locale.svelte.ts';
@@ -61,6 +63,12 @@
 	const match = $derived(shelfStore.matchCocktail(params.id));
 
 	let isAboutExpanded = $state(false);
+
+	// The page is reused when one cocktail links to another, whose story starts folded. Folded
+	// before it renders, so Back restores its scroll against the folded page.
+	onNavigate(() => {
+		isAboutExpanded = false;
+	});
 
 	function getName(ingredientId: string) {
 		return localizeName(shelfStore.getName(ingredientId));
@@ -335,6 +343,35 @@
 						{/if}
 					</section>
 				{/if}
+
+				<section aria-labelledby="cocktail-similar" class="card-shell rounded-xl p-box-md">
+					<h2 id="cocktail-similar" class="text-lg font-semibold tracking-tight text-ty-primary">
+						{m.cocktail_similar()}
+					</h2>
+					<p class="mt-text-3xs text-sm text-ty-silent">{m.cocktail_similar_hint()}</p>
+					<ul class="mt-text-sm">
+						{#each shelfStore.listSimilarCocktails(cocktail.id) as similar (similar.cocktail.id)}
+							<li class="flex items-center gap-box-xs border-t border-line-soft py-box-xs">
+								<div class="min-w-0 flex-1">
+									<a
+										href={localizeHref(
+											resolve('/(app)/cocktail/[id]', {
+												id: similar.cocktail.id,
+											}),
+										)}
+										class="font-semibold text-ty-primary hover:underline">{similar.cocktail.name}</a
+									>
+									<p class="mt-text-3xs text-xs text-ty-silent">
+										{m.cocktail_shares({
+											names: similar.sharedIds.map(getName).join(', '),
+										})}
+									</p>
+								</div>
+								<ReadinessBadge missingCount={similar.missingCount} />
+							</li>
+						{/each}
+					</ul>
+				</section>
 			</div>
 		</div>
 	{/if}

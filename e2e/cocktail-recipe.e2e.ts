@@ -6,7 +6,14 @@
    behind it. In German at /de/cocktail/<id>. */
 
 import { expect, test, type Page } from '@playwright/test';
-import { getCard, getSearchBox, openCocktails, PHOTO_HOST, PIXEL } from '#e2e/cocktail-page.ts';
+import {
+	getCard,
+	getSearchBox,
+	openCocktail,
+	openCocktails,
+	PHOTO_HOST,
+	PIXEL,
+} from '#e2e/cocktail-page.ts';
 import { readSavedShelf, stockShelf } from '#e2e/shelf-storage.ts';
 
 // Makes Gimlet, ready.
@@ -31,11 +38,6 @@ function getName(page: Page, name: string) {
 		level: 1,
 		name,
 	});
-}
-
-async function openCocktail(page: Page, cocktailId: string, shelf: string[]) {
-	await stockShelf(page, shelf);
-	await page.goto(`/cocktail/${cocktailId}`);
 }
 
 // Photos come from GitHub; blocked, no test needs the network.

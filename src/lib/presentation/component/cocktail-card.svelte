@@ -7,6 +7,7 @@
 	import * as m from '#lib/paraglide/messages.js';
 	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import CocktailPhoto from '#lib/presentation/component/cocktail-photo.svelte';
+	import ReadinessBadge from '#lib/presentation/component/readiness-badge.svelte';
 	import { formatAbv } from '#lib/presentation/utils/amount.ts';
 	import { cn } from '#lib/presentation/utils/index.ts';
 	import { localizeName } from '#lib/presentation/utils/locale.svelte.ts';
@@ -59,20 +60,7 @@
 				<p class="mt-text-3xs text-xs text-ty-silent">{formatMeta(cocktail)}</p>
 			</div>
 			{#if withBadge}
-				<span
-					class={cn(
-						'shrink-0 rounded-md border px-text-xs py-text-3xs text-xs font-semibold whitespace-nowrap',
-						match.missing.length === 0
-							? 'border-success-tint bg-success-wash text-success-strong'
-							: 'border-warning-tint bg-warning-wash text-warning-strong',
-					)}
-				>
-					{match.missing.length === 0
-						? m.cocktails_ready_badge()
-						: m.cocktails_missing_badge({
-								count: match.missing.length,
-							})}
-				</span>
+				<ReadinessBadge missingCount={match.missing.length} />
 			{/if}
 		</div>
 		{#if match.missing.length > 0}

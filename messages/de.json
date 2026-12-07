@@ -179,6 +179,9 @@
 	"cocktail_top_up": "Auffüllen",
 	"cocktail_garnish": "Garnitur",
 	"cocktail_instructions": "Zubereitung",
+	"cocktail_similar": "Ähnliche Cocktails",
+	"cocktail_similar_hint": "Nach gemeinsamen Zutaten; eine Variante zählt zu ihrer Familie.",
+	"cocktail_shares": "Gemeinsam: {names}",
 	"cocktail_about": "Über den Drink",
 	"cocktail_read_more": "Weiterlesen",
 	"cocktail_show_less": "Weniger anzeigen"
