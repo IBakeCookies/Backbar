@@ -4,12 +4,6 @@ Open work only. Delete an item in the change that finishes it; when the app is
 done this file is close to empty. Items carry the decisions settled in grilling
 until `/plan` turns them into failing tests.
 
-## Release 1: shelf and matching
-
-- Cocktail page data: the recipe, the photo with its credit, and which
-  substitute was used. When reading the catalogue, a name without German
-  falls back to English; offline, a glass icon replaces the photo.
-
 ## Release 2
 
 - Taste filter on `/cocktails`, next to the ingredient filter. Upstream cocktail

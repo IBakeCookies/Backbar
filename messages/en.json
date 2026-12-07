@@ -132,5 +132,35 @@
 	"cocktails_strength_medium": "Medium",
 	"cocktails_strength_strong": "Strong",
 	"cocktails_filtered_nothing": "None with these filters.",
-	"cocktails_filtered_count": "{count} of {totalCount}"
+	"cocktails_filtered_count": "{count} of {totalCount}",
+	"cocktail_all": "All cocktails",
+	"cocktail_not_found": "Cocktail not found",
+	"cocktail_not_found_body": "There is no cocktail at this address.",
+	"cocktail_glass": "Glass",
+	"cocktail_method": "Method",
+	"cocktail_abv": "ABV",
+	"cocktail_ready": "You have everything for this one.",
+	"cocktail_missing_summary": [
+		{
+			"declarations": ["input count", "input names", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} ingredient missing: {names}",
+				"countPlural=other": "{count} ingredients missing: {names}"
+			}
+		}
+	],
+	"cocktail_photo_credit": "© {credit}",
+	"cocktail_ingredients": "Ingredients",
+	"cocktail_on_shelf": "On your shelf",
+	"cocktail_optional": "Optional · never counts as missing",
+	"cocktail_always_on_hand": "Always on hand",
+	"cocktail_substitute": "{bottle} instead, which the recipe allows",
+	"cocktail_substitutes": "The recipe also allows {names}",
+	"cocktail_top_up": "Top up",
+	"cocktail_garnish": "Garnish",
+	"cocktail_instructions": "Instructions",
+	"cocktail_about": "About",
+	"cocktail_read_more": "Read more",
+	"cocktail_show_less": "Show less"
 }

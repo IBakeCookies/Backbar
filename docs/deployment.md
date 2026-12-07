@@ -64,3 +64,10 @@ platform-specific adapter to keep in step.
   installed `@playwright/test`, and the build fails when they drift.
 - Every compose service sits behind a profile, so a bare `docker compose up`
   starts nothing by accident.
+
+## An unknown `/cocktail/[id]` is not a 404
+
+It says "Cocktail not found" inside the app, with status 200 (the user). The
+catalogue loads in the browser; a real 404 would need a server load that reads
+all 1.6 MB of it. Pinned by `cocktail-recipe.e2e.ts`, "the page › a cocktail
+that is not in the catalogue says so".

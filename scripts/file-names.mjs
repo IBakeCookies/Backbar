@@ -9,10 +9,10 @@ import { execFileSync } from 'node:child_process';
 
 const DIRS = ['src', 'e2e', 'scripts', '.storybook', 'docs'];
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-// Names a tool dictates: SvelteKit's `+page` and `(app)` route syntax, dot
-// files and dot directories, the uppercase `.md` rule files, and a `LICENSE`.
+// Names a tool dictates: SvelteKit's `+page`, `(app)` and `[id]` route syntax,
+// dot files and dot directories, the uppercase `.md` rule files, and a `LICENSE`.
 /** @param {string} name */
-const isExempt = (name) => /^[+(.]/.test(name) || name.endsWith('.md') || name === 'LICENSE';
+const isExempt = (name) => /^[+([.]/.test(name) || name.endsWith('.md') || name === 'LICENSE';
 const CHECK = process.argv.includes('--check');
 
 // Untracked-but-not-ignored too: a new file is the case this exists for.

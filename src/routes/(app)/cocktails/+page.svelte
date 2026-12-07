@@ -9,15 +9,16 @@
 	import Plus from '@lucide/svelte/icons/plus';
 	import Search from '@lucide/svelte/icons/search';
 	import X from '@lucide/svelte/icons/x';
-	import { SvelteSet } from 'svelte/reactivity';
 	import * as m from '#lib/paraglide/messages.js';
 	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import { getShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
+	import CocktailPhoto from '#lib/presentation/component/cocktail-photo.svelte';
 	import ShelfHeader from '#lib/presentation/component/shelf-header.svelte';
 	import { Button } from '#lib/presentation/component/ui/button/index.ts';
+	import { formatAbv } from '#lib/presentation/utils/amount.ts';
 	import { cn } from '#lib/presentation/utils/index.ts';
 	import { localizeName } from '#lib/presentation/utils/locale.svelte.ts';
-	import { showUndoToast } from '#lib/presentation/utils/toast.ts';
+	import { addIngredientToShelf } from '#lib/presentation/utils/quick-add.ts';
 
 	type FilterSection = 'withIds' | 'withoutIds';
 
@@ -35,7 +36,6 @@
 
 	let query = $state('');
 	const expandedLists = $state<Record<string, boolean>>({});
-	const failedPhotoUrls = new SvelteSet<string>();
 
 	function createEmptyFilter(): ListFilter {
 		return {
@@ -64,28 +64,9 @@
 	const filteredBuckets = $derived(shelfStore.filterBuckets(filter));
 
 	function formatMeta({ glass, abv }: Cocktail) {
-		return [
-			glass && localizeName(glass),
-			abv !== null &&
-				m.cocktails_abv({
-					abv: Math.round(abv),
-				}),
-		]
+		return [glass && localizeName(glass), abv !== null && formatAbv(abv)]
 			.filter(Boolean)
 			.join(' · ');
-	}
-
-	function onAddClick(ingredientId: string) {
-		shelfStore.add(ingredientId);
-
-		showUndoToast(
-			m.cocktails_added({
-				name: localizeName(shelfStore.getName(ingredientId)),
-			}),
-			m.common_undo(),
-			// Never a toggle: the toast outlives the page, and the bottle may be unticked by then.
-			() => shelfStore.remove(ingredientId),
-		);
 	}
 
 	function addFilterIngredient(section: FilterSection, ingredientId: string) {
@@ -116,28 +97,25 @@
 	<div class="grid grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] gap-grid-md">
 		{#each matches as match (match.cocktailId)}
 			{@const cocktail = shelfStore.getCocktail(match.cocktailId)}
-			{@const photo = cocktail.photo}
 			<article class="flex min-w-0 card-shell gap-box-sm rounded-xl p-box-sm">
-				<div
-					aria-hidden="true"
-					class="flex size-18 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface-inset text-ty-ghost"
-				>
-					{#if photo === null || failedPhotoUrls.has(photo.url)}
-						<GlassWater class="size-8" />
-					{:else}
-						<img
-							src={photo.url}
-							alt=""
-							loading="lazy"
-							onerror={() => failedPhotoUrls.add(photo.url)}
-							class="size-full object-cover"
-						/>
-					{/if}
-				</div>
+				<CocktailPhoto
+					photo={cocktail.photo}
+					iconClass="size-8"
+					class="size-18 shrink-0 rounded-lg"
+				/>
 				<div class="flex min-w-0 flex-1 flex-col gap-text-sm">
 					<div class="flex items-start justify-between gap-text-sm">
 						<div class="min-w-0">
-							<h3 class="leading-snug font-semibold text-ty-primary">{cocktail.name}</h3>
+							<h3 class="leading-snug font-semibold text-ty-primary">
+								<a
+									href={localizeHref(
+										resolve('/(app)/cocktail/[id]', {
+											id: cocktail.id,
+										}),
+									)}
+									class="hover:underline">{cocktail.name}</a
+								>
+							</h3>
 							<p class="mt-text-3xs text-xs text-ty-silent">{formatMeta(cocktail)}</p>
 						</div>
 						{#if withBadge}
@@ -168,7 +146,7 @@
 									aria-label={m.cocktails_add({
 										name,
 									})}
-									onclick={() => onAddClick(ingredientId)}
+									onclick={() => addIngredientToShelf(shelfStore, ingredientId)}
 									class="inline-flex min-h-11 items-center gap-text-3xs rounded-lg border border-warning-tint bg-warning-wash px-text-sm text-sm font-semibold text-warning-strong hover:border-warning-line sm:min-h-8"
 								>
 									<Plus class="size-3" aria-hidden="true" />

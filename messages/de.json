@@ -132,5 +132,35 @@
 	"cocktails_strength_medium": "Mittel",
 	"cocktails_strength_strong": "Stark",
 	"cocktails_filtered_nothing": "Keiner mit diesen Filtern.",
-	"cocktails_filtered_count": "{count} von {totalCount}"
+	"cocktails_filtered_count": "{count} von {totalCount}",
+	"cocktail_all": "Alle Cocktails",
+	"cocktail_not_found": "Cocktail nicht gefunden",
+	"cocktail_not_found_body": "Unter dieser Adresse gibt es keinen Cocktail.",
+	"cocktail_glass": "Glas",
+	"cocktail_method": "Methode",
+	"cocktail_abv": "Alkohol",
+	"cocktail_ready": "Du hast alles dafür da.",
+	"cocktail_missing_summary": [
+		{
+			"declarations": ["input count", "input names", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} Zutat fehlt: {names}",
+				"countPlural=other": "{count} Zutaten fehlen: {names}"
+			}
+		}
+	],
+	"cocktail_photo_credit": "© {credit}",
+	"cocktail_ingredients": "Zutaten",
+	"cocktail_on_shelf": "In deiner Bar",
+	"cocktail_optional": "Optional · zählt nie als fehlend",
+	"cocktail_always_on_hand": "Immer vorrätig",
+	"cocktail_substitute": "{bottle} als Ersatz, den das Rezept erlaubt",
+	"cocktail_substitutes": "Das Rezept erlaubt auch {names}",
+	"cocktail_top_up": "Auffüllen",
+	"cocktail_garnish": "Garnitur",
+	"cocktail_instructions": "Zubereitung",
+	"cocktail_about": "Über den Drink",
+	"cocktail_read_more": "Weiterlesen",
+	"cocktail_show_less": "Weniger anzeigen"
 }

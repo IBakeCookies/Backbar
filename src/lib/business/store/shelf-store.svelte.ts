@@ -10,6 +10,7 @@ import {
 	type ListFilter,
 } from '#lib/business/model/cocktail-list.ts';
 import { suggestIngredients } from '#lib/business/model/ingredient-suggestion.ts';
+import { matchRecipe } from '#lib/business/model/matching.ts';
 import { resolveShelf } from '#lib/business/model/shelf.ts';
 import {
 	buildShelfTree,
@@ -169,6 +170,19 @@ export class ShelfStore {
 	/** Ids come from this catalogue, so every one has a cocktail. */
 	getCocktail(cocktailId: string) {
 		return this.#cocktailById.get(cocktailId)!;
+	}
+
+	/** A cocktail with what fills each of its lines; undefined for an id the catalogue lacks, and until it loads. */
+	matchCocktail(cocktailId: string) {
+		const cocktail = this.#cocktailById.get(cocktailId);
+
+		if (cocktail === undefined) return undefined;
+
+		return {
+			cocktail,
+			// A cocktail is only found once the catalogue has loaded.
+			...matchRecipe(this.#catalogue!.ingredients, cocktail, this.#shelf),
+		};
 	}
 
 	filterGroups(query: string) {

@@ -6,7 +6,8 @@ right now, and the ones you are 1, 2, 3 or 4 ingredients away from.
 **Status:** in progress. You can tick your bottles on `/shelf` (saved in the
 browser) and see on `/cocktails` what they mix: ready now, 1 to 4 ingredients
 away, searchable by name, narrowed by ingredient and strength, with one-click
-adds. Next: a page per cocktail, and the home dashboard. Cocktail data comes from
+adds. Each cocktail has its own page: the recipe, what on your shelf fills each
+ingredient, and its photo. Next: the home dashboard. Cocktail data comes from
 [Bar Assistant](https://github.com/bar-assistant/data) (MIT), plus a few
 advocaat drinks of our own.
 

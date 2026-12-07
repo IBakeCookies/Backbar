@@ -11,15 +11,10 @@ import {
 	getSearchBox,
 	openCocktails,
 	PHOTO_HOST,
+	PIXEL,
 	WELL_STOCKED,
 } from '#e2e/cocktail-page.ts';
 import { readSavedShelf, stockShelf } from '#e2e/shelf-storage.ts';
-
-// A 1×1 transparent PNG.
-const PIXEL = Buffer.from(
-	'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
-	'base64',
-);
 
 // Makes Gimlet and Tom Macy's Gimlet, nothing else.
 const READY_GIMLET = ['gin', 'lime-juice', 'simple-syrup'];

@@ -3,6 +3,12 @@ import { stockShelf } from '#e2e/shelf-storage.ts';
 
 export const PHOTO_HOST = 'https://raw.githubusercontent.com/**';
 
+// A 1×1 transparent PNG.
+export const PIXEL = Buffer.from(
+	'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+	'base64',
+);
+
 // Makes 14 cocktails.
 export const WELL_STOCKED = [
 	'gin',

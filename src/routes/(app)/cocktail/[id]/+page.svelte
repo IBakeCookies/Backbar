@@ -1,0 +1,341 @@
+<script lang="ts">
+	import type { PageProps } from './$types';
+	import type { RecipeRow } from '#lib/business/model/matching.ts';
+	import type { RecipeLine } from '#lib/business/type/catalogue.ts';
+	import { resolve } from '$app/paths';
+	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
+	import ArrowRightLeft from '@lucide/svelte/icons/arrow-right-left';
+	import Check from '@lucide/svelte/icons/check';
+	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
+	import Minus from '@lucide/svelte/icons/minus';
+	import Plus from '@lucide/svelte/icons/plus';
+	import * as m from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { splitSteps } from '#lib/business/utils/step.ts';
+	import { getShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
+	import CocktailPhoto from '#lib/presentation/component/cocktail-photo.svelte';
+	import { formatAbv, formatAmount } from '#lib/presentation/utils/amount.ts';
+	import { cn } from '#lib/presentation/utils/index.ts';
+	import { localizeName } from '#lib/presentation/utils/locale.svelte.ts';
+	import { addIngredientToShelf } from '#lib/presentation/utils/quick-add.ts';
+
+	type Row = RecipeRow<RecipeLine>;
+
+	// Total, so a new row state fails to compile until it has an icon and a colour.
+	const ROW_ICON: Record<Row['state'], { component: typeof Check; class: string }> = {
+		optional: {
+			component: Minus,
+			class: 'text-ty-ghost',
+		},
+		assumed: {
+			component: Minus,
+			class: 'text-ty-ghost',
+		},
+		owned: {
+			component: Check,
+			class: 'text-success',
+		},
+		missing: {
+			component: CircleDashed,
+			class: 'text-warning',
+		},
+		make: {
+			component: ArrowRightLeft,
+			class: 'text-brand',
+		},
+		instead: {
+			component: ArrowRightLeft,
+			class: 'text-brand',
+		},
+		substitute: {
+			component: ArrowRightLeft,
+			class: 'text-brand',
+		},
+	};
+
+	const READ_MORE_LENGTH = 280;
+
+	let { params }: PageProps = $props();
+
+	const shelfStore = getShelfStore();
+	const match = $derived(shelfStore.matchCocktail(params.id));
+
+	let isAboutExpanded = $state(false);
+
+	function getName(ingredientId: string) {
+		return localizeName(shelfStore.getName(ingredientId));
+	}
+
+	function describeRow(row: Row): string {
+		const ingredient = getName(row.line.ingredientId);
+
+		switch (row.state) {
+			case 'optional':
+				return m.cocktail_optional();
+			case 'assumed':
+				return m.cocktail_always_on_hand();
+			case 'owned':
+				return m.cocktail_on_shelf();
+			case 'missing':
+				return m.cocktails_missing();
+			case 'make':
+				return m.cocktails_from({
+					ingredient,
+					bottle: getName(row.filledBy),
+				});
+			case 'instead':
+				return m.cocktails_instead({
+					bottle: getName(row.filledBy),
+					ingredient,
+				});
+			case 'substitute':
+				return m.cocktail_substitute({
+					bottle: getName(row.filledBy),
+				});
+		}
+	}
+</script>
+
+<svelte:head>
+	<title>{match?.cocktail.name ?? m.nav_cocktails()} — {m.app_name()}</title>
+</svelte:head>
+
+{#snippet fact(label: string, value: string)}
+	<span class="inline-flex gap-text-xs rounded-lg bg-control px-text-sm py-text-3xs backdrop-blur">
+		<span class="text-ty-secondary">{label}</span>
+		<strong class="font-semibold text-ty-primary">{value}</strong>
+	</span>
+{/snippet}
+
+<div class="flex flex-col gap-grid-lg">
+	<a
+		href={localizeHref(resolve('cocktails'))}
+		class="inline-flex min-h-11 items-center gap-text-xs self-start text-sm font-semibold text-ty-secondary hover:text-ty-primary"
+	>
+		<ArrowLeft class="size-4" aria-hidden="true" />
+		<span>{m.cocktail_all()}</span>
+	</a>
+
+	{#if !shelfStore.isLoaded}
+		<div aria-hidden="true" class="flex flex-col gap-grid-lg">
+			<div class="flex flex-col gap-text-md">
+				<span class="skeleton-block h-10 w-full max-w-sm"></span>
+				<span class="skeleton-block h-6 w-full max-w-md"></span>
+			</div>
+			<span class="skeleton-block h-12 w-full"></span>
+			<div class="flex flex-wrap items-start gap-grid-lg">
+				<span
+					class="skeleton-block aspect-16/10 flex-[1_1_18rem] rounded-xl sm:aspect-4/5 lg:max-w-md"
+				></span>
+				<div
+					class="flex min-w-0 flex-[999_1_30rem] card-shell flex-col gap-text-md rounded-xl p-box-md"
+				>
+					<span class="skeleton-block h-6 w-32"></span>
+					{#each [1, 2, 3, 4] as line (line)}
+						<span class="skeleton-block h-5 w-full"></span>
+					{/each}
+				</div>
+			</div>
+		</div>
+		<p class="sr-only">{m.shelf_loading()}</p>
+	{:else if match === undefined}
+		<div class="flex flex-col gap-text-sm">
+			<h1 class="text-2xl font-semibold tracking-tight text-ty-primary sm:text-3xl">
+				{m.cocktail_not_found()}
+			</h1>
+			<p class="leading-relaxed">{m.cocktail_not_found_body()}</p>
+		</div>
+	{:else}
+		{@const { cocktail, missing, rows } = match}
+		{@const isReady = missing.length === 0}
+		<div class="flex flex-col gap-text-lg">
+			<h1 class="text-3xl leading-tight font-bold tracking-tight text-ty-primary sm:text-5xl">
+				{cocktail.name}
+			</h1>
+			<div class="flex flex-wrap gap-text-xs text-sm">
+				{#if cocktail.glass}
+					{@render fact(m.cocktail_glass(), localizeName(cocktail.glass))}
+				{/if}
+				{#if cocktail.method}
+					{@render fact(m.cocktail_method(), localizeName(cocktail.method))}
+				{/if}
+				{#if cocktail.abv !== null}
+					{@render fact(m.cocktail_abv(), formatAbv(cocktail.abv))}
+				{/if}
+				{#each cocktail.tags as tag (tag.en)}
+					<span class="rounded-lg border px-text-sm py-text-3xs text-ty-secondary backdrop-blur">
+						{localizeName(tag)}
+					</span>
+				{/each}
+			</div>
+		</div>
+
+		<p
+			class={cn(
+				'mb-0 banner-shell font-semibold',
+				isReady
+					? 'border-success-tint bg-success-wash text-success-strong'
+					: 'border-warning-tint bg-warning-wash text-warning-strong',
+			)}
+		>
+			{#if isReady}
+				<Check class="size-4.5 shrink-0" aria-hidden="true" />
+			{:else}
+				<CircleDashed class="size-4.5 shrink-0" aria-hidden="true" />
+			{/if}
+			<span>
+				{isReady
+					? m.cocktail_ready()
+					: m.cocktail_missing_summary({
+							count: missing.length,
+							names: missing.map(getName).join(', '),
+						})}
+			</span>
+		</p>
+
+		<div class="flex flex-wrap items-start gap-grid-lg">
+			<figure class="relative flex-[1_1_18rem] lg:sticky lg:top-22 lg:max-w-md">
+				<CocktailPhoto
+					photo={cocktail.photo}
+					iconClass="size-24"
+					class="aspect-16/10 rounded-xl backdrop-blur sm:aspect-4/5"
+				/>
+				<!-- Credited whether or not the photo loads: the glass stands in for it. -->
+				{#if cocktail.photo?.credit}
+					<figcaption
+						class="absolute top-box-sm left-box-sm rounded-md bg-surface-page px-text-xs py-text-3xs text-xs text-ty-secondary"
+					>
+						{m.cocktail_photo_credit({
+							credit: cocktail.photo.credit,
+						})}
+					</figcaption>
+				{/if}
+			</figure>
+
+			<div class="flex min-w-0 flex-[999_1_30rem] flex-col gap-grid-md">
+				<section
+					aria-labelledby="cocktail-ingredients"
+					class="flex card-shell flex-col rounded-xl p-box-md"
+				>
+					<h2
+						id="cocktail-ingredients"
+						class="text-lg font-semibold tracking-tight text-ty-primary"
+					>
+						{m.cocktail_ingredients()}
+					</h2>
+					<ul class="mt-text-sm">
+						<!-- By index: a recipe can name one ingredient twice. -->
+						{#each rows as row, index (index)}
+							{@const rowIcon = ROW_ICON[row.state]}
+							{@const name = getName(row.line.ingredientId)}
+							<li class="flex items-start gap-box-xs border-t border-line-soft py-box-xs">
+								<rowIcon.component
+									class={cn('mt-text-3xs size-4.5 shrink-0', rowIcon.class)}
+									aria-hidden="true"
+								/>
+								<div class="min-w-0 flex-1">
+									<div class="flex items-baseline justify-between gap-text-md">
+										<span
+											class={cn(
+												'font-semibold',
+												row.state === 'optional' ? 'text-ty-secondary' : 'text-ty-primary',
+											)}>{name}</span
+										>
+										<span class="shrink-0 text-ty-primary tabular-nums">
+											{formatAmount(row.line)}
+										</span>
+									</div>
+									<p
+										class={cn(
+											'mt-text-3xs text-sm',
+											row.state === 'missing'
+												? 'font-semibold text-warning-strong'
+												: 'text-ty-silent',
+										)}
+									>
+										{describeRow(row)}
+									</p>
+									{#if row.line.note}
+										<p lang="en" class="mt-text-3xs text-sm text-ty-silent">{row.line.note}</p>
+									{/if}
+									{#if row.line.substituteIds.length > 0}
+										<p class="mt-text-3xs text-xs text-ty-silent">
+											{m.cocktail_substitutes({
+												names: row.line.substituteIds.map(getName).join(', '),
+											})}
+										</p>
+									{/if}
+									{#if row.state === 'missing'}
+										<button
+											type="button"
+											onclick={() => addIngredientToShelf(shelfStore, row.line.ingredientId)}
+											class="mt-text-sm inline-flex min-h-11 items-center gap-text-2xs rounded-lg border border-warning-tint bg-warning-wash px-text-sm text-sm font-semibold text-warning-strong hover:border-warning-line sm:min-h-8"
+										>
+											<Plus class="size-3" aria-hidden="true" />
+											<span>
+												{m.cocktails_add({
+													name,
+												})}
+											</span>
+										</button>
+									{/if}
+								</div>
+							</li>
+						{/each}
+					</ul>
+					{#if cocktail.garnish}
+						<p class="border-t border-line-soft pt-box-xs text-sm leading-relaxed">
+							<strong class="font-semibold text-ty-primary">{m.cocktail_garnish()}</strong>
+							<span lang="en" class="text-ty-secondary">{cocktail.garnish}</span>
+						</p>
+					{/if}
+				</section>
+
+				<section aria-labelledby="cocktail-instructions" class="card-shell rounded-xl p-box-md">
+					<h2
+						id="cocktail-instructions"
+						class="text-lg font-semibold tracking-tight text-ty-primary"
+					>
+						{m.cocktail_instructions()}
+					</h2>
+					<ol
+						lang="en"
+						class="mt-text-sm flex list-decimal flex-col gap-text-sm pl-box-md leading-relaxed text-ty-primary"
+					>
+						{#each splitSteps(cocktail.instructions) as step, index (index)}
+							<li>{step}</li>
+						{/each}
+					</ol>
+				</section>
+
+				{#if cocktail.description}
+					{@const isLong = cocktail.description.length > READ_MORE_LENGTH}
+					<section aria-labelledby="cocktail-about" class="card-shell rounded-xl p-box-md">
+						<h2 id="cocktail-about" class="text-lg font-semibold tracking-tight text-ty-primary">
+							{m.cocktail_about()}
+						</h2>
+						<p
+							lang="en"
+							class={cn(
+								'mt-text-sm leading-relaxed whitespace-pre-line text-ty-secondary',
+								isLong && !isAboutExpanded && 'line-clamp-4',
+							)}
+						>
+							{cocktail.description}
+						</p>
+						{#if isLong}
+							<button
+								type="button"
+								aria-expanded={isAboutExpanded}
+								onclick={() => (isAboutExpanded = !isAboutExpanded)}
+								class="mt-text-xs min-h-11 text-sm font-semibold text-ty-primary underline sm:min-h-9"
+							>
+								{isAboutExpanded ? m.cocktail_show_less() : m.cocktail_read_more()}
+							</button>
+						{/if}
+					</section>
+				{/if}
+			</div>
+		</div>
+	{/if}
+</div>

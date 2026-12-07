@@ -18,6 +18,8 @@ export type RecipeLine = {
 	amount: number;
 	amountMax: number | null;
 	unit: TranslatableName;
+	/** Merged on read from `catalogue/unit-plural.json`; absent where the unit has no plural. */
+	unitPlural?: TranslatableName;
 	isOptional: boolean;
 	isSpecified: boolean;
 	substituteIds: string[];

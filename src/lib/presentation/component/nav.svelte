@@ -25,7 +25,11 @@
 </script>
 
 {#snippet link(path: '' | 'cocktails' | 'shelf', label: string, count = 0)}
-	{@const isCurrent = deLocalizeUrl(page.url).pathname === resolve(path)}
+	{@const pathname = deLocalizeUrl(page.url).pathname}
+	<!-- A cocktail's own page sits under Cocktails. -->
+	{@const isCurrent =
+		pathname === resolve(path) ||
+		(path === 'cocktails' && pathname.startsWith(resolve('cocktail/')))}
 	<a
 		href={localizeHref(resolve(path))}
 		aria-current={isCurrent ? 'page' : undefined}
