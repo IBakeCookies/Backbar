@@ -30,7 +30,9 @@ Pick the level:
 | A user-visible flow               | `e2e/*.e2e.ts`                                         |
 
 An e2e file is named for a **feature**, not a route: a feature's tests live in
-exactly one file, whichever routes exercise them.
+exactly one file, whichever routes exercise them. A helper two e2e files share
+lives in `e2e/<name>.ts` and is imported as `#e2e/<name>.ts`, since relative
+imports are banned.
 
 **Check for existing coverage first; when there is none, adding it is part of
 the change, not a follow-up:**

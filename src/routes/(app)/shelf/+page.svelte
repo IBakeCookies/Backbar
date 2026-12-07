@@ -2,6 +2,7 @@
 	import Search from '@lucide/svelte/icons/search';
 	import * as m from '#lib/paraglide/messages.js';
 	import { getShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
+	import ShelfHeader from '#lib/presentation/component/shelf-header.svelte';
 	import { cn } from '#lib/presentation/utils/index.ts';
 	import { localizeName } from '#lib/presentation/utils/locale.svelte.ts';
 
@@ -19,41 +20,16 @@
 <svelte:head><title>{m.nav_shelf()} — {m.app_name()}</title></svelte:head>
 
 <div class="flex flex-col gap-grid-xl">
-	<div>
-		{#if shelfStore.isLoaded}
-			<h1 class="text-2xl font-semibold tracking-tight text-ty-primary sm:text-3xl">
-				{shelfStore.bottleCount === 0
-					? m.shelf_empty_headline()
-					: m.shelf_headline({
-							count: shelfStore.readyCount,
-						})}
-			</h1>
-			<p class="mt-text-2xs leading-relaxed">
-				{shelfStore.bottleCount === 0
-					? m.shelf_empty_subline()
-					: m.shelf_subline({
-							bottles: m.shelf_bottles({
-								count: shelfStore.bottleCount,
-							}),
-							oneAwayCount: shelfStore.oneAwayCount,
-						})}
-			</p>
-		{:else}
-			<div aria-hidden="true" class="flex flex-col gap-text-sm pt-text-2xs">
-				<span class="skeleton-block h-7 w-full max-w-sm"></span>
-				<span class="skeleton-block h-3.5 w-full max-w-64"></span>
-			</div>
-			<p class="sr-only">{m.shelf_loading()}</p>
-		{/if}
-	</div>
+	<ShelfHeader
+		isLoaded={shelfStore.isLoaded}
+		bottleCount={shelfStore.bottleCount}
+		readyCount={shelfStore.readyCount}
+		oneAwayCount={shelfStore.oneAwayCount}
+	/>
 
 	<div class="max-w-md">
 		<label class="relative block">
 			<span class="sr-only">{m.shelf_filter()}</span>
-			<Search
-				class="pointer-events-none absolute top-1/2 left-box-sm size-4 -translate-y-1/2 text-ty-silent"
-				aria-hidden="true"
-			/>
 			<!-- Disabled until the list loads, so Enter always has rows to tick. -->
 			<input
 				id="shelf-filter"
@@ -65,6 +41,7 @@
 				onkeydown={onFilterKeydown}
 				class="field-input mt-0 min-h-11 pl-box-2xl backdrop-blur"
 			/>
+			<Search class="field-icon" aria-hidden="true" />
 		</label>
 		<p class="mt-text-2xs text-xs text-ty-silent">{m.shelf_filter_hint()}</p>
 		<p class="mt-text-sm text-sm leading-relaxed">{m.shelf_rule()}</p>

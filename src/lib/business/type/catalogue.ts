@@ -1,1 +1,1 @@
-export type { TranslatableName } from '#lib/data/type/catalogue.ts';
+export type { Cocktail, TranslatableName } from '#lib/data/type/catalogue.ts';

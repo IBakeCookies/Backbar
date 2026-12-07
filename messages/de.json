@@ -15,10 +15,12 @@
 	"error_home": "Zurück zum Start",
 	"toast_region_label": "Benachrichtigungen",
 	"common_close": "Schließen",
+	"common_undo": "Rückgängig",
 	"number_input_decrease": "Verringern",
 	"number_input_increase": "Erhöhen",
 	"nav_main": "Hauptmenü",
 	"nav_home": "Start",
+	"nav_cocktails": "Cocktails",
 	"nav_shelf": "Bar",
 	"footer_credit": "Cocktail-Daten von Bar Assistant (MIT-Lizenz)",
 	"shelf_empty_headline": "Was steht in deiner Bar?",
@@ -74,5 +76,43 @@
 			}
 		}
 	],
-	"shelf_storage_error": "Dieser Browser kann deine Bar nicht speichern, darum gehen die Haken beim Neuladen verloren."
+	"shelf_storage_error": "Dieser Browser kann deine Bar nicht speichern, darum gehen die Haken beim Neuladen verloren.",
+	"cocktails_search": "Alle Cocktails durchsuchen",
+	"cocktails_clear_search": "Suche leeren",
+	"cocktails_ready": "Jetzt mixbar",
+	"cocktails_away": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Noch {count} Zutat",
+				"countPlural=other": "Noch {count} Zutaten"
+			}
+		}
+	],
+	"cocktails_show_all": "Alle {count} zeigen",
+	"cocktails_show_fewer": "Weniger zeigen",
+	"cocktails_nothing": "Noch nichts.",
+	"cocktails_missing": "Fehlt",
+	"cocktails_add": "{name} zur Bar hinzufügen",
+	"cocktails_added": "{name} ist jetzt in deiner Bar",
+	"cocktails_from": "{ingredient} aus {bottle}",
+	"cocktails_instead": "{bottle} statt {ingredient}",
+	"cocktails_abv": "{abv} %",
+	"cocktails_ready_badge": "Mixbar",
+	"cocktails_missing_badge": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} fehlt",
+				"countPlural=other": "{count} fehlen"
+			}
+		}
+	],
+	"cocktails_results": "{count} Treffer für „{query}“",
+	"cocktails_no_results": "Kein Cocktail heißt „{query}“.",
+	"cocktails_empty_title": "Deine Bar ist leer",
+	"cocktails_empty_body": "Trag ein, welche Flaschen du hast, und Backbar zeigt, was du mixen kannst.",
+	"cocktails_stock": "Bar füllen"
 }

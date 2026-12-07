@@ -3,7 +3,7 @@ import { foldText } from '#lib/business/utils/fold.ts';
 import { traceReach } from '#lib/business/utils/reach.ts';
 import { createWordMatcher } from '#lib/business/utils/word-match.ts';
 
-type FilterCatalogue = {
+export type FilterCatalogue = {
 	ingredients: readonly Pick<Ingredient, 'id' | 'parentId'>[];
 	cocktails: readonly (Pick<Cocktail, 'id' | 'name' | 'abv'> & {
 		lines: readonly Pick<RecipeLine, 'ingredientId' | 'isOptional'>[];

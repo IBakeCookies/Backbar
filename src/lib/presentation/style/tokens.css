@@ -393,6 +393,12 @@
 	@apply mt-text-xs w-full rounded-lg border border-line-strong bg-input px-box-md py-box-xs text-sm text-ty-primary transition outline-none placeholder:text-ty-silent focus:border-brand-line focus:ring-1 focus:ring-brand-line;
 }
 
+/* The icon inside a `field-input` with `pl-box-2xl`, in a `relative` parent. It goes
+   AFTER the input in the markup: the input's `backdrop-blur` paints over one before it. */
+@utility field-icon {
+	@apply pointer-events-none absolute top-1/2 left-box-sm size-4 -translate-y-1/2 text-ty-silent;
+}
+
 /* The bare track every `type="range"` in the app is. The thumb's colour is NOT in
    here: the three task sliders each carry the capacity they set (`accent-mind`,
    `accent-body`, `accent-brand`) and the budget slider carries `accent-brand`, so

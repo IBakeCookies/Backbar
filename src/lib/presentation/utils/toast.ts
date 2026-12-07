@@ -20,7 +20,7 @@ export const showToast: Record<ToastSeverity, (message: string) => void> = {
  * An informational toast carrying one way to take the action back. Sonner dismisses
  * the toast when its action fires, so the undo can only run once. Longer than
  * sonner's 4 s default: reading the message is what tells the user there is anything
- * to undo, and the window is the only thing between them and a lost task.
+ * to undo, and the window is the only way to take the action back.
  */
 export function showUndoToast(message: string, undoLabel: string, onUndo: () => void) {
 	toast.info(message, {

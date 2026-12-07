@@ -6,9 +6,9 @@ until `/plan` turns them into failing tests.
 
 ## Release 1: shelf and matching
 
-- `/cocktails` filter column: search, With, Without and strength narrow every
-  bucket without touching the shelf; `business/model/cocktail-filter.ts` says
-  which cocktails pass.
+- `/cocktails` filter column: With, Without and strength narrow every bucket
+  and the search results without touching the shelf;
+  `business/model/cocktail-filter.ts` says which cocktails pass.
 - Cocktail page data: the recipe, the photo with its credit, and which
   substitute was used. When reading the catalogue, a name without German
   falls back to English; offline, a glass icon replaces the photo.

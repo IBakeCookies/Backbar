@@ -4,32 +4,12 @@
    mixes. In German at /de/shelf. */
 
 import { expect, test, type Page } from '@playwright/test';
+import { readSavedShelf } from '#e2e/shelf-storage.ts';
 
 function bottle(page: Page, name: RegExp) {
 	return page.getByRole('checkbox', {
 		name,
 	});
-}
-
-/** The ids the shelf has saved. A test reloads faster than any person, so it waits on this or races the write. */
-function readSavedShelf(page: Page) {
-	return page.evaluate(
-		() =>
-			new Promise<IDBValidKey[]>((resolve, reject) => {
-				const request = indexedDB.open('backbar');
-
-				request.onerror = () => reject(request.error);
-
-				request.onsuccess = () => {
-					const keys = request.result.transaction('shelf').objectStore('shelf').getAllKeys();
-
-					keys.onsuccess = () => {
-						request.result.close();
-						resolve(keys.result);
-					};
-				};
-			}),
-	);
 }
 
 test('a first visit asks what is in your bar', async ({ page }) => {

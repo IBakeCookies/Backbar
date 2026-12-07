@@ -4,7 +4,7 @@ import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 import { logError, logWarning } from '#lib/logger.ts';
 import * as catalogueRepository from '#lib/data/repository/catalogue-repository.ts';
 import * as shelfRepository from '#lib/data/repository/shelf-repository.ts';
-import { bucketMatches, matchCocktails } from '#lib/business/model/matching.ts';
+import { listCocktailBuckets, searchCocktails } from '#lib/business/model/cocktail-list.ts';
 import { resolveShelf } from '#lib/business/model/shelf.ts';
 import {
 	buildShelfTree,
@@ -13,6 +13,12 @@ import {
 } from '#lib/business/model/shelf-tree.ts';
 
 const CONTEXT_KEY = Symbol();
+
+// Until the catalogue loads, every list is empty.
+const EMPTY_CATALOGUE = {
+	ingredients: [],
+	cocktails: [],
+};
 
 /** Raises the notice that the shelf is not being saved. */
 type ReportStorageError = () => void;
@@ -39,9 +45,11 @@ export class ShelfStore {
 		),
 	);
 
-	#buckets = $derived(
-		bucketMatches(this.#catalogue ? matchCocktails(this.#catalogue, this.#shelf) : []),
+	#cocktailById = $derived(
+		new SvelteMap(this.#catalogue?.cocktails.map((cocktail) => [cocktail.id, cocktail])),
 	);
+
+	#buckets = $derived(listCocktailBuckets(this.#catalogue ?? EMPTY_CATALOGUE, this.#shelf));
 
 	constructor(reportStorageError: ReportStorageError) {
 		this.#reportStorageError = reportStorageError;
@@ -106,6 +114,14 @@ export class ShelfStore {
 		return this.#buckets.away[1].length;
 	}
 
+	get buckets() {
+		return this.#buckets;
+	}
+
+	search(query: string) {
+		return searchCocktails(this.#catalogue ?? EMPTY_CATALOGUE, this.#shelf, query);
+	}
+
 	has(ingredientId: string): boolean {
 		return this.#shelf.has(ingredientId);
 	}
@@ -113,6 +129,11 @@ export class ShelfStore {
 	/** Ids come from this catalogue, so every one has a name. */
 	getName(ingredientId: string) {
 		return this.#nameById.get(ingredientId)!;
+	}
+
+	/** Ids come from this catalogue, so every one has a cocktail. */
+	getCocktail(cocktailId: string) {
+		return this.#cocktailById.get(cocktailId)!;
 	}
 
 	filterGroups(query: string) {
@@ -129,6 +150,16 @@ export class ShelfStore {
 			ownedCount: tickableIds.filter((id) => this.#shelf.has(id)).length,
 			tickableCount: tickableIds.length,
 		};
+	}
+
+	add(ingredientId: string): void {
+		this.#shelf.add(ingredientId);
+		this.#saveShelf();
+	}
+
+	remove(ingredientId: string): void {
+		this.#shelf.delete(ingredientId);
+		this.#saveShelf();
 	}
 
 	toggle(ingredientId: string): void {

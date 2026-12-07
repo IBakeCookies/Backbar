@@ -24,7 +24,7 @@
 	let { actions, bottleCount, class: className }: Props = $props();
 </script>
 
-{#snippet link(path: '' | 'shelf', label: string, count = 0)}
+{#snippet link(path: '' | 'cocktails' | 'shelf', label: string, count = 0)}
 	{@const isCurrent = deLocalizeUrl(page.url).pathname === resolve(path)}
 	<a
 		href={localizeHref(resolve(path))}
@@ -62,6 +62,7 @@
 			class="order-last flex w-full gap-text-2xs rounded-lg bg-surface-inset p-text-3xs md:order-none md:w-auto md:bg-transparent md:p-0"
 		>
 			{@render link('', m.nav_home())}
+			{@render link('cocktails', m.nav_cocktails())}
 			{@render link('shelf', m.nav_shelf(), bottleCount)}
 		</nav>
 

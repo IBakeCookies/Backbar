@@ -25,6 +25,11 @@ type CocktailMatch = {
 	lines: FilledLine[];
 };
 
+type StandIn = FilledLine & {
+	filledBy: string;
+	via: NonNullable<FilledLine['via']>;
+};
+
 export const INTERCHANGEABLE_GROUPS: readonly (readonly string[])[] = [
 	['cointreau', 'triple-sec', 'dry-curacao', 'orange-curacao'],
 	['champagne', 'prosecco', 'sparkling-wine'],
@@ -125,7 +130,7 @@ export function matchCocktails(
 	});
 }
 
-export function bucketMatches(matches: readonly CocktailMatch[]) {
+export function bucketMatches<Match extends CocktailMatch>(matches: readonly Match[]) {
 	const matchesByMissingCount = Map.groupBy(matches, (match) => match.missing.length);
 	const getBucket = (missingCount: number) => matchesByMissingCount.get(missingCount) ?? [];
 
@@ -138,4 +143,16 @@ export function bucketMatches(matches: readonly CocktailMatch[]) {
 			4: getBucket(4),
 		},
 	};
+}
+
+/** The lines a bottle other than the one asked for fills, each ingredient and bottle pair once. */
+export function listStandIns(lines: readonly FilledLine[]): StandIn[] {
+	const standIns = lines.filter((line): line is StandIn => line.via !== null);
+
+	return standIns.filter(
+		(line, index) =>
+			standIns.findIndex(
+				(other) => other.ingredientId === line.ingredientId && other.filledBy === line.filledBy,
+			) === index,
+	);
 }

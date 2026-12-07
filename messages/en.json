@@ -15,10 +15,12 @@
 	"error_home": "Back to start",
 	"toast_region_label": "Notifications",
 	"common_close": "Close",
+	"common_undo": "Undo",
 	"number_input_decrease": "Decrease",
 	"number_input_increase": "Increase",
 	"nav_main": "Main",
 	"nav_home": "Home",
+	"nav_cocktails": "Cocktails",
 	"nav_shelf": "Shelf",
 	"footer_credit": "Cocktail data from Bar Assistant (MIT licence)",
 	"shelf_empty_headline": "What's in your bar?",
@@ -74,5 +76,43 @@
 			}
 		}
 	],
-	"shelf_storage_error": "This browser can't save your shelf, so ticks are lost on reload."
+	"shelf_storage_error": "This browser can't save your shelf, so ticks are lost on reload.",
+	"cocktails_search": "Search all cocktails",
+	"cocktails_clear_search": "Clear search",
+	"cocktails_ready": "Ready now",
+	"cocktails_away": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} ingredient away",
+				"countPlural=other": "{count} ingredients away"
+			}
+		}
+	],
+	"cocktails_show_all": "Show all {count}",
+	"cocktails_show_fewer": "Show fewer",
+	"cocktails_nothing": "Nothing here yet.",
+	"cocktails_missing": "Missing",
+	"cocktails_add": "Add {name} to your shelf",
+	"cocktails_added": "{name} added to your shelf",
+	"cocktails_from": "{ingredient} from {bottle}",
+	"cocktails_instead": "{bottle} instead of {ingredient}",
+	"cocktails_abv": "{abv}%",
+	"cocktails_ready_badge": "Ready",
+	"cocktails_missing_badge": "{count} missing",
+	"cocktails_results": [
+		{
+			"declarations": ["input count", "input query", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} result for “{query}”",
+				"countPlural=other": "{count} results for “{query}”"
+			}
+		}
+	],
+	"cocktails_no_results": "No cocktail is called “{query}”.",
+	"cocktails_empty_title": "Your shelf is empty",
+	"cocktails_empty_body": "Add the bottles you have, and Backbar shows what you can mix.",
+	"cocktails_stock": "Stock your shelf"
 }

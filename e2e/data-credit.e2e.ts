@@ -2,7 +2,7 @@
 
 import { expect, test } from '@playwright/test';
 
-for (const path of ['/', '/shelf']) {
+for (const path of ['/', '/cocktails', '/shelf']) {
 	test(`${path} credits the cocktail data to Bar Assistant`, async ({ page }) => {
 		await page.goto(path);
 

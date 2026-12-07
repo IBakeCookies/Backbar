@@ -89,4 +89,7 @@ the wrong file.
 
 ## Settled decisions — do not re-litigate
 
-None yet.
+- **Search on `/cocktails` replaces the lists with every cocktail whose name
+  matches, fewest missing first** (`searchCocktails`). It never narrows each
+  list, which would hide cocktails more than 4 away. Pinned by
+  `cocktail-list.e2e.ts`, "search › finds a cocktail far from your shelf".
