@@ -69,6 +69,11 @@
 			.join(' · ');
 	}
 
+	// A double-clicked Add chip is gone by the second click, which then lands on a card.
+	function onCardLinkClick(event: MouseEvent) {
+		if (event.detail > 1) event.preventDefault();
+	}
+
 	function addFilterIngredient(section: FilterSection, ingredientId: string) {
 		filter[section] = [...filter[section], ingredientId];
 		pickerQueries[section] = '';
@@ -97,7 +102,10 @@
 	<div class="grid grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] gap-grid-md">
 		{#each matches as match (match.cocktailId)}
 			{@const cocktail = shelfStore.getCocktail(match.cocktailId)}
-			<article class="flex min-w-0 card-shell gap-box-sm rounded-xl p-box-sm">
+			<!-- The name's link stretches over the whole card; the chips sit above it. -->
+			<article
+				class="relative flex min-w-0 card-shell gap-box-sm rounded-xl p-box-sm hover:bg-surface-card-hover"
+			>
 				<CocktailPhoto
 					photo={cocktail.photo}
 					iconClass="size-8"
@@ -113,7 +121,8 @@
 											id: cocktail.id,
 										}),
 									)}
-									class="hover:underline">{cocktail.name}</a
+									onclick={onCardLinkClick}
+									class="after:absolute after:inset-0 hover:underline">{cocktail.name}</a
 								>
 							</h3>
 							<p class="mt-text-3xs text-xs text-ty-silent">{formatMeta(cocktail)}</p>
@@ -147,7 +156,7 @@
 										name,
 									})}
 									onclick={() => addIngredientToShelf(shelfStore, ingredientId)}
-									class="inline-flex min-h-11 items-center gap-text-3xs rounded-lg border border-warning-tint bg-warning-wash px-text-sm text-sm font-semibold text-warning-strong hover:border-warning-line sm:min-h-8"
+									class="relative inline-flex min-h-11 items-center gap-text-3xs rounded-lg border border-warning-tint bg-warning-wash px-text-sm text-sm font-semibold text-warning-strong hover:border-warning-line sm:min-h-8"
 								>
 									<Plus class="size-3" aria-hidden="true" />
 									<span>{name}</span>

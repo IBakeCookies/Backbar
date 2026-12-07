@@ -6,7 +6,7 @@
    behind it. In German at /de/cocktail/<id>. */
 
 import { expect, test, type Page } from '@playwright/test';
-import { getCard, openCocktails, PHOTO_HOST, PIXEL } from '#e2e/cocktail-page.ts';
+import { getCard, getSearchBox, openCocktails, PHOTO_HOST, PIXEL } from '#e2e/cocktail-page.ts';
 import { readSavedShelf, stockShelf } from '#e2e/shelf-storage.ts';
 
 // Makes Gimlet, ready.
@@ -54,6 +54,37 @@ test.describe('from /cocktails', () => {
 			.click();
 
 		await expect(page).toHaveURL(/\/cocktail\/gimlet$/);
+	});
+
+	test('clicking anywhere on a card opens the cocktail’s page', async ({ page }) => {
+		await openCocktails(page, READY_GIMLET);
+
+		// The card's top-left corner: neither its name nor a chip.
+		await getCard(page, 'Gimlet').click({
+			position: {
+				x: 8,
+				y: 8,
+			},
+		});
+
+		await expect(page).toHaveURL(/\/cocktail\/gimlet$/);
+	});
+
+	test('double-clicking an Add chip stays on /cocktails', async ({ page }) => {
+		// Beton is the only search result and is missing only Becherovka: once added,
+		// its chip is gone and the second click lands on the card itself.
+		await openCocktails(page, ['tonic']);
+		await getSearchBox(page).fill('beton');
+
+		await getCard(page, 'Beton')
+			.getByRole('button', {
+				name: 'Add Becherovka to your shelf',
+			})
+			.dblclick();
+
+		await expect.poll(() => readSavedShelf(page)).toContain('becherovka');
+
+		await expect(page).toHaveURL(/\/cocktails$/);
 	});
 
 	test('in German, a card opens the German page', async ({ page }) => {
