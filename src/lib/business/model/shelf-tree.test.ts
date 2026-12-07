@@ -85,28 +85,35 @@ describe('buildShelfTree', () => {
 
 // The list /shelf renders: built from a hand-made tree so line counts are explicit.
 
-function node(id: string, lineCount: number, children: ShelfNode[] = []): ShelfNode {
+function node(
+	id: string,
+	lineCount: number,
+	children: ShelfNode[] = [],
+	isHeading = lineCount === 0,
+): ShelfNode {
 	return {
 		id,
 		lineCount,
-		isHeading: lineCount === 0,
+		isHeading,
 		children,
 	};
 }
 
+// Salt outnumbers every group, so only an Other pinned last passes. Añejo and
+// Bitters fill lines that never name them, so isHeading must come from the tree.
 const SHELF_TREE = [
 	node('spirits', 0, [
 		node('tequila', 1, [
 			node('tequila-blanco', 47),
 			node('tequila-reposado', 19),
-			node('tequila-anejo', 0),
+			node('tequila-anejo', 0, [], false),
 		]),
 		node('gin', 138, [node('old-tom-gin', 2)]),
 		node('whiskey', 8, [node('bourbon-whiskey', 51, [node('wheated-bourbon', 3)])]),
 	]),
-	node('bitters', 2, [node('aromatic-bitters', 300)]),
+	node('bitters', 0, [node('aromatic-bitters', 300)], false),
 	node('juices', 0, [node('lime-juice', 200)]),
-	node('salt', 5),
+	node('salt', 400),
 	node('fish-sauce', 0),
 ];
 
@@ -188,7 +195,10 @@ describe('listShelfGroups', () => {
 	});
 
 	it('keeps whether a row can be ticked', () => {
-		expect(groupOf(null).rows.find((row) => row.id === 'fish-sauce')?.isHeading).toBe(true);
+		const rows = [...groupOf('spirits').rows, ...groupOf(null).rows];
+		const isHeadingOf = (id: string) => rows.find((row) => row.id === id)?.isHeading;
+
+		expect([isHeadingOf('tequila-anejo'), isHeadingOf('fish-sauce')]).toEqual([false, true]);
 	});
 });
 

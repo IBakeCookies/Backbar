@@ -140,6 +140,20 @@ test('an ingredient no recipe can use is listed without a checkbox', async ({ pa
 	await expect(bottle(page, /^Fish sauce(?! syrup)/)).toHaveCount(0);
 });
 
+test('a group header counts the ticked bottles of those it can tick', async ({ page }) => {
+	await page.goto('/shelf');
+	await bottle(page, /^Lime juice\b/).check();
+
+	// Juices holds Citrus juice, which no recipe can use: it has no checkbox and no count.
+	const juices = page.getByRole('region', {
+		name: /^Juices\b/,
+	});
+
+	const tickableCount = await juices.getByRole('checkbox').count();
+
+	await expect(juices.getByRole('heading')).toHaveText(new RegExp(`1 of ${tickableCount}$`));
+});
+
 test('the header counts the bottles on the shelf', async ({ page }) => {
 	await page.goto('/shelf');
 	await bottle(page, /^Gin\b/).check();
@@ -175,17 +189,24 @@ test('the filter narrows the list to matching bottles', async ({ page }) => {
 	await expect(bottle(page, /^Gin\b/)).toHaveCount(0);
 });
 
-test('Enter in the filter ticks the top match', async ({ page }) => {
+test('Enter in the filter ticks only the top match', async ({ page }) => {
 	await page.goto('/shelf');
 
 	const filter = page.getByRole('textbox', {
 		name: 'Filter ingredients',
 	});
 
-	await filter.fill('lime juice');
+	// Gin heads the matches; Old Tom Gin, Sloe gin and Ginger beer follow it.
+	await filter.fill('gin');
 	await filter.press('Enter');
 
-	await expect(bottle(page, /^Lime juice\b/)).toBeChecked();
+	await expect(bottle(page, /^Gin\b/)).toBeChecked();
+
+	await expect(
+		page.getByRole('checkbox', {
+			checked: true,
+		}),
+	).toHaveCount(1);
 });
 
 test('the filter empties once Enter has ticked', async ({ page }) => {
