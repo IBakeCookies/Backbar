@@ -1,5 +1,5 @@
-/* Given the bottles on a user's shelf, every cocktail is ready now, 1 to 4
-   distinct ingredients away, or hidden; and each recipe line says what fills
+/* Given the bottles on a user's shelf, every cocktail is ready now, or 1, 2, 3
+   or 4 or more distinct ingredients away; and each recipe line says what fills
    it: the bottle itself, a stand-in ("Triple Sec instead of Cointreau"), a
    recipe substitute, or something made from a bottle ("from Lime"). The
    `/shelf` list knows which entries are only headings and how often recipes
@@ -196,8 +196,8 @@ describe('bucketMatches', () => {
 		expect(buckets.away[4].map((found) => found.cocktailId)).toContain('five-away');
 	});
 
-	it('hides a cocktail missing more than 4', () => {
-		expect(bucketOf('five-away')).toBe('hidden');
+	it('puts a cocktail missing more than 4 in the last bucket', () => {
+		expect(bucketOf('five-away')).toBe(4);
 	});
 });
 

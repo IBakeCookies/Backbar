@@ -150,5 +150,12 @@ export const catalogueFixture = {
 			line('campari'),
 			line('sweet-vermouth'),
 		]),
+		// One line short of Five Away, and after it by name.
+		cocktail('four-away', 'Four Away', 20, [
+			line('vodka'),
+			line('light-rum'),
+			line('campari'),
+			line('sweet-vermouth'),
+		]),
 	],
 };

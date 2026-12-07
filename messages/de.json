@@ -90,6 +90,7 @@
 			}
 		}
 	],
+	"cocktails_away_or_more": "Noch {count}+ Zutaten",
 	"cocktails_show_all": "Alle {count} zeigen",
 	"cocktails_show_fewer": "Weniger zeigen",
 	"cocktails_nothing": "Noch nichts.",

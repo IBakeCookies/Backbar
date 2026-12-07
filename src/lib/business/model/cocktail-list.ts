@@ -45,7 +45,8 @@ export function listCocktailBuckets(
 	shelf: ReadonlySet<string>,
 	filter = NO_FILTER,
 ) {
-	return bucketMatches(matchInNameOrder(catalogue, shelf, '', filter));
+	// Bucketing keeps the order, so the last bucket lists fewest missing first.
+	return bucketMatches(searchCocktails(catalogue, shelf, '', filter));
 }
 
 /** Every cocktail whose name matches, however much it is missing: fewest missing first, then by name. */

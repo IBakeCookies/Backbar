@@ -90,6 +90,7 @@
 			}
 		}
 	],
+	"cocktails_away_or_more": "{count}+ ingredients away",
 	"cocktails_show_all": "Show all {count}",
 	"cocktails_show_fewer": "Show fewer",
 	"cocktails_nothing": "Nothing here yet.",

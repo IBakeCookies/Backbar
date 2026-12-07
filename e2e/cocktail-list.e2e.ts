@@ -1,8 +1,8 @@
 /* On /cocktails a user sees what their shelf mixes: the cocktails ready now
-   and those 1 to 4 ingredients away, each card with its photo, what is missing
-   and what stands in. One click puts a missing ingredient on the shelf, and
-   Undo takes it back. Search finds any cocktail by name, however far away it
-   is. In German at /de/cocktails. */
+   and those 1, 2, 3, or 4 or more ingredients away, each card with its
+   photo, what is missing and what stands in. One click puts a missing
+   ingredient on the shelf, and Undo takes it back. Search finds any
+   cocktail by name, however far away it is. In German at /de/cocktails. */
 
 import { expect, test, type Page } from '@playwright/test';
 import {
@@ -112,12 +112,14 @@ test.describe('the lists', () => {
 		[1, '1 ingredient away', 'Gimlet'],
 		[2, '2 ingredients away', '1934 Cosmo'],
 		[3, '3 ingredients away', '20th Century'],
-		[4, '4 ingredients away', 'Absinthe Old Fashioned'],
+		[4, '4+ ingredients away', 'Absinthe Old Fashioned'],
 	] as const) {
 		test(`a cocktail ${missing} short is under “${title}”`, async ({ page }) => {
 			await openCocktails(page, GIN_AND_LIME);
 
-			await expect(getCard(page, name, getList(page, new RegExp(`^${title}\\b`)))).toBeVisible();
+			await expect(
+				getCard(page, name, getList(page, new RegExp(`^${title.replace('+', '\\+')}\\b`))),
+			).toBeVisible();
 		});
 	}
 

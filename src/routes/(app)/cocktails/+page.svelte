@@ -533,12 +533,16 @@
 					filteredBuckets.ready.totalCount,
 					6,
 				)}
-				{#each filteredBuckets.away as { missingCount, matches, totalCount } (missingCount)}
+				{#each filteredBuckets.away as { missingCount, matches, totalCount }, index (missingCount)}
 					{@render list(
 						`away-${missingCount}`,
-						m.cocktails_away({
-							count: missingCount,
-						}),
+						index === filteredBuckets.away.length - 1
+							? m.cocktails_away_or_more({
+									count: missingCount,
+								})
+							: m.cocktails_away({
+									count: missingCount,
+								}),
 						matches,
 						totalCount,
 						3,

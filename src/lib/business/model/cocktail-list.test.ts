@@ -1,5 +1,5 @@
-/* The two lists /cocktails shows: the buckets, each in name order, and a
-   search over every cocktail, fewest missing first. */
+/* The two lists /cocktails shows: the buckets, in name order but the last
+   fewest missing first, and a search over every cocktail, fewest missing first. */
 
 import { describe, expect, it } from 'vitest';
 import { catalogueFixture } from '#lib/business/model/catalogue.fixture.ts';
@@ -15,6 +15,13 @@ describe('listCocktailBuckets', () => {
 		expect(
 			listCocktailBuckets(catalogueFixture, new Set()).away[1].map((match) => match.cocktailId),
 		).toEqual(['dead-mans-handle', 'double-lime', 'z-ecume-sour']);
+	});
+
+	it('lists the last bucket fewest missing first', () => {
+		// Five Away is missing 5, Four Away 4; by name Five Away comes first.
+		expect(
+			listCocktailBuckets(catalogueFixture, new Set()).away[4].map((match) => match.cocktailId),
+		).toEqual(['four-away', 'five-away']);
 	});
 });
 

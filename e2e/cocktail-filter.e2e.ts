@@ -75,6 +75,16 @@ test.describe('With', () => {
 		await expect(getCard(page, 'Gimlet')).toHaveCount(0);
 	});
 
+	test('keeps a cocktail more than 4 ingredients away', async ({ page }) => {
+		await openCocktails(page, WELL_STOCKED);
+		await addFilter(page, 'With', 'kiwi', 'Kiwi');
+
+		// Kiwito is 5 away: cachaça, rhum agricole, kiwi, mint and sugar.
+		await expect(
+			getCard(page, 'Kiwito', getList(page, /^4\+ ingredients away\b/)).first(),
+		).toBeVisible();
+	});
+
 	test('also keeps the cocktails that use a variant of it', async ({ page }) => {
 		await openCocktails(page, WELL_STOCKED);
 		await addFilter(page, 'With', 'whiskey', 'Whiskey');
@@ -213,7 +223,7 @@ test.describe('search', () => {
 		await getSearchBox(page).fill('zombie');
 		await pickStrength(page, 'Strong');
 
-		// Zombie is 9 missing, past the lists' 4.
+		// Zombie is 9 missing.
 		await expect(getCard(page, 'Zombie')).toBeVisible();
 	});
 });
@@ -360,7 +370,7 @@ test('on desktop the filters stay in view while the lists scroll', async ({ page
 		})
 		.click();
 
-	await getList(page, /^4 ingredients away\b/).scrollIntoViewIfNeeded();
+	await getList(page, /^4\+ ingredients away\b/).scrollIntoViewIfNeeded();
 
 	await expect(
 		getFilters(page).getByRole('heading', {

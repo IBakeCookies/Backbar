@@ -155,7 +155,8 @@ export function matchCocktails(
 }
 
 export function bucketMatches<Match extends CocktailMatch>(matches: readonly Match[]) {
-	const matchesByMissingCount = Map.groupBy(matches, (match) => match.missing.length);
+	// The last bucket holds everything 4 or more away.
+	const matchesByMissingCount = Map.groupBy(matches, (match) => Math.min(match.missing.length, 4));
 	const getBucket = (missingCount: number) => matchesByMissingCount.get(missingCount) ?? [];
 
 	return {
