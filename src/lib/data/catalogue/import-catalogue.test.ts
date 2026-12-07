@@ -341,7 +341,7 @@ describe('importCatalogue', () => {
 				cocktails: [cocktail],
 			});
 
-			expect(catalogue.cocktails[0].photo.url).toMatch(/\/margarita\.webp$/);
+			expect(catalogue.cocktails[0].photo?.url).toMatch(/\/margarita\.webp$/);
 		});
 	});
 

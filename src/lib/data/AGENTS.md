@@ -78,10 +78,12 @@ and SvelteKit's `cookies.set`.
 
 ## Settled decisions — do not re-litigate
 
-### The catalogue is upstream at one commit, re-parented on import
+### The catalogue is upstream at one commit plus our additions, merged on read
 
 `npm run data:update` writes `catalogue/catalogue.json` from Bar Assistant with
 `catalogue/override.json` applied, so each ingredient has one `parentId` that
 matching and the filters both read. Only oz converts (30 ml); every other unit
 keeps upstream's word, spellings merged. Photos stay upstream, linked at the
-pinned commit.
+pinned commit. `$readCatalogue` appends `catalogue/addition.json` (our own
+drinks, `photo: null`), not the import, which would pull upstream's latest; an
+id clash fails `catalogue-repository.test.ts`.

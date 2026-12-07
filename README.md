@@ -7,7 +7,8 @@ right now, and the ones you are 1, 2, 3 or 4 ingredients away from.
 browser) and see on `/cocktails` what they mix: ready now, 1 to 4 ingredients
 away, searchable by name, with one-click adds. Next: filters on `/cocktails`, a
 page per cocktail, and the home dashboard. Cocktail data comes from
-[Bar Assistant](https://github.com/bar-assistant/data) (MIT).
+[Bar Assistant](https://github.com/bar-assistant/data) (MIT), plus a few
+advocaat drinks of our own.
 
 ## Run it
 

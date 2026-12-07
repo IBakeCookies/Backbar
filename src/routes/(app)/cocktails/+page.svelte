@@ -57,19 +57,20 @@
 	<div class="grid grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] gap-grid-md">
 		{#each matches as match (match.cocktailId)}
 			{@const cocktail = shelfStore.getCocktail(match.cocktailId)}
+			{@const photo = cocktail.photo}
 			<article class="flex min-w-0 card-shell gap-box-sm rounded-xl p-box-sm">
 				<div
 					aria-hidden="true"
 					class="flex size-18 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface-inset text-ty-ghost"
 				>
-					{#if failedPhotoUrls.has(cocktail.photo.url)}
+					{#if photo === null || failedPhotoUrls.has(photo.url)}
 						<GlassWater class="size-8" />
 					{:else}
 						<img
-							src={cocktail.photo.url}
+							src={photo.url}
 							alt=""
 							loading="lazy"
-							onerror={() => failedPhotoUrls.add(cocktail.photo.url)}
+							onerror={() => failedPhotoUrls.add(photo.url)}
 							class="size-full object-cover"
 						/>
 					{/if}

@@ -1,0 +1,44 @@
+/* The catalogue the app reads: Bar Assistant's, plus our own Advocaat and the
+   three cocktails that use it. */
+
+import { describe, expect, it } from 'vitest';
+import { $readCatalogue } from '#lib/data/repository/catalogue-repository.ts';
+
+const catalogue = await $readCatalogue();
+const ingredientIds = new Set(catalogue.ingredients.map((ingredient) => ingredient.id));
+
+describe('$readCatalogue', () => {
+	it('has Advocaat, which upstream lacks', () => {
+		expect(ingredientIds).toContain('advocaat');
+	});
+
+	it.each([
+		['snowball', ['advocaat', 'lime-juice', 'lemon-soda']],
+		['fluffy-duck', ['gin', 'advocaat', 'cointreau', 'orange-juice', 'club-soda']],
+		['bombardino', ['advocaat', 'brandy', 'cream']],
+	])('has our own %s, with the lines its recipe names', (cocktailId, lineIds) => {
+		const cocktail = catalogue.cocktails.find((candidate) => candidate.id === cocktailId);
+
+		expect(cocktail?.lines.map((line) => line.ingredientId)).toEqual(lineIds);
+	});
+
+	it.each(['cocktails', 'ingredients'] as const)('uses each id once in %s', (kind) => {
+		const ids = catalogue[kind].map((item) => item.id);
+
+		expect(ids.length - new Set(ids).size).toBe(0);
+	});
+
+	it('names only ingredients it has', () => {
+		const namedIds = catalogue.cocktails.flatMap((cocktail) =>
+			cocktail.lines.flatMap((line) => [line.ingredientId, ...line.substituteIds]),
+		);
+
+		expect(namedIds.filter((id) => !ingredientIds.has(id))).toEqual([]);
+	});
+
+	it('gives every ingredient a parent it has', () => {
+		const parentIds = catalogue.ingredients.flatMap((ingredient) => ingredient.parentId ?? []);
+
+		expect(parentIds.filter((id) => !ingredientIds.has(id))).toEqual([]);
+	});
+});

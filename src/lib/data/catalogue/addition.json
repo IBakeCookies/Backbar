@@ -1,0 +1,172 @@
+{
+	"cocktails": [
+		{
+			"id": "snowball",
+			"name": "Snowball",
+			"abv": 4.4,
+			"tags": [
+				{ "en": "Sweet", "de": "Süß" },
+				{ "en": "Refreshing", "de": "Erfrischend" }
+			],
+			"glass": { "en": "Highball", "de": "Highballglas" },
+			"method": { "en": "Shake", "de": "Shaken" },
+			"garnish": "lime slice",
+			"instructions": "1. Shake the advocaat and lime juice with ice\n2. Strain into a highball over fresh ice\n3. Top with the lemon soda and stir once\n4. Garnish with a lime slice",
+			"description": "A creamy, fizzy long drink of advocaat and lemonade, a British Christmas favourite.",
+			"photo": null,
+			"lines": [
+				{
+					"ingredientId": "advocaat",
+					"amount": 50,
+					"amountMax": null,
+					"unit": { "en": "ml", "de": "ml" },
+					"isOptional": false,
+					"isSpecified": false,
+					"substituteIds": [],
+					"note": null
+				},
+				{
+					"ingredientId": "lime-juice",
+					"amount": 25,
+					"amountMax": null,
+					"unit": { "en": "ml", "de": "ml" },
+					"isOptional": false,
+					"isSpecified": false,
+					"substituteIds": ["lime-cordial"],
+					"note": null
+				},
+				{
+					"ingredientId": "lemon-soda",
+					"amount": 150,
+					"amountMax": null,
+					"unit": { "en": "ml", "de": "ml" },
+					"isOptional": false,
+					"isSpecified": false,
+					"substituteIds": [],
+					"note": null
+				}
+			]
+		},
+		{
+			"id": "fluffy-duck",
+			"name": "Fluffy Duck",
+			"abv": 16,
+			"tags": [
+				{ "en": "Sweet", "de": "Süß" },
+				{ "en": "Citrusy", "de": "Zitrusartig" }
+			],
+			"glass": { "en": "Highball", "de": "Highballglas" },
+			"method": { "en": "Shake", "de": "Shaken" },
+			"garnish": "orange slice",
+			"instructions": "1. Shake the gin, advocaat, Cointreau and orange juice with ice\n2. Strain into a highball over fresh ice\n3. Top with club soda\n4. Garnish with an orange slice",
+			"description": "A soft, orangey highball that pairs gin with advocaat.",
+			"photo": null,
+			"lines": [
+				{
+					"ingredientId": "gin",
+					"amount": 30,
+					"amountMax": null,
+					"unit": { "en": "ml", "de": "ml" },
+					"isOptional": false,
+					"isSpecified": false,
+					"substituteIds": [],
+					"note": null
+				},
+				{
+					"ingredientId": "advocaat",
+					"amount": 30,
+					"amountMax": null,
+					"unit": { "en": "ml", "de": "ml" },
+					"isOptional": false,
+					"isSpecified": false,
+					"substituteIds": [],
+					"note": null
+				},
+				{
+					"ingredientId": "cointreau",
+					"amount": 20,
+					"amountMax": null,
+					"unit": { "en": "ml", "de": "ml" },
+					"isOptional": false,
+					"isSpecified": false,
+					"substituteIds": [],
+					"note": null
+				},
+				{
+					"ingredientId": "orange-juice",
+					"amount": 20,
+					"amountMax": null,
+					"unit": { "en": "ml", "de": "ml" },
+					"isOptional": false,
+					"isSpecified": false,
+					"substituteIds": [],
+					"note": null
+				},
+				{
+					"ingredientId": "club-soda",
+					"amount": 1,
+					"amountMax": null,
+					"unit": { "en": "top-up", "de": "Auffüllen" },
+					"isOptional": false,
+					"isSpecified": false,
+					"substituteIds": [],
+					"note": null
+				}
+			]
+		},
+		{
+			"id": "bombardino",
+			"name": "Bombardino",
+			"abv": 18.8,
+			"tags": [{ "en": "Sweet", "de": "Süß" }],
+			"glass": { "en": "Glass mug", "de": "Henkelglas" },
+			"method": { "en": "Build", "de": "Bauen" },
+			"garnish": "cinnamon",
+			"instructions": "1. Warm the advocaat in a small pan, without letting it boil\n2. Stir in the brandy and pour into a glass mug\n3. Top with the whipped cream\n4. Dust with cinnamon",
+			"description": "A hot advocaat and brandy drink from the Italian ski slopes.",
+			"photo": null,
+			"lines": [
+				{
+					"ingredientId": "advocaat",
+					"amount": 80,
+					"amountMax": null,
+					"unit": { "en": "ml", "de": "ml" },
+					"isOptional": false,
+					"isSpecified": false,
+					"substituteIds": [],
+					"note": null
+				},
+				{
+					"ingredientId": "brandy",
+					"amount": 40,
+					"amountMax": null,
+					"unit": { "en": "ml", "de": "ml" },
+					"isOptional": false,
+					"isSpecified": false,
+					"substituteIds": [],
+					"note": null
+				},
+				{
+					"ingredientId": "cream",
+					"amount": 50,
+					"amountMax": null,
+					"unit": { "en": "ml", "de": "ml" },
+					"isOptional": false,
+					"isSpecified": false,
+					"substituteIds": [],
+					"note": "whipped"
+				}
+			]
+		}
+	],
+	"ingredients": [
+		{
+			"id": "advocaat",
+			"parentId": "liqueurs",
+			"name": { "en": "Advocaat", "de": "Eierlikör" },
+			"strength": 20,
+			"sugarGramsPerLitre": null,
+			"tasteDescriptors": ["creamy", "sweet", "smooth", "full body"]
+		}
+	]
+}

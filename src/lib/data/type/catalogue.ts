@@ -39,7 +39,7 @@ export type Cocktail = {
 	garnish: string | null;
 	instructions: string;
 	description: string | null;
-	photo: Photo;
+	photo: Photo | null;
 	lines: RecipeLine[];
 };
 

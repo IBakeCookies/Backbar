@@ -1,6 +1,13 @@
 import type { Catalogue } from '#lib/data/type/catalogue.ts';
+import addition from '#lib/data/catalogue/addition.json';
 
 /** A dynamic import, so the 1.6 MB catalogue is a cached chunk rather than serialized into every navigation. */
 export async function $readCatalogue(): Promise<Catalogue> {
-	return (await import('#lib/data/catalogue/catalogue.json')).default;
+	const upstream = (await import('#lib/data/catalogue/catalogue.json')).default;
+
+	return {
+		commit: upstream.commit,
+		cocktails: [...upstream.cocktails, ...addition.cocktails],
+		ingredients: [...upstream.ingredients, ...addition.ingredients],
+	};
 }
