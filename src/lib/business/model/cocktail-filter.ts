@@ -31,6 +31,19 @@ export function getStrength(abv: Cocktail['abv']) {
 	return 'strong';
 }
 
+/** The app's name order: folded name, then id. */
+export function compareCocktailsByName(
+	first: { id: string; name: string },
+	second: { id: string; name: string },
+): number {
+	const firstName = foldText(first.name);
+	const secondName = foldText(second.name);
+
+	if (firstName !== secondName) return firstName < secondName ? -1 : 1;
+
+	return first.id < second.id ? -1 : 1;
+}
+
 export function filterCocktails(
 	catalogue: FilterCatalogue,
 	{ query, withIds, withoutIds, strengths }: CocktailFilter,
@@ -42,11 +55,7 @@ export function filterCocktails(
 	);
 
 	return catalogue.cocktails
-		.map((cocktail) => ({
-			cocktail,
-			foldedName: foldText(cocktail.name),
-		}))
-		.filter(({ cocktail }) => {
+		.filter((cocktail) => {
 			// Required lines' ids and their ancestors: a chosen id in here, or a variant of it, is used.
 			const usedIds = traceReach(
 				cocktail.lines.filter((line) => !line.isOptional).map((line) => line.ingredientId),
@@ -62,12 +71,5 @@ export function filterCocktails(
 				(strengths.length === 0 || (strength !== null && strengths.includes(strength)))
 			);
 		})
-		.toSorted((first, second) => {
-			if (first.foldedName !== second.foldedName) {
-				return first.foldedName < second.foldedName ? -1 : 1;
-			}
-
-			return first.cocktail.id < second.cocktail.id ? -1 : 1;
-		})
-		.map(({ cocktail }) => cocktail);
+		.toSorted(compareCocktailsByName);
 }

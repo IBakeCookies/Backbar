@@ -8,8 +8,8 @@ browser) and see on `/cocktails` what they mix: ready now, or 1, 2, 3 or 4+
 ingredients away, searchable by name, narrowed by ingredient and strength, with
 one-click adds. Each cocktail has its own page: the recipe, what on your shelf
 fills each ingredient, and its photo. Home shows how many cocktails your shelf
-mixes, the first few ready, and your bottles, each a click from leaving with
-Undo. Cocktail data comes from [Bar Assistant](https://github.com/bar-assistant/data)
+mixes, the first few ready, your bottles, each a click from leaving with
+Undo, and which bottle to buy next for the most new cocktails. Cocktail data comes from [Bar Assistant](https://github.com/bar-assistant/data)
 (MIT), plus a few advocaat drinks of our own.
 
 ## Run it

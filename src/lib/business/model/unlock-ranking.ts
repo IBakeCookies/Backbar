@@ -1,0 +1,57 @@
+import type { Cocktail } from '#lib/data/type/catalogue.ts';
+import type { MatchingCatalogue } from '#lib/business/model/matching.ts';
+import { compareCocktailsByName } from '#lib/business/model/cocktail-filter.ts';
+import { matchCocktails } from '#lib/business/model/matching.ts';
+
+type UnlockCatalogue = {
+	ingredients: MatchingCatalogue['ingredients'];
+	cocktails: readonly (MatchingCatalogue['cocktails'][number] & Pick<Cocktail, 'name'>)[];
+};
+
+const ROW_CAP = 5;
+
+/**
+ * The bottles one purchase away from more ready cocktails, best first. A row holds every bottle
+ * that makes the same cocktails ready, the one bringing most others one step closer first.
+ */
+export function rankUnlocks(catalogue: UnlockCatalogue, shelf: ReadonlySet<string>) {
+	// Matched in name order, so each row's ready cocktails come out by name.
+	const nameOrdered = {
+		ingredients: catalogue.ingredients,
+		cocktails: catalogue.cocktails.toSorted(compareCocktailsByName),
+	};
+
+	const missingCounts = matchCocktails(nameOrdered, shelf).map((match) => match.missing.length);
+
+	const bottles = catalogue.ingredients
+		.filter((ingredient) => !shelf.has(ingredient.id))
+		.map(({ id }) => {
+			const matches = matchCocktails(nameOrdered, new Set([...shelf, id]));
+
+			return {
+				id,
+				readyIds: matches
+					.filter((match, index) => missingCounts[index] > 0 && match.missing.length === 0)
+					.map((match) => match.cocktailId),
+				closerCount: matches.filter(
+					(match, index) => match.missing.length > 0 && match.missing.length < missingCounts[index],
+				).length,
+			};
+		})
+		.filter((bottle) => bottle.readyIds.length > 0)
+		.toSorted(
+			(first, second) =>
+				second.readyIds.length - first.readyIds.length ||
+				second.closerCount - first.closerCount ||
+				(first.id < second.id ? -1 : 1),
+		);
+
+	// Sorted first, so each row leads with its best bottle and the rows come out best first.
+	const rows = Map.groupBy(bottles, (bottle) => bottle.readyIds.join(' '));
+
+	return [...rows.values()].slice(0, ROW_CAP).map(([top, ...rest]) => ({
+		ingredientIds: [top.id, ...rest.map((bottle) => bottle.id)],
+		readyIds: top.readyIds,
+		closerCount: top.closerCount,
+	}));
+}

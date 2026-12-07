@@ -2,6 +2,7 @@
 	import type { CocktailListMatch } from '#lib/business/model/cocktail-list.ts';
 	import { resolve } from '$app/paths';
 	import Plus from '@lucide/svelte/icons/plus';
+	import TrendingUp from '@lucide/svelte/icons/trending-up';
 	import X from '@lucide/svelte/icons/x';
 	import * as m from '#lib/paraglide/messages.js';
 	import { localizeHref } from '#lib/paraglide/runtime.js';
@@ -142,5 +143,69 @@
 				{/each}
 			</div>
 		</section>
+
+		{#if shelfStore.unlockRanking.length > 0}
+			<section aria-labelledby="home-buy-next" class="flex flex-col gap-grid-sm">
+				<div>
+					<h2 id="home-buy-next" class="list-heading">
+						<TrendingUp class="size-4.5 text-brand" aria-hidden="true" />
+						<span>{m.home_buy_next()}</span>
+					</h2>
+					<p class="mt-text-3xs text-sm text-ty-silent">{m.home_buy_next_hint()}</p>
+				</div>
+				<ol class="card-grid">
+					{#each shelfStore.unlockRanking as row, index (row.ingredientIds[0])}
+						<li class="flex min-w-0 card-shell gap-box-sm rounded-xl p-box-sm">
+							<!-- The ordered list already gives each row its place to a screen reader. -->
+							<span
+								aria-hidden="true"
+								class="flex size-8 flex-none items-center justify-center rounded-lg bg-surface-inset text-sm font-bold tabular-nums"
+								>{index + 1}</span
+							>
+							<div class="flex min-w-0 flex-1 flex-col gap-text-xs">
+								<div class="flex flex-wrap items-start justify-between gap-text-xs">
+									<div class="flex flex-wrap gap-text-xs">
+										{#each row.ingredientIds as ingredientId (ingredientId)}
+											{@const name = localizeName(shelfStore.getName(ingredientId))}
+											<Button
+												variant="outline"
+												size="sm"
+												aria-label={m.cocktails_add({
+													name,
+												})}
+												onclick={() => addIngredientToShelf(shelfStore, ingredientId)}
+												class="h-11 sm:h-8"
+											>
+												<Plus aria-hidden="true" />{name}
+											</Button>
+										{/each}
+									</div>
+									<span
+										class="shrink-0 rounded-md border border-success-tint bg-success-wash px-text-xs py-text-3xs text-xs font-semibold whitespace-nowrap text-success-strong"
+										>{m.home_buy_next_ready({
+											count: row.readyIds.length,
+										})}</span
+									>
+								</div>
+								<p class="text-sm text-ty-secondary">
+									{m.home_buy_next_makes({
+										names: row.readyIds
+											.map((cocktailId) => shelfStore.getCocktail(cocktailId).name)
+											.join(', '),
+									})}
+								</p>
+								{#if row.closerCount > 0}
+									<p class="text-xs text-ty-silent">
+										{m.home_buy_next_closer({
+											count: row.closerCount,
+										})}
+									</p>
+								{/if}
+							</div>
+						</li>
+					{/each}
+				</ol>
+			</section>
+		{/if}
 	{/if}
 </div>

@@ -17,6 +17,7 @@ import {
 	filterShelfGroups,
 	listShelfGroups,
 } from '#lib/business/model/shelf-tree.ts';
+import { rankUnlocks } from '#lib/business/model/unlock-ranking.ts';
 
 const CONTEXT_KEY = Symbol();
 
@@ -56,6 +57,8 @@ export class ShelfStore {
 	);
 
 	#buckets = $derived(listCocktailBuckets(this.#catalogue ?? EMPTY_CATALOGUE, this.#shelf));
+
+	#unlockRanking = $derived(rankUnlocks(this.#catalogue ?? EMPTY_CATALOGUE, this.#shelf));
 
 	constructor(reportStorageError: ReportStorageError) {
 		this.#reportStorageError = reportStorageError;
@@ -124,6 +127,11 @@ export class ShelfStore {
 	/** Ready now, unfiltered, in /cocktails' order. */
 	get readyMatches() {
 		return this.#buckets.ready;
+	}
+
+	/** Lazy: only a reader pays for the ranking. */
+	get unlockRanking() {
+		return this.#unlockRanking;
 	}
 
 	get oneAwayCount() {

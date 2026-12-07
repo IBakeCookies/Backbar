@@ -6,6 +6,20 @@
 	"home_add_ingredients": "Add ingredients",
 	"home_remove": "Remove {name} from your shelf",
 	"home_removed": "{name} removed from your shelf",
+	"home_buy_next": "Buy next",
+	"home_buy_next_hint": "One more ingredient, ranked by how many cocktails it makes ready.",
+	"home_buy_next_ready": "+{count} ready",
+	"home_buy_next_makes": "Makes {names} ready",
+	"home_buy_next_closer": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} more cocktail one step closer",
+				"countPlural=other": "{count} more cocktails one step closer"
+			}
+		}
+	],
 	"nav_switch_language": "Switch language",
 	"nav_switch_theme": "Switch theme",
 	"theme_reroll_scenery": "Reroll scenery",

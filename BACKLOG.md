@@ -15,13 +15,6 @@ until `/plan` turns them into failing tests.
   complete they are across the whole data set, and settle the derivation rule
   (for example a volume share of ingredients carrying the descriptor).
 
-- Unlock ranking:
-  - The score is how many cocktails one more ingredient makes ready,
-    substitution included, so a variant may outrank its parent.
-  - Ties go to how many it brings one step closer.
-  - Disliked cocktails don't count.
-  - Makes and groups produce ties, such as Lime and Lime juice; settle how
-    they show in `/plan`.
 - Similar cocktails: overlap share (Jaccard) of non-optional ingredients. Each
   ingredient counts as its family: the highest ancestor that some recipe
   names, or itself if there is none (Old Tom Gin → Gin, Cointreau → Orange

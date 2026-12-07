@@ -1,0 +1,185 @@
+/* A user with bottles on their shelf sees on the home page which one bottle to
+   buy next: up to five rows, ranked by how many cocktails each makes ready, each
+   naming those cocktails and how many more it brings one step closer, every
+   bottle a click from the shelf, with Undo. Bottles that make the same
+   cocktails ready share a row. In German at /de. */
+
+import { expect, test, type Page } from '@playwright/test';
+import { getCard, getList, getSearchBox, PHOTO_HOST, WELL_STOCKED } from '#e2e/cocktail-page.ts';
+import { readSavedShelf, stockShelf } from '#e2e/shelf-storage.ts';
+
+// Lime or Lime juice makes Gimlet and Tom Macy's Gimlet ready; then Club soda,
+// Dry Vermouth and Raspberry Syrup make two each, Angostura one. 17 rows in all.
+const GIN_LEMON_SUGAR = ['gin', 'lemon-juice', 'simple-syrup'];
+// Navy Strength Gin, Old Tom Gin or Gin makes 8 ready, Honey Syrup 3, then rows of 2.
+const NO_GIN_NO_LIME = WELL_STOCKED.filter((id) => id !== 'gin' && id !== 'lime-juice');
+// Orange, Blood Orange Juice or Orange juice makes Screwdriver ready, bringing 38, 35
+// and 35 more closer; Coffee liqueur makes Black Russian. Two rows.
+const VODKA = ['vodka'];
+// Becherovka makes Beton ready and brings no other cocktail closer.
+const TONIC = ['tonic'];
+// No single bottle makes a cocktail ready.
+const ABSINTHE = ['absinthe'];
+
+// Photos come from GitHub; blocked, no test needs the network.
+test.beforeEach(async ({ page }) => {
+	await page.route(PHOTO_HOST, (route) => route.abort());
+});
+
+async function openHome(page: Page, shelf: string[]) {
+	await stockShelf(page, shelf);
+	await page.goto('/');
+}
+
+function getBuyNext(page: Page) {
+	return getList(page, /^Buy next\b/);
+}
+
+// Unscoped: `filter({ has })` resolves it inside each row.
+function getAddButton(page: Page, bottle: string) {
+	return page.getByRole('button', {
+		name: `Add ${bottle} to your shelf`,
+		exact: true,
+	});
+}
+
+function getRow(page: Page, bottle: string) {
+	return getBuyNext(page)
+		.getByRole('listitem')
+		.filter({
+			has: getAddButton(page, bottle),
+		});
+}
+
+function getBuyNextAddButton(page: Page, bottle: string) {
+	return getBuyNext(page).locator(getAddButton(page, bottle));
+}
+
+async function addClubSoda(page: Page) {
+	await openHome(page, GIN_LEMON_SUGAR);
+
+	const add = getBuyNextAddButton(page, 'Club soda');
+
+	// Fails in seconds, not on the click's 60 s timeout, while the button is absent.
+	await expect(add).toBeVisible();
+	await add.click();
+}
+
+test.describe('Buy next', () => {
+	test('shows the five bottles that make the most cocktails ready, most first', async ({
+		page,
+	}) => {
+		await openHome(page, NO_GIN_NO_LIME);
+
+		await expect(getBuyNext(page).getByText(/^\+\d+ ready$/)).toHaveText([
+			'+8 ready',
+			'+3 ready',
+			'+2 ready',
+			'+2 ready',
+			'+2 ready',
+		]);
+	});
+
+	test('breaks a tie by how many more cocktails a bottle brings one step closer', async ({
+		page,
+	}) => {
+		await openHome(page, GIN_LEMON_SUGAR);
+
+		// By id, Club soda would lead the four that make two ready.
+		await expect(getBuyNext(page).getByRole('button')).toHaveText([
+			'Lime',
+			'Lime juice',
+			'Club soda',
+			'Dry Vermouth',
+			'Raspberry Syrup',
+			'Angostura aromatic bitters',
+		]);
+	});
+
+	test('puts bottles that make the same cocktails ready in one row', async ({ page }) => {
+		await openHome(page, VODKA);
+
+		await expect(getBuyNext(page).getByText(/^\+\d+ ready$/)).toHaveCount(2);
+	});
+
+	test('lists a row by how many more cocktails each bottle brings closer', async ({ page }) => {
+		await openHome(page, VODKA);
+
+		// By id, Blood Orange Juice would come first.
+		await expect(getBuyNext(page).getByRole('button')).toHaveText([
+			'Orange',
+			'Blood Orange Juice',
+			'Orange juice',
+			'Coffee liqueur',
+		]);
+	});
+
+	test('names the cocktails a bottle makes ready', async ({ page }) => {
+		await openHome(page, GIN_LEMON_SUGAR);
+
+		await expect(getRow(page, 'Lime')).toContainText('Makes Gimlet, Tom Macy’s Gimlet ready');
+	});
+
+	test('says how many more cocktails a bottle brings one step closer', async ({ page }) => {
+		await openHome(page, GIN_LEMON_SUGAR);
+
+		await expect(getRow(page, 'Raspberry Syrup')).toContainText('2 more cocktails one step closer');
+	});
+
+	test('says nothing of cocktails brought closer when a bottle brings none', async ({ page }) => {
+		await openHome(page, TONIC);
+		await expect(getRow(page, 'Becherovka')).toBeVisible();
+
+		await expect(getRow(page, 'Becherovka')).not.toContainText('closer');
+	});
+
+	test('adds a bottle to your shelf', async ({ page }) => {
+		await addClubSoda(page);
+
+		await expect.poll(() => readSavedShelf(page)).toContain('club-soda');
+	});
+
+	test('an added bottle can be undone', async ({ page }) => {
+		await addClubSoda(page);
+		await expect.poll(() => readSavedShelf(page)).toContain('club-soda');
+
+		await page
+			.getByRole('button', {
+				name: 'Undo',
+			})
+			.click();
+
+		await expect.poll(() => readSavedShelf(page)).not.toContain('club-soda');
+	});
+
+	test('drops a bottle once it is on your shelf', async ({ page }) => {
+		await addClubSoda(page);
+
+		await expect(getBuyNextAddButton(page, 'Club soda')).toHaveCount(0);
+	});
+
+	test('stays away when no bottle makes a cocktail ready', async ({ page }) => {
+		await openHome(page, ABSINTHE);
+		// The shelf drops an id the catalogue lacks, so this proves it holds Absinthe.
+		await expect(getList(page, /^On my shelf\b/)).toContainText('Absinthe');
+
+		await expect(getBuyNext(page)).toHaveCount(0);
+	});
+
+	test('steps aside while you search', async ({ page }) => {
+		await openHome(page, GIN_LEMON_SUGAR);
+		await getSearchBox(page).fill('zombie');
+		await expect(getCard(page, 'Zombie')).toBeVisible();
+
+		await expect(getBuyNext(page)).toHaveCount(0);
+	});
+
+	test('speaks German at /de', async ({ page }) => {
+		await stockShelf(page, GIN_LEMON_SUGAR);
+		await page.goto('/de');
+
+		await expect(getList(page, /^Als Nächstes kaufen\b/)).toContainText(
+			'Macht Gimlet, Tom Macy’s Gimlet mixbar',
+		);
+	});
+});

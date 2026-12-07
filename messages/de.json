@@ -6,6 +6,20 @@
 	"home_add_ingredients": "Zutaten hinzufügen",
 	"home_remove": "{name} aus der Bar entfernen",
 	"home_removed": "{name} ist nicht mehr in deiner Bar",
+	"home_buy_next": "Als Nächstes kaufen",
+	"home_buy_next_hint": "Eine Zutat mehr, sortiert danach, wie viele Cocktails sie mixbar macht.",
+	"home_buy_next_ready": "+{count} mixbar",
+	"home_buy_next_makes": "Macht {names} mixbar",
+	"home_buy_next_closer": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} weiterer Cocktail einen Schritt näher",
+				"countPlural=other": "{count} weitere Cocktails einen Schritt näher"
+			}
+		}
+	],
 	"nav_switch_language": "Sprache wechseln",
 	"nav_switch_theme": "Design wechseln",
 	"theme_reroll_scenery": "Szenerie neu würfeln",
