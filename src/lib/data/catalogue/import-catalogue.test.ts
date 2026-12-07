@@ -1,7 +1,8 @@
 /* `npm run data:update` turns Bar Assistant's data, at one pinned upstream
    commit, into one committed catalogue the app reads: the hierarchy with our
    overrides applied, amounts in ml, one spelling per unit, photos linked at
-   that commit, and German names. It then reports what changed upstream. */
+   that commit, German names, and each recipe once. It then reports what
+   changed upstream. */
 
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -421,6 +422,58 @@ describe('importCatalogue', () => {
 			expect(translated[kind]?.de).toBe(german);
 		});
 	});
+
+	describe('duplicates', () => {
+		function withMargaritaCopy(change: Partial<Upstream['cocktails'][number]>): Upstream {
+			const margarita = findUpstreamCocktail('margarita');
+
+			return {
+				...upstream,
+				cocktails: [
+					...upstream.cocktails,
+					{
+						...margarita,
+						_id: 'margarita-2',
+						instructions: 'Shake with ice and strain.',
+						tags: [],
+						...change,
+					},
+				],
+			};
+		}
+
+		function listMargaritaIds(data: Upstream) {
+			return importPlain(data)
+				.cocktails.map((cocktail) => cocktail.id)
+				.filter((id) => id.startsWith('margarita'));
+		}
+
+		it('keeps only the first of two cocktails with the same name and recipe', () => {
+			expect(listMargaritaIds(withMargaritaCopy({}))).toEqual(['margarita']);
+		});
+
+		it('keeps a cocktail of the same name with another recipe', () => {
+			const margarita = findUpstreamCocktail('margarita');
+
+			expect(
+				listMargaritaIds(
+					withMargaritaCopy({
+						ingredients: margarita.ingredients.slice(1),
+					}),
+				),
+			).toEqual(['margarita', 'margarita-2']);
+		});
+
+		it('keeps a cocktail of the same recipe under another name', () => {
+			expect(
+				listMargaritaIds(
+					withMargaritaCopy({
+						name: 'Tommy’s Margarita',
+					}),
+				),
+			).toEqual(['margarita', 'margarita-2']);
+		});
+	});
 });
 
 describe('reportCatalogue', () => {
@@ -539,6 +592,24 @@ describe('the committed catalogue', () => {
 		);
 
 		expect(maxima).not.toContain(0);
+	});
+
+	it('has no cocktail twice under one name and recipe', () => {
+		const catalogue = readCommitted('catalogue.json');
+		const seen = new Set<string>();
+
+		const copyIds = catalogue.cocktails
+			.filter((cocktail: { name: string; lines: unknown[] }) => {
+				const key = JSON.stringify([cocktail.name, cocktail.lines]);
+				const isCopy = seen.has(key);
+
+				seen.add(key);
+
+				return isCopy;
+			})
+			.map((cocktail: { id: string }) => cocktail.id);
+
+		expect(copyIds).toEqual([]);
 	});
 
 	it('has a German name for every ingredient, tag, glass, method and unit', () => {

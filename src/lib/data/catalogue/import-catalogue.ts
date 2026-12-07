@@ -4,6 +4,7 @@ import type {
 	RecipeLine,
 	TranslatableName,
 } from '#lib/data/type/catalogue.ts';
+import { removeDuplicatesByKey } from '#lib/data/utils/duplicate.ts';
 import { listIdsMissingFrom } from '#lib/data/utils/id.ts';
 
 type UpstreamLine = {
@@ -96,8 +97,10 @@ export function importCatalogue(
 
 	return {
 		commit: upstream.commit,
-		cocktails: upstream.cocktails.map((cocktail) =>
-			importCocktail(cocktail, upstream.commit, translations),
+		// Upstream holds some recipes twice under one name: kiwito and kiwito-2.
+		cocktails: removeDuplicatesByKey(
+			upstream.cocktails.map((cocktail) => importCocktail(cocktail, upstream.commit, translations)),
+			({ name, lines }) => JSON.stringify([name, lines]),
 		),
 		ingredients: upstream.ingredients.map((ingredient) => ({
 			id: ingredient._id,

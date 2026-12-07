@@ -83,7 +83,7 @@ and SvelteKit's `cookies.set`.
 `npm run data:update` writes `catalogue/catalogue.json` from Bar Assistant with
 `catalogue/override.json` applied, so each ingredient has one `parentId` that
 matching and the filters both read. Only oz converts (30 ml); every other unit
-keeps upstream's word, spellings merged. Photos stay upstream, linked at the
-pinned commit. `$readCatalogue` appends `catalogue/addition.json` (our own
-drinks, `photo: null`), not the import, which would pull upstream's latest; an
-id clash fails `catalogue-repository.test.ts`.
+keeps upstream's word, spellings merged. A cocktail with an earlier one's name
+and lines is dropped. Photos stay upstream at that commit. `$readCatalogue`
+appends `catalogue/addition.json` (our drinks, `photo: null`), not the import,
+which pulls upstream's latest; an id clash fails `catalogue-repository.test.ts`.
