@@ -11,3 +11,13 @@ export function traceReach<T>(seeds: Iterable<T>, findNext: (node: T) => Iterabl
 
 	return seedByNode;
 }
+
+/** The ids and every ancestor of theirs, walking `parentId`. */
+export function traceAncestors(
+	ids: Iterable<string>,
+	nodeById: ReadonlyMap<string, { parentId: string | null }>,
+) {
+	return traceReach(ids, (id) =>
+		[nodeById.get(id)?.parentId].filter((parentId) => parentId != null),
+	);
+}

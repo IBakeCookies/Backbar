@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { stockShelf } from '#e2e/shelf-storage.ts';
 
 export const PHOTO_HOST = 'https://raw.githubusercontent.com/**';
@@ -53,4 +53,23 @@ export async function openCocktails(page: Page, shelf: string[]) {
 export async function openCocktail(page: Page, cocktailId: string, shelf: string[]) {
 	await stockShelf(page, shelf);
 	await page.goto(`/cocktail/${cocktailId}`);
+}
+
+/** The /cocktails filter column. */
+export function getFilters(page: Page) {
+	return page.getByRole('complementary', {
+		name: 'Filters',
+	});
+}
+
+/** On a phone, the button the filters fold behind. */
+export function getFilterToggle(page: Page) {
+	return getFilters(page).getByRole('button', {
+		name: /^Filters\b/,
+	});
+}
+
+export async function unfoldFilters(page: Page) {
+	await expect(getFilterToggle(page)).toBeVisible();
+	await getFilterToggle(page).click();
 }

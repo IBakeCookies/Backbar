@@ -8,18 +8,15 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
 	getCard,
+	getFilters,
+	getFilterToggle,
 	getList,
 	getSearchBox,
 	openCocktails,
 	PHOTO_HOST,
+	unfoldFilters,
 	WELL_STOCKED,
 } from '#e2e/cocktail-page.ts';
-
-function getFilters(page: Page) {
-	return page.getByRole('complementary', {
-		name: 'Filters',
-	});
-}
 
 /** Types into With or Without and picks the suggestion whose name starts with `name`. */
 async function addFilter(page: Page, section: 'With' | 'Without', typed: string, name: string) {
@@ -387,44 +384,33 @@ test.describe('on a phone', () => {
 		},
 	});
 
-	function getToggle(page: Page) {
-		return getFilters(page).getByRole('button', {
-			name: /^Filters\b/,
-		});
-	}
-
-	async function unfold(page: Page) {
-		await expect(getToggle(page)).toBeVisible();
-		await getToggle(page).click();
-	}
-
 	test('the filters start folded', async ({ page }) => {
 		await page.goto('/cocktails');
-		await expect(getToggle(page)).toBeVisible();
+		await expect(getFilterToggle(page)).toBeVisible();
 
 		await expect(getFilters(page).getByLabel('Add an ingredient to “With”')).toBeHidden();
 	});
 
 	test('the Filters button unfolds them', async ({ page }) => {
 		await page.goto('/cocktails');
-		await unfold(page);
+		await unfoldFilters(page);
 
 		await expect(getFilters(page).getByLabel('Add an ingredient to “With”')).toBeVisible();
 	});
 
 	test('the Filters button counts the filters you set', async ({ page }) => {
 		await page.goto('/cocktails');
-		await unfold(page);
+		await unfoldFilters(page);
 		await pickStrength(page, 'Weak');
 
-		await expect(getToggle(page)).toHaveText(/^Filters\s*1$/);
+		await expect(getFilterToggle(page)).toHaveText(/^Filters\s*1$/);
 	});
 
 	test('folded, the filters you set stay in view', async ({ page }) => {
 		await page.goto('/cocktails');
-		await unfold(page);
+		await unfoldFilters(page);
 		await addFilter(page, 'With', 'camp', 'Campari');
-		await getToggle(page).click();
+		await getFilterToggle(page).click();
 
 		await expect(
 			getFilters(page).getByText('With Campari', {
@@ -435,9 +421,9 @@ test.describe('on a phone', () => {
 
 	test('folded, a filter’s × takes it off', async ({ page }) => {
 		await openCocktails(page, WELL_STOCKED);
-		await unfold(page);
+		await unfoldFilters(page);
 		await addFilter(page, 'With', 'camp', 'Campari');
-		await getToggle(page).click();
+		await getFilterToggle(page).click();
 		await expect(getCard(page, 'Gimlet')).toHaveCount(0);
 
 		await getFilters(page)

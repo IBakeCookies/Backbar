@@ -13,6 +13,7 @@ const NO_FILTER = {
 	withIds: [],
 	withoutIds: [],
 	strengths: [],
+	tastes: [],
 };
 
 function filterIds(change: Partial<Filter>) {

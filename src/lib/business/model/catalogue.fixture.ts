@@ -49,6 +49,11 @@ const PARENTS: Record<string, string | null> = {
 
 type FixtureLine = {
 	ingredientId: string;
+	amount: number;
+	unit: {
+		en: string;
+		de: string;
+	};
 	isOptional: boolean;
 	isSpecified: boolean;
 	substituteIds: string[];
@@ -57,6 +62,11 @@ type FixtureLine = {
 function line(ingredientId: string, change: Partial<FixtureLine> = {}): FixtureLine {
 	return {
 		ingredientId,
+		amount: 30,
+		unit: {
+			en: 'ml',
+			de: 'ml',
+		},
 		isOptional: false,
 		isSpecified: false,
 		substituteIds: [],
@@ -74,9 +84,12 @@ function cocktail(id: string, name: string, abv: number | null, lines: FixtureLi
 }
 
 export const catalogueFixture = {
+	// No sugar or words: no test of this fixture presses a taste.
 	ingredients: Object.entries(PARENTS).map(([id, parentId]) => ({
 		id,
 		parentId,
+		sugarGramsPerLitre: null,
+		tasteDescriptors: [],
 	})),
 	cocktails: [
 		cocktail('margarita', 'Margarita', 24, [

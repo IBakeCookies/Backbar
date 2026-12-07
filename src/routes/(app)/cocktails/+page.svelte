@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Strength } from '#lib/business/model/cocktail-filter.ts';
 	import type { CocktailListMatch, ListFilter } from '#lib/business/model/cocktail-list.ts';
+	import type { Taste } from '#lib/business/model/cocktail-taste.ts';
 	import ListFilterIcon from '@lucide/svelte/icons/list-filter';
 	import Plus from '@lucide/svelte/icons/plus';
 	import X from '@lucide/svelte/icons/x';
@@ -19,7 +20,7 @@
 
 	type FilterSection = 'withIds' | 'withoutIds';
 
-	// Total, so a new strength fails to compile until it has a label; key order is the radios' order.
+	// Total, so a new strength or taste fails to compile until it has a label; key order is the controls' order.
 	const STRENGTH_LABEL: Record<Strength, () => string> = {
 		'non-alcoholic': m.cocktails_strength_non_alcoholic,
 		weak: m.cocktails_strength_weak,
@@ -27,7 +28,18 @@
 		strong: m.cocktails_strength_strong,
 	};
 
+	const TASTE_LABEL: Record<Taste, () => string> = {
+		sour: m.cocktails_taste_sour,
+		sweet: m.cocktails_taste_sweet,
+		bitter: m.cocktails_taste_bitter,
+		dry: m.cocktails_taste_dry,
+		fruity: m.cocktails_taste_fruity,
+		herbal: m.cocktails_taste_herbal,
+		spicy: m.cocktails_taste_spicy,
+	};
+
 	const STRENGTHS = Object.keys(STRENGTH_LABEL) as Strength[];
+	const TASTES = Object.keys(TASTE_LABEL) as Taste[];
 
 	const shelfStore = getShelfStore();
 
@@ -39,6 +51,7 @@
 			withIds: [],
 			withoutIds: [],
 			strengths: [],
+			tastes: [],
 		};
 	}
 
@@ -54,7 +67,10 @@
 	const isSearching = $derived(query.trim() !== '');
 
 	const filterCount = $derived(
-		filter.withIds.length + filter.withoutIds.length + filter.strengths.length,
+		filter.withIds.length +
+			filter.withoutIds.length +
+			filter.strengths.length +
+			filter.tastes.length,
 	);
 
 	const isFiltering = $derived(filterCount > 0);
@@ -67,6 +83,10 @@
 
 	function removeFilterIngredient(section: FilterSection, ingredientId: string) {
 		filter[section] = filter[section].filter((id) => id !== ingredientId);
+	}
+
+	function toggleTaste(taste: Taste) {
+		filter.tastes = [...new Set(filter.tastes).symmetricDifference(new Set([taste]))];
 	}
 
 	function clearFilters() {
@@ -327,6 +347,10 @@
 						{@const label = STRENGTH_LABEL[strength]()}
 						{@render filterChip(label, label, () => (filter.strengths = []))}
 					{/each}
+					{#each filter.tastes as taste (taste)}
+						{@const label = TASTE_LABEL[taste]()}
+						{@render filterChip(label, label, () => toggleTaste(taste))}
+					{/each}
 				</div>
 			{/if}
 			<div class={cn('flex-col gap-box-sm', isFilterPanelOpen ? 'flex' : 'hidden', 'lg:flex')}>
@@ -352,6 +376,32 @@
 							[strength],
 						)}
 					{/each}
+				</fieldset>
+				<fieldset class="border-t border-line-soft pt-box-sm">
+					<legend
+						class="float-left mb-text-xs w-full text-2xs font-bold tracking-wide text-ty-secondary uppercase"
+					>
+						{m.cocktails_taste()}
+					</legend>
+					<div class="clear-both flex flex-wrap gap-text-xs">
+						{#each TASTES as taste (taste)}
+							{@const isPressed = filter.tastes.includes(taste)}
+							<button
+								type="button"
+								aria-pressed={isPressed}
+								disabled={!shelfStore.isLoaded}
+								onclick={() => toggleTaste(taste)}
+								class={cn(
+									'min-h-11 rounded-lg border px-text-sm text-sm font-semibold lg:min-h-8',
+									isPressed
+										? 'border-brand-tint bg-brand-wash text-brand-strong'
+										: 'text-ty-secondary',
+								)}
+							>
+								{TASTE_LABEL[taste]()}
+							</button>
+						{/each}
+					</div>
 				</fieldset>
 			</div>
 		</aside>

@@ -4,17 +4,6 @@ Open work only. Delete an item in the change that finishes it; when the app is
 done this file is close to empty. Items carry the decisions settled in grilling
 until `/plan` turns them into failing tests.
 
-## Release 2
-
-- Taste filter on `/cocktails`, next to the ingredient filter. Upstream cocktail
-  `tags` are too inconsistent for it (Daiquiri carries no taste tag), so a
-  cocktail's taste is derived from its ingredients' `taste_descriptors`
-  (lime juice: sour; simple syrup: sweet; Campari: bitter), and sweetness can
-  also use `sugar_g_per_ml` (really g/L). Upstream `acidity` was empty in
-  every sample. The import keeps both fields. Before `/plan`: check how
-  complete they are across the whole data set, and settle the derivation rule
-  (for example a volume share of ingredients carrying the descriptor).
-
 ## Release 3
 
 - Like and dislike, as buttons on the cocktail page. Disliked cocktails drop

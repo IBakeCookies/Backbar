@@ -1,12 +1,17 @@
 import type { Cocktail, Ingredient, RecipeLine } from '#lib/data/type/catalogue.ts';
+import type { Taste } from '#lib/business/model/cocktail-taste.ts';
 import { foldText } from '#lib/business/utils/fold.ts';
-import { traceReach } from '#lib/business/utils/reach.ts';
+import { traceAncestors } from '#lib/business/utils/reach.ts';
 import { createWordMatcher } from '#lib/business/utils/word-match.ts';
+import { getTastes } from '#lib/business/model/cocktail-taste.ts';
 
 export type FilterCatalogue = {
-	ingredients: readonly Pick<Ingredient, 'id' | 'parentId'>[];
+	ingredients: readonly Pick<
+		Ingredient,
+		'id' | 'parentId' | 'sugarGramsPerLitre' | 'tasteDescriptors'
+	>[];
 	cocktails: readonly (Pick<Cocktail, 'id' | 'name' | 'abv'> & {
-		lines: readonly Pick<RecipeLine, 'ingredientId' | 'isOptional'>[];
+		lines: readonly Pick<RecipeLine, 'ingredientId' | 'amount' | 'unit' | 'isOptional'>[];
 	})[];
 };
 
@@ -17,6 +22,7 @@ export type CocktailFilter = {
 	withIds: readonly string[];
 	withoutIds: readonly string[];
 	strengths: readonly Strength[];
+	tastes: readonly Taste[];
 };
 
 export function getStrength(abv: Cocktail['abv']) {
@@ -46,29 +52,31 @@ export function compareCocktailsByName(
 
 export function filterCocktails(
 	catalogue: FilterCatalogue,
-	{ query, withIds, withoutIds, strengths }: CocktailFilter,
+	{ query, withIds, withoutIds, strengths, tastes }: CocktailFilter,
 ) {
 	const isNameMatch = createWordMatcher(query);
 
-	const parentIdById = new Map(
-		catalogue.ingredients.map((ingredient) => [ingredient.id, ingredient.parentId]),
+	const ingredientById = new Map(
+		catalogue.ingredients.map((ingredient) => [ingredient.id, ingredient]),
 	);
 
 	return catalogue.cocktails
 		.filter((cocktail) => {
 			// Required lines' ids and their ancestors: a chosen id in here, or a variant of it, is used.
-			const usedIds = traceReach(
+			const usedIds = traceAncestors(
 				cocktail.lines.filter((line) => !line.isOptional).map((line) => line.ingredientId),
-				(id) => [parentIdById.get(id)].filter((parentId) => parentId != null),
+				ingredientById,
 			);
 
 			const strength = getStrength(cocktail.abv);
+			const cocktailTastes = getTastes(cocktail.lines, ingredientById);
 
 			return (
 				isNameMatch(cocktail.name) &&
 				withIds.every((id) => usedIds.has(id)) &&
 				!withoutIds.some((id) => usedIds.has(id)) &&
-				(strengths.length === 0 || (strength !== null && strengths.includes(strength)))
+				(strengths.length === 0 || (strength !== null && strengths.includes(strength))) &&
+				tastes.every((taste) => cocktailTastes.includes(taste))
 			);
 		})
 		.toSorted(compareCocktailsByName);

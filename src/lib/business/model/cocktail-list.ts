@@ -12,6 +12,7 @@ const NO_FILTER: ListFilter = {
 	withIds: [],
 	withoutIds: [],
 	strengths: [],
+	tastes: [],
 };
 
 export type CocktailListMatch = ReturnType<typeof matchInNameOrder>[number];
