@@ -138,8 +138,9 @@ has-focus-visible:ring-ring`; the field keeps `outline-none focus:ring-0`
   `svelte-ignore` for `a11y_no_noninteractive_tabindex`.
 - **A general-purpose class cluster becomes an `@utility` at its first use
   (AGENTS.md §0), not a wrapper component** —
-  `page-column`, `card-shell`, `card-grid`, `list-heading`, `count-badge`,
-  `banner-shell`, `field-input`, `range-track`, `hint-underline`. A wrapper
+  `page-column`, `card-shell`, `card-grid` (`card-grid-3`), `list-heading`,
+  `count-badge`, `banner-shell`, `field-input`, `range-track`,
+  `hint-underline`. A wrapper
   would cost each caller a level it cannot always afford (a heading level, a
   label association).
 - **The hand cursor marks anything clickable** — `base.css` puts

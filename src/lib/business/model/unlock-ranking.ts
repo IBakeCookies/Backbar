@@ -8,7 +8,7 @@ type UnlockCatalogue = {
 	cocktails: readonly (MatchingCatalogue['cocktails'][number] & Pick<Cocktail, 'name'>)[];
 };
 
-const ROW_CAP = 5;
+const ROW_CAP = 6;
 
 /**
  * The bottles one purchase away from more ready cocktails, best first. A row holds every bottle

@@ -345,7 +345,18 @@
 
 /* The grid cocktail cards sit in, one card wide on a phone. */
 @utility card-grid {
-	@apply grid grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] gap-grid-md;
+	--card-grid-min: 18rem;
+	--card-grid-gap: var(--spacing-grid-md);
+
+	@apply grid grid-cols-[repeat(auto-fill,minmax(var(--card-grid-min),1fr))] gap-(--card-grid-gap);
+}
+
+/* After `card-grid`: at most three cards to a line, each line still full width. */
+@utility card-grid-3 {
+	grid-template-columns: repeat(
+		auto-fill,
+		minmax(max(var(--card-grid-min), (100% - 2 * var(--card-grid-gap)) / 3), 1fr)
+	);
 }
 
 /* A list's h2: its title, then a `count-badge`. */

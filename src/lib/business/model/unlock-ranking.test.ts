@@ -145,7 +145,7 @@ describe('rankUnlocks', () => {
 		expect(rankUnlocks(catalogue, new Set())).toEqual([]);
 	});
 
-	it('keeps the top five', () => {
+	it('keeps the top six', () => {
 		const catalogue = buildCatalogue({
 			'one-neat': ['one'],
 			'two-neat': ['two'],
@@ -153,8 +153,9 @@ describe('rankUnlocks', () => {
 			'four-neat': ['four'],
 			'five-neat': ['five'],
 			'six-neat': ['six'],
+			'seven-neat': ['seven'],
 		});
 
-		expect(rankUnlocks(catalogue, new Set())).toHaveLength(5);
+		expect(rankUnlocks(catalogue, new Set())).toHaveLength(6);
 	});
 });

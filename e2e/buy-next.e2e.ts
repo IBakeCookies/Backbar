@@ -1,15 +1,23 @@
 /* A user with bottles on their shelf sees on the home page which one bottle to
-   buy next: up to five rows, ranked by how many cocktails each makes ready, each
-   naming those cocktails and how many more it brings one step closer, every
-   bottle a click from the shelf, with Undo. Bottles that make the same
-   cocktails ready share a row. In German at /de. */
+   buy next: up to six rows, three to a line, ranked by how many cocktails each
+   makes ready, each naming those cocktails and how many more it brings one
+   step closer, every bottle a click from the shelf, with Undo. Bottles that
+   make the same cocktails ready share a row. In German at /de. */
 
 import { expect, test, type Page } from '@playwright/test';
-import { getCard, getList, getSearchBox, PHOTO_HOST, WELL_STOCKED } from '#e2e/cocktail-page.ts';
+import {
+	getCard,
+	getList,
+	getSearchBox,
+	PHOTO_HOST,
+	WELL_STOCKED,
+	WIDE,
+} from '#e2e/cocktail-page.ts';
 import { readSavedShelf, stockShelf } from '#e2e/browser-storage.ts';
 
 // Lime or Lime juice makes Gimlet and Tom Macy's Gimlet ready; then Club soda,
-// Dry Vermouth and Raspberry Syrup make two each, Angostura one. 17 rows in all.
+// Dry Vermouth and Raspberry Syrup make two each, Angostura one, then
+// Cask-Proof Whiskey or Bourbon Whiskey one. 17 rows in all.
 const GIN_LEMON_SUGAR = ['gin', 'lemon-juice', 'simple-syrup'];
 // Navy Strength Gin, Old Tom Gin or Gin makes 8 ready, Honey Syrup 3, then rows of 2.
 const NO_GIN_NO_LIME = WELL_STOCKED.filter((id) => id !== 'gin' && id !== 'lime-juice');
@@ -66,9 +74,7 @@ async function addClubSoda(page: Page) {
 }
 
 test.describe('Buy next', () => {
-	test('shows the five bottles that make the most cocktails ready, most first', async ({
-		page,
-	}) => {
+	test('shows the six bottles that make the most cocktails ready, most first', async ({ page }) => {
 		await openHome(page, NO_GIN_NO_LIME);
 
 		await expect(getBuyNext(page).getByText(/^\+\d+ ready$/)).toHaveText([
@@ -77,7 +83,19 @@ test.describe('Buy next', () => {
 			'+2 ready',
 			'+2 ready',
 			'+2 ready',
+			'+2 ready',
 		]);
+	});
+
+	test('lays its rows out three to a line, however wide the window', async ({ page }) => {
+		// Wide enough for four cards to a line elsewhere.
+		await page.setViewportSize(WIDE);
+		await openHome(page, NO_GIN_NO_LIME);
+
+		await expect(getBuyNext(page).getByRole('list')).toHaveCSS(
+			'grid-template-columns',
+			/^\S+ \S+ \S+$/,
+		);
 	});
 
 	test('breaks a tie by how many more cocktails a bottle brings one step closer', async ({
@@ -93,6 +111,8 @@ test.describe('Buy next', () => {
 			'Dry Vermouth',
 			'Raspberry Syrup',
 			'Angostura aromatic bitters',
+			'Cask-Proof Whiskey',
+			'Bourbon Whiskey',
 		]);
 	});
 

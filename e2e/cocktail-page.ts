@@ -3,6 +3,17 @@ import { stockShelf } from '#e2e/browser-storage.ts';
 
 export const PHOTO_HOST = 'https://raw.githubusercontent.com/**';
 
+// The card grid holds four columns at the widest, one on a phone.
+export const WIDE = {
+	width: 1600,
+	height: 900,
+};
+
+export const PHONE = {
+	width: 390,
+	height: 844,
+};
+
 // A 1×1 transparent PNG.
 export const PIXEL = Buffer.from(
 	'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',

@@ -5,7 +5,15 @@
    name. A first visit is sent to stock the shelf. In German at /de. */
 
 import { expect, test, type Page } from '@playwright/test';
-import { getCard, getList, getSearchBox, PHOTO_HOST, WELL_STOCKED } from '#e2e/cocktail-page.ts';
+import {
+	getCard,
+	getList,
+	getSearchBox,
+	PHONE,
+	PHOTO_HOST,
+	WELL_STOCKED,
+	WIDE,
+} from '#e2e/cocktail-page.ts';
 import { readSavedShelf, stockShelf } from '#e2e/browser-storage.ts';
 
 // Makes Gimlet and Tom Macy's Gimlet, nothing else: one bottle each in
@@ -13,17 +21,6 @@ import { readSavedShelf, stockShelf } from '#e2e/browser-storage.ts';
 const READY_GIMLET = ['gin', 'lime-juice', 'simple-syrup'];
 // Gimlet is 1 away, missing Simple Syrup.
 const GIN_AND_LIME = ['gin', 'lime-juice'];
-
-// The card grid holds four columns at the widest, one on a phone.
-const WIDE = {
-	width: 1600,
-	height: 900,
-};
-
-const PHONE = {
-	width: 390,
-	height: 844,
-};
 
 // Photos come from GitHub; blocked, no test needs the network.
 test.beforeEach(async ({ page }) => {

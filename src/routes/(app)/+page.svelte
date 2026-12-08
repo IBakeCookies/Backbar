@@ -116,7 +116,7 @@
 					</h2>
 					<p class="mt-text-3xs text-sm text-ty-silent">{m.home_buy_next_hint()}</p>
 				</div>
-				<ol class="card-grid">
+				<ol class="card-grid card-grid-3">
 					{#each shelfStore.unlockRanking as row, index (row.ingredientIds[0])}
 						<li class="flex min-w-0 card-shell gap-box-sm rounded-xl p-box-sm">
 							<!-- The ordered list already gives each row its place to a screen reader. -->
