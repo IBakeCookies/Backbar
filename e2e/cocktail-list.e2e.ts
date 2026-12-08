@@ -14,7 +14,7 @@ import {
 	PIXEL,
 	WELL_STOCKED,
 } from '#e2e/cocktail-page.ts';
-import { readSavedShelf, stockShelf } from '#e2e/shelf-storage.ts';
+import { readSavedShelf, stockShelf } from '#e2e/browser-storage.ts';
 
 // Makes Gimlet and Tom Macy's Gimlet, nothing else.
 const READY_GIMLET = ['gin', 'lime-juice', 'simple-syrup'];

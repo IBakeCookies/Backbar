@@ -1,8 +1,10 @@
 import type { Catalogue } from '#lib/data/type/catalogue.ts';
+import type { Rating } from '#lib/data/type/rating.ts';
 import { getContext, onMount, setContext } from 'svelte';
 import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 import { logError, logWarning } from '#lib/logger.ts';
 import * as catalogueRepository from '#lib/data/repository/catalogue-repository.ts';
+import * as ratingRepository from '#lib/data/repository/rating-repository.ts';
 import * as shelfRepository from '#lib/data/repository/shelf-repository.ts';
 import {
 	listCocktailBuckets,
@@ -11,6 +13,7 @@ import {
 } from '#lib/business/model/cocktail-list.ts';
 import { suggestIngredients } from '#lib/business/model/ingredient-suggestion.ts';
 import { matchCocktails, matchRecipe } from '#lib/business/model/matching.ts';
+import { resolveRatings } from '#lib/business/model/rating.ts';
 import { resolveShelf } from '#lib/business/model/shelf.ts';
 import { listSimilarCocktails } from '#lib/business/model/similar-cocktail.ts';
 import {
@@ -28,22 +31,44 @@ const EMPTY_CATALOGUE = {
 	cocktails: [],
 };
 
-/** Raises the notice that the shelf is not being saved. */
+/** Raises the notice that the shelf and ratings are not being saved. */
 type ReportStorageError = () => void;
 
 /**
- * The catalogue and the bottles ticked on it. Reads in the browser only: there
- * is no IndexedDB during SSR, so the server paints the loading state.
+ * The catalogue, the bottles ticked on it and the cocktails rated. Reads in the
+ * browser only: there is no IndexedDB during SSR, so the server paints the
+ * loading state.
  */
 export class ShelfStore {
 	#reportStorageError: ReportStorageError;
 	#hasReportedStorageError = false;
-	// After a failed read nothing is saved, as the notice tells the user: ticks are lost on reload.
+	// After a failed read nothing is saved, as the notice tells the user: changes are lost on reload.
 	#canSave = true;
 
 	#catalogue = $state.raw<Catalogue>();
 	readonly #shelf = new SvelteSet<string>();
+	readonly #ratings = new SvelteMap<string, Rating>();
 	#isLoaded = $state(false);
+
+	#dislikedIds = $derived(
+		new SvelteSet(
+			[...this.#ratings]
+				.filter(([, rating]) => rating === 'dislike')
+				.map(([cocktailId]) => cocktailId),
+		),
+	);
+
+	// What the lists, their counts and Buy next read: a disliked cocktail stays out of them.
+	#listedCatalogue = $derived(
+		this.#catalogue
+			? {
+					...this.#catalogue,
+					cocktails: this.#catalogue.cocktails.filter(
+						(cocktail) => !this.#dislikedIds.has(cocktail.id),
+					),
+				}
+			: EMPTY_CATALOGUE,
+	);
 
 	#groups = $derived(this.#catalogue ? listShelfGroups(buildShelfTree(this.#catalogue)) : []);
 
@@ -57,9 +82,9 @@ export class ShelfStore {
 		new SvelteMap(this.#catalogue?.cocktails.map((cocktail) => [cocktail.id, cocktail])),
 	);
 
-	#buckets = $derived(listCocktailBuckets(this.#catalogue ?? EMPTY_CATALOGUE, this.#shelf));
+	#buckets = $derived(listCocktailBuckets(this.#listedCatalogue, this.#shelf));
 
-	#unlockRanking = $derived(rankUnlocks(this.#catalogue ?? EMPTY_CATALOGUE, this.#shelf));
+	#unlockRanking = $derived(rankUnlocks(this.#listedCatalogue, this.#shelf));
 
 	constructor(reportStorageError: ReportStorageError) {
 		this.#reportStorageError = reportStorageError;
@@ -70,24 +95,39 @@ export class ShelfStore {
 	}
 
 	async #load() {
-		const [catalogue, stored] = await Promise.all([
+		// Storage refused: the visit starts with no ticks and no ratings, and both still work.
+		const [catalogue, storedShelf, storedRatings] = await Promise.all([
 			catalogueRepository.$readCatalogue(),
-			// Storage refused: the visit starts from an empty shelf, and ticks still work.
-			shelfRepository.$readShelf().catch((error: unknown) => {
-				this.#canSave = false;
-				this.#onStorageError('Failed to read the shelf', error);
-
-				return [];
-			}),
+			shelfRepository
+				.$readShelf()
+				.catch((error: unknown) => this.#onReadError('Failed to read the shelf', error)),
+			ratingRepository
+				.$readRatings()
+				.catch((error: unknown) => this.#onReadError('Failed to read the ratings', error)),
 		]);
 
 		this.#catalogue = catalogue;
 
 		const ingredientIds = new SvelteSet(catalogue.ingredients.map((ingredient) => ingredient.id));
 
-		for (const ingredientId of resolveShelf(stored, ingredientIds)) this.#shelf.add(ingredientId);
+		for (const ingredientId of resolveShelf(storedShelf, ingredientIds)) {
+			this.#shelf.add(ingredientId);
+		}
+
+		const cocktailIds = new SvelteSet(catalogue.cocktails.map((cocktail) => cocktail.id));
+
+		for (const [cocktailId, rating] of resolveRatings(storedRatings, cocktailIds)) {
+			this.#ratings.set(cocktailId, rating);
+		}
 
 		this.#isLoaded = true;
+	}
+
+	#onReadError(message: string, error: unknown) {
+		this.#canSave = false;
+		this.#onStorageError(message, error);
+
+		return [];
 	}
 
 	/** Every failure logs; only the first one per page load notifies. */
@@ -111,6 +151,20 @@ export class ShelfStore {
 		save(ingredientId).catch((error: unknown) =>
 			this.#onStorageError('Failed to save the shelf', error),
 		);
+	}
+
+	/** Writes only this cocktail's rating, so another tab's ratings stay as it left them. */
+	#saveRating(cocktailId: string) {
+		if (!this.#canSave) return;
+
+		const rating = this.#ratings.get(cocktailId);
+
+		const save =
+			rating === undefined
+				? ratingRepository.$deleteRating(cocktailId)
+				: ratingRepository.$updateRating(cocktailId, rating);
+
+		save.catch((error: unknown) => this.#onStorageError('Failed to save the rating', error));
 	}
 
 	get isLoaded() {
@@ -141,12 +195,7 @@ export class ShelfStore {
 
 	/** The lists the filter narrows, each beside its unfiltered size for "N of M". */
 	filterBuckets(filter: ListFilter) {
-		const { ready, away } = listCocktailBuckets(
-			this.#catalogue ?? EMPTY_CATALOGUE,
-			this.#shelf,
-			filter,
-		);
-
+		const { ready, away } = listCocktailBuckets(this.#listedCatalogue, this.#shelf, filter);
 		// Both bucketings key `away` by the same missing counts, in the same order.
 		const allAway = Object.values(this.#buckets.away);
 
@@ -203,7 +252,7 @@ export class ShelfStore {
 	listSimilarCocktails(cocktailId: string) {
 		// A cocktail is only found once the catalogue has loaded.
 		const catalogue = this.#catalogue!;
-		const similarCocktails = listSimilarCocktails(catalogue, cocktailId);
+		const similarCocktails = listSimilarCocktails(catalogue, cocktailId, this.#dislikedIds);
 		const cocktails = similarCocktails.map((similar) => this.getCocktail(similar.cocktailId));
 
 		const matches = matchCocktails(
@@ -223,6 +272,19 @@ export class ShelfStore {
 
 	filterGroups(query: string) {
 		return filterShelfGroups(this.#groups, this.#nameById, query);
+	}
+
+	/** Undefined for a cocktail not rated. */
+	getRating(cocktailId: string) {
+		return this.#ratings.get(cocktailId);
+	}
+
+	/** Rates the cocktail, replacing its other rating; the rating it already has is taken back. */
+	toggleRating(cocktailId: string, rating: Rating): void {
+		if (this.#ratings.get(cocktailId) === rating) this.#ratings.delete(cocktailId);
+		else this.#ratings.set(cocktailId, rating);
+
+		this.#saveRating(cocktailId);
 	}
 
 	/** A heading row is never owned: it has no tick. */

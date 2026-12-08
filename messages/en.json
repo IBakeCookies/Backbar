@@ -94,7 +94,7 @@
 			}
 		}
 	],
-	"shelf_storage_error": "This browser can't save your shelf, so ticks are lost on reload.",
+	"toast_storage_error": "This browser can't save your shelf or ratings, so changes are lost on reload.",
 	"cocktails_search": "Search all cocktails",
 	"cocktails_clear_search": "Clear search",
 	"cocktails_ready": "Ready now",
@@ -166,6 +166,10 @@
 	"cocktail_glass": "Glass",
 	"cocktail_method": "Method",
 	"cocktail_abv": "ABV",
+	"cocktail_like": "Like",
+	"cocktail_dislike": "Dislike",
+	"cocktail_rate": "Rate this cocktail",
+	"cocktail_disliked_note": "You disliked this cocktail, so it stays out of your results and Buy next.",
 	"cocktail_ready": "You have everything for this one.",
 	"cocktail_missing_summary": [
 		{

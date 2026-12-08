@@ -6,7 +6,7 @@
 
 import { expect, test, type Page } from '@playwright/test';
 import { getCard, getList, getSearchBox, PHOTO_HOST, WELL_STOCKED } from '#e2e/cocktail-page.ts';
-import { readSavedShelf, stockShelf } from '#e2e/shelf-storage.ts';
+import { readSavedShelf, stockShelf } from '#e2e/browser-storage.ts';
 
 // Lime or Lime juice makes Gimlet and Tom Macy's Gimlet ready; then Club soda,
 // Dry Vermouth and Raspberry Syrup make two each, Angostura one. 17 rows in all.

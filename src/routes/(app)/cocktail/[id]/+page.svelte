@@ -10,6 +10,8 @@
 	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
 	import Minus from '@lucide/svelte/icons/minus';
 	import Plus from '@lucide/svelte/icons/plus';
+	import ThumbsDown from '@lucide/svelte/icons/thumbs-down';
+	import ThumbsUp from '@lucide/svelte/icons/thumbs-up';
 	import * as m from '#lib/paraglide/messages.js';
 	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import { splitSteps } from '#lib/business/utils/step.ts';
@@ -115,6 +117,21 @@
 	</span>
 {/snippet}
 
+{#snippet rateButton(label: string, Icon: typeof ThumbsUp, isPressed: boolean, onclick: () => void)}
+	<button
+		type="button"
+		aria-pressed={isPressed}
+		{onclick}
+		class={cn(
+			'inline-flex min-h-11 items-center gap-text-xs rounded-lg border px-text-sm text-sm font-semibold backdrop-blur',
+			isPressed ? 'border-brand-tint bg-brand-wash text-brand-strong' : 'text-ty-primary',
+		)}
+	>
+		<Icon class="size-4" aria-hidden="true" />
+		<span>{label}</span>
+	</button>
+{/snippet}
+
 <div class="flex flex-col gap-grid-lg">
 	<a
 		href={localizeHref(resolve('cocktails'))}
@@ -126,9 +143,12 @@
 
 	{#if !shelfStore.isLoaded}
 		<div aria-hidden="true" class="flex flex-col gap-grid-lg">
-			<div class="flex flex-col gap-text-md">
-				<span class="skeleton-block h-10 w-full max-w-sm"></span>
-				<span class="skeleton-block h-6 w-full max-w-md"></span>
+			<div class="flex flex-wrap items-start justify-between gap-x-grid-lg gap-y-grid-md">
+				<div class="flex min-w-0 flex-[1_1_22.5rem] flex-col gap-text-md">
+					<span class="skeleton-block h-10 w-full max-w-sm"></span>
+					<span class="skeleton-block h-6 w-full max-w-md"></span>
+				</div>
+				<span class="skeleton-block h-11 w-46"></span>
 			</div>
 			<span class="skeleton-block h-12 w-full"></span>
 			<div class="flex flex-wrap items-start gap-grid-lg">
@@ -156,25 +176,36 @@
 	{:else}
 		{@const { cocktail, missing, rows } = match}
 		{@const isReady = missing.length === 0}
-		<div class="flex flex-col gap-text-lg">
-			<h1 class="text-3xl leading-tight font-bold tracking-tight text-ty-primary sm:text-5xl">
-				{cocktail.name}
-			</h1>
-			<div class="flex flex-wrap gap-text-xs text-sm">
-				{#if cocktail.glass}
-					{@render fact(m.cocktail_glass(), localizeName(cocktail.glass))}
-				{/if}
-				{#if cocktail.method}
-					{@render fact(m.cocktail_method(), localizeName(cocktail.method))}
-				{/if}
-				{#if cocktail.abv !== null}
-					{@render fact(m.cocktail_abv(), formatAbv(cocktail.abv))}
-				{/if}
-				{#each cocktail.tags as tag (tag.en)}
-					<span class="rounded-lg border px-text-sm py-text-3xs text-ty-secondary backdrop-blur">
-						{localizeName(tag)}
-					</span>
-				{/each}
+		{@const rating = shelfStore.getRating(cocktail.id)}
+		<div class="flex flex-wrap items-start justify-between gap-x-grid-lg gap-y-grid-md">
+			<div class="flex min-w-0 flex-[1_1_22.5rem] flex-col gap-text-lg">
+				<h1 class="text-3xl leading-tight font-bold tracking-tight text-ty-primary sm:text-5xl">
+					{cocktail.name}
+				</h1>
+				<div class="flex flex-wrap gap-text-xs text-sm">
+					{#if cocktail.glass}
+						{@render fact(m.cocktail_glass(), localizeName(cocktail.glass))}
+					{/if}
+					{#if cocktail.method}
+						{@render fact(m.cocktail_method(), localizeName(cocktail.method))}
+					{/if}
+					{#if cocktail.abv !== null}
+						{@render fact(m.cocktail_abv(), formatAbv(cocktail.abv))}
+					{/if}
+					{#each cocktail.tags as tag (tag.en)}
+						<span class="rounded-lg border px-text-sm py-text-3xs text-ty-secondary backdrop-blur">
+							{localizeName(tag)}
+						</span>
+					{/each}
+				</div>
+			</div>
+			<div role="group" aria-label={m.cocktail_rate()} class="flex gap-text-xs">
+				{@render rateButton(m.cocktail_like(), ThumbsUp, rating === 'like', () =>
+					shelfStore.toggleRating(cocktail.id, 'like'),
+				)}
+				{@render rateButton(m.cocktail_dislike(), ThumbsDown, rating === 'dislike', () =>
+					shelfStore.toggleRating(cocktail.id, 'dislike'),
+				)}
 			</div>
 		</div>
 
@@ -200,6 +231,9 @@
 						})}
 			</span>
 		</p>
+		{#if rating === 'dislike'}
+			<p class="-mt-text-xs text-sm text-ty-silent">{m.cocktail_disliked_note()}</p>
+		{/if}
 
 		<div class="flex flex-wrap items-start gap-grid-lg">
 			<figure class="relative flex-[1_1_18rem] lg:sticky lg:top-22 lg:max-w-md">

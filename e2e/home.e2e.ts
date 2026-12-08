@@ -6,7 +6,7 @@
 
 import { expect, test, type Page } from '@playwright/test';
 import { getCard, getList, getSearchBox, PHOTO_HOST, WELL_STOCKED } from '#e2e/cocktail-page.ts';
-import { readSavedShelf, stockShelf } from '#e2e/shelf-storage.ts';
+import { readSavedShelf, stockShelf } from '#e2e/browser-storage.ts';
 
 // Makes Gimlet and Tom Macy's Gimlet, nothing else: one bottle each in
 // Spirits (Gin), Juices (Lime juice) and Sweeteners (Simple Syrup).

@@ -14,7 +14,7 @@ import {
 	PHOTO_HOST,
 	PIXEL,
 } from '#e2e/cocktail-page.ts';
-import { readSavedShelf, stockShelf } from '#e2e/shelf-storage.ts';
+import { readSavedShelf, stockShelf } from '#e2e/browser-storage.ts';
 
 // Makes Gimlet, ready.
 const READY_GIMLET = ['gin', 'lime-juice', 'simple-syrup'];

@@ -4,12 +4,12 @@ Owns storage primitives (`storage/`) and repositories with `$`-prefixed
 controllers (`repository/`). Today that is the cookie backend
 (`storage/cookie.ts`) with the appearance cookies
 (`repository/appearance-repository.ts`), and the IndexedDB connection
-(`storage/indexed-db.ts`) with the shelf (`repository/shelf-repository.ts`).
-It also owns the catalogue: the import from Bar Assistant behind
-`npm run data:update`, the files it commits (`catalogue/`, with upstream's
-`LICENSE`), the read the browser loads them by
-(`repository/catalogue-repository.ts`), its types (`type/`) and general
-helpers (`utils/`). Read with the root
+(`storage/indexed-db.ts`) with the shelf (`repository/shelf-repository.ts`)
+and the ratings (`repository/rating-repository.ts`). It also owns the
+catalogue: the import from Bar Assistant behind `npm run data:update`, the
+files it commits (`catalogue/`, with upstream's `LICENSE`), the read the
+browser loads them by (`repository/catalogue-repository.ts`), its types
+(`type/`) and general helpers (`utils/`). Read with the root
 [AGENTS.md](../../../AGENTS.md).
 
 ## R1 — this layer never imports upward
@@ -36,7 +36,7 @@ Anything a calculation reads is persisted through a repository here, in
 storage that survives a reload.
 
 - **IndexedDB** (via a repository over `storage/indexed-db.ts`): everything a
-  calculation reads — the shelf (`shelf` store).
+  calculation reads — the shelf (`shelf` store) and ratings (`rating` store).
 - **Cookies** (via `repository/appearance-repository.ts`): only what SSR must
   know before hydration — `hooks.server.ts` stamps the theme and scenery
   classes so the first paint is already correct. Nothing else.
@@ -73,8 +73,8 @@ and SvelteKit's `cookies.set`.
 2. Add the store inside `onupgradeneeded`, guarded by
    `if (!database.objectStoreNames.contains(...))` — upgrades are additive and
    idempotent, never destructive.
-3. On the first bump, port Zenith's `reloadStaleBuild` and `onblocked` too:
-   a tab still on the old build otherwise gets `VersionError` on every read.
+3. A tab still on the old build reloads into the new one (`reloadStaleBuild`
+   in `storage/indexed-db.ts`) instead of getting `VersionError` on every read.
 
 ## Settled decisions — do not re-litigate
 

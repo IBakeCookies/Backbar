@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
-import { stockShelf } from '#e2e/shelf-storage.ts';
+import { stockShelf } from '#e2e/browser-storage.ts';
 
 export const PHOTO_HOST = 'https://raw.githubusercontent.com/**';
 

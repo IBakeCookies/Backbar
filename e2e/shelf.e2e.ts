@@ -4,7 +4,7 @@
    mixes. In German at /de/shelf. */
 
 import { expect, test, type Page } from '@playwright/test';
-import { readSavedShelf } from '#e2e/shelf-storage.ts';
+import { readSavedShelf, refuseStorage, STORAGE_NOTICE } from '#e2e/browser-storage.ts';
 
 function bottle(page: Page, name: RegExp) {
 	return page.getByRole('checkbox', {
@@ -286,11 +286,7 @@ test.describe('with two tabs open', () => {
 
 test.describe('when the browser refuses storage', () => {
 	test.beforeEach(async ({ page }) => {
-		await page.addInitScript(() => {
-			IDBFactory.prototype.open = () => {
-				throw new DOMException('Storage is blocked', 'SecurityError');
-			};
-		});
+		await refuseStorage(page);
 	});
 
 	test('ticks still work', async ({ page }) => {
@@ -300,10 +296,10 @@ test.describe('when the browser refuses storage', () => {
 		await expect(bottle(page, /^Gin\b/)).toBeChecked();
 	});
 
-	test('a notice says the ticks are lost on reload', async ({ page }) => {
+	test('a notice says changes are lost on reload', async ({ page }) => {
 		await page.goto('/shelf');
 
-		await expect(page.getByText(/ticks are lost on reload/)).toBeVisible();
+		await expect(page.getByText(STORAGE_NOTICE)).toBeVisible();
 	});
 
 	test('the notice shows once, however many ticks fail to save', async ({ page }) => {
@@ -315,6 +311,6 @@ test.describe('when the browser refuses storage', () => {
 		// toHaveCount(1) passes on the first notice; give a late second one time to land.
 		await page.waitForTimeout(500);
 
-		await expect(page.getByText(/ticks are lost on reload/)).toHaveCount(1);
+		await expect(page.getByText(STORAGE_NOTICE)).toHaveCount(1);
 	});
 });

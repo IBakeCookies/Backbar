@@ -13,9 +13,14 @@ const SIMILAR_COUNT = 5;
 
 /**
  * The cocktails sharing the largest share of families with this one, ties in name order, each
- * with the families both use in this one's recipe order. The id names a catalogue cocktail.
+ * with the families both use in this one's recipe order. The id names a catalogue cocktail. An
+ * excluded cocktail is never listed, though its recipe still names families.
  */
-export function listSimilarCocktails(catalogue: SimilarCatalogue, cocktailId: string) {
+export function listSimilarCocktails(
+	catalogue: SimilarCatalogue,
+	cocktailId: string,
+	excludedIds: ReadonlySet<string> = new Set(),
+) {
 	const parentIdById = new Map(
 		catalogue.ingredients.map((ingredient) => [ingredient.id, ingredient.parentId]),
 	);
@@ -48,7 +53,7 @@ export function listSimilarCocktails(catalogue: SimilarCatalogue, cocktailId: st
 	);
 
 	return catalogue.cocktails
-		.filter((cocktail) => cocktail.id !== cocktailId)
+		.filter((cocktail) => cocktail.id !== cocktailId && !excludedIds.has(cocktail.id))
 		.map((cocktail) => {
 			const otherFamilies = listFamilies(cocktail);
 

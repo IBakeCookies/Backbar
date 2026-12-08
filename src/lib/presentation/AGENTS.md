@@ -14,8 +14,7 @@ checklist. **Read it before touching markup, classes, or anything under
 ## R2 — Routes and components hold no logic
 
 Direction is cheap to enforce and placement is not: a route importing business
-code is legal, so logic drifts into `+page.svelte` where nothing can unit-test
-it.
+code is legal, so logic drifts into `+page.svelte`, out of any unit test's reach.
 
 The commonest form of that drift is an error rather than a judgement call: an
 `await` or a `.then()` inside a `$effect` in a `.svelte` file under
@@ -95,9 +94,10 @@ the wrong file.
   "search › finds a cocktail far from your shelf", and
   `cocktail-filter.e2e.ts`, "search › under a filter still finds a cocktail far
   from your shelf".
-- **The last list holds every cocktail 4 or more away, fewest missing first**,
-  so a filter reaches every cocktail. Pinned by `cocktail-list.test.ts`, "lists
-  the last bucket fewest missing first".
+- **The last list holds every cocktail not disliked 4+ away, fewest missing
+  first**, so a filter reaches every one. Pinned by `cocktail-list.test.ts`,
+  "lists the last bucket fewest missing first"; `cocktail-rating.e2e.ts`,
+  "leaves its list on /cocktails".
 - **The `/cocktails` ingredient picker is buttons under an input, not an ARIA
   combobox**, which would promise arrow keys the design lacks; Enter adds the
   first. It offers every catalogue ingredient, kinds included, so "Without

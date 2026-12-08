@@ -20,7 +20,7 @@
 	const themeStore = setThemeStore(data.appearance, readClientAppearance());
 
 	// Outside the {#key} too, so a language switch does not re-read storage.
-	setShelfStore(() => showToast.warning(m.shelf_storage_error()));
+	setShelfStore(() => showToast.warning(m.toast_storage_error()));
 
 	// Hydration never re-patches the SSR'd style attribute, so the mount below
 	// re-derives from the client's real clock; a change after that does update it.

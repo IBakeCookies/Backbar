@@ -3,26 +3,163 @@
  *
  * Object stores:
  * - shelf: the ingredient ids the user has ticked, each its own key
+ * - rating: one { cocktailId, rating } record per rated cocktail, keyed by cocktailId
  */
 
+import { logWarning } from '#lib/logger.ts';
+
 const DATABASE_NAME = 'backbar';
-const DATABASE_VERSION = 1;
+const DATABASE_VERSION = 2;
+// Both keyed by the on-disk version: this tab has spent its stale-build reload
+// (sessionStorage), and a reload is known to change nothing (localStorage).
+const RELOAD_SPENT_KEY = 'backbar:schema-reload-spent';
+const FUTILE_RELOAD_KEY = 'backbar:futile-schema-reload';
 
 export const SHELF_STORE = 'shelf';
+
+export const RATING_STORE = 'rating';
 
 let databasePromise: Promise<IDBDatabase> | null = null;
 
 function openDatabase(): Promise<IDBDatabase> {
 	if (databasePromise) return databasePromise;
 
-	const promise = new Promise<IDBDatabase>((resolve, reject) => {
-		const request = indexedDB.open(DATABASE_NAME, DATABASE_VERSION);
+	// Guarded on the cache still holding THIS connection: a superseded handle's
+	// late close must not evict its replacement and leave that one unreachable.
+	const invalidate = () => {
+		if (databasePromise === promise) databasePromise = null;
+	};
 
-		// Guarded on the cache still holding THIS connection: a superseded handle's
-		// late close must not evict its replacement and leave that one unreachable.
-		const invalidate = () => {
-			if (databasePromise === promise) databasePromise = null;
-		};
+	const promise: Promise<IDBDatabase> = open(DATABASE_VERSION)
+		.catch((error: unknown) => {
+			if (error instanceof DOMException && error.name === 'VersionError') return reloadStaleBuild();
+
+			throw error;
+		})
+		.then(
+			(database) => {
+				// Another tab is upgrading the schema: release our handle so its
+				// upgrade proceeds, and reopen lazily on next access.
+				database.onversionchange = () => {
+					database.close();
+					invalidate();
+				};
+
+				// Browser force-closed the connection (e.g. storage cleared).
+				database.onclose = invalidate;
+
+				return database;
+			},
+			(error: unknown) => {
+				invalidate();
+
+				throw error;
+			},
+		);
+
+	databasePromise = promise;
+
+	return promise;
+}
+
+/** Has a reload against exactly this on-disk version already been shown futile? */
+function isReloadFutile(version: number): boolean {
+	try {
+		return localStorage.getItem(FUTILE_RELOAD_KEY) === String(version);
+	} catch (error) {
+		logWarning('Failed to read the futile-reload marker', error);
+
+		// Unknown, so leave it to the per-tab marker to bound the attempt.
+		return false;
+	}
+}
+
+/** Spares every other tab a reload this one has just shown pointless. */
+function markReloadFutile(version: number): void {
+	try {
+		localStorage.setItem(FUTILE_RELOAD_KEY, String(version));
+	} catch (error) {
+		logWarning('Failed to record a futile stale-build reload', error);
+	}
+}
+
+/**
+ * Has this tab already reloaded against exactly this on-disk version? Keyed by
+ * version, or a tab that reloaded for one release would sit out the next.
+ * Unreadable storage counts as yes: a reload nothing can remember loops.
+ */
+function hasTabReloaded(version: number): boolean {
+	try {
+		return sessionStorage.getItem(RELOAD_SPENT_KEY) === String(version);
+	} catch (error) {
+		logWarning('Failed to read the stale-build reload marker', error);
+
+		return true;
+	}
+}
+
+/** False when the attempt cannot be recorded, which is the same reload loop. */
+function markTabReloaded(version: number): boolean {
+	try {
+		sessionStorage.setItem(RELOAD_SPENT_KEY, String(version));
+
+		return true;
+	} catch (error) {
+		logWarning('Failed to record a stale-build reload', error);
+
+		return false;
+	}
+}
+
+/**
+ * The on-disk schema is newer than this build: another tab ran a newer build's
+ * upgrade. Reading and writing a schema this build does not know corrupts it
+ * silently, so reload into the newer build. Per tab, or a tab that comes back to
+ * the same build (a rollback) reloads forever; per browser, or every stale tab
+ * repeats a reload already shown to change nothing. Once reloading is shown not
+ * to help, open the database as it is.
+ */
+async function reloadStaleBuild(): Promise<IDBDatabase> {
+	// Unversioned: `VersionError` does not carry the on-disk version, and both markers key on it.
+	const database = await open();
+	const { version } = database;
+
+	logWarning('The on-disk schema is newer than this build', undefined, {
+		version,
+	});
+
+	if (isReloadFutile(version)) return database;
+
+	if (hasTabReloaded(version)) {
+		// This tab reloaded and came back to the same build: say so once, for every other tab.
+		markReloadFutile(version);
+
+		return database;
+	}
+
+	if (!markTabReloaded(version)) return database;
+
+	// A handle left open blocks the next tab's upgrade for as long as the unload takes.
+	database.close();
+	location.reload();
+
+	// Never settles: `reload()` only schedules the unload, and a connection handed
+	// out now could be written through before the page goes.
+	return new Promise<never>(() => {});
+}
+
+function open(version?: number): Promise<IDBDatabase> {
+	return new Promise((resolve, reject) => {
+		const request = indexedDB.open(DATABASE_NAME, version);
+
+		request.onerror = () => reject(request.error);
+
+		// A tab on a build without `onversionchange` holds an old connection; the
+		// open stays pending until that tab closes.
+		request.onblocked = () => logWarning('A database upgrade is blocked by another open tab');
+
+		// The lifecycle handlers belong to the cached connection, so `openDatabase` installs them.
+		request.onsuccess = () => resolve(request.result);
 
 		request.onupgradeneeded = () => {
 			const database = request.result;
@@ -30,33 +167,14 @@ function openDatabase(): Promise<IDBDatabase> {
 			if (!database.objectStoreNames.contains(SHELF_STORE)) {
 				database.createObjectStore(SHELF_STORE);
 			}
-		};
 
-		request.onsuccess = () => {
-			const database = request.result;
-
-			// Another tab is upgrading the schema: release our handle so its
-			// upgrade proceeds, and reopen lazily on next access.
-			database.onversionchange = () => {
-				database.close();
-				invalidate();
-			};
-
-			// Browser force-closed the connection (e.g. storage cleared).
-			database.onclose = invalidate;
-
-			resolve(database);
-		};
-
-		request.onerror = () => {
-			invalidate();
-			reject(request.error);
+			if (!database.objectStoreNames.contains(RATING_STORE)) {
+				database.createObjectStore(RATING_STORE, {
+					keyPath: 'cocktailId',
+				});
+			}
 		};
 	});
-
-	databasePromise = promise;
-
-	return promise;
 }
 
 /**

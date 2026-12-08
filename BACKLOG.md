@@ -6,8 +6,6 @@ until `/plan` turns them into failing tests.
 
 ## Release 3
 
-- Like and dislike, as buttons on the cocktail page. Disliked cocktails drop
-  out of the results and the ranking.
 - Stats:
   - availability (ready ÷ all)
   - shelf by top-level group

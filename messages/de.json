@@ -94,7 +94,7 @@
 			}
 		}
 	],
-	"shelf_storage_error": "Dieser Browser kann deine Bar nicht speichern, darum gehen die Haken beim Neuladen verloren.",
+	"toast_storage_error": "Dieser Browser kann deine Bar und Bewertungen nicht speichern, darum gehen Änderungen beim Neuladen verloren.",
 	"cocktails_search": "Alle Cocktails durchsuchen",
 	"cocktails_clear_search": "Suche leeren",
 	"cocktails_ready": "Jetzt mixbar",
@@ -166,6 +166,10 @@
 	"cocktail_glass": "Glas",
 	"cocktail_method": "Methode",
 	"cocktail_abv": "Alkohol",
+	"cocktail_like": "Mag ich",
+	"cocktail_dislike": "Mag ich nicht",
+	"cocktail_rate": "Cocktail bewerten",
+	"cocktail_disliked_note": "Du magst diesen Cocktail nicht, darum bleibt er aus Ergebnissen und „Als Nächstes kaufen“ raus.",
 	"cocktail_ready": "Du hast alles dafür da.",
 	"cocktail_missing_summary": [
 		{

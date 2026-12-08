@@ -3,7 +3,7 @@
    them, so they are our own, with no photo. */
 
 import { expect, test } from '@playwright/test';
-import { stockShelf } from '#e2e/shelf-storage.ts';
+import { stockShelf } from '#e2e/browser-storage.ts';
 
 const SNOWBALL_SHELF = ['advocaat', 'lemon-soda', 'lime-cordial'];
 
