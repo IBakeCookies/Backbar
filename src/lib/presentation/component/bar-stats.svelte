@@ -17,6 +17,7 @@
 		likedTags: ShelfStore['likedTags'];
 		dislikedTags: ShelfStore['dislikedTags'];
 		preferredStrength: ShelfStore['preferredStrength'];
+		busiestBottles: ShelfStore['busiestBottles'];
 		readyCount: number;
 		readyShare: number;
 		cocktailCount: number;
@@ -30,6 +31,7 @@
 		likedTags,
 		dislikedTags,
 		preferredStrength,
+		busiestBottles,
 		readyCount,
 		readyShare,
 		cocktailCount,
@@ -68,6 +70,12 @@
 
 {#snippet hint(text: string)}
 	<p class="mt-text-xs text-sm text-ty-silent">{text}</p>
+{/snippet}
+
+{#snippet meter(share: number, trackClass: string)}
+	<div aria-hidden="true" class={cn('overflow-hidden rounded-lg bg-control', trackClass)}>
+		<div class="h-full rounded-lg bg-brand" style:width="{share * 100}%"></div>
+	</div>
 {/snippet}
 
 {#snippet cocktailLink(cocktail: Cocktail, linkClass: string)}
@@ -227,9 +235,7 @@
 			<p class="mt-text-xs text-3xl font-bold tracking-tight tabular-nums">
 				{formatPercent(readyShare)}
 			</p>
-			<div aria-hidden="true" class="mt-text-sm h-2 overflow-hidden rounded-lg bg-control">
-				<div class="h-full rounded-lg bg-brand" style:width="{readyShare * 100}%"></div>
-			</div>
+			{@render meter(readyShare, 'mt-text-sm h-2')}
 			<p class="mt-text-sm text-sm text-ty-silent">
 				{m.home_availability_ready({
 					readyCount,
@@ -243,5 +249,30 @@
 			{@render total(m.home_liked(), likedCocktails.length)}
 			{@render total(m.home_disliked(), dislikedCocktails.length)}
 		</dl>
+		<section aria-labelledby="bar-stats-busiest">
+			{@render partHeading('bar-stats-busiest', m.home_busiest_bottles())}
+			{#if busiestBottles.length === 0}
+				{@render hint(m.home_busiest_bottles_empty())}
+			{:else}
+				{@render hint(
+					m.home_busiest_bottles_ready({
+						count: readyCount,
+					}),
+				)}
+				<ul class="mt-text-sm flex flex-col gap-text-sm text-sm">
+					{#each busiestBottles as bottle (bottle.ingredientId)}
+						<li class="flex flex-wrap gap-x-text-xs">
+							<span class="flex-1 font-semibold">{localizeName(bottle.name)}</span>
+							<!-- Drawn under the row, but ahead of the count so the row's text ends on its number. -->
+							{@render meter(
+								bottle.cocktailCount / readyCount,
+								'order-last mt-text-2xs h-1.5 basis-full',
+							)}
+							<strong class="tabular-nums">{bottle.cocktailCount}</strong>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</section>
 	</section>
 </div>

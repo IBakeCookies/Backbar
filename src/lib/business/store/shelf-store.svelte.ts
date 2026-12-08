@@ -14,6 +14,7 @@ import {
 	type ListFilter,
 } from '#lib/business/model/cocktail-list.ts';
 import { readBarFile, writeBarFile } from '#lib/business/model/bar-file.ts';
+import { rankBusiestBottles } from '#lib/business/model/busiest-bottle.ts';
 import { suggestIngredients } from '#lib/business/model/ingredient-suggestion.ts';
 import { matchCocktails, matchRecipe } from '#lib/business/model/matching.ts';
 import { resolveRatings } from '#lib/business/model/rating.ts';
@@ -333,6 +334,13 @@ export class ShelfStore {
 
 	get preferredStrength() {
 		return getPreferredStrength(this.#likedCocktails);
+	}
+
+	get busiestBottles() {
+		return rankBusiestBottles(this.#listedCatalogue, this.#shelf).map((bottle) => ({
+			...bottle,
+			name: this.getName(bottle.ingredientId),
+		}));
 	}
 
 	/** Every cocktail in the catalogue, a disliked one included. */

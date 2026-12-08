@@ -40,6 +40,18 @@
 	"home_availability_ready": "{readyCount} von {cocktailCount} Cocktails jetzt mixbar",
 	"home_total_cocktails": "Cocktails",
 	"home_total_bottles": "Flaschen",
+	"home_busiest_bottles": "Meistgenutzte Flaschen",
+	"home_busiest_bottles_ready": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Die Flaschen, die dein einziger mixbarer Cocktail braucht.",
+				"countPlural=other": "In wie vielen deiner {count} mixbaren Cocktails jede Flasche steckt."
+			}
+		}
+	],
+	"home_busiest_bottles_empty": "Sobald ein Cocktail mixbar ist, stehen hier seine Flaschen.",
 	"nav_switch_language": "Sprache wechseln",
 	"nav_switch_theme": "Design wechseln",
 	"nav_bar_backup": "Bar-Sicherung",

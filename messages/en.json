@@ -40,6 +40,18 @@
 	"home_availability_ready": "{readyCount} of {cocktailCount} cocktails ready now",
 	"home_total_cocktails": "Cocktails",
 	"home_total_bottles": "Bottles",
+	"home_busiest_bottles": "Busiest bottles",
+	"home_busiest_bottles_ready": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "The bottles your one ready cocktail uses.",
+				"countPlural=other": "How many of your {count} ready cocktails each one goes into."
+			}
+		}
+	],
+	"home_busiest_bottles_empty": "Once a cocktail is ready, the bottles it uses show here.",
 	"nav_switch_language": "Switch language",
 	"nav_switch_theme": "Switch theme",
 	"nav_bar_backup": "Bar backup",

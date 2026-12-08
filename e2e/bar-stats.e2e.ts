@@ -1,7 +1,8 @@
 /* On the home page, below Buy next, a user sees the cocktails they like and
    dislike, what their likes say about their taste (the tags they share most,
    how strong they like them), and their bar in numbers: how much of every
-   cocktail they can mix, and the totals. */
+   cocktail they can mix, the totals, and the five bottles their ready
+   cocktails use most. */
 
 import { expect, test, type Page } from '@playwright/test';
 import { getList, openCocktail, PHOTO_HOST, rate, WELL_STOCKED, WIDE } from '#e2e/cocktail-page.ts';
@@ -198,6 +199,93 @@ test.describe('Your bar in numbers', () => {
 		await expect(getPart(page, 'Your bar in numbers')).toContainText(
 			/Cocktails\s*693\s*Bottles\s*11\s*Liked\s*7\s*Disliked\s*3/,
 		);
+	});
+});
+
+test.describe('Busiest bottles', () => {
+	/** Inside Your bar in numbers, so a card of its own fails every test here. */
+	function getBusiestBottles(page: Page, card = 'Your bar in numbers', part = 'Busiest bottles') {
+		return getPart(page, card).getByRole('region', {
+			name: part,
+			exact: true,
+		});
+	}
+
+	function getBottleRow(page: Page, name: string) {
+		return getBusiestBottles(page)
+			.getByRole('listitem')
+			.filter({
+				hasText: new RegExp(`^${name}\\s*\\d+$`),
+			});
+	}
+
+	test('lists the five bottles your ready cocktails use most', async ({ page }) => {
+		await openHome(page, WELL_STOCKED, RATINGS);
+
+		await expect(getBusiestBottles(page).getByRole('listitem')).toHaveText([
+			/^Gin\s*\d+$/,
+			/^Simple Syrup\s*\d+$/,
+			/^Campari\s*\d+$/,
+			/^Sweet Vermouth\s*\d+$/,
+			/^Angostura aromatic bitters\s*\d+$/,
+		]);
+	});
+
+	test('counts the ready cocktails a bottle goes into', async ({ page }) => {
+		await openHome(page, WELL_STOCKED, {});
+
+		await expect(getBottleRow(page, 'Gin')).toHaveText(/^Gin\s*10$/);
+	});
+
+	// Gin & Tonic is ready, so Gin would read 10.
+	test('leaves out a cocktail you dislike', async ({ page }) => {
+		await openHome(page, WELL_STOCKED, {
+			'gin-tonic': 'dislike',
+		});
+
+		await expect(getBottleRow(page, 'Gin')).toHaveText(/^Gin\s*9$/);
+	});
+
+	test('says how many cocktails are ready', async ({ page }) => {
+		await openHome(page, WELL_STOCKED, RATINGS);
+
+		await expect(getBusiestBottles(page)).toContainText(
+			'How many of your 13 ready cocktails each one goes into.',
+		);
+	});
+
+	// Gin and Tonic make only Gin & Tonic.
+	test('with one cocktail ready, says so in the singular', async ({ page }) => {
+		await openHome(page, ['gin', 'tonic'], {});
+
+		await expect(getBusiestBottles(page)).toContainText(
+			'The bottles your one ready cocktail uses.',
+		);
+	});
+
+	// Tonic alone makes nothing.
+	test('with nothing ready, says how to fill it', async ({ page }) => {
+		await openHome(page, ['tonic'], {});
+
+		await expect(getBusiestBottles(page)).toContainText(
+			'Once a cocktail is ready, the bottles it uses show here.',
+		);
+	});
+
+	test('names the bottles in German', async ({ page }) => {
+		await openHome(page, WELL_STOCKED, RATINGS, '/de');
+
+		await expect(
+			getBusiestBottles(page, 'Deine Bar in Zahlen', 'Meistgenutzte Flaschen').getByRole(
+				'listitem',
+			),
+		).toHaveText([
+			/^Gin\s*\d+$/,
+			/^Zuckersirup\s*\d+$/,
+			/^Campari\s*\d+$/,
+			/^Süßer Wermut\s*\d+$/,
+			/^Angostura Aromatic Bitters\s*\d+$/,
+		]);
 	});
 });
 

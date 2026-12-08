@@ -177,6 +177,7 @@
 			likedTags={shelfStore.likedTags}
 			dislikedTags={shelfStore.dislikedTags}
 			preferredStrength={shelfStore.preferredStrength}
+			busiestBottles={shelfStore.busiestBottles}
 			readyCount={shelfStore.readyCount}
 			readyShare={shelfStore.readyShare}
 			cocktailCount={shelfStore.cocktailCount}
