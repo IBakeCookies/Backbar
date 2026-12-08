@@ -1,0 +1,280 @@
+/* On the home page, below Buy next, a user sees the cocktails they like and
+   dislike, what their likes say about their taste (the tags they share most,
+   how strong they like them), and their bar in numbers: how much of every
+   cocktail they can mix, and the totals. */
+
+import { expect, test, type Page } from '@playwright/test';
+import { getList, openCocktail, PHOTO_HOST, rate, WELL_STOCKED } from '#e2e/cocktail-page.ts';
+import { stockRatings, stockShelf } from '#e2e/browser-storage.ts';
+
+// WELL_STOCKED makes 14; Gin & Tonic is the one disliked cocktail among them,
+// so 13 stay ready. Tags past the six list tags, and strength:
+const RATINGS = {
+	americano: 'like', // Bitter; 9.77 %, weak; 1 missing
+	daiquiri: 'like', // no tag left; 18.29 %, medium
+	gimlet: 'like', // Sour; 21.33 %, strong
+	martini: 'like', // Dry; 27.2 %, strong
+	negroni: 'like', // Negroni, Bitter; 25.15 %, strong
+	'old-fashioned': 'like', // Old Fashioned; 33.6 %, strong
+	'shirley-temple': 'like', // Virgin; 0 %, non-alcoholic
+	'gin-blossom': 'dislike', // no tag; its id sorts before gin-tonic, its name after
+	'gin-tonic': 'dislike', // Summer; ready
+	zombie: 'dislike', // Tiki
+} as const;
+
+// Photos come from GitHub; blocked, no test needs the network.
+test.beforeEach(async ({ page }) => {
+	await page.route(PHOTO_HOST, (route) => route.abort());
+});
+
+async function openHome(
+	page: Page,
+	shelf: string[],
+	ratings: Record<string, 'like' | 'dislike'>,
+	path = '/',
+) {
+	await stockShelf(page, shelf);
+	await stockRatings(page, ratings);
+	await page.goto(path);
+}
+
+function getPart(page: Page, name: string) {
+	return getList(page, new RegExp(`^${name}$`));
+}
+
+async function openFromPart(page: Page, part: 'Liked' | 'Disliked', cocktail: string) {
+	const link = getPart(page, part).getByRole('link', {
+		name: cocktail,
+		exact: true,
+	});
+
+	// Fails in seconds, not on the click's 60 s timeout, while the link is absent.
+	await expect(link).toBeVisible();
+	await link.click();
+}
+
+test.describe('Likes', () => {
+	test('lists the cocktails you like, by name', async ({ page }) => {
+		await openHome(page, WELL_STOCKED, RATINGS);
+
+		await expect(getPart(page, 'Liked').getByRole('link')).toHaveText([
+			'Americano',
+			'Daiquiri',
+			'Gimlet',
+			'Martini',
+			'Negroni',
+			'Old Fashioned',
+			'Shirley Temple',
+		]);
+	});
+
+	test('says what a liked cocktail is missing', async ({ page }) => {
+		await openHome(page, WELL_STOCKED, RATINGS);
+
+		await expect(
+			getPart(page, 'Liked')
+				.getByRole('listitem')
+				.filter({
+					has: page.getByRole('link', {
+						name: 'Americano',
+						exact: true,
+					}),
+				}),
+		).toContainText('1 missing');
+	});
+
+	test('opens a liked cocktail', async ({ page }) => {
+		await openHome(page, WELL_STOCKED, RATINGS);
+
+		await openFromPart(page, 'Liked', 'Negroni');
+
+		await expect(page).toHaveURL(/\/cocktail\/negroni$/);
+	});
+
+	test('lists the cocktails you dislike, by name', async ({ page }) => {
+		await openHome(page, WELL_STOCKED, RATINGS);
+
+		await expect(getPart(page, 'Disliked').getByRole('link')).toHaveText([
+			'Gin & Tonic',
+			'Gin Blossom',
+			'Zombie',
+		]);
+	});
+
+	test('opens a disliked cocktail, where the dislike can be taken back', async ({ page }) => {
+		await openHome(page, WELL_STOCKED, RATINGS);
+
+		await openFromPart(page, 'Disliked', 'Zombie');
+
+		await expect(page).toHaveURL(/\/cocktail\/zombie$/);
+	});
+
+	test('a cocktail you like on its page is listed', async ({ page }) => {
+		await openCocktail(page, 'gimlet', WELL_STOCKED);
+		await rate(page, 'Like');
+
+		await page
+			.getByRole('link', {
+				name: 'Home',
+				exact: true,
+			})
+			.click();
+
+		await expect(getPart(page, 'Liked').getByRole('link')).toHaveText(['Gimlet']);
+	});
+});
+
+test.describe('Your taste', () => {
+	test('shows the five tags your liked cocktails share most, list tags left out', async ({
+		page,
+	}) => {
+		await openHome(page, WELL_STOCKED, RATINGS);
+
+		// Virgin ties with four others at one and loses on its name.
+		await expect(getPart(page, 'You like').getByRole('listitem')).toHaveText([
+			/^Bitter\b/,
+			/^Dry\b/,
+			/^Negroni\b/,
+			/^Old Fashioned\b/,
+			/^Sour\b/,
+		]);
+	});
+
+	test('counts the liked cocktails that carry each tag', async ({ page }) => {
+		await openHome(page, WELL_STOCKED, RATINGS);
+
+		await expect(getPart(page, 'You like').getByRole('listitem').first()).toHaveText(
+			/^Bitter\s*×2$/,
+		);
+	});
+
+	test('shows the tags of the cocktails you dislike', async ({ page }) => {
+		await openHome(page, WELL_STOCKED, RATINGS);
+
+		await expect(getPart(page, 'You avoid').getByRole('listitem')).toHaveText([
+			/^Summer\b/,
+			/^Tiki\b/,
+		]);
+	});
+
+	test('shows the average strength of your liked cocktails', async ({ page }) => {
+		await openHome(page, WELL_STOCKED, RATINGS);
+
+		await expect(getPart(page, 'Preferred strength')).toContainText('19%');
+	});
+
+	test('splits your liked cocktails into weak, medium and strong', async ({ page }) => {
+		await openHome(page, WELL_STOCKED, RATINGS);
+
+		// Shirley Temple, non-alcoholic, counts as weak.
+		await expect(getPart(page, 'Preferred strength').getByRole('listitem')).toHaveText([
+			/^Weak\s*28\.6%$/,
+			/^Medium\s*14\.3%$/,
+			/^Strong\s*57\.1%$/,
+		]);
+	});
+});
+
+test.describe('Your bar in numbers', () => {
+	test('shows the share of every cocktail you can mix', async ({ page }) => {
+		await openHome(page, WELL_STOCKED, RATINGS);
+
+		await expect(getPart(page, 'Availability')).toContainText('1.9%');
+	});
+
+	test('says how many of every cocktail are ready, a disliked one not counted', async ({
+		page,
+	}) => {
+		await openHome(page, WELL_STOCKED, RATINGS);
+
+		await expect(getPart(page, 'Availability')).toContainText('13 of 693 cocktails ready now');
+	});
+
+	test('counts every cocktail, your bottles, and the cocktails you like and dislike', async ({
+		page,
+	}) => {
+		await openHome(page, WELL_STOCKED, RATINGS);
+
+		await expect(getPart(page, 'Your bar in numbers')).toContainText(
+			/Cocktails\s*693\s*Bottles\s*11\s*Liked\s*7\s*Disliked\s*3/,
+		);
+	});
+});
+
+test.describe('with nothing rated', () => {
+	test('Liked says how to fill it', async ({ page }) => {
+		await openHome(page, WELL_STOCKED, {});
+
+		await expect(getPart(page, 'Liked')).toContainText(
+			'Like a cocktail on its page to keep it here.',
+		);
+	});
+
+	test('Disliked says how to fill it', async ({ page }) => {
+		await openHome(page, WELL_STOCKED, {});
+
+		await expect(getPart(page, 'Disliked')).toContainText(
+			'Dislike a cocktail on its page to keep it out of your results.',
+		);
+	});
+
+	test('You like waits for a like', async ({ page }) => {
+		await openHome(page, WELL_STOCKED, {});
+
+		await expect(getPart(page, 'You like')).toContainText(
+			'Like cocktails to see the tags they share.',
+		);
+	});
+
+	test('You avoid waits for a dislike', async ({ page }) => {
+		await openHome(page, WELL_STOCKED, {});
+
+		await expect(getPart(page, 'You avoid')).toContainText(
+			'Dislike cocktails to see the tags they share.',
+		);
+	});
+
+	test('Preferred strength waits for a like', async ({ page }) => {
+		await openHome(page, WELL_STOCKED, {});
+
+		await expect(getPart(page, 'Preferred strength')).toContainText(
+			'Like cocktails to see how strong you like them.',
+		);
+	});
+});
+
+test('with an empty shelf, shows none of the three cards', async ({ page }) => {
+	await openHome(page, [], RATINGS);
+
+	await expect(
+		page.getByRole('heading', {
+			name: 'Your shelf is empty',
+		}),
+	).toBeVisible();
+
+	await expect(
+		page.getByRole('region', {
+			name: /^(Likes|Your taste|Your bar in numbers)$/,
+		}),
+	).toHaveCount(0);
+});
+
+test.describe('in German', () => {
+	test('names the tags in German, in the same order', async ({ page }) => {
+		await openHome(page, WELL_STOCKED, RATINGS, '/de');
+
+		await expect(getPart(page, 'Magst du').getByRole('listitem')).toHaveText([
+			/^Bitter\b/,
+			/^Trocken\b/,
+			/^Negroni\b/,
+			/^Old Fashioned\b/,
+			/^Sauer\b/,
+		]);
+	});
+
+	test('writes the availability the German way', async ({ page }) => {
+		await openHome(page, WELL_STOCKED, RATINGS, '/de');
+
+		await expect(getPart(page, 'Verfügbarkeit')).toContainText('1,9 %');
+	});
+});

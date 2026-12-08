@@ -6,13 +6,6 @@ until `/plan` turns them into failing tests.
 
 ## Release 3
 
-- Stats:
-  - availability (ready ÷ all)
-  - shelf by top-level group
-  - top 5 liked tags and top 5 disliked tags
-  - preferred ABV: the average over liked cocktails, split low ≤13 %,
-    medium ≤20 %, high >20 %
-  - totals
 - Bar export and import as a JSON file: port Fallow's
   `business/backup.ts` and `data/repository/backup-repository.ts`.
 

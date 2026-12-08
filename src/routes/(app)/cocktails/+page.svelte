@@ -17,17 +17,11 @@
 	import { cn } from '#lib/presentation/utils/index.ts';
 	import { localizeName } from '#lib/presentation/utils/locale.svelte.ts';
 	import { addIngredientToShelf } from '#lib/presentation/utils/quick-add.ts';
+	import { STRENGTH_LABEL } from '#lib/presentation/utils/strength-label.ts';
 
 	type FilterSection = 'withIds' | 'withoutIds';
 
-	// Total, so a new strength or taste fails to compile until it has a label; key order is the controls' order.
-	const STRENGTH_LABEL: Record<Strength, () => string> = {
-		'non-alcoholic': m.cocktails_strength_non_alcoholic,
-		weak: m.cocktails_strength_weak,
-		medium: m.cocktails_strength_medium,
-		strong: m.cocktails_strength_strong,
-	};
-
+	// Total, so a new taste fails to compile until it has a label; key order is the controls' order.
 	const TASTE_LABEL: Record<Taste, () => string> = {
 		sour: m.cocktails_taste_sour,
 		sweet: m.cocktails_taste_sweet,

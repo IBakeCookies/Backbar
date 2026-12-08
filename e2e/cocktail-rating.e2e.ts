@@ -5,7 +5,15 @@
    back. */
 
 import { expect, test, type Page } from '@playwright/test';
-import { getCard, getList, getSearchBox, openCocktail, PHOTO_HOST } from '#e2e/cocktail-page.ts';
+import {
+	getCard,
+	getList,
+	getRatingButton,
+	getSearchBox,
+	openCocktail,
+	PHOTO_HOST,
+	rate,
+} from '#e2e/cocktail-page.ts';
 import { readSavedRatings, refuseStorage, STORAGE_NOTICE } from '#e2e/browser-storage.ts';
 
 // Makes Gimlet and Tom Macy's Gimlet, nothing else.
@@ -21,23 +29,6 @@ const DISLIKED_NOTE = 'You disliked this cocktail, so it stays out of your resul
 test.beforeEach(async ({ page }) => {
 	await page.route(PHOTO_HOST, (route) => route.abort());
 });
-
-function getRatingButton(page: Page, name: 'Like' | 'Dislike') {
-	return page
-		.getByRole('group', {
-			name: 'Rate this cocktail',
-		})
-		.getByRole('button', {
-			name,
-			exact: true,
-		});
-}
-
-async function rate(page: Page, name: 'Like' | 'Dislike') {
-	// Fails in seconds, not on the click's 60 s timeout, while the button is absent.
-	await expect(getRatingButton(page, name)).toBeVisible();
-	await getRatingButton(page, name).click();
-}
 
 async function dislike(page: Page, cocktailId: string, shelf: string[]) {
 	await openCocktail(page, cocktailId, shelf);

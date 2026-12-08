@@ -45,6 +45,37 @@ export function readSavedRatings(page: Page) {
 	return readSavedKeys(page, 'rating');
 }
 
+/** Saves these ratings, as pressing Like or Dislike would; run after `stockShelf`, which creates the database. */
+export async function stockRatings(page: Page, ratings: Record<string, 'like' | 'dislike'>) {
+	await page.evaluate(
+		(entries) =>
+			new Promise<void>((resolve, reject) => {
+				const request = indexedDB.open('backbar');
+
+				request.onerror = () => reject(request.error);
+
+				request.onsuccess = () => {
+					const transaction = request.result.transaction('rating', 'readwrite');
+
+					for (const [cocktailId, rating] of entries) {
+						transaction.objectStore('rating').put({
+							cocktailId,
+							rating,
+						});
+					}
+
+					transaction.onerror = () => reject(transaction.error);
+
+					transaction.oncomplete = () => {
+						request.result.close();
+						resolve();
+					};
+				};
+			}),
+		Object.entries(ratings),
+	);
+}
+
 /** Saves these ids as the shelf, as ticking them would; the next page load reads them. */
 export async function stockShelf(page: Page, ingredientIds: string[]) {
 	// The app creates the database on its first read, which is done once /shelf lists bottles.

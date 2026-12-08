@@ -26,3 +26,11 @@ export function formatAbv(abv: number): string {
 		abv: Math.round(abv),
 	});
 }
+
+/** A share from 0 to 1 as a percent, to one decimal at most: "1.9%", "1,9 %". */
+export function formatPercent(share: number): string {
+	return new Intl.NumberFormat(activeLocale.value, {
+		style: 'percent',
+		maximumFractionDigits: 1,
+	}).format(share);
+}

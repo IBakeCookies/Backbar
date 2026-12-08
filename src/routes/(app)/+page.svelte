@@ -7,6 +7,7 @@
 	import * as m from '#lib/paraglide/messages.js';
 	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import { getShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
+	import BarStats from '#lib/presentation/component/bar-stats.svelte';
 	import CocktailCard from '#lib/presentation/component/cocktail-card.svelte';
 	import CocktailListSkeleton from '#lib/presentation/component/cocktail-list-skeleton.svelte';
 	import EmptyShelf from '#lib/presentation/component/empty-shelf.svelte';
@@ -164,6 +165,18 @@
 				</ol>
 			</section>
 		{/if}
+
+		<BarStats
+			likedCocktails={shelfStore.likedCocktails}
+			dislikedCocktails={shelfStore.dislikedCocktails}
+			likedTags={shelfStore.likedTags}
+			dislikedTags={shelfStore.dislikedTags}
+			preferredStrength={shelfStore.preferredStrength}
+			readyCount={shelfStore.readyCount}
+			readyShare={shelfStore.readyShare}
+			cocktailCount={shelfStore.cocktailCount}
+			bottleCount={shelfStore.bottleCount}
+		/>
 
 		<section aria-labelledby="home-owned" class="flex flex-col gap-grid-sm">
 			<div class="flex min-h-11 items-center justify-between gap-grid-sm">

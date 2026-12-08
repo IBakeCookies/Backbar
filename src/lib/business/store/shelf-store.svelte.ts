@@ -1,4 +1,4 @@
-import type { Catalogue } from '#lib/data/type/catalogue.ts';
+import type { Catalogue, Cocktail } from '#lib/data/type/catalogue.ts';
 import type { Rating } from '#lib/data/type/rating.ts';
 import { getContext, onMount, setContext } from 'svelte';
 import { SvelteMap, SvelteSet } from 'svelte/reactivity';
@@ -6,6 +6,7 @@ import { logError, logWarning } from '#lib/logger.ts';
 import * as catalogueRepository from '#lib/data/repository/catalogue-repository.ts';
 import * as ratingRepository from '#lib/data/repository/rating-repository.ts';
 import * as shelfRepository from '#lib/data/repository/shelf-repository.ts';
+import { compareCocktailsByName } from '#lib/business/model/cocktail-filter.ts';
 import {
 	listCocktailBuckets,
 	searchCocktails,
@@ -21,6 +22,7 @@ import {
 	filterShelfGroups,
 	listShelfGroups,
 } from '#lib/business/model/shelf-tree.ts';
+import { getPreferredStrength, rankTags } from '#lib/business/model/taste-profile.ts';
 import { rankUnlocks } from '#lib/business/model/unlock-ranking.ts';
 
 const CONTEXT_KEY = Symbol();
@@ -83,6 +85,10 @@ export class ShelfStore {
 	);
 
 	#buckets = $derived(listCocktailBuckets(this.#listedCatalogue, this.#shelf));
+
+	#likedCocktails = $derived(this.#listRatedCocktails('like'));
+
+	#dislikedCocktails = $derived(this.#listRatedCocktails('dislike'));
 
 	#unlockRanking = $derived(rankUnlocks(this.#listedCatalogue, this.#shelf));
 
@@ -248,25 +254,28 @@ export class ShelfStore {
 		};
 	}
 
-	/** The cocktails most like a found one, each beside its missing count, as its card counts it. */
-	listSimilarCocktails(cocktailId: string) {
-		// A cocktail is only found once the catalogue has loaded.
-		const catalogue = this.#catalogue!;
-		const similarCocktails = listSimilarCocktails(catalogue, cocktailId, this.#dislikedIds);
-		const cocktails = similarCocktails.map((similar) => this.getCocktail(similar.cocktailId));
-
-		const matches = matchCocktails(
+	/** Each cocktail's missing count, as its card counts it, in its order. The cocktails come from the loaded catalogue. */
+	#countMissing(cocktails: Cocktail[]) {
+		return matchCocktails(
 			{
-				ingredients: catalogue.ingredients,
+				ingredients: this.#catalogue!.ingredients,
 				cocktails,
 			},
 			this.#shelf,
-		);
+		).map((match) => match.missing.length);
+	}
+
+	/** The cocktails most like a found one, each beside its missing count. */
+	listSimilarCocktails(cocktailId: string) {
+		// A cocktail is only found once the catalogue has loaded.
+		const similarCocktails = listSimilarCocktails(this.#catalogue!, cocktailId, this.#dislikedIds);
+		const cocktails = similarCocktails.map((similar) => this.getCocktail(similar.cocktailId));
+		const missingCounts = this.#countMissing(cocktails);
 
 		return similarCocktails.map((similar, index) => ({
 			cocktail: cocktails[index],
 			sharedIds: similar.sharedIds,
-			missingCount: matches[index].missing.length,
+			missingCount: missingCounts[index],
 		}));
 	}
 
@@ -277,6 +286,51 @@ export class ShelfStore {
 	/** Undefined for a cocktail not rated. */
 	getRating(cocktailId: string) {
 		return this.#ratings.get(cocktailId);
+	}
+
+	/** The cocktails rated so, in name order. */
+	#listRatedCocktails(rating: Rating) {
+		return [...this.#ratings]
+			.filter(([, cocktailRating]) => cocktailRating === rating)
+			.map(([cocktailId]) => this.getCocktail(cocktailId))
+			.toSorted(compareCocktailsByName);
+	}
+
+	/** In name order, each beside its missing count. */
+	get likedCocktails() {
+		const missingCounts = this.#countMissing(this.#likedCocktails);
+
+		return this.#likedCocktails.map((cocktail, index) => ({
+			cocktail,
+			missingCount: missingCounts[index],
+		}));
+	}
+
+	/** In name order. */
+	get dislikedCocktails() {
+		return this.#dislikedCocktails;
+	}
+
+	get likedTags() {
+		return rankTags(this.#likedCocktails);
+	}
+
+	get dislikedTags() {
+		return rankTags(this.#dislikedCocktails);
+	}
+
+	get preferredStrength() {
+		return getPreferredStrength(this.#likedCocktails);
+	}
+
+	/** Every cocktail in the catalogue, a disliked one included. */
+	get cocktailCount() {
+		return this.#cocktailById.size;
+	}
+
+	/** Ready now, of every cocktail in the catalogue. */
+	get readyShare() {
+		return this.readyCount / this.cocktailCount;
 	}
 
 	/** Rates the cocktail, replacing its other rating; the rating it already has is taken back. */

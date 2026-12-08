@@ -55,6 +55,24 @@ export async function openCocktail(page: Page, cocktailId: string, shelf: string
 	await page.goto(`/cocktail/${cocktailId}`);
 }
 
+/** Like or Dislike on a cocktail's page. */
+export function getRatingButton(page: Page, name: 'Like' | 'Dislike') {
+	return page
+		.getByRole('group', {
+			name: 'Rate this cocktail',
+		})
+		.getByRole('button', {
+			name,
+			exact: true,
+		});
+}
+
+export async function rate(page: Page, name: 'Like' | 'Dislike') {
+	// Fails in seconds, not on the click's 60 s timeout, while the button is absent.
+	await expect(getRatingButton(page, name)).toBeVisible();
+	await getRatingButton(page, name).click();
+}
+
 /** The /cocktails filter column. */
 export function getFilters(page: Page) {
 	return page.getByRole('complementary', {
