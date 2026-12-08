@@ -1,8 +1,8 @@
 /* A user opens Backbar's home page and sees at a glance how many cocktails
-   their shelf mixes, the first three they can make now with a way to all of
-   them, and the bottles they own, grouped as on /shelf, each one a click from
-   leaving the shelf, with Undo. Search there finds any cocktail by name. A
-   first visit is sent to stock the shelf. In German at /de. */
+   their shelf mixes, one row of the cocktails they can make now with a way to
+   all of them, and the bottles they own, grouped as on /shelf, each one a
+   click from leaving the shelf, with Undo. Search there finds any cocktail by
+   name. A first visit is sent to stock the shelf. In German at /de. */
 
 import { expect, test, type Page } from '@playwright/test';
 import { getCard, getList, getSearchBox, PHOTO_HOST, WELL_STOCKED } from '#e2e/cocktail-page.ts';
@@ -14,6 +14,17 @@ const READY_GIMLET = ['gin', 'lime-juice', 'simple-syrup'];
 // Gimlet is 1 away, missing Simple Syrup.
 const GIN_AND_LIME = ['gin', 'lime-juice'];
 
+// The card grid holds four columns at the widest, one on a phone.
+const WIDE = {
+	width: 1600,
+	height: 900,
+};
+
+const PHONE = {
+	width: 390,
+	height: 844,
+};
+
 // Photos come from GitHub; blocked, no test needs the network.
 test.beforeEach(async ({ page }) => {
 	await page.route(PHOTO_HOST, (route) => route.abort());
@@ -22,6 +33,12 @@ test.beforeEach(async ({ page }) => {
 async function openHome(page: Page, shelf: string[]) {
 	await stockShelf(page, shelf);
 	await page.goto('/');
+}
+
+function getReadyNames(page: Page) {
+	return getList(page, /^Ready now\b/).getByRole('heading', {
+		level: 3,
+	});
 }
 
 function getOwnedCard(page: Page) {
@@ -154,14 +171,26 @@ test.describe('Ready now', () => {
 		).toHaveText(/^Ready now\s*14$/);
 	});
 
-	test('shows the first three of the list on /cocktails', async ({ page }) => {
+	test('fills one row from the start of the list on /cocktails', async ({ page }) => {
+		await page.setViewportSize(WIDE);
 		await openHome(page, WELL_STOCKED);
 
-		await expect(
-			getList(page, /^Ready now\b/).getByRole('heading', {
-				level: 3,
-			}),
-		).toHaveText(['Boulevardier', 'Cardinale', 'Daiquiri']);
+		await expect(getReadyNames(page)).toHaveText([
+			'Boulevardier',
+			'Cardinale',
+			'Daiquiri',
+			'Gibson',
+		]);
+	});
+
+	test('keeps to one row as the window narrows', async ({ page }) => {
+		await page.setViewportSize(WIDE);
+		await openHome(page, WELL_STOCKED);
+		await expect(getReadyNames(page)).toHaveCount(4);
+
+		await page.setViewportSize(PHONE);
+
+		await expect(getReadyNames(page)).toHaveText(['Boulevardier']);
 	});
 
 	test('See all leads to the cocktails', async ({ page }) => {
@@ -176,7 +205,7 @@ test.describe('Ready now', () => {
 		await expect(page).toHaveURL(/\/cocktails$/);
 	});
 
-	test('with three or fewer, needs no See all', async ({ page }) => {
+	test('when one row holds them all, needs no See all', async ({ page }) => {
 		await openHome(page, READY_GIMLET);
 		await expect(getCard(page, 'Gimlet', getList(page, /^Ready now\b/))).toBeVisible();
 
@@ -185,6 +214,26 @@ test.describe('Ready now', () => {
 				name: /^See all\b/,
 			}),
 		).toHaveCount(0);
+	});
+
+	test('narrowed to a phone, offers See all past the first', async ({ page }) => {
+		await page.setViewportSize(WIDE);
+		await openHome(page, READY_GIMLET);
+		await expect(getReadyNames(page)).toHaveCount(2);
+
+		await expect(
+			page.getByRole('link', {
+				name: /^See all\b/,
+			}),
+		).toHaveCount(0);
+
+		await page.setViewportSize(PHONE);
+
+		await expect(
+			page.getByRole('link', {
+				name: 'See all 2',
+			}),
+		).toBeVisible();
 	});
 
 	test('with nothing ready, says so', async ({ page }) => {

@@ -20,13 +20,13 @@
 		addIngredientToShelf,
 		removeIngredientFromShelf,
 	} from '#lib/presentation/utils/quick-add.ts';
+	import { watchGridColumns } from '#lib/presentation/utils/grid-column.ts';
 	import { getShelfGroupName } from '#lib/presentation/utils/shelf-group.ts';
-
-	const READY_CAP = 3;
 
 	const shelfStore = getShelfStore();
 
 	let query = $state('');
+	let readyColumnCount = $state(1);
 </script>
 
 <svelte:head><title>{m.app_name()}</title></svelte:head>
@@ -79,7 +79,7 @@
 		<section aria-labelledby="home-ready" class="flex flex-col gap-grid-sm">
 			<div class="flex min-h-11 items-center justify-between gap-grid-sm">
 				{@render heading('home-ready', m.cocktails_ready(), shelfStore.readyCount)}
-				{#if shelfStore.readyCount > READY_CAP}
+				{#if shelfStore.readyCount > readyColumnCount}
 					<Button
 						variant="outline"
 						href={localizeHref(resolve('cocktails'))}
@@ -94,8 +94,13 @@
 			{#if shelfStore.readyCount === 0}
 				<p class="text-sm text-ty-silent">{m.cocktails_nothing()}</p>
 			{:else}
-				<div class="card-grid">
-					{#each shelfStore.readyMatches.slice(0, READY_CAP) as match (match.cocktailId)}
+				<div
+					class="card-grid"
+					{@attach watchGridColumns((count) => {
+						readyColumnCount = count;
+					})}
+				>
+					{#each shelfStore.readyMatches.slice(0, readyColumnCount) as match (match.cocktailId)}
 						{@render cocktailCard(match)}
 					{/each}
 				</div>
