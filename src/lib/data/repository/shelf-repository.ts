@@ -6,7 +6,7 @@
  * validates every read against the catalogue.
  */
 
-import { SHELF_STORE, withStore } from '#lib/data/storage/indexed-db.ts';
+import { putShelfIngredient, SHELF_STORE, withStore } from '#lib/data/storage/indexed-db.ts';
 
 export function $readShelf(): Promise<unknown> {
 	return withStore(SHELF_STORE, 'readonly', (store) => store.getAllKeys());
@@ -14,7 +14,7 @@ export function $readShelf(): Promise<unknown> {
 
 /** An upsert: an ingredient already on the shelf stays there once. */
 export async function $updateShelfIngredient(ingredientId: string): Promise<void> {
-	await withStore(SHELF_STORE, 'readwrite', (store) => store.put(ingredientId, ingredientId));
+	await withStore(SHELF_STORE, 'readwrite', (store) => putShelfIngredient(store, ingredientId));
 }
 
 export async function $deleteShelfIngredient(ingredientId: string): Promise<void> {

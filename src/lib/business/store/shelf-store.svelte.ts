@@ -3,6 +3,7 @@ import type { Rating } from '#lib/data/type/rating.ts';
 import { getContext, onMount, setContext } from 'svelte';
 import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 import { logError, logWarning } from '#lib/logger.ts';
+import * as barRepository from '#lib/data/repository/bar-repository.ts';
 import * as catalogueRepository from '#lib/data/repository/catalogue-repository.ts';
 import * as ratingRepository from '#lib/data/repository/rating-repository.ts';
 import * as shelfRepository from '#lib/data/repository/shelf-repository.ts';
@@ -12,6 +13,7 @@ import {
 	searchCocktails,
 	type ListFilter,
 } from '#lib/business/model/cocktail-list.ts';
+import { readBarFile, writeBarFile } from '#lib/business/model/bar-file.ts';
 import { suggestIngredients } from '#lib/business/model/ingredient-suggestion.ts';
 import { matchCocktails, matchRecipe } from '#lib/business/model/matching.ts';
 import { resolveRatings } from '#lib/business/model/rating.ts';
@@ -113,20 +115,30 @@ export class ShelfStore {
 		]);
 
 		this.#catalogue = catalogue;
-
-		const ingredientIds = new SvelteSet(catalogue.ingredients.map((ingredient) => ingredient.id));
-
-		for (const ingredientId of resolveShelf(storedShelf, ingredientIds)) {
-			this.#shelf.add(ingredientId);
-		}
-
-		const cocktailIds = new SvelteSet(catalogue.cocktails.map((cocktail) => cocktail.id));
-
-		for (const [cocktailId, rating] of resolveRatings(storedRatings, cocktailIds)) {
-			this.#ratings.set(cocktailId, rating);
-		}
-
+		this.#replaceBar(storedShelf, storedRatings);
 		this.#isLoaded = true;
+	}
+
+	/** Holds the given bar, stored or imported, kept to what the loaded catalogue has; hands back what it now holds. */
+	#replaceBar(givenShelf: unknown, givenRatings: unknown) {
+		const { ingredients, cocktails } = this.#catalogue!;
+		const ingredientIds = new SvelteSet(ingredients.map((ingredient) => ingredient.id));
+		const shelf = resolveShelf(givenShelf, ingredientIds);
+		const cocktailIds = new SvelteSet(cocktails.map((cocktail) => cocktail.id));
+		const ratings = resolveRatings(givenRatings, cocktailIds);
+
+		this.#shelf.clear();
+
+		for (const ingredientId of shelf) this.#shelf.add(ingredientId);
+
+		this.#ratings.clear();
+
+		for (const [cocktailId, rating] of ratings) this.#ratings.set(cocktailId, rating);
+
+		return {
+			shelf,
+			ratings,
+		};
 	}
 
 	#onReadError(message: string, error: unknown) {
@@ -394,6 +406,35 @@ export class ShelfStore {
 
 		this.#shelf.add(row.id);
 		this.#saveIngredient(row.id);
+
+		return true;
+	}
+
+	/** The bar held this visit, saved or not, as a file. */
+	exportBar(): File {
+		return writeBarFile(this.#shelf, this.#ratings, Date.now());
+	}
+
+	/**
+	 * Replaces the bar with the file's and saves it as a tick does; false, the bar
+	 * left as it was, for a file that is not a Backbar bar. Needs the catalogue loaded.
+	 */
+	async importBar(file: Blob): Promise<boolean> {
+		const bar = await file.text().then(readBarFile, (error: unknown) => {
+			logWarning('Failed to read the bar file', error);
+
+			return undefined;
+		});
+
+		if (bar === undefined) return false;
+
+		const { shelf, ratings } = this.#replaceBar(bar.shelf, bar.ratings);
+
+		if (this.#canSave) {
+			barRepository
+				.$importBar(shelf, ratings)
+				.catch((error: unknown) => this.#onStorageError('Failed to save the imported bar', error));
+		}
 
 		return true;
 	}

@@ -4,11 +4,6 @@ Open work only. Delete an item in the change that finishes it; when the app is
 done this file is close to empty. Items carry the decisions settled in grilling
 until `/plan` turns them into failing tests.
 
-## Release 3
-
-- Bar export and import as a JSON file: port Fallow's
-  `business/backup.ts` and `data/repository/backup-repository.ts`.
-
 ## Platform
 
 - UI for everything above, built with the design skill, not before.

@@ -6,6 +6,7 @@
  * - rating: one { cocktailId, rating } record per rated cocktail, keyed by cocktailId
  */
 
+import type { Rating } from '#lib/data/type/rating.ts';
 import { logWarning } from '#lib/logger.ts';
 
 const DATABASE_NAME = 'backbar';
@@ -18,6 +19,17 @@ const FUTILE_RELOAD_KEY = 'backbar:futile-schema-reload';
 export const SHELF_STORE = 'shelf';
 
 export const RATING_STORE = 'rating';
+
+export function putShelfIngredient(store: IDBObjectStore, ingredientId: string) {
+	return store.put(ingredientId, ingredientId);
+}
+
+export function putRating(store: IDBObjectStore, cocktailId: string, rating: Rating) {
+	return store.put({
+		cocktailId,
+		rating,
+	});
+}
 
 let databasePromise: Promise<IDBDatabase> | null = null;
 
@@ -182,17 +194,17 @@ function open(version?: number): Promise<IDBDatabase> {
  * earlier and would hide a later abort (e.g. quota). Never `await` between
  * creating the transaction and queueing `work`: it goes inactive at task end.
  */
-export async function withStore<T>(
-	storeName: string,
+export async function withTransaction<T>(
+	storeNames: string[],
 	mode: IDBTransactionMode,
-	work: (store: IDBObjectStore) => IDBRequest<T> | void,
+	work: (transaction: IDBTransaction) => IDBRequest<T> | void,
 ): Promise<T> {
 	const promise = openDatabase();
 	const database = await promise;
 	let transaction: IDBTransaction;
 
 	try {
-		transaction = database.transaction(storeName, mode);
+		transaction = database.transaction(storeNames, mode);
 	} catch (error) {
 		// A force-closed connection throws InvalidStateError, and reopening is the
 		// recovery. Evict only this dead handle, never a concurrent caller's new one.
@@ -200,7 +212,7 @@ export async function withStore<T>(
 
 		if (databasePromise === promise) databasePromise = null;
 
-		transaction = (await openDatabase()).transaction(storeName, mode);
+		transaction = (await openDatabase()).transaction(storeNames, mode);
 	}
 
 	return new Promise<T>((resolve, reject) => {
@@ -211,7 +223,7 @@ export async function withStore<T>(
 		transaction.onabort = fail;
 
 		try {
-			request = work(transaction.objectStore(storeName));
+			request = work(transaction);
 		} catch (error) {
 			// A synchronous throw (DataError on a malformed record) would otherwise
 			// still commit the requests queued before it.
@@ -219,4 +231,14 @@ export async function withStore<T>(
 			reject(error);
 		}
 	});
+}
+
+export function withStore<T>(
+	storeName: string,
+	mode: IDBTransactionMode,
+	work: (store: IDBObjectStore) => IDBRequest<T> | void,
+): Promise<T> {
+	return withTransaction([storeName], mode, (transaction) =>
+		work(transaction.objectStore(storeName)),
+	);
 }

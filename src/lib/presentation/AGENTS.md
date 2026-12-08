@@ -49,7 +49,7 @@ the wrong file.
 
 - Components take snippets/props from the layout; they do not reach into stores
   themselves. `nav.svelte` takes its right-side controls as an `actions`
-  snippet, which the `(app)` layout fills with the theme and language menus.
+  snippet, which the `(app)` layout fills with the theme and bar backup menus.
 - **A component takes `class` and merges it with `cn`** — `class?: string` on
   its `Props`, `class: className` last in the destructure, and `cn` wrapping the
   root's own literal on the one element that owns the box. No `...restProps`,

@@ -8,7 +8,7 @@
  */
 
 import type { Rating } from '#lib/data/type/rating.ts';
-import { RATING_STORE, withStore } from '#lib/data/storage/indexed-db.ts';
+import { putRating, RATING_STORE, withStore } from '#lib/data/storage/indexed-db.ts';
 
 export function $readRatings(): Promise<unknown> {
 	return withStore(RATING_STORE, 'readonly', (store) => store.getAll());
@@ -16,12 +16,7 @@ export function $readRatings(): Promise<unknown> {
 
 /** An upsert: a new rating replaces the cocktail's old one. */
 export async function $updateRating(cocktailId: string, rating: Rating): Promise<void> {
-	await withStore(RATING_STORE, 'readwrite', (store) =>
-		store.put({
-			cocktailId,
-			rating,
-		}),
-	);
+	await withStore(RATING_STORE, 'readwrite', (store) => putRating(store, cocktailId, rating));
 }
 
 export async function $deleteRating(cocktailId: string): Promise<void> {

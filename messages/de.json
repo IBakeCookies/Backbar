@@ -42,6 +42,9 @@
 	"home_total_bottles": "Flaschen",
 	"nav_switch_language": "Sprache wechseln",
 	"nav_switch_theme": "Design wechseln",
+	"nav_bar_backup": "Bar-Sicherung",
+	"nav_export_bar": "Bar exportieren",
+	"nav_import_bar": "Bar importieren",
 	"theme_reroll_scenery": "Szenerie neu würfeln",
 	"theme_pause_animations": "Animationen pausieren",
 	"theme_resume_animations": "Animationen fortsetzen",
@@ -115,6 +118,8 @@
 		}
 	],
 	"toast_storage_error": "Dieser Browser kann deine Bar und Bewertungen nicht speichern, darum gehen Änderungen beim Neuladen verloren.",
+	"toast_bar_imported": "Bar importiert.",
+	"toast_bar_refused": "Diese Datei lässt sich nicht importieren, deine Bar bleibt unverändert.",
 	"cocktails_search": "Alle Cocktails durchsuchen",
 	"cocktails_clear_search": "Suche leeren",
 	"cocktails_ready": "Jetzt mixbar",

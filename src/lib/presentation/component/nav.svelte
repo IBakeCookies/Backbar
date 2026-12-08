@@ -15,7 +15,7 @@
 	} from '#lib/presentation/utils/locale.svelte.ts';
 
 	interface Props {
-		// Right-side controls (theme switcher) — wired by the layout
+		// Right-side controls, wired by the layout
 		actions?: Snippet;
 		bottleCount: number;
 		class?: string;

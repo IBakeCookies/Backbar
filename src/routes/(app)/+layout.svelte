@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { LayoutProps } from './$types';
+	import DatabaseBackup from '@lucide/svelte/icons/database-backup';
 	import Palette from '@lucide/svelte/icons/palette';
 	import Dices from '@lucide/svelte/icons/dices';
 	import Pause from '@lucide/svelte/icons/pause';
@@ -12,11 +13,26 @@
 	import Nav from '#lib/presentation/component/nav.svelte';
 	import * as DropdownMenu from '#lib/presentation/component/ui/dropdown-menu/index.ts';
 	import { Toaster } from '#lib/presentation/component/ui/sonner/index.ts';
+	import { downloadFile } from '#lib/presentation/utils/download.ts';
+	import { showToast } from '#lib/presentation/utils/toast.ts';
 
 	let { children }: LayoutProps = $props();
 
 	const themeStore = getThemeStore();
 	const shelfStore = getShelfStore();
+
+	let barFileInput: HTMLInputElement | undefined = $state();
+
+	async function onBarFileChange(event: Event & { currentTarget: HTMLInputElement }) {
+		const [file] = event.currentTarget.files ?? [];
+		// Cleared, so picking the same file again is still a change.
+		event.currentTarget.value = '';
+
+		if (!file) return;
+
+		if (await shelfStore.importBar(file)) showToast.success(m.toast_bar_imported());
+		else showToast.danger(m.toast_bar_refused());
+	}
 </script>
 
 <div class="flex min-h-screen flex-col text-ty-secondary antialiased">
@@ -79,6 +95,36 @@
 					</DropdownMenu.Item>
 				</DropdownMenu.Content>
 			</DropdownMenu.Root>
+			<DropdownMenu.Root>
+				<DropdownMenu.Trigger size="icon-sm" aria-label={m.nav_bar_backup()}>
+					<DatabaseBackup class="h-4 w-4 shrink-0" />
+				</DropdownMenu.Trigger>
+				<DropdownMenu.Content align="end" class="w-max min-w-40">
+					<DropdownMenu.Item
+						class="cursor-pointer"
+						disabled={!shelfStore.isLoaded}
+						onclick={() => downloadFile(shelfStore.exportBar())}
+					>
+						{m.nav_export_bar()}
+					</DropdownMenu.Item>
+					<DropdownMenu.Item
+						class="cursor-pointer"
+						disabled={!shelfStore.isLoaded}
+						onclick={() => barFileInput?.click()}
+					>
+						{m.nav_import_bar()}
+					</DropdownMenu.Item>
+				</DropdownMenu.Content>
+			</DropdownMenu.Root>
+			<!-- Outside the menu's content, which unmounts on select and would take the change with it. -->
+			<input
+				bind:this={barFileInput}
+				id="bar-file"
+				type="file"
+				accept="application/json,.json"
+				class="hidden"
+				onchange={onBarFileChange}
+			/>
 		{/snippet}
 	</Nav>
 	<main class="page-column flex flex-1 flex-col py-page">

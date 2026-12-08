@@ -42,6 +42,9 @@
 	"home_total_bottles": "Bottles",
 	"nav_switch_language": "Switch language",
 	"nav_switch_theme": "Switch theme",
+	"nav_bar_backup": "Bar backup",
+	"nav_export_bar": "Export bar",
+	"nav_import_bar": "Import bar",
 	"theme_reroll_scenery": "Reroll scenery",
 	"theme_pause_animations": "Pause animations",
 	"theme_resume_animations": "Resume animations",
@@ -115,6 +118,8 @@
 		}
 	],
 	"toast_storage_error": "This browser can't save your shelf or ratings, so changes are lost on reload.",
+	"toast_bar_imported": "Bar imported.",
+	"toast_bar_refused": "Couldn't import that file, so your bar is unchanged.",
 	"cocktails_search": "Search all cocktails",
 	"cocktails_clear_search": "Clear search",
 	"cocktails_ready": "Ready now",
