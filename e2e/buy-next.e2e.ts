@@ -158,6 +158,17 @@ test.describe('Buy next', () => {
 		await expect(getBuyNextAddButton(page, 'Club soda')).toHaveCount(0);
 	});
 
+	test('comes before On my shelf', async ({ page }) => {
+		await openHome(page, GIN_LEMON_SUGAR);
+
+		await expect(
+			page.getByRole('heading', {
+				level: 2,
+				name: /^(Buy next|On my shelf)\b/,
+			}),
+		).toHaveText(['Buy next', /^On my shelf\b/]);
+	});
+
 	test('stays away when no bottle makes a cocktail ready', async ({ page }) => {
 		await openHome(page, ABSINTHE);
 		// The shelf drops an id the catalogue lacks, so this proves it holds Absinthe.
