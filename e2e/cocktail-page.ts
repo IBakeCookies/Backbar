@@ -102,3 +102,61 @@ export async function unfoldFilters(page: Page) {
 	await expect(getFilterToggle(page)).toBeVisible();
 	await getFilterToggle(page).click();
 }
+
+/** Types into With or Without and picks the suggestion whose name starts with `name`. */
+export async function addFilter(
+	page: Page,
+	section: 'With' | 'Without',
+	typed: string,
+	name: string,
+) {
+	const filters = getFilters(page);
+	const input = filters.getByLabel(`Add an ingredient to “${section}”`);
+
+	// Fails in seconds, not on the fill's 60 s timeout, while the picker is absent.
+	await expect(input).toBeVisible();
+	await input.fill(typed);
+
+	await filters
+		.getByRole('button', {
+			name: new RegExp(`^${name}\\b`),
+		})
+		.click();
+
+	await expect(
+		filters.getByRole('button', {
+			name: `Remove filter ${name}`,
+			exact: true,
+		}),
+	).toBeVisible();
+}
+
+export async function pickStrength(page: Page, strength: string) {
+	const radio = getFilters(page).getByRole('radio', {
+		name: strength,
+		exact: true,
+	});
+
+	await expect(radio).toBeVisible();
+	await radio.check();
+}
+
+export function getTastes(page: Page) {
+	return getFilters(page).getByRole('group', {
+		name: 'Taste',
+		exact: true,
+	});
+}
+
+export function getTaste(page: Page, name: string) {
+	return getTastes(page).getByRole('button', {
+		name,
+		exact: true,
+	});
+}
+
+export async function pressTaste(page: Page, name: string) {
+	// Fails in seconds, not on the click's 60 s timeout, while the chips are absent.
+	await expect(getTaste(page, name)).toBeVisible();
+	await getTaste(page, name).click();
+}

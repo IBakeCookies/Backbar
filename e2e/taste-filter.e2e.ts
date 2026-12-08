@@ -2,38 +2,21 @@
    Fruity, Herbal, Spicy) and sees only the cocktails that taste of all of
    them, in every list and in search, without touching their shelf. */
 
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import {
 	getCard,
 	getFilters,
 	getFilterToggle,
 	getList,
 	getSearchBox,
+	getTaste,
+	getTastes,
 	openCocktails,
 	PHOTO_HOST,
+	pressTaste,
 	unfoldFilters,
 	WELL_STOCKED,
 } from '#e2e/cocktail-page.ts';
-
-function getTastes(page: Page) {
-	return getFilters(page).getByRole('group', {
-		name: 'Taste',
-		exact: true,
-	});
-}
-
-function getTaste(page: Page, name: string) {
-	return getTastes(page).getByRole('button', {
-		name,
-		exact: true,
-	});
-}
-
-async function pressTaste(page: Page, name: string) {
-	// Fails in seconds, not on the click's 60 s timeout, while the chips are absent.
-	await expect(getTaste(page, name)).toBeVisible();
-	await getTaste(page, name).click();
-}
 
 // Photos come from GitHub; blocked, no test needs the network.
 test.beforeEach(async ({ page }) => {

@@ -29,6 +29,7 @@
 		<button
 			type="button"
 			aria-label={m.cocktails_clear_search()}
+			disabled={isDisabled}
 			onclick={() => (value = '')}
 			class="absolute top-0 right-0 flex size-11 items-center justify-center rounded-lg text-ty-secondary hover:text-ty-primary"
 		>

@@ -1,5 +1,6 @@
 import type { Catalogue, Cocktail } from '#lib/data/type/catalogue.ts';
 import type { Rating } from '#lib/data/type/rating.ts';
+import type { AddressParams } from '#lib/business/model/cocktail-address.ts';
 import { getContext, onMount, setContext } from 'svelte';
 import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 import { logError, logWarning } from '#lib/logger.ts';
@@ -14,6 +15,7 @@ import {
 	type ListFilter,
 } from '#lib/business/model/cocktail-list.ts';
 import { readBarFile, writeBarFile } from '#lib/business/model/bar-file.ts';
+import { readCocktailAddress, writeCocktailAddress } from '#lib/business/model/cocktail-address.ts';
 import { rankBusiestBottles } from '#lib/business/model/busiest-bottle.ts';
 import { suggestIngredients } from '#lib/business/model/ingredient-suggestion.ts';
 import { matchCocktails, matchRecipe } from '#lib/business/model/matching.ts';
@@ -233,6 +235,15 @@ export class ShelfStore {
 
 	search(query: string, filter?: ListFilter) {
 		return searchCocktails(this.#catalogue ?? EMPTY_CATALOGUE, this.#shelf, query, filter);
+	}
+
+	/** /cocktails' search and filter from its address; an ingredient counts only once the catalogue has loaded and has it. */
+	readCocktailAddress(searchParams: AddressParams) {
+		return readCocktailAddress(searchParams, new SvelteSet(this.#nameById.keys()));
+	}
+
+	writeCocktailAddress(query: string, filter: ListFilter) {
+		return writeCocktailAddress(query, filter);
 	}
 
 	/** What a filter's ingredient picker offers for the typed text, past the ids it already holds. */

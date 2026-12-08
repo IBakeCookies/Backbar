@@ -5,6 +5,8 @@
 	import ListFilterIcon from '@lucide/svelte/icons/list-filter';
 	import Plus from '@lucide/svelte/icons/plus';
 	import X from '@lucide/svelte/icons/x';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import * as m from '#lib/paraglide/messages.js';
 	import { getShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
 	import CocktailCard from '#lib/presentation/component/cocktail-card.svelte';
@@ -37,7 +39,10 @@
 
 	const shelfStore = getShelfStore();
 
-	let query = $state('');
+	// Search and filter follow the address (Back, a link, the nav); a change sets them, then writes it.
+	// Ingredients show once the catalogue can check them.
+	const address = $derived(shelfStore.readCocktailAddress(page.url.searchParams));
+	let query = $derived(address.query);
 	const expandedLists = $state<Record<string, boolean>>({});
 
 	function createEmptyFilter(): ListFilter {
@@ -49,7 +54,7 @@
 		};
 	}
 
-	let filter = $state(createEmptyFilter());
+	let filter = $derived(address.filter);
 
 	const pickerQueries = $state<Record<FilterSection, string>>({
 		withIds: '',
@@ -70,21 +75,53 @@
 	const isFiltering = $derived(filterCount > 0);
 	const filteredBuckets = $derived(shelfStore.filterBuckets(filter));
 
+	// Written at once, kit's history state kept: goto writes it after an async hop a reload can beat.
+	// goto still runs, replacing, so page.url follows for the language switch.
+	function writeAddress() {
+		const href = page.url.pathname + shelfStore.writeCocktailAddress(query, filter);
+		history.replaceState(history.state, '', href);
+
+		goto(href, {
+			replace: true,
+			reset: false,
+		});
+	}
+
+	function setFilter(nextFilter: ListFilter) {
+		filter = nextFilter;
+		writeAddress();
+	}
+
 	function addFilterIngredient(section: FilterSection, ingredientId: string) {
-		filter[section] = [...filter[section], ingredientId];
+		setFilter({
+			...filter,
+			[section]: [...filter[section], ingredientId],
+		});
+
 		pickerQueries[section] = '';
 	}
 
 	function removeFilterIngredient(section: FilterSection, ingredientId: string) {
-		filter[section] = filter[section].filter((id) => id !== ingredientId);
+		setFilter({
+			...filter,
+			[section]: filter[section].filter((id) => id !== ingredientId),
+		});
 	}
 
 	function toggleTaste(taste: Taste) {
-		filter.tastes = [...new Set(filter.tastes).symmetricDifference(new Set([taste]))];
+		setFilter({
+			...filter,
+			tastes: [...new Set(filter.tastes).symmetricDifference(new Set([taste]))],
+		});
 	}
 
 	function clearFilters() {
-		filter = createEmptyFilter();
+		setFilter(createEmptyFilter());
+	}
+
+	function onQueryChange(value: string) {
+		query = value;
+		writeAddress();
 	}
 
 	function onPickerKeydown(
@@ -173,6 +210,7 @@
 			aria-label={m.cocktails_filter_remove({
 				name,
 			})}
+			disabled={!shelfStore.isLoaded}
 			onclick={onRemove}
 			class="flex size-11 items-center justify-center rounded-md lg:size-8"
 		>
@@ -254,7 +292,11 @@
 			name="strength"
 			checked={isChecked}
 			disabled={!shelfStore.isLoaded}
-			onchange={() => (filter.strengths = strengths)}
+			onchange={() =>
+				setFilter({
+					...filter,
+					strengths,
+				})}
 			class="size-4 shrink-0 appearance-auto accent-brand"
 		/>
 		<span>{label}</span>
@@ -273,7 +315,7 @@
 
 		<SearchBox
 			class="max-w-md flex-[1_1_18rem]"
-			bind:value={query}
+			bind:value={() => query, onQueryChange}
 			isDisabled={!shelfStore.isLoaded}
 		/>
 	</div>
@@ -339,7 +381,12 @@
 					{/each}
 					{#each filter.strengths as strength (strength)}
 						{@const label = STRENGTH_LABEL[strength]()}
-						{@render filterChip(label, label, () => (filter.strengths = []))}
+						{@render filterChip(label, label, () =>
+							setFilter({
+								...filter,
+								strengths: [],
+							}),
+						)}
 					{/each}
 					{#each filter.tastes as taste (taste)}
 						{@const label = TASTE_LABEL[taste]()}
