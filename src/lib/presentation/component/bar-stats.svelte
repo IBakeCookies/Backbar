@@ -6,6 +6,7 @@
 	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import ReadinessBadge from '#lib/presentation/component/readiness-badge.svelte';
 	import { formatAbv, formatPercent } from '#lib/presentation/utils/amount.ts';
+	import { watchGridColumns } from '#lib/presentation/utils/grid-column.ts';
 	import { cn } from '#lib/presentation/utils/index.ts';
 	import { localizeName } from '#lib/presentation/utils/locale.svelte.ts';
 	import { STRENGTH_LABEL } from '#lib/presentation/utils/strength-label.ts';
@@ -35,6 +36,11 @@
 		bottleCount,
 		class: className,
 	}: Props = $props();
+
+	let columnCount = $state(1);
+
+	// Four columns would leave the slot after the three cards empty; Your taste fills it.
+	const isTasteWide = $derived(columnCount >= 4);
 
 	// Weak to strong, lightest to fullest; a legend dot takes its segment's fill.
 	const BANDS = [
@@ -115,7 +121,12 @@
 	</div>
 {/snippet}
 
-<div class={cn('card-grid items-start', className)}>
+<div
+	class={cn('card-grid items-start', className)}
+	{@attach watchGridColumns((count) => {
+		columnCount = count;
+	})}
+>
 	<section
 		aria-labelledby="bar-stats-likes"
 		class="flex card-shell flex-col gap-box-md rounded-xl p-box-md"
@@ -157,23 +168,28 @@
 
 	<section
 		aria-labelledby="bar-stats-taste"
-		class="flex card-shell flex-col gap-box-md rounded-xl p-box-md"
+		class={cn(
+			'flex card-shell flex-col gap-box-md rounded-xl p-box-md',
+			isTasteWide && 'col-span-2',
+		)}
 	>
 		<h2 id="bar-stats-taste" class="list-heading">{m.home_taste()}</h2>
-		{@render tagPart(
-			'bar-stats-liked-tags',
-			m.home_liked_tags(),
-			likedTags,
-			m.home_liked_tags_empty(),
-			'border-success-tint bg-success-wash text-success-strong',
-		)}
-		{@render tagPart(
-			'bar-stats-disliked-tags',
-			m.home_disliked_tags(),
-			dislikedTags,
-			m.home_disliked_tags_empty(),
-			'border-transparent bg-control text-ty-secondary',
-		)}
+		<div class={cn('grid gap-box-md', isTasteWide && 'grid-cols-2')}>
+			{@render tagPart(
+				'bar-stats-liked-tags',
+				m.home_liked_tags(),
+				likedTags,
+				m.home_liked_tags_empty(),
+				'border-success-tint bg-success-wash text-success-strong',
+			)}
+			{@render tagPart(
+				'bar-stats-disliked-tags',
+				m.home_disliked_tags(),
+				dislikedTags,
+				m.home_disliked_tags_empty(),
+				'border-transparent bg-control text-ty-secondary',
+			)}
+		</div>
 		<section aria-labelledby="bar-stats-strength">
 			{@render partHeading('bar-stats-strength', m.home_strength())}
 			{#if preferredStrength === undefined}

@@ -4,7 +4,7 @@
    cocktail they can mix, and the totals. */
 
 import { expect, test, type Page } from '@playwright/test';
-import { getList, openCocktail, PHOTO_HOST, rate, WELL_STOCKED } from '#e2e/cocktail-page.ts';
+import { getList, openCocktail, PHOTO_HOST, rate, WELL_STOCKED, WIDE } from '#e2e/cocktail-page.ts';
 import { stockRatings, stockShelf } from '#e2e/browser-storage.ts';
 
 // WELL_STOCKED makes 14; Gin & Tonic is the one disliked cocktail among them,
@@ -276,5 +276,48 @@ test.describe('in German', () => {
 		await openHome(page, WELL_STOCKED, RATINGS, '/de');
 
 		await expect(getPart(page, 'Verfügbarkeit')).toContainText('1,9 %');
+	});
+});
+
+test.describe('layout', () => {
+	// The card grid holds three columns here, and four at WIDE.
+	const THREE_COLUMNS = {
+		width: 1100,
+		height: 900,
+	};
+
+	async function getWidth(page: Page, part: string) {
+		return (await getPart(page, part).boundingBox())?.width ?? Number.NaN;
+	}
+
+	async function getTop(page: Page, part: string) {
+		return (await getPart(page, part).boundingBox())?.y ?? Number.NaN;
+	}
+
+	async function getTasteToLikesWidth(page: Page) {
+		return (await getWidth(page, 'Your taste')) / (await getWidth(page, 'Likes'));
+	}
+
+	test('Your taste spans two columns when the grid has four, its tags side by side', async ({
+		page,
+	}) => {
+		await page.setViewportSize(WIDE);
+		await openHome(page, WELL_STOCKED, RATINGS);
+
+		await expect.poll(() => getTasteToLikesWidth(page)).toBeGreaterThan(2);
+
+		await expect
+			.poll(async () => (await getTop(page, 'You like')) - (await getTop(page, 'You avoid')))
+			.toBeCloseTo(0);
+	});
+
+	test('Your taste goes back to one column as the window narrows', async ({ page }) => {
+		await page.setViewportSize(WIDE);
+		await openHome(page, WELL_STOCKED, RATINGS);
+		await expect.poll(() => getTasteToLikesWidth(page)).toBeGreaterThan(2);
+
+		await page.setViewportSize(THREE_COLUMNS);
+
+		await expect.poll(() => getTasteToLikesWidth(page)).toBeCloseTo(1);
 	});
 });
