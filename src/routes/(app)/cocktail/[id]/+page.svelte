@@ -170,6 +170,7 @@
 				<div class="flex flex-[1_1_18rem] flex-col gap-grid-sm lg:max-w-md">
 					<span class="skeleton-block aspect-16/10 rounded-xl sm:aspect-4/5"></span>
 					<span class="skeleton-block h-11 w-full"></span>
+					<span class="skeleton-block h-28 w-full"></span>
 				</div>
 				<div
 					class="flex min-w-0 flex-[999_1_30rem] card-shell flex-col gap-text-md rounded-xl p-box-md"
@@ -304,6 +305,19 @@
 				{#if rating === 'dislike'}
 					<p class="text-sm text-ty-silent">{m.cocktail_disliked_note()}</p>
 				{/if}
+				<div>
+					<label for="cocktail-note" class="text-sm font-semibold text-ty-primary">
+						{m.cocktail_note()}
+					</label>
+					<textarea
+						id="cocktail-note"
+						rows="3"
+						bind:value={
+							() => shelfStore.getNote(cocktail.id) ?? '',
+							(note) => shelfStore.setNote(cocktail.id, note)
+						}
+						class="field-input leading-relaxed backdrop-blur"></textarea>
+				</div>
 			</div>
 
 			<div class="flex min-w-0 flex-[999_1_30rem] flex-col gap-grid-md">

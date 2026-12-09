@@ -6,11 +6,6 @@ until `/plan` turns them into failing tests.
 
 ## Features
 
-Picked 2026-12-09, in this order:
-
-- Your own note per cocktail ("less sugar", "Plymouth works better"), stored
-  like ratings and carried in the bar backup file.
-
 Ideas, not yet picked:
 
 - Party list: pick several cocktails and a guest count; get the union of

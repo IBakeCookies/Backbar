@@ -3,9 +3,9 @@
 Owns storage primitives (`storage/`) and repositories with `$`-prefixed controllers
 (`repository/`). Today that is the cookie backend (`storage/cookie.ts`) with the appearance
 cookies (`repository/appearance-repository.ts`), and the IndexedDB connection
-(`storage/indexed-db.ts`) with the shelf (`repository/shelf-repository.ts`), the ratings
-(`repository/rating-repository.ts`), own cocktails (`repository/own-cocktail-repository.ts`)
-and the import that replaces all three in one transaction (`repository/bar-repository.ts`).
+(`storage/indexed-db.ts`) with one repository per store (`repository/shelf-`, `rating-`,
+`own-cocktail-` and `note-repository.ts`) and the import that replaces all four in one
+transaction (`repository/bar-repository.ts`).
 It also owns the catalogue: the import from Bar Assistant behind `npm run data:update`, the
 files it commits (`catalogue/`, with upstream's `LICENSE`), the read the browser loads them
 by (`repository/catalogue-repository.ts`), its types (`type/`) and general helpers
@@ -35,7 +35,7 @@ Anything a calculation reads is persisted through a repository here, in
 storage that survives a reload.
 
 - **IndexedDB** (via a repository over `storage/indexed-db.ts`): everything a
-  calculation reads — the shelf, ratings and own cocktails (`shelf`, `rating`, `own-cocktail`).
+  calculation reads — the `shelf`, `rating`, `own-cocktail` and `note` stores.
 - **Cookies** (via `repository/appearance-repository.ts`): only what SSR must
   know before hydration — `hooks.server.ts` stamps the theme and scenery
   classes so the first paint is already correct. Nothing else.
@@ -90,6 +90,6 @@ volume, Vercel no writable disk); `ShelfStore` joins them via `resolveOwnCocktai
 
 ### Each persisted shape keeps its own repository
 
-Merging `shelf-`, `rating-` and `own-cocktail-repository.ts` into `bar-repository.ts` does not
-pay: the ten `$` functions stay ten, only `storage/indexed-db.ts`'s `put*` helpers go private,
-and four repository tests move.
+Merging `shelf-`, `rating-`, `own-cocktail-` and `note-repository.ts` into `bar-repository.ts`
+does not pay: the thirteen `$` functions stay thirteen, only `storage/indexed-db.ts`'s `put*`
+helpers go private, and five repository tests move.

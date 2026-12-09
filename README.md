@@ -10,13 +10,13 @@ browser) and see on `/cocktails` what they mix: ready now, or 1, 2, 3 or 4+
 ingredients away, searchable by name, narrowed by ingredient, strength and taste, with
 one-click adds; Surprise me opens a random ready one. The search and filters live in the address, so Back, a reload or a
 shared link brings them back. Each cocktail has its own page: the recipe, scaled to any number of servings, what on your shelf
-fills each ingredient, its photo, and the five cocktails most like it. Home shows how many cocktails your shelf
+fills each ingredient, its photo, a note of your own that saves as you type, and the five cocktails most like it. Home shows how many cocktails your shelf
 mixes, the first few ready, your bottles, each a click from leaving with
 Undo, and which bottle to buy next for the most new cocktails. Like or dislike a cocktail on its page:
 a disliked one leaves your lists until you tick Show disliked on `/cocktails`, where cards say Liked or Disliked, and Home shows your likes, the tags and strength they share, and how
 much of every cocktail your shelf mixes, with the bottles your ready cocktails use most. New cocktail on `/cocktails`
 adds a recipe of your own (its method, bottles with amounts, and steps), which then counts wherever the catalogue's
-do; its page can delete it. The Bar backup menu exports your bottles, ratings and own cocktails as
+do; its page can delete it. The Bar backup menu exports your bottles, ratings, own cocktails and notes as
 a file, and imports one into any browser. Cocktail data comes from [Bar Assistant](https://github.com/bar-assistant/data)
 (MIT), plus a few advocaat drinks of our own.
 

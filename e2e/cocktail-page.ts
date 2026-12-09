@@ -41,6 +41,21 @@ export function getList(page: Page, title: RegExp) {
 	});
 }
 
+/** The Similar cocktails list on a cocktail's page; German pages pass their own title. */
+export function getSimilar(page: Page, title = /^Similar cocktails$/) {
+	return getList(page, title);
+}
+
+/** Opens a cocktail from the Similar list, in-app, so the page component is reused. */
+export async function openSimilar(page: Page, name: string, title?: RegExp) {
+	await getSimilar(page, title)
+		.getByRole('link', {
+			name,
+			exact: true,
+		})
+		.click();
+}
+
 export function getCard(page: Page, name: string, scope: Locator | Page = page) {
 	return scope.getByRole('article').filter({
 		has: page.getByRole('heading', {

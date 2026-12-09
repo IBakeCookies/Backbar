@@ -10,6 +10,7 @@ import {
 	getList,
 	getRatingButton,
 	getSearchBox,
+	getSimilar,
 	openCocktail,
 	PHOTO_HOST,
 	rate,
@@ -33,10 +34,6 @@ test.beforeEach(async ({ page }) => {
 async function dislike(page: Page, cocktailId: string, shelf: string[]) {
 	await openCocktail(page, cocktailId, shelf);
 	await rate(page, 'Dislike');
-}
-
-function getSimilar(page: Page) {
-	return getList(page, /^Similar cocktails$/);
 }
 
 async function goTo(page: Page, link: 'Home' | 'All cocktails' | 'Shelf') {

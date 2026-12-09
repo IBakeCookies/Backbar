@@ -136,10 +136,11 @@ function createBarFile(shelf: string[]) {
 		[
 			JSON.stringify({
 				app: 'backbar',
-				version: 2,
+				version: 3,
 				shelf,
 				ratings: [],
 				cocktails: [],
+				notes: [],
 			}),
 		],
 		'bar.json',
@@ -171,6 +172,33 @@ describe('saving', () => {
 		expect(store.getRating(id)).toBeUndefined();
 		await expectSaved('own-cocktail', 'getAllKeys').toEqual([]);
 		await expectSaved('rating', 'getAll').toEqual([]);
+	});
+
+	it('reads back a note on an own cocktail on the next load', async () => {
+		const { store: earlier } = await mount();
+		const id = earlier.addOwnCocktail(enterOwnCocktail(earlier, 'Spec Sour'));
+
+		earlier.setNote(id, 'Less sugar.');
+		await expectSaved('own-cocktail', 'getAllKeys').toEqual([id]);
+		await expectSaved('note', 'getAll').toHaveLength(1);
+
+		const { store } = await mount();
+
+		expect(store.getNote(id)).toBe('Less sugar.');
+	});
+
+	it('deletes an own cocktail and its note with it', async () => {
+		const { store } = await mount();
+		const id = store.addOwnCocktail(enterOwnCocktail(store, 'Spec Sour'));
+
+		store.setNote(id, 'Less sugar.');
+		await expectSaved('own-cocktail', 'getAllKeys').toEqual([id]);
+		await expectSaved('note', 'getAll').toHaveLength(1);
+
+		store.deleteOwnCocktail(id);
+
+		expect(store.getNote(id)).toBeUndefined();
+		await expectSaved('note', 'getAll').toEqual([]);
 	});
 
 	it('saves an imported bar in place of the old one', async () => {

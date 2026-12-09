@@ -13,26 +13,30 @@ export async function refuseStorage(page: Page) {
 	});
 }
 
-/** The keys an object store has saved. A test reloads faster than any person, so it waits on this or races the write. */
-function readSavedKeys(page: Page, storeName: string) {
+/** What an object store has saved. A test reloads faster than any person, so it waits on this or races the write. */
+function readSaved(page: Page, storeName: string, read: 'getAll' | 'getAllKeys') {
 	return page.evaluate(
-		(name) =>
-			new Promise<IDBValidKey[]>((resolve, reject) => {
+		([name, method]) =>
+			new Promise<unknown[]>((resolve, reject) => {
 				const request = indexedDB.open('backbar');
 
 				request.onerror = () => reject(request.error);
 
 				request.onsuccess = () => {
-					const keys = request.result.transaction(name).objectStore(name).getAllKeys();
+					const records = request.result.transaction(name).objectStore(name)[method]();
 
-					keys.onsuccess = () => {
+					records.onsuccess = () => {
 						request.result.close();
-						resolve(keys.result);
+						resolve(records.result);
 					};
 				};
 			}),
-		storeName,
+		[storeName, read] as const,
 	);
+}
+
+function readSavedKeys(page: Page, storeName: string) {
+	return readSaved(page, storeName, 'getAllKeys');
 }
 
 /** The ids of the ingredients on the saved shelf. */
@@ -48,6 +52,11 @@ export function readSavedRatings(page: Page) {
 /** The ids of the cocktails the user added and has not deleted. */
 export function readSavedOwnCocktails(page: Page) {
 	return readSavedKeys(page, 'own-cocktail');
+}
+
+/** The saved notes with their text: a poll on the key alone passes before an edit lands. */
+export function readSavedNotes(page: Page) {
+	return readSaved(page, 'note', 'getAll');
 }
 
 /** Saves these ratings, as pressing Like or Dislike would; run after `stockShelf`, which creates the database. */

@@ -117,9 +117,9 @@ checks declaration order.
 
 An effect's cleanup runs before _every_ re-run, not only on destroy: flushing
 there fires on each keystroke and defeats the debounce, and cancelling there
-drops the last edit when the user navigates away. The first autosave builds
-this once, as a shared module (§0), with the flush-when-hidden listener beside
-it.
+drops the last edit when the user navigates away. The note box writes on every
+input and needs none; the first debounced write builds this once, as a shared
+module (§0), with the flush-when-hidden listener beside it.
 
 ## Settled decisions — do not re-litigate
 

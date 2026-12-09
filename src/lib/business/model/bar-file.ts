@@ -3,13 +3,14 @@ import type { Rating } from '#lib/data/type/rating.ts';
 import { formatLocalDay } from '#lib/business/utils/day.ts';
 
 const APP = 'backbar';
-const VERSION = 2;
+const VERSION = 3;
 
 /** The bar as a file another browser imports, named for the day it was exported. */
 export function writeBarFile(
 	shelf: Iterable<string>,
 	ratings: ReadonlyMap<string, Rating>,
 	ownCocktails: OwnCocktail[],
+	notes: ReadonlyMap<string, string>,
 	now: number,
 ): File {
 	const content = JSON.stringify(
@@ -22,6 +23,10 @@ export function writeBarFile(
 				rating,
 			})),
 			cocktails: ownCocktails,
+			notes: [...notes].map(([cocktailId, note]) => ({
+				cocktailId,
+				note,
+			})),
 		},
 		null,
 		'\t',
@@ -44,13 +49,18 @@ export function readBarFile(text: string) {
 
 	if (typeof file !== 'object' || file === null) return undefined;
 
-	const { app, version, shelf, ratings, cocktails } = file as Record<string, unknown>;
+	const { app, version, shelf, ratings, cocktails, notes } = file as Record<string, unknown>;
 
-	// A newer version may hold what this build cannot read; version 1 has no cocktails.
+	// A newer version may hold what this build cannot read; version 1 has no cocktails, version 2 no notes.
 	if (app !== APP || version !== VERSION) return undefined;
 
 	// Refused, not read as empty: an import replaces the bar, so it would empty it.
-	if (!Array.isArray(shelf) || !Array.isArray(ratings) || !Array.isArray(cocktails)) {
+	if (
+		!Array.isArray(shelf) ||
+		!Array.isArray(ratings) ||
+		!Array.isArray(cocktails) ||
+		!Array.isArray(notes)
+	) {
 		return undefined;
 	}
 
@@ -58,5 +68,6 @@ export function readBarFile(text: string) {
 		shelf,
 		ratings,
 		cocktails,
+		notes,
 	};
 }

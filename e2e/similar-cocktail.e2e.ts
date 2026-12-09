@@ -4,15 +4,11 @@
    and opens with one click. In German at /de/cocktail/<id>. */
 
 import { expect, test, type Page } from '@playwright/test';
-import { getList, openCocktail, PHOTO_HOST } from '#e2e/cocktail-page.ts';
+import { getSimilar, openCocktail, openSimilar, PHOTO_HOST } from '#e2e/cocktail-page.ts';
 
 const READY_MARGARITA = ['tequila-blanco', 'triple-sec', 'lime-juice'];
 // Batanga is Margarita's Tequila and Lime juice, plus Cola.
 const READY_BATANGA = [...READY_MARGARITA, 'cola'];
-
-function getSimilar(page: Page, title = /^Similar cocktails$/) {
-	return getList(page, title);
-}
 
 function getRow(page: Page, name: string, title?: RegExp) {
 	return getSimilar(page, title)
@@ -23,15 +19,6 @@ function getRow(page: Page, name: string, title?: RegExp) {
 				exact: true,
 			}),
 		});
-}
-
-async function openSimilar(page: Page, name: string, title?: RegExp) {
-	await getSimilar(page, title)
-		.getByRole('link', {
-			name,
-			exact: true,
-		})
-		.click();
 }
 
 // Photos come from GitHub; blocked, no test needs the network.

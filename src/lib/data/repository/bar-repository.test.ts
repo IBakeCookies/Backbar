@@ -1,5 +1,6 @@
-/* An imported bar replaces the saved shelf and ratings in one go: a write that
-   fails partway keeps the whole old bar, never half of each. */
+/* An imported bar replaces the saved shelf, ratings, own cocktails and notes
+   in one go: a write that fails partway keeps the whole old bar, never half of
+   each. */
 
 import type { Rating } from '#lib/data/type/rating.ts';
 import { IDBFactory } from 'fake-indexeddb';
@@ -31,7 +32,7 @@ describe('bar-repository', () => {
 	it('replaces the saved shelf with the imported one', async () => {
 		const { shelf, bar } = await openBrowserWithABar();
 
-		await bar.$importBar(['gin'], new Map<string, Rating>([['gimlet', 'like']]), []);
+		await bar.$importBar(['gin'], new Map<string, Rating>([['gimlet', 'like']]), [], new Map());
 
 		expect(await shelf.$readShelf()).toEqual(['gin']);
 	});
@@ -39,7 +40,7 @@ describe('bar-repository', () => {
 	it('replaces the saved ratings with the imported ones', async () => {
 		const { ratings, bar } = await openBrowserWithABar();
 
-		await bar.$importBar(['gin'], new Map<string, Rating>([['gimlet', 'like']]), []);
+		await bar.$importBar(['gin'], new Map<string, Rating>([['gimlet', 'like']]), [], new Map());
 
 		expect(await ratings.$readRatings()).toEqual([
 			{
@@ -60,6 +61,7 @@ describe('bar-repository', () => {
 					[INVALID_KEY, 'like'],
 				]),
 				[],
+				new Map(),
 			),
 		).rejects.toThrow();
 
@@ -70,7 +72,12 @@ describe('bar-repository', () => {
 		const { ratings, bar } = await openBrowserWithABar();
 
 		await expect(
-			bar.$importBar(['gin', INVALID_KEY], new Map<string, Rating>([['gimlet', 'like']]), []),
+			bar.$importBar(
+				['gin', INVALID_KEY],
+				new Map<string, Rating>([['gimlet', 'like']]),
+				[],
+				new Map(),
+			),
 		).rejects.toThrow();
 
 		expect(await ratings.$readRatings()).toEqual([
@@ -128,7 +135,7 @@ describe('bar-repository', () => {
 		it('replaces the saved own cocktails with the imported ones', async () => {
 			const { ownCocktails, bar } = await openBrowserWithAnOwnCocktail();
 
-			await bar.$importBar(['gin'], new Map<string, Rating>(), [BACKBAR_SOUR]);
+			await bar.$importBar(['gin'], new Map<string, Rating>(), [BACKBAR_SOUR], new Map());
 
 			expect(await ownCocktails.$readOwnCocktails()).toEqual([BACKBAR_SOUR]);
 		});
@@ -137,10 +144,69 @@ describe('bar-repository', () => {
 			const { ownCocktails, bar } = await openBrowserWithAnOwnCocktail();
 
 			await expect(
-				bar.$importBar(['gin'], new Map<string, Rating>([[INVALID_KEY, 'like']]), [BACKBAR_SOUR]),
+				bar.$importBar(
+					['gin'],
+					new Map<string, Rating>([[INVALID_KEY, 'like']]),
+					[BACKBAR_SOUR],
+					new Map(),
+				),
 			).rejects.toThrow();
 
 			expect(await ownCocktails.$readOwnCocktails()).toEqual([SPARE_ROOM_FIZZ]);
+		});
+	});
+
+	// The bar file carries the user's notes, and an import replaces them with the rest.
+	describe('notes', () => {
+		/** The browser with a bar, plus a note on Negroni. */
+		async function openBrowserWithANote() {
+			const browser = await openBrowserWithABar();
+			const notes = await import('#lib/data/repository/note-repository.ts');
+
+			await notes.$updateNote('negroni', 'Too bitter.');
+
+			return {
+				...browser,
+				notes,
+			};
+		}
+
+		it('replaces the saved notes with the imported ones', async () => {
+			const { notes, bar } = await openBrowserWithANote();
+
+			await bar.$importBar(
+				['gin'],
+				new Map<string, Rating>(),
+				[],
+				new Map([['gimlet', 'Less sugar.']]),
+			);
+
+			expect(await notes.$readNotes()).toEqual([
+				{
+					cocktailId: 'gimlet',
+					note: 'Less sugar.',
+				},
+			]);
+		});
+
+		it('keeps the old notes when a rating fails to write', async () => {
+			const { notes, bar } = await openBrowserWithANote();
+
+			await expect(
+				bar.$importBar(
+					['gin'],
+					new Map<string, Rating>([[INVALID_KEY, 'like']]),
+					[],
+					new Map([['gimlet', 'Less sugar.']]),
+				),
+			).rejects.toThrow();
+
+			expect(await notes.$readNotes()).toEqual([
+				{
+					cocktailId: 'negroni',
+					note: 'Too bitter.',
+				},
+			]);
 		});
 	});
 });
