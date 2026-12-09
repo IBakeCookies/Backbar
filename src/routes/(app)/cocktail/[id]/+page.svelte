@@ -141,7 +141,7 @@
 		aria-pressed={isPressed}
 		{onclick}
 		class={cn(
-			'inline-flex min-h-11 items-center gap-text-xs rounded-lg border px-text-sm text-sm font-semibold backdrop-blur',
+			'inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap gap-text-xs rounded-lg border px-text-sm text-sm font-semibold backdrop-blur',
 			isPressed ? 'border-brand-tint bg-brand-wash text-brand-strong' : 'text-ty-primary',
 		)}
 	>
@@ -161,18 +161,16 @@
 
 	{#if !shelfStore.isLoaded}
 		<div aria-hidden="true" class="flex flex-col gap-grid-lg">
-			<div class="flex flex-wrap items-start justify-between gap-x-grid-lg gap-y-grid-md">
-				<div class="flex min-w-0 flex-[1_1_22.5rem] flex-col gap-text-md">
-					<span class="skeleton-block h-10 w-full max-w-sm"></span>
-					<span class="skeleton-block h-6 w-full max-w-md"></span>
-				</div>
-				<span class="skeleton-block h-11 w-46"></span>
+			<div class="flex flex-col gap-text-md">
+				<span class="skeleton-block h-10 w-full max-w-sm"></span>
+				<span class="skeleton-block h-6 w-full max-w-md"></span>
 			</div>
 			<span class="skeleton-block h-12 w-full"></span>
 			<div class="flex flex-wrap items-start gap-grid-lg">
-				<span
-					class="skeleton-block aspect-16/10 flex-[1_1_18rem] rounded-xl sm:aspect-4/5 lg:max-w-md"
-				></span>
+				<div class="flex flex-[1_1_18rem] flex-col gap-grid-sm lg:max-w-md">
+					<span class="skeleton-block aspect-16/10 rounded-xl sm:aspect-4/5"></span>
+					<span class="skeleton-block h-11 w-full"></span>
+				</div>
 				<div
 					class="flex min-w-0 flex-[999_1_30rem] card-shell flex-col gap-text-md rounded-xl p-box-md"
 				>
@@ -219,48 +217,38 @@
 					{/each}
 				</div>
 			</div>
-			<div class="flex flex-wrap gap-text-xs">
-				<div role="group" aria-label={m.cocktail_rate()} class="flex gap-text-xs">
-					{@render rateButton(m.cocktail_like(), ThumbsUp, rating === 'like', () =>
-						shelfStore.toggleRating(cocktail.id, 'like'),
-					)}
-					{@render rateButton(m.cocktail_dislike(), ThumbsDown, rating === 'dislike', () =>
-						shelfStore.toggleRating(cocktail.id, 'dislike'),
-					)}
-				</div>
-				{#if isOwn}
-					<Dialog.Root bind:open={isDeleteOpen}>
-						<Dialog.Trigger class="h-11 px-text-sm">
-							<Trash2 aria-hidden="true" />
-							<span>{m.cocktail_delete()}</span>
-						</Dialog.Trigger>
-						<Dialog.Content class="max-w-sm">
-							<Dialog.Title class="text-lg tracking-tight text-ty-primary normal-case">
-								{m.cocktail_delete_title({
-									name: cocktail.name,
-								})}
-							</Dialog.Title>
-							<p class="mt-text-xs text-sm">{m.cocktail_delete_body()}</p>
-							<div class="mt-box-md flex justify-end gap-text-sm">
-								<Button
-									variant="outline"
-									class="h-11 px-box-sm"
-									onclick={() => (isDeleteOpen = false)}
-								>
-									{m.common_cancel()}
-								</Button>
-								<Button
-									variant="destructive"
-									class="h-11 px-box-sm"
-									onclick={() => deleteCocktail(cocktail.id)}
-								>
-									{m.cocktail_delete_confirm()}
-								</Button>
-							</div>
-						</Dialog.Content>
-					</Dialog.Root>
-				{/if}
-			</div>
+			{#if isOwn}
+				<Dialog.Root bind:open={isDeleteOpen}>
+					<Dialog.Trigger class="h-11 px-text-sm">
+						<Trash2 aria-hidden="true" />
+						<span>{m.cocktail_delete()}</span>
+					</Dialog.Trigger>
+					<Dialog.Content class="max-w-sm">
+						<Dialog.Title class="text-lg tracking-tight text-ty-primary normal-case">
+							{m.cocktail_delete_title({
+								name: cocktail.name,
+							})}
+						</Dialog.Title>
+						<p class="mt-text-xs text-sm">{m.cocktail_delete_body()}</p>
+						<div class="mt-box-md flex justify-end gap-text-sm">
+							<Button
+								variant="outline"
+								class="h-11 px-box-sm"
+								onclick={() => (isDeleteOpen = false)}
+							>
+								{m.common_cancel()}
+							</Button>
+							<Button
+								variant="destructive"
+								class="h-11 px-box-sm"
+								onclick={() => deleteCocktail(cocktail.id)}
+							>
+								{m.cocktail_delete_confirm()}
+							</Button>
+						</div>
+					</Dialog.Content>
+				</Dialog.Root>
+			{/if}
 		</div>
 
 		<p
@@ -285,28 +273,38 @@
 						})}
 			</span>
 		</p>
-		{#if rating === 'dislike'}
-			<p class="-mt-text-xs text-sm text-ty-silent">{m.cocktail_disliked_note()}</p>
-		{/if}
 
 		<div class="flex flex-wrap items-start gap-grid-lg">
-			<figure class="relative flex-[1_1_18rem] lg:sticky lg:top-22 lg:max-w-md">
-				<CocktailPhoto
-					photo={cocktail.photo}
-					iconClass="size-24"
-					class="aspect-16/10 rounded-xl backdrop-blur sm:aspect-4/5"
-				/>
-				<!-- Credited whether or not the photo loads: the glass stands in for it. -->
-				{#if cocktail.photo?.credit}
-					<figcaption
-						class="absolute top-box-sm left-box-sm rounded-md bg-surface-page px-text-xs py-text-3xs text-xs text-ty-secondary"
-					>
-						{m.cocktail_photo_credit({
-							credit: cocktail.photo.credit,
-						})}
-					</figcaption>
+			<div class="flex flex-[1_1_18rem] flex-col gap-grid-sm lg:sticky lg:top-22 lg:max-w-md">
+				<figure class="relative">
+					<CocktailPhoto
+						photo={cocktail.photo}
+						iconClass="size-24"
+						class="aspect-16/10 rounded-xl backdrop-blur sm:aspect-4/5"
+					/>
+					<!-- Credited whether or not the photo loads: the glass stands in for it. -->
+					{#if cocktail.photo?.credit}
+						<figcaption
+							class="absolute top-box-sm left-box-sm rounded-md bg-surface-page px-text-xs py-text-3xs text-xs text-ty-secondary"
+						>
+							{m.cocktail_photo_credit({
+								credit: cocktail.photo.credit,
+							})}
+						</figcaption>
+					{/if}
+				</figure>
+				<div role="group" aria-label={m.cocktail_rate()} class="flex flex-wrap gap-text-xs">
+					{@render rateButton(m.cocktail_like(), ThumbsUp, rating === 'like', () =>
+						shelfStore.toggleRating(cocktail.id, 'like'),
+					)}
+					{@render rateButton(m.cocktail_dislike(), ThumbsDown, rating === 'dislike', () =>
+						shelfStore.toggleRating(cocktail.id, 'dislike'),
+					)}
+				</div>
+				{#if rating === 'dislike'}
+					<p class="text-sm text-ty-silent">{m.cocktail_disliked_note()}</p>
 				{/if}
-			</figure>
+			</div>
 
 			<div class="flex min-w-0 flex-[999_1_30rem] flex-col gap-grid-md">
 				<section
