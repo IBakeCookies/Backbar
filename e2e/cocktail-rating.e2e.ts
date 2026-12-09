@@ -253,14 +253,18 @@ test.describe('when the browser refuses storage', () => {
 	});
 
 	test('one notice covers the shelf and the ratings', async ({ page }) => {
+		const notice = page.getByText(STORAGE_NOTICE);
+
 		await page.goto('/cocktail/gimlet');
+		// Counted while young: the notice times out after 4 s, and a slow runner spends that on the clicks.
+		await expect(notice).toHaveCount(1);
 		await rate(page, 'Like');
 		await rate(page, 'Dislike');
 		await expect(getRatingButton(page, 'Dislike')).toHaveAttribute('aria-pressed', 'true');
 
-		// toHaveCount(1) passes on the first notice; give a late second one time to land.
+		// Give a late second notice time to land; the first may be gone by now.
 		await page.waitForTimeout(500);
 
-		await expect(page.getByText(STORAGE_NOTICE)).toHaveCount(1);
+		expect(await notice.count()).toBeLessThanOrEqual(1);
 	});
 });

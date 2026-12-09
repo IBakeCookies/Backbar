@@ -86,7 +86,7 @@ test.describe('from /cocktails', () => {
 
 		await expect.poll(() => readSavedShelf(page)).toContain('becherovka');
 
-		await expect(page).toHaveURL(/\/cocktails$/);
+		await expect(page).toHaveURL(/\/cocktails\?q=beton$/);
 	});
 
 	test('in German, a card opens the German page', async ({ page }) => {
