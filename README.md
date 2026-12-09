@@ -3,6 +3,8 @@
 Tell it which spirits and mixers you have; it lists the cocktails you can make
 right now, and the ones you are 1, 2, 3, or 4 or more ingredients away from.
 
+![Backbar home: the cocktails a 25-bottle shelf mixes now, and the bottles to buy next](docs/readme-screenshot.png)
+
 **Status:** in progress. You can tick your bottles on `/shelf` (saved in the
 browser) and see on `/cocktails` what they mix: ready now, or 1, 2, 3 or 4+
 ingredients away, searchable by name, narrowed by ingredient, strength and taste, with
@@ -41,6 +43,7 @@ npm run check && npm run lint && npm run depcheck
 npm run test:unit -- --run
 npx playwright install chromium && npm run test:e2e
 npm run storybook  # http://localhost:6006
+npm run screenshot:readme  # rebuilds and re-shoots the image above
 ```
 
 ## Stack

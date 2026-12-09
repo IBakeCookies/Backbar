@@ -26,7 +26,8 @@
 		"build-storybook": "storybook build",
 		"depgraph": "depcruise src --output-type dot | dot -T svg > dependency-graph.svg",
 		"depcheck": "depcruise src",
-		"data:update": "node --experimental-strip-types scripts/data-update.ts"
+		"data:update": "node --experimental-strip-types scripts/data-update.ts",
+		"screenshot:readme": "npm run build && node --experimental-strip-types scripts/readme-screenshot.mjs"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
