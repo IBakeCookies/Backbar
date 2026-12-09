@@ -1,6 +1,9 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Search from '@lucide/svelte/icons/search';
 	import * as m from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import { getShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
 	import ShelfHeader from '#lib/presentation/component/shelf-header.svelte';
 	import { cn } from '#lib/presentation/utils/index.ts';
@@ -71,12 +74,12 @@
 					<ul>
 						{#each group.rows as row (row.id)}
 							{@const name = localizeName(shelfStore.getName(row.id))}
-							<li class={cn(row.isFamilyStart && 'mt-text-2xs first:mt-0')}>
+							<li class={cn('flex items-center', row.isFamilyStart && 'mt-text-2xs first:mt-0')}>
 								{#if row.isHeading}
 									<span class="flex min-h-8 items-center pl-text-2xs text-sm">{name}</span>
 								{:else}
 									<label
-										class="flex min-h-11 cursor-pointer items-center gap-text-xs rounded-md px-text-2xs text-sm hover:bg-surface-hover sm:min-h-8"
+										class="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-text-xs rounded-md px-text-2xs text-sm hover:bg-surface-hover sm:min-h-8"
 									>
 										<input
 											id="shelf-{row.id}"
@@ -94,6 +97,18 @@
 											})}
 										</span>
 									</label>
+									<!-- Beside the label, not in it, so the checkbox's name stays the bottle's. -->
+									<a
+										href={localizeHref(
+											resolve('/(app)/ingredient/[id]', {
+												id: row.id,
+											}),
+										)}
+										aria-label={name}
+										class="flex size-11 shrink-0 items-center justify-center rounded-md text-ty-silent hover:bg-surface-hover hover:text-ty-primary sm:size-8"
+									>
+										<ChevronRight class="size-4" aria-hidden="true" />
+									</a>
 								{/if}
 							</li>
 						{/each}

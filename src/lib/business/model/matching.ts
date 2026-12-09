@@ -87,6 +87,52 @@ export function expandShelf(
 	);
 }
 
+/** The ids some recipe asks for: its lines' and their substitutes'. */
+export function listNamedIds(cocktails: MatchingCatalogue['cocktails']): Set<string> {
+	return new Set(
+		cocktails
+			.flatMap((cocktail) => cocktail.lines)
+			.flatMap((line) => [line.ingredientId, ...line.substituteIds]),
+	);
+}
+
+/** Whether /shelf gives the bottle a box: ticking it fills a line some recipe names, and water is never ticked. */
+export function isTickable(
+	ingredients: MatchingCatalogue['ingredients'],
+	namedIds: ReadonlySet<string>,
+	ingredientId: string,
+): boolean {
+	return (
+		ingredientId !== ASSUMED_INGREDIENT_ID &&
+		expandShelf(ingredients, new Set([ingredientId]))
+			.keys()
+			.some((reachedId) => namedIds.has(reachedId))
+	);
+}
+
+/** What one bottle also counts as, kept to `namedIds`, and the bottles /shelf can tick that replace it. */
+export function listBottleStandIns(
+	ingredients: MatchingCatalogue['ingredients'],
+	namedIds: ReadonlySet<string>,
+	ingredientId: string,
+) {
+	const reach = (id: string) => expandShelf(ingredients, new Set([id]));
+
+	return {
+		countsAsIds: [...reach(ingredientId).keys()].filter(
+			(id) => id !== ingredientId && namedIds.has(id),
+		),
+		replacedByIds: ingredients
+			.map(({ id }) => id)
+			.filter(
+				(id) =>
+					id !== ingredientId &&
+					reach(id).has(ingredientId) &&
+					isTickable(ingredients, namedIds, id),
+			),
+	};
+}
+
 function fillLine(line: MatchingLine, bottleById: ReadonlyMap<string, string>): FilledLine {
 	const { ingredientId } = line;
 	const bottle = bottleById.get(ingredientId);

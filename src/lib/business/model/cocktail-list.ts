@@ -13,7 +13,7 @@ type ListCatalogue = MatchingCatalogue & FilterCatalogue;
 /** What narrows the lists and the search, beside the typed name. */
 export type ListFilter = Omit<CocktailFilter, 'query'>;
 
-const NO_FILTER: ListFilter = {
+export const NO_FILTER: ListFilter = {
 	withIds: [],
 	withoutIds: [],
 	strengths: [],

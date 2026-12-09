@@ -10,8 +10,6 @@ Ideas, not yet picked:
 
 - Party list: pick several cocktails and a guest count; get the union of
   missing bottles and the total ml per ingredient. Buy next for a chosen menu.
-- `/ingredient/[id]`: the cocktails that use it, what buying it makes ready, its
-  stand-ins. Linked from `/shelf` rows and recipe rows.
 - Buy next weighted by taste: ties in the unlock ranking go to bottles that
   make liked-tag cocktails ready.
 - "I made it" log with dates: a "most made" stat on Home and "not made in a

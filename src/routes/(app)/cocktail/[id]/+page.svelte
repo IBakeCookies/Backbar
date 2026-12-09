@@ -371,11 +371,16 @@
 								/>
 								<div class="min-w-0 flex-1">
 									<div class="flex items-baseline justify-between gap-text-md">
-										<span
+										<a
+											href={localizeHref(
+												resolve('/(app)/ingredient/[id]', {
+													id: row.line.ingredientId,
+												}),
+											)}
 											class={cn(
-												'font-semibold',
+												'font-semibold hover:underline',
 												row.state === 'optional' ? 'text-ty-secondary' : 'text-ty-primary',
-											)}>{name}</span
+											)}>{name}</a
 										>
 										<span class="shrink-0 text-ty-primary tabular-nums">
 											{formatAmount(row.line, servings)}

@@ -10,12 +10,13 @@ type UnlockCatalogue = {
 
 const ROW_CAP = 6;
 
-/**
- * The bottles one purchase away from more ready cocktails, best first. A row holds every bottle
- * that makes the same cocktails ready, the one bringing most others one step closer first.
- */
-export function rankUnlocks(catalogue: UnlockCatalogue, shelf: ReadonlySet<string>) {
-	// Matched in name order, so each row's ready cocktails come out by name.
+/** What adding each bottle alone to the shelf does: the cocktails it makes ready, by name, and how many others it brings closer. */
+export function listUnlocks(
+	catalogue: UnlockCatalogue,
+	shelf: ReadonlySet<string>,
+	ingredientIds: readonly string[],
+) {
+	// Matched in name order, so each bottle's ready cocktails come out by name.
 	const nameOrdered = {
 		ingredients: catalogue.ingredients,
 		cocktails: catalogue.cocktails.toSorted(compareCocktailsByName),
@@ -23,21 +24,29 @@ export function rankUnlocks(catalogue: UnlockCatalogue, shelf: ReadonlySet<strin
 
 	const missingCounts = matchCocktails(nameOrdered, shelf).map((match) => match.missing.length);
 
-	const bottles = catalogue.ingredients
-		.filter((ingredient) => !shelf.has(ingredient.id))
-		.map(({ id }) => {
-			const matches = matchCocktails(nameOrdered, new Set([...shelf, id]));
+	return ingredientIds.map((id) => {
+		const matches = matchCocktails(nameOrdered, new Set([...shelf, id]));
 
-			return {
-				id,
-				readyIds: matches
-					.filter((match, index) => missingCounts[index] > 0 && match.missing.length === 0)
-					.map((match) => match.cocktailId),
-				closerCount: matches.filter(
-					(match, index) => match.missing.length > 0 && match.missing.length < missingCounts[index],
-				).length,
-			};
-		})
+		return {
+			id,
+			readyIds: matches
+				.filter((match, index) => missingCounts[index] > 0 && match.missing.length === 0)
+				.map((match) => match.cocktailId),
+			closerCount: matches.filter(
+				(match, index) => match.missing.length > 0 && match.missing.length < missingCounts[index],
+			).length,
+		};
+	});
+}
+
+/**
+ * The bottles one purchase away from more ready cocktails, best first. A row holds every bottle
+ * that makes the same cocktails ready, the one bringing most others one step closer first.
+ */
+export function rankUnlocks(catalogue: UnlockCatalogue, shelf: ReadonlySet<string>) {
+	const unownedIds = catalogue.ingredients.map(({ id }) => id).filter((id) => !shelf.has(id));
+
+	const bottles = listUnlocks(catalogue, shelf, unownedIds)
 		.filter((bottle) => bottle.readyIds.length > 0)
 		.toSorted(
 			(first, second) =>

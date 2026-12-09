@@ -267,5 +267,12 @@
 	"new_cocktail_remove": "Remove {name}",
 	"new_cocktail_save": "Save cocktail",
 	"edit_cocktail_title": "Edit cocktail",
-	"edit_cocktail_back": "Back to the cocktail"
+	"edit_cocktail_back": "Back to the cocktail",
+	"ingredient_not_found": "Ingredient not found",
+	"ingredient_cocktails": "Cocktails with {name}",
+	"ingredient_no_cocktail": "No cocktail uses it.",
+	"ingredient_buying": "Buying it",
+	"ingredient_buying_none": "Makes no cocktail ready yet.",
+	"ingredient_counts_as": "Also counts as",
+	"ingredient_replaced_by": "Can be replaced by"
 }

@@ -16,6 +16,7 @@ import { compareCocktailsByName } from '#lib/business/model/cocktail-filter.ts';
 import {
 	listCocktailBuckets,
 	listFilteredBuckets,
+	NO_FILTER,
 	searchCocktails,
 	type ListFilter,
 } from '#lib/business/model/cocktail-list.ts';
@@ -23,7 +24,13 @@ import { readBarFile, writeBarFile } from '#lib/business/model/bar-file.ts';
 import { readCocktailAddress, writeCocktailAddress } from '#lib/business/model/cocktail-address.ts';
 import { rankBusiestBottles } from '#lib/business/model/busiest-bottle.ts';
 import { suggestIngredients } from '#lib/business/model/ingredient-suggestion.ts';
-import { matchCocktails, matchRecipe } from '#lib/business/model/matching.ts';
+import {
+	isTickable,
+	listBottleStandIns,
+	listNamedIds,
+	matchCocktails,
+	matchRecipe,
+} from '#lib/business/model/matching.ts';
 import { resolveNotes } from '#lib/business/model/note.ts';
 import {
 	isOwnCocktailRecord,
@@ -40,7 +47,7 @@ import {
 	listShelfGroups,
 } from '#lib/business/model/shelf-tree.ts';
 import { getPreferredStrength, rankTags } from '#lib/business/model/taste-profile.ts';
-import { rankUnlocks } from '#lib/business/model/unlock-ranking.ts';
+import { listUnlocks, rankUnlocks } from '#lib/business/model/unlock-ranking.ts';
 
 const CONTEXT_KEY = Symbol();
 
@@ -332,6 +339,38 @@ export class ShelfStore {
 			cocktail,
 			// A cocktail is only found once the catalogue has loaded.
 			...matchRecipe(this.#catalogue!.ingredients, cocktail, this.#shelf),
+		};
+	}
+
+	/** A bottle with the cocktails that use it, what buying it makes ready and its stand-ins; undefined for an id the catalogue lacks, and until it loads. */
+	matchIngredient(ingredientId: string) {
+		const ingredient = this.#ingredientById.get(ingredientId);
+
+		if (ingredient === undefined) return undefined;
+
+		// An ingredient is only found once the catalogue has loaded.
+		const { ingredients, cocktails } = this.#catalogue!;
+		const namedIds = listNamedIds(cocktails);
+
+		const filter: ListFilter = {
+			...NO_FILTER,
+			withIds: [ingredientId],
+		};
+
+		const isTickableBottle = isTickable(ingredients, namedIds, ingredientId);
+		const isOnShelf = this.#shelf.has(ingredientId);
+		const [{ readyIds }] = listUnlocks(this.#listedCatalogue, this.#shelf, [ingredientId]);
+
+		return {
+			ingredient,
+			matches: searchCocktails(this.#listedCatalogue, this.#shelf, '', filter),
+			// /cocktails under the same filter, so See all lists these matches.
+			search: writeCocktailAddress('', filter),
+			// A bottle /shelf can't tick is never owned, as `#isOwned` has it for its rows.
+			isOwned: isTickableBottle && isOnShelf,
+			canBuy: isTickableBottle && !isOnShelf,
+			readyIds,
+			...listBottleStandIns(ingredients, namedIds, ingredientId),
 		};
 	}
 

@@ -1,7 +1,7 @@
 import type { RecipeLine, TranslatableName } from '#lib/data/type/catalogue.ts';
 import type { MatchingCatalogue } from '#lib/business/model/matching.ts';
 import { createNameMatcher } from '#lib/business/utils/word-match.ts';
-import { ASSUMED_INGREDIENT_ID, expandShelf } from '#lib/business/model/matching.ts';
+import { ASSUMED_INGREDIENT_ID, isTickable, listNamedIds } from '#lib/business/model/matching.ts';
 
 type ShelfNode = {
 	id: string;
@@ -26,9 +26,8 @@ export function countLinesByIngredientId(
 }
 
 export function buildShelfTree(catalogue: MatchingCatalogue): ShelfNode[] {
-	const lines = catalogue.cocktails.flatMap((cocktail) => cocktail.lines);
 	const lineCountById = countLinesByIngredientId(catalogue.cocktails);
-	const namedIds = new Set(lines.flatMap((line) => [line.ingredientId, ...line.substituteIds]));
+	const namedIds = listNamedIds(catalogue.cocktails);
 
 	const ingredientsByParentId = Map.groupBy(
 		catalogue.ingredients,
@@ -41,9 +40,7 @@ export function buildShelfTree(catalogue: MatchingCatalogue): ShelfNode[] {
 			.map(({ id }) => ({
 				id,
 				lineCount: lineCountById.get(id) ?? 0,
-				isHeading: !expandShelf(catalogue.ingredients, new Set([id]))
-					.keys()
-					.some((reachedId) => namedIds.has(reachedId)),
+				isHeading: !isTickable(catalogue.ingredients, namedIds, id),
 				children: buildNodes(id),
 			}))
 			.sort(

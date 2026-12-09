@@ -55,3 +55,16 @@ export const localeLabel = (locale: Locale) => LOCALE_LABEL[locale];
 export function localizeName(name: TranslatableName): string {
 	return name[activeLocale.value] ?? name.en;
 }
+
+/** Each id beside its name in the active locale, in that locale's name order. */
+export function sortByLocalizedName(
+	ids: readonly string[],
+	getName: (id: string) => TranslatableName,
+) {
+	return ids
+		.map((id) => ({
+			id,
+			name: localizeName(getName(id)),
+		}))
+		.toSorted((first, second) => first.name.localeCompare(second.name, activeLocale.value));
+}

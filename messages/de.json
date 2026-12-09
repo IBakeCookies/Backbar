@@ -267,5 +267,12 @@
 	"new_cocktail_remove": "{name} entfernen",
 	"new_cocktail_save": "Cocktail speichern",
 	"edit_cocktail_title": "Cocktail bearbeiten",
-	"edit_cocktail_back": "Zurück zum Cocktail"
+	"edit_cocktail_back": "Zurück zum Cocktail",
+	"ingredient_not_found": "Zutat nicht gefunden",
+	"ingredient_cocktails": "Cocktails mit {name}",
+	"ingredient_no_cocktail": "Kein Cocktail verwendet diese Zutat.",
+	"ingredient_buying": "Wenn du sie kaufst",
+	"ingredient_buying_none": "Macht noch keinen Cocktail mixbar.",
+	"ingredient_counts_as": "Zählt auch als",
+	"ingredient_replaced_by": "Ersetzbar durch"
 }

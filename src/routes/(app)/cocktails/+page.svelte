@@ -466,7 +466,7 @@
 						{@render cocktailCard(match, true)}
 					{/snippet}
 				</SearchResult>
-			{:else if shelfStore.bottleCount === 0}
+			{:else if shelfStore.bottleCount === 0 && !isFiltering}
 				<EmptyShelf />
 			{:else}
 				{@render list(
