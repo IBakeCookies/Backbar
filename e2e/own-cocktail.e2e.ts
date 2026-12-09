@@ -3,8 +3,9 @@
    steps. From then on it counts wherever a catalogue cocktail does (the lists,
    search, the shelf's matches, likes) and travels in the bar file. From its
    page they can edit it, in the same form filled in with what they saved, or
-   delete it again; leaving the form without Save changes nothing. In a
-   browser that cannot save, it works for the visit. */
+   delete it again; leaving the form without Save changes nothing. In the
+   form, Move up and Move down put its ingredients in the order its page lists
+   them. In a browser that cannot save, it works for the visit. */
 
 import { expect, test, type Page } from '@playwright/test';
 import {
@@ -743,6 +744,201 @@ test.describe('Edit cocktail', () => {
 			.click();
 
 		await expect(page).toHaveURL(/\/de\/cocktail\/[^/]+$/);
+	});
+});
+
+type Direction = 'up' | 'down';
+
+const PICKED_ORDER = ['Gin', 'Lemon juice', 'Simple Syrup'];
+const SYRUP_MOVED_UP = ['Gin', 'Simple Syrup', 'Lemon juice'];
+
+/** The form's ingredients, or the cocktail page's, top to bottom. */
+function getIngredientRows(page: Page) {
+	return page
+		.getByRole('region', {
+			name: 'Ingredients',
+			exact: true,
+		})
+		.getByRole('listitem');
+}
+
+function getMove(page: Page, ingredient: string, direction: Direction) {
+	return page.getByRole('button', {
+		name: `Move ${ingredient} ${direction}`,
+		exact: true,
+	});
+}
+
+async function move(page: Page, ingredient: string, direction: Direction) {
+	// Fails in seconds, not on the click's 60 s timeout, while the button is absent.
+	await expect(getMove(page, ingredient, direction)).toBeVisible();
+	await getMove(page, ingredient, direction).click();
+}
+
+/** Moves with the keyboard, the way focus has to follow. */
+async function pressMove(page: Page, ingredient: string, direction: Direction) {
+	await expect(getMove(page, ingredient, direction)).toBeVisible();
+	await getMove(page, ingredient, direction).focus();
+	await page.keyboard.press('Enter');
+}
+
+async function openSourDraft(page: Page) {
+	await openNewCocktail(page);
+	await fillDraft(page, BACKBAR_SOUR);
+}
+
+test.describe('Ingredient order', () => {
+	test('keeps the order you picked them in', async ({ page }) => {
+		await addCocktail(page, BACKBAR_SOUR);
+
+		await expect(getIngredientRows(page)).toContainText(PICKED_ORDER);
+	});
+
+	test('the form lists ingredients in the order you pick them', async ({ page }) => {
+		await openSourDraft(page);
+
+		await expect(getIngredientRows(page)).toContainText(PICKED_ORDER);
+	});
+
+	test('a cocktail naming one bottle twice still opens in Edit', async ({ page }) => {
+		await addCocktail(page, BACKBAR_SOUR);
+
+		const exported = JSON.parse((await exportBar(page)).buffer.toString()) as {
+			cocktails: {
+				lines: unknown[];
+			}[];
+		};
+
+		exported.cocktails[0].lines.push(exported.cocktails[0].lines[0]);
+		await importBar(page, jsonFile(exported));
+		await expect(page.getByText(IMPORTED)).toBeVisible();
+		await search(page, 'backbar');
+
+		await getCard(page, 'Backbar Sour')
+			.getByRole('link', {
+				name: 'Backbar Sour',
+			})
+			.click();
+
+		await openEdit(page);
+
+		await expect(getField(page, 'Amount of Gin')).toHaveCount(2);
+	});
+
+	test('Move up puts an ingredient above the one before it', async ({ page }) => {
+		await openSourDraft(page);
+		await move(page, 'Simple Syrup', 'up');
+
+		await expect(getIngredientRows(page)).toContainText(SYRUP_MOVED_UP);
+	});
+
+	test('Move down puts an ingredient below the one after it', async ({ page }) => {
+		await openSourDraft(page);
+		await move(page, 'Gin', 'down');
+
+		await expect(getIngredientRows(page)).toContainText(['Lemon juice', 'Gin', 'Simple Syrup']);
+	});
+
+	test('a moved ingredient keeps its amount', async ({ page }) => {
+		await openSourDraft(page);
+		await move(page, 'Simple Syrup', 'up');
+
+		await expect(getField(page, 'Amount of Simple Syrup')).toHaveValue('15');
+	});
+
+	test('the first ingredient cannot move up', async ({ page }) => {
+		await openSourDraft(page);
+		await expect(getMove(page, 'Gin', 'up')).toBeDisabled();
+		await pressMove(page, 'Gin', 'up');
+
+		await expect(getIngredientRows(page)).toContainText(PICKED_ORDER);
+	});
+
+	test('the last ingredient cannot move down', async ({ page }) => {
+		await openSourDraft(page);
+		await expect(getMove(page, 'Simple Syrup', 'down')).toBeDisabled();
+		await pressMove(page, 'Simple Syrup', 'down');
+
+		await expect(getIngredientRows(page)).toContainText(PICKED_ORDER);
+	});
+
+	test('focus stays on an ingredient you move up', async ({ page }) => {
+		await openSourDraft(page);
+		await pressMove(page, 'Simple Syrup', 'up');
+
+		await expect(getMove(page, 'Simple Syrup', 'up')).toBeFocused();
+	});
+
+	test('focus stays on an ingredient you move down', async ({ page }) => {
+		await openSourDraft(page);
+		await pressMove(page, 'Gin', 'down');
+
+		await expect(getMove(page, 'Gin', 'down')).toBeFocused();
+	});
+
+	test('focus stays on an ingredient you move to the top', async ({ page }) => {
+		await openSourDraft(page);
+		await pressMove(page, 'Lemon juice', 'up');
+
+		await expect(
+			getIngredientRows(page)
+				.filter({
+					hasText: 'Lemon juice',
+				})
+				.locator(':focus'),
+		).toHaveCount(1);
+	});
+
+	test('the order you set shows on its page', async ({ page }) => {
+		await openSourDraft(page);
+		await move(page, 'Simple Syrup', 'up');
+		await getSave(page).click();
+		await expect(getName(page, BACKBAR_SOUR.name)).toBeVisible();
+
+		await expect(getIngredientRows(page)).toContainText(SYRUP_MOVED_UP);
+	});
+
+	test('an order changed in Edit shows on its page', async ({ page }) => {
+		await addCocktail(page, BACKBAR_SOUR);
+		await openEdit(page);
+		await move(page, 'Simple Syrup', 'up');
+		await saveEdit(page, BACKBAR_SOUR.name);
+
+		await expect(getIngredientRows(page)).toContainText(SYRUP_MOVED_UP);
+	});
+
+	test('is still in your order after a reload', async ({ page }) => {
+		await openSourDraft(page);
+		await move(page, 'Simple Syrup', 'up');
+		await getSave(page).click();
+		await expect(getName(page, BACKBAR_SOUR.name)).toBeVisible();
+		await waitUntilSaved(page, 1);
+		await page.reload();
+
+		await expect(getIngredientRows(page)).toContainText(SYRUP_MOVED_UP);
+	});
+
+	test('in German, names its move buttons in German', async ({ page }) => {
+		await page.goto('/de/cocktail/new');
+		await getField(page, 'Zutat hinzufügen').fill('Gin');
+
+		await page
+			.getByRole('button')
+			.filter({
+				has: page.getByText('Gin', {
+					exact: true,
+				}),
+			})
+			.click();
+
+		await expect(getField(page, 'Menge Gin')).toBeVisible();
+
+		await expect(
+			page.getByRole('button', {
+				name: 'Gin nach oben',
+				exact: true,
+			}),
+		).toBeVisible();
 	});
 });
 

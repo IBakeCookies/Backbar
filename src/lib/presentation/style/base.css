@@ -486,8 +486,8 @@
 	   where the hand means "link". This app takes the other side: the hand marks
 	   anything clickable, uniformly, so no component has to re-argue whether its
 	   own affordance is loud enough. Disabled keeps the arrow. */
-	button:not(:disabled),
-	[role='button']:not(:disabled) {
+	button:not(:disabled, [aria-disabled='true']),
+	[role='button']:not(:disabled, [aria-disabled='true']) {
 		cursor: pointer;
 	}
 

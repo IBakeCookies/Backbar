@@ -2,6 +2,9 @@
 	import type { ShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
 	import type { TranslatableName } from '#lib/business/type/catalogue.ts';
 	import type { OwnCocktail } from '#lib/business/type/own-cocktail.ts';
+	import { flushSync } from 'svelte';
+	import ArrowDown from '@lucide/svelte/icons/arrow-down';
+	import ArrowUp from '@lucide/svelte/icons/arrow-up';
 	import X from '@lucide/svelte/icons/x';
 	import * as m from '#lib/paraglide/messages.js';
 	import IngredientPicker from '#lib/presentation/component/ingredient-picker.svelte';
@@ -92,6 +95,25 @@
 		});
 	}
 
+	// Rows are keyed by position: a hand-edited bar file can name one bottle twice, and Remove keeps
+	// focus in a row that stays. So a moved line's buttons are the ones at its new index.
+	const moveUpButtons: HTMLButtonElement[] = [];
+	const moveDownButtons: HTMLButtonElement[] = [];
+
+	function moveLine(from: number, to: number) {
+		[draft.lines[from], draft.lines[to]] = [draft.lines[to], draft.lines[from]];
+	}
+
+	// aria-disabled, not disabled, at the ends: a disabled button drops focus.
+	function onMoveClick(from: number, to: number, buttons: HTMLButtonElement[]) {
+		if (to < 0 || to >= draft.lines.length) return;
+
+		moveLine(from, to);
+		// Relabelled before focus lands, so a screen reader reads the moved line's name.
+		flushSync();
+		buttons[to].focus();
+	}
+
 	function save() {
 		isSaving = true;
 		onSave(entered);
@@ -171,16 +193,42 @@
 							/>
 							<span>{m.new_cocktail_optional()}</span>
 						</label>
-						<button
-							type="button"
-							aria-label={m.new_cocktail_remove({
-								name: ingredientName,
-							})}
-							onclick={() => draft.lines.splice(index, 1)}
-							class="flex size-11 items-center justify-center rounded-md text-ty-secondary hover:text-ty-primary lg:size-9"
-						>
-							<X class="size-4" aria-hidden="true" />
-						</button>
+						<div class="ml-auto flex shrink-0 items-center">
+							<button
+								type="button"
+								aria-label={m.new_cocktail_move_up({
+									name: ingredientName,
+								})}
+								aria-disabled={index === 0}
+								bind:this={moveUpButtons[index]}
+								onclick={() => onMoveClick(index, index - 1, moveUpButtons)}
+								class="icon-action"
+							>
+								<ArrowUp class="size-4" aria-hidden="true" />
+							</button>
+							<button
+								type="button"
+								aria-label={m.new_cocktail_move_down({
+									name: ingredientName,
+								})}
+								aria-disabled={index === draft.lines.length - 1}
+								bind:this={moveDownButtons[index]}
+								onclick={() => onMoveClick(index, index + 1, moveDownButtons)}
+								class="icon-action"
+							>
+								<ArrowDown class="size-4" aria-hidden="true" />
+							</button>
+							<button
+								type="button"
+								aria-label={m.new_cocktail_remove({
+									name: ingredientName,
+								})}
+								onclick={() => draft.lines.splice(index, 1)}
+								class="icon-action"
+							>
+								<X class="size-4" aria-hidden="true" />
+							</button>
+						</div>
 					</li>
 				{/each}
 			</ul>

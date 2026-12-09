@@ -481,6 +481,12 @@
 	@apply inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-md transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring [&_svg]:size-3 [&_svg]:shrink-0;
 }
 
+/* A row's icon button: 44 px, 36 px on a desktop pointer; grey until hovered, faded and still
+   while aria-disabled. */
+@utility icon-action {
+	@apply flex size-11 items-center justify-center rounded-md text-ty-secondary hover:text-ty-primary aria-disabled:opacity-50 aria-disabled:hover:text-ty-secondary lg:size-9;
+}
+
 /* The ± either side of a number. Each paints over its parent's own fill, so the hover
    is the `surface-hover` family (STYLE.md, "Two hover families"). Size and radius are
    the call site's. */
