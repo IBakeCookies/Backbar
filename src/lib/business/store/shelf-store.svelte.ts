@@ -14,6 +14,7 @@ import { createId } from '#lib/business/utils/id.ts';
 import { compareCocktailsByName } from '#lib/business/model/cocktail-filter.ts';
 import {
 	listCocktailBuckets,
+	listFilteredBuckets,
 	searchCocktails,
 	type ListFilter,
 } from '#lib/business/model/cocktail-list.ts';
@@ -198,31 +199,31 @@ export class ShelfStore {
 		this.#reportStorageError();
 	}
 
-	/** Writes only this ingredient's tick, so another tab's ticks stay as it left them. */
-	#saveIngredient(ingredientId: string) {
+	/** Takes the write as a function, so a closed gate starts none. */
+	#runWrite(failureMessage: string, write: () => Promise<unknown>) {
 		if (!this.#canSave) return;
 
-		const save = this.#shelf.has(ingredientId)
-			? shelfRepository.$updateShelfIngredient
-			: shelfRepository.$deleteShelfIngredient;
+		write().catch((error: unknown) => this.#onStorageError(failureMessage, error));
+	}
 
-		save(ingredientId).catch((error: unknown) =>
-			this.#onStorageError('Failed to save the shelf', error),
+	/** Writes only this ingredient's tick, so another tab's ticks stay as it left them. */
+	#saveIngredient(ingredientId: string) {
+		this.#runWrite('Failed to save the shelf', () =>
+			this.#shelf.has(ingredientId)
+				? shelfRepository.$updateShelfIngredient(ingredientId)
+				: shelfRepository.$deleteShelfIngredient(ingredientId),
 		);
 	}
 
 	/** Writes only this cocktail's rating, so another tab's ratings stay as it left them. */
 	#saveRating(cocktailId: string) {
-		if (!this.#canSave) return;
+		this.#runWrite('Failed to save the rating', () => {
+			const rating = this.#ratings.get(cocktailId);
 
-		const rating = this.#ratings.get(cocktailId);
-
-		const save =
-			rating === undefined
+			return rating === undefined
 				? ratingRepository.$deleteRating(cocktailId)
 				: ratingRepository.$updateRating(cocktailId, rating);
-
-		save.catch((error: unknown) => this.#onStorageError('Failed to save the rating', error));
+		});
 	}
 
 	get isLoaded() {
@@ -253,21 +254,7 @@ export class ShelfStore {
 
 	/** The lists the filter narrows, each beside its unfiltered size for "N of M". */
 	filterBuckets(filter: ListFilter) {
-		const { ready, away } = listCocktailBuckets(this.#listedCatalogue, this.#shelf, filter);
-		// Both bucketings key `away` by the same missing counts, in the same order.
-		const allAway = Object.values(this.#buckets.away);
-
-		return {
-			ready: {
-				matches: ready,
-				totalCount: this.#buckets.ready.length,
-			},
-			away: Object.entries(away).map(([missingCount, matches], index) => ({
-				missingCount: Number(missingCount),
-				matches,
-				totalCount: allAway[index].length,
-			})),
-		};
+		return listFilteredBuckets(this.#listedCatalogue, this.#shelf, filter);
 	}
 
 	search(query: string, filter?: ListFilter) {
@@ -381,11 +368,9 @@ export class ShelfStore {
 			...resolveOwnCocktails([ownCocktail], this.#ingredientById),
 		];
 
-		if (this.#canSave) {
-			ownCocktailRepository
-				.$updateOwnCocktail(ownCocktail)
-				.catch((error: unknown) => this.#onStorageError('Failed to save the cocktail', error));
-		}
+		this.#runWrite('Failed to save the cocktail', () =>
+			ownCocktailRepository.$updateOwnCocktail(ownCocktail),
+		);
 
 		return ownCocktail.id;
 	}
@@ -396,11 +381,9 @@ export class ShelfStore {
 		this.#ratings.delete(cocktailId);
 		this.#saveRating(cocktailId);
 
-		if (!this.#canSave) return;
-
-		ownCocktailRepository
-			.$deleteOwnCocktail(cocktailId)
-			.catch((error: unknown) => this.#onStorageError('Failed to delete the cocktail', error));
+		this.#runWrite('Failed to delete the cocktail', () =>
+			ownCocktailRepository.$deleteOwnCocktail(cocktailId),
+		);
 	}
 
 	/** Undefined for a cocktail not rated. */
@@ -554,11 +537,9 @@ export class ShelfStore {
 			bar.cocktails,
 		);
 
-		if (this.#canSave) {
-			barRepository
-				.$importBar(shelf, ratings, ownCocktails.map(pickOwnCocktail))
-				.catch((error: unknown) => this.#onStorageError('Failed to save the imported bar', error));
-		}
+		this.#runWrite('Failed to save the imported bar', () =>
+			barRepository.$importBar(shelf, ratings, ownCocktails.map(pickOwnCocktail)),
+		);
 
 		return true;
 	}

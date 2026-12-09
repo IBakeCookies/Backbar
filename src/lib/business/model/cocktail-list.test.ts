@@ -3,7 +3,11 @@
 
 import { describe, expect, it } from 'vitest';
 import { catalogueFixture } from '#lib/business/model/catalogue.fixture.ts';
-import { listCocktailBuckets, searchCocktails } from '#lib/business/model/cocktail-list.ts';
+import {
+	listCocktailBuckets,
+	listFilteredBuckets,
+	searchCocktails,
+} from '#lib/business/model/cocktail-list.ts';
 
 function searchIds(shelf: string[], query: string) {
 	return searchCocktails(catalogueFixture, new Set(shelf), query).map((match) => match.cocktailId);
@@ -46,5 +50,40 @@ describe('searchCocktails', () => {
 			'tom-sour',
 			'whiskey-sour',
 		]);
+	});
+});
+
+describe('listFilteredBuckets', () => {
+	const filter = {
+		withIds: ['light-rum'],
+		withoutIds: [],
+		strengths: [],
+		tastes: [],
+	};
+
+	it('counts each list against the unfiltered list missing as much', () => {
+		// Campari makes Écume Sour ready, which light rum then drops.
+		const shelf = new Set(['campari']);
+		const all = listCocktailBuckets(catalogueFixture, shelf);
+		const { ready, away } = listFilteredBuckets(catalogueFixture, shelf, filter);
+
+		expect(ready.matches).toEqual([]);
+		expect(ready.totalCount).toBe(all.ready.length);
+
+		expect(away.map((list) => [list.missingCount, list.totalCount])).toEqual([
+			[1, all.away[1].length],
+			[2, all.away[2].length],
+			[3, all.away[3].length],
+			[4, all.away[4].length],
+		]);
+
+		// Light rum keeps Dead Man's Handle and drops Double Lime.
+		expect(away[0].matches.length).toBeLessThan(away[0].totalCount);
+	});
+
+	it('leaves only the last list open-ended', () => {
+		expect(
+			listFilteredBuckets(catalogueFixture, new Set(), filter).away.map((list) => list.isOpenEnded),
+		).toEqual([false, false, false, true]);
 	});
 });

@@ -142,3 +142,8 @@ with `tequila` in, Añejo would fill Tequila Blanco; Demerara under Dark rum may
 
 Each typed word matches anywhere in the folded name (the user, over word
 starts); `getStrength` in `model/cocktail-filter.ts` also sets Release 3's bands.
+
+### `ShelfStore` takes no storage adapter
+
+`store/shelf-store.svelte.spec.ts` refuses reads and fails writes on the browser's own
+IndexedDB, as the e2e helpers do, so an injected seam would have one adapter and no test need.

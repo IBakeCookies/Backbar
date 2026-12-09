@@ -102,3 +102,13 @@ the wrong file.
   combobox**, which would promise arrow keys the design lacks; Enter adds the
   first. It offers every catalogue ingredient, kinds included, so "Without
   Spirits" can be asked. Strength is one radio choice, not checkboxes.
+- **The `/cocktails` filter and the `/cocktail/new` draft stay in their
+  routes.** A store for either adds more surface than it removes: in
+  `business/store` the `replaceState` + `goto` stay in the route (R5); in
+  `presentation/utils` it reaches `cocktail-address.ts` only through
+  `ShelfStore` (`presentation-not-to-business-model`). The draft's checks
+  already live in `isOwnCocktailRecord`.
+- **`CocktailCard`'s wiring repeats per route rather than wrapping**: a wrapper
+  would read the store, which a component does not. The card reads a substitute
+  stand-in as "instead" where the cocktail page names it; sharing their wording
+  is a copy change, so it goes through `/plan`.

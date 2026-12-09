@@ -1,7 +1,12 @@
 import type { CocktailFilter, FilterCatalogue } from '#lib/business/model/cocktail-filter.ts';
 import type { MatchingCatalogue } from '#lib/business/model/matching.ts';
 import { filterCocktails } from '#lib/business/model/cocktail-filter.ts';
-import { bucketMatches, listStandIns, matchCocktails } from '#lib/business/model/matching.ts';
+import {
+	bucketMatches,
+	listStandIns,
+	matchCocktails,
+	OPEN_ENDED_MISSING_COUNT,
+} from '#lib/business/model/matching.ts';
 
 type ListCatalogue = MatchingCatalogue & FilterCatalogue;
 
@@ -48,6 +53,34 @@ export function listCocktailBuckets(
 ) {
 	// Bucketing keeps the order, so the last bucket lists fewest missing first.
 	return bucketMatches(searchCocktails(catalogue, shelf, '', filter));
+}
+
+/** Each list the filter narrows, joined by missing count to the same list unfiltered; the last one is open-ended. */
+export function listFilteredBuckets(
+	catalogue: ListCatalogue,
+	shelf: ReadonlySet<string>,
+	filter: ListFilter,
+) {
+	const all = listCocktailBuckets(catalogue, shelf);
+	const allAway: Readonly<Record<string, readonly CocktailListMatch[]>> = all.away;
+	const { ready, away } = listCocktailBuckets(catalogue, shelf, filter);
+
+	return {
+		ready: {
+			matches: ready,
+			totalCount: all.ready.length,
+		},
+		away: Object.entries(away).map(([key, matches]) => {
+			const missingCount = Number(key);
+
+			return {
+				missingCount,
+				matches,
+				totalCount: allAway[key].length,
+				isOpenEnded: missingCount === OPEN_ENDED_MISSING_COUNT,
+			};
+		}),
+	};
 }
 
 /** Every cocktail whose name matches, however much it is missing: fewest missing first, then by name. */

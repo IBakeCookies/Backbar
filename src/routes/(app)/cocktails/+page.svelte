@@ -64,10 +64,7 @@
 	const isSearching = $derived(query.trim() !== '');
 
 	const filterCount = $derived(
-		filter.withIds.length +
-			filter.withoutIds.length +
-			filter.strengths.length +
-			filter.tastes.length,
+		Object.values(filter).reduce((count, values) => count + values.length, 0),
 	);
 
 	const isFiltering = $derived(filterCount > 0);
@@ -431,10 +428,10 @@
 					filteredBuckets.ready.totalCount,
 					6,
 				)}
-				{#each filteredBuckets.away as { missingCount, matches, totalCount }, index (missingCount)}
+				{#each filteredBuckets.away as { missingCount, matches, totalCount, isOpenEnded } (missingCount)}
 					{@render list(
 						`away-${missingCount}`,
-						index === filteredBuckets.away.length - 1
+						isOpenEnded
 							? m.cocktails_away_or_more({
 									count: missingCount,
 								})

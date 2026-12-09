@@ -52,6 +52,9 @@ export const INTERCHANGEABLE_GROUPS: readonly (readonly string[])[] = [
 	['creme-de-cacao-dark', 'creme-de-cacao-white'],
 ];
 
+/** The last away list holds every cocktail missing this many or more. */
+export const OPEN_ENDED_MISSING_COUNT = 4;
+
 /** Every kitchen has it, so it is never missing and never on the shelf. */
 export const ASSUMED_INGREDIENT_ID = 'water';
 
@@ -155,8 +158,10 @@ export function matchCocktails(
 }
 
 export function bucketMatches<Match extends CocktailMatch>(matches: readonly Match[]) {
-	// The last bucket holds everything 4 or more away.
-	const matchesByMissingCount = Map.groupBy(matches, (match) => Math.min(match.missing.length, 4));
+	const matchesByMissingCount = Map.groupBy(matches, (match) =>
+		Math.min(match.missing.length, OPEN_ENDED_MISSING_COUNT),
+	);
+
 	const getBucket = (missingCount: number) => matchesByMissingCount.get(missingCount) ?? [];
 
 	return {
@@ -165,7 +170,7 @@ export function bucketMatches<Match extends CocktailMatch>(matches: readonly Mat
 			1: getBucket(1),
 			2: getBucket(2),
 			3: getBucket(3),
-			4: getBucket(4),
+			[OPEN_ENDED_MISSING_COUNT]: getBucket(OPEN_ENDED_MISSING_COUNT),
 		},
 	};
 }

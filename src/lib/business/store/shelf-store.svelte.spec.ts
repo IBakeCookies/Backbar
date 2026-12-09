@@ -1,0 +1,275 @@
+/* The shelf store over the real catalogue and the browser's own IndexedDB:
+   what its lists count, and what it saves when storage works, refuses, or
+   fails a write. */
+
+import type { ShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { render } from 'vitest-browser-svelte';
+import Harness from '#lib/business/store/shelf-store.test-harness.svelte';
+
+const originalOpen = IDBFactory.prototype.open;
+const originalTransaction = IDBDatabase.prototype.transaction;
+
+function deleteDatabase() {
+	return new Promise<void>((resolve, reject) => {
+		const request = indexedDB.deleteDatabase('backbar');
+
+		request.onsuccess = () => resolve();
+		request.onerror = () => reject(request.error);
+	});
+}
+
+function readSaved(storeName: string, read: 'getAll' | 'getAllKeys') {
+	return new Promise<unknown[]>((resolve, reject) => {
+		const request = indexedDB.open('backbar');
+
+		request.onerror = () => reject(request.error);
+
+		request.onsuccess = () => {
+			const database = request.result;
+
+			if (!database.objectStoreNames.contains(storeName)) {
+				database.close();
+				resolve([]);
+
+				return;
+			}
+
+			const records = database.transaction(storeName).objectStore(storeName)[read]();
+
+			records.onsuccess = () => {
+				database.close();
+				resolve(records.result);
+			};
+		};
+	});
+}
+
+async function mount() {
+	const reportStorageError = vi.fn();
+	let store!: ShelfStore;
+
+	render(Harness, {
+		reportStorageError,
+		onstore: (created: ShelfStore) => (store = created),
+	});
+
+	await expect
+		.poll(() => store.isLoaded, {
+			timeout: 10_000,
+		})
+		.toBe(true);
+
+	return {
+		store,
+		reportStorageError,
+	};
+}
+
+/** Lets fire-and-forget writes settle before asserting on them. */
+function settle() {
+	return new Promise((resolve) => setTimeout(resolve, 200));
+}
+
+beforeEach(deleteDatabase);
+
+afterEach(() => {
+	IDBFactory.prototype.open = originalOpen;
+	IDBDatabase.prototype.transaction = originalTransaction;
+});
+
+describe('filterBuckets', () => {
+	it('counts each list against the same list unfiltered', async () => {
+		const { store } = await mount();
+
+		for (const id of ['gin', 'lime-juice', 'simple-syrup']) store.add(id);
+
+		const empty = {
+			withIds: [],
+			withoutIds: [],
+			strengths: [],
+			tastes: [],
+		};
+
+		const all = store.filterBuckets(empty);
+
+		const filtered = store.filterBuckets({
+			...empty,
+			withIds: ['gin'],
+		});
+
+		expect(filtered.ready.totalCount).toBe(all.ready.matches.length);
+		expect(filtered.away.map((list) => list.missingCount)).toEqual([1, 2, 3, 4]);
+
+		filtered.away.forEach((list, index) => {
+			expect(list.totalCount).toBe(all.away[index].matches.length);
+		});
+
+		expect(filtered.away[0].matches.length).toBeLessThan(filtered.away[0].totalCount);
+	});
+});
+
+/** Polls until the fire-and-forget writes have landed. */
+function expectSaved(storeName: string, read: 'getAll' | 'getAllKeys') {
+	return expect.poll(() => readSaved(storeName, read));
+}
+
+/** An own cocktail of gin, in the catalogue's most used method and unit. */
+function enterOwnCocktail(store: ShelfStore, name: string) {
+	return {
+		name,
+		method: store.methods[0],
+		instructions: 'Shake.',
+		lines: [
+			{
+				ingredientId: 'gin',
+				amount: 60,
+				unit: store.units[0],
+				isOptional: false,
+			},
+		],
+	};
+}
+
+function createBarFile(shelf: string[]) {
+	return new File(
+		[
+			JSON.stringify({
+				app: 'backbar',
+				version: 2,
+				shelf,
+				ratings: [],
+				cocktails: [],
+			}),
+		],
+		'bar.json',
+	);
+}
+
+describe('saving', () => {
+	it('saves ticks and ratings', async () => {
+		const { store, reportStorageError } = await mount();
+
+		store.add('gin');
+		store.toggleRating('gimlet', 'like');
+
+		await expectSaved('shelf', 'getAllKeys').toEqual(['gin']);
+		await expectSaved('rating', 'getAll').toHaveLength(1);
+		expect(reportStorageError).not.toHaveBeenCalled();
+	});
+
+	it('deletes an own cocktail and its rating with it', async () => {
+		const { store } = await mount();
+		const id = store.addOwnCocktail(enterOwnCocktail(store, 'Spec Sour'));
+
+		store.toggleRating(id, 'like');
+		await expectSaved('own-cocktail', 'getAllKeys').toEqual([id]);
+		await expectSaved('rating', 'getAll').toHaveLength(1);
+
+		store.deleteOwnCocktail(id);
+
+		expect(store.getRating(id)).toBeUndefined();
+		await expectSaved('own-cocktail', 'getAllKeys').toEqual([]);
+		await expectSaved('rating', 'getAll').toEqual([]);
+	});
+
+	it('saves an imported bar in place of the old one', async () => {
+		const { store } = await mount();
+
+		store.add('lime-juice');
+		await expectSaved('shelf', 'getAllKeys').toEqual(['lime-juice']);
+
+		expect(await store.importBar(createBarFile(['gin']))).toBe(true);
+		expect(store.has('lime-juice')).toBe(false);
+		await expectSaved('shelf', 'getAllKeys').toEqual(['gin']);
+	});
+});
+
+describe('storage that refuses', () => {
+	it('notifies once and saves nothing for the visit', async () => {
+		IDBFactory.prototype.open = () => {
+			throw new DOMException('Storage is blocked', 'SecurityError');
+		};
+
+		const { store, reportStorageError } = await mount();
+
+		expect(reportStorageError).toHaveBeenCalledOnce();
+
+		// Storage comes back mid-visit: still nothing is written, as the notice said.
+		IDBFactory.prototype.open = originalOpen;
+		store.add('gin');
+		store.toggleRating('gimlet', 'like');
+		await settle();
+
+		expect(store.has('gin')).toBe(true);
+		expect(reportStorageError).toHaveBeenCalledOnce();
+		expect(await readSaved('shelf', 'getAllKeys')).toEqual([]);
+	});
+
+	it('leaves the saved bar untouched by every change after a failed read', async () => {
+		const { store: earlier } = await mount();
+		const savedId = earlier.addOwnCocktail(enterOwnCocktail(earlier, 'Saved Sour'));
+
+		earlier.add('gin');
+		earlier.toggleRating(savedId, 'like');
+		await expectSaved('shelf', 'getAllKeys').toEqual(['gin']);
+		await expectSaved('own-cocktail', 'getAllKeys').toEqual([savedId]);
+		await expectSaved('rating', 'getAll').toHaveLength(1);
+
+		// Every read fails; the writes that follow would succeed if they were made.
+		IDBDatabase.prototype.transaction = function (
+			this: IDBDatabase,
+			...args: Parameters<IDBDatabase['transaction']>
+		) {
+			if (args[1] === 'readonly') throw new DOMException('Storage is blocked', 'SecurityError');
+
+			return originalTransaction.apply(this, args);
+		};
+
+		const { store, reportStorageError } = await mount();
+
+		IDBDatabase.prototype.transaction = originalTransaction;
+		expect(reportStorageError).toHaveBeenCalledOnce();
+
+		store.remove('gin');
+		store.toggleRating('gimlet', 'dislike');
+		store.addOwnCocktail(enterOwnCocktail(store, 'Unsaved Sour'));
+		store.deleteOwnCocktail(savedId);
+		expect(await store.importBar(createBarFile(['lime-juice']))).toBe(true);
+		await settle();
+
+		expect(await readSaved('shelf', 'getAllKeys')).toEqual(['gin']);
+		expect(await readSaved('own-cocktail', 'getAllKeys')).toEqual([savedId]);
+
+		expect(await readSaved('rating', 'getAll')).toEqual([
+			{
+				cocktailId: savedId,
+				rating: 'like',
+			},
+		]);
+	});
+});
+
+describe('a write that fails', () => {
+	it('notifies once, however many writes fail', async () => {
+		const { store, reportStorageError } = await mount();
+
+		IDBDatabase.prototype.transaction = function (
+			this: IDBDatabase,
+			...args: Parameters<IDBDatabase['transaction']>
+		) {
+			if (args[1] === 'readwrite') throw new DOMException('Quota exceeded', 'QuotaExceededError');
+
+			return originalTransaction.apply(this, args);
+		};
+
+		store.add('gin');
+		store.add('lime-juice');
+		store.toggleRating('gimlet', 'like');
+		await settle();
+
+		expect(reportStorageError).toHaveBeenCalledOnce();
+		// A failed write still leaves the visit's tick.
+		expect(store.has('gin')).toBe(true);
+	});
+});

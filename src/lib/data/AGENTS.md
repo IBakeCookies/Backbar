@@ -87,3 +87,9 @@ upstream at that commit. `$readCatalogue` appends `catalogue/addition.json` (our
 `photo: null`), not the import, which pulls upstream's latest; an id clash fails
 `catalogue-repository.test.ts`. Own cocktails live in IndexedDB, not a server file (prod has no
 volume, Vercel no writable disk); `ShelfStore` joins them via `resolveOwnCocktails`, ids random.
+
+### Each persisted shape keeps its own repository
+
+Merging `shelf-`, `rating-` and `own-cocktail-repository.ts` into `bar-repository.ts` does not
+pay: the ten `$` functions stay ten, only `storage/indexed-db.ts`'s `put*` helpers go private,
+and four repository tests move.
