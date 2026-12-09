@@ -1,15 +1,15 @@
 # Business layer — rules
 
-Domain logic: pure models (`model/`), reactive stores (`store/`), pure helpers
-(`utils/`), entity types (`type/`), app-wide reactive state from the
+Domain logic: pure models (`model/`), reactive stores (`store/`), stateless
+helpers (`utils/`), entity types (`type/`), app-wide reactive state from the
 environment (`state/`, none yet). Read with [AGENTS.md](../../../AGENTS.md).
 
 The layer's **root** is the sixth category and the easy one to get wrong:
 composed, stateless facades over the data layer — `appearance.ts`, which
 resolves the appearance cookies into what a request renders as. Not a store: no
-reactive state. Not `utils/`: `utils/` is pure — which is what lets a route
-value-import from it (see `presentation-not-to-business-model`) and what
-nothing touching storage may claim.
+reactive state. Not `utils/`: `utils/` holds no state and no storage, which lets
+a route value-import from it (see `presentation-not-to-business-model`) and
+which nothing touching storage may claim.
 
 ## Models
 

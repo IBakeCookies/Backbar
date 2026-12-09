@@ -11,6 +11,7 @@
 	import * as m from '#lib/paraglide/messages.js';
 	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import { getShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
+	import { pickRandomItem } from '#lib/business/utils/random.ts';
 	import CocktailCard from '#lib/presentation/component/cocktail-card.svelte';
 	import CocktailListSkeleton from '#lib/presentation/component/cocktail-list-skeleton.svelte';
 	import EmptyShelf from '#lib/presentation/component/empty-shelf.svelte';
@@ -116,6 +117,18 @@
 		query = value;
 		writeAddress();
 	}
+
+	function openRandomReadyCocktail() {
+		const { cocktailId } = pickRandomItem(filteredBuckets.ready.matches);
+
+		goto(
+			localizeHref(
+				resolve('/(app)/cocktail/[id]', {
+					id: cocktailId,
+				}),
+			),
+		);
+	}
 </script>
 
 <svelte:head><title>{m.nav_cocktails()} — {m.app_name()}</title></svelte:head>
@@ -136,11 +149,17 @@
 	matches: CocktailListMatch[],
 	totalCount: number,
 	cap: number,
+	withSurprise = false,
 )}
 	{@const isExpanded = Boolean(expandedLists[key])}
 	{@const headingId = `cocktail-list-${key}`}
 	<section aria-labelledby={headingId} class="flex flex-col gap-grid-sm">
-		<div class="flex min-h-11 items-center justify-between gap-grid-sm">
+		<div
+			class={cn(
+				'flex min-h-11 items-center justify-between gap-grid-sm',
+				withSurprise && 'flex-wrap',
+			)}
+		>
 			<h2 id={headingId} class="list-heading">
 				<span>{title}</span>
 				<span class="count-badge">
@@ -152,19 +171,26 @@
 						: matches.length}
 				</span>
 			</h2>
-			{#if matches.length > cap}
-				<Button
-					variant="outline"
-					class="h-11 px-box-sm"
-					onclick={() => (expandedLists[key] = !isExpanded)}
-				>
-					{isExpanded
-						? m.cocktails_show_fewer()
-						: m.cocktails_show_all({
-								count: matches.length,
-							})}
-				</Button>
-			{/if}
+			<div class="flex gap-text-sm">
+				{#if withSurprise && matches.length > 0}
+					<Button variant="outline" class="h-11 px-box-sm" onclick={openRandomReadyCocktail}>
+						{m.cocktails_surprise_me()}
+					</Button>
+				{/if}
+				{#if matches.length > cap}
+					<Button
+						variant="outline"
+						class="h-11 px-box-sm"
+						onclick={() => (expandedLists[key] = !isExpanded)}
+					>
+						{isExpanded
+							? m.cocktails_show_fewer()
+							: m.cocktails_show_all({
+									count: matches.length,
+								})}
+					</Button>
+				{/if}
+			</div>
 		</div>
 		{#if matches.length === 0}
 			<p class="text-sm text-ty-silent">
@@ -427,6 +453,7 @@
 					filteredBuckets.ready.matches,
 					filteredBuckets.ready.totalCount,
 					6,
+					true,
 				)}
 				{#each filteredBuckets.away as { missingCount, matches, totalCount, isOpenEnded } (missingCount)}
 					{@render list(

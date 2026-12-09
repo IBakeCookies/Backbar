@@ -8,7 +8,7 @@ right now, and the ones you are 1, 2, 3, or 4 or more ingredients away from.
 **Status:** in progress. You can tick your bottles on `/shelf` (saved in the
 browser) and see on `/cocktails` what they mix: ready now, or 1, 2, 3 or 4+
 ingredients away, searchable by name, narrowed by ingredient, strength and taste, with
-one-click adds. The search and filters live in the address, so Back, a reload or a
+one-click adds; Surprise me opens a random ready one. The search and filters live in the address, so Back, a reload or a
 shared link brings them back. Each cocktail has its own page: the recipe, scaled to any number of servings, what on your shelf
 fills each ingredient, its photo, and the five cocktails most like it. Home shows how many cocktails your shelf
 mixes, the first few ready, your bottles, each a click from leaving with

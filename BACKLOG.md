@@ -8,7 +8,6 @@ until `/plan` turns them into failing tests.
 
 Picked 2026-12-09, in this order:
 
-- Surprise me: one random ready cocktail, honouring the active filters.
 - Your own note per cocktail ("less sugar", "Plymouth works better"), stored
   like ratings and carried in the bar backup file.
 
