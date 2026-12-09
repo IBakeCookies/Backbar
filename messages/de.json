@@ -265,5 +265,7 @@
 	"new_cocktail_optional": "Optional",
 	"new_cocktail_is_optional": "{name} ist optional",
 	"new_cocktail_remove": "{name} entfernen",
-	"new_cocktail_save": "Cocktail speichern"
+	"new_cocktail_save": "Cocktail speichern",
+	"edit_cocktail_title": "Cocktail bearbeiten",
+	"edit_cocktail_back": "Zurück zum Cocktail"
 }

@@ -102,10 +102,10 @@ the wrong file.
   combobox**, which would promise arrow keys the design lacks; Enter adds the
   first. It offers every catalogue ingredient, kinds included, so "Without
   Spirits" can be asked. Strength is one radio choice, not checkboxes.
-- **The `/cocktails` filter and the `/cocktail/new` draft stay in their
-  routes.** A store for either adds more surface than it removes: in
-  `business/store` the `replaceState` + `goto` stay in the route (R5); in
-  `presentation/utils` it reaches `cocktail-address.ts` only through
+- **The `/cocktails` filter stays in its route, New and Edit's draft in
+  `own-cocktail-form.svelte`.** A store for either adds more surface than it
+  removes: in `business/store` the `replaceState` + `goto` stay in the route
+  (R5); in `presentation/utils` it reaches `cocktail-address.ts` only through
   `ShelfStore` (`presentation-not-to-business-model`). The draft's checks
   already live in `isOwnCocktailRecord`.
 - **`CocktailCard`'s wiring repeats per route rather than wrapping**: a wrapper

@@ -1,9 +1,10 @@
 /* A user adds a cocktail of their own from /cocktails: a name, a method, the
    bottles it takes (picked from the catalogue) with their amounts, and the
    steps. From then on it counts wherever a catalogue cocktail does (the lists,
-   search, the shelf's matches, likes) and travels in the bar file, and they
-   can delete it again from its page. In a browser that cannot save, it works
-   for the visit. */
+   search, the shelf's matches, likes) and travels in the bar file. From its
+   page they can edit it, in the same form filled in with what they saved, or
+   delete it again; leaving the form without Save changes nothing. In a
+   browser that cannot save, it works for the visit. */
 
 import { expect, test, type Page } from '@playwright/test';
 import {
@@ -480,54 +481,6 @@ test.describe('Delete cocktail', () => {
 		await expect(getList(page, /^Liked$/).getByRole('link')).toHaveText(['Gimlet']);
 	});
 });
-
-/* A user changes a cocktail they added: Edit cocktail on its page opens the
-   New cocktail form, filled in with what they saved, and Save puts the change
-   on the cocktail's page at the same address. Leaving without Save changes
-   nothing.
-
-   Tests: e2e/own-cocktail.e2e.ts, "Edit cocktail" (this describe)
-   Pins: "Edit cocktail › a cocktail from the catalogue has none"
-   Out of scope:
-   - Editing or copying a catalogue cocktail (the user: own cocktails only).
-   - A "Discard changes?" guard; leaving drops the draft, as New cocktail does (the user).
-   - Lines naming a bottle the catalogue lacks: still the later "new bottles" slice.
-   - A method or unit the catalogue never uses, reachable only from a hand-edited
-     bar file: its select opens blank and Save waits for a pick.
-   Read before building:
-   - src/routes/(app)/cocktail/new/+page.svelte — the form and draft that move
-     into the shared component.
-   - src/lib/presentation/AGENTS.md — "Components" (no store reads: the form
-     takes what it needs as props); "A seeded editor copies its seed at mount"
-     (mount the form once the store has loaded, or a direct load of the edit
-     address opens it empty); Settled decisions, "The `/cocktails` filter and
-     the `/cocktail/new` draft stay in their routes" — reword it in this diff
-     for the shared form (the user approved; still no store).
-   - src/lib/business/store/shelf-store.svelte.ts — addOwnCocktail,
-     canAddOwnCocktail, deleteOwnCocktail: the update sits beside them, keeps
-     the id, replaces the cocktail in place and re-reads it through
-     resolveOwnCocktails, so the strength follows.
-   - src/lib/business/model/own-cocktail.ts — pickOwnCocktail is already the
-     Cocktail → saved shape that seeds the form; routes reach it through the
-     store (presentation-not-to-business-model).
-   - src/lib/data/repository/own-cocktail-repository.ts — $updateOwnCocktail
-     is already an upsert; the data layer does not change.
-   - src/routes/(app)/cocktail/[id]/+page.svelte — Edit goes beside Delete,
-     under the same isOwn; its not-found branch is what the edit address shows
-     for a catalogue or unknown id.
-   Decisions:
-   - One form component, presentation/component/own-cocktail-form.svelte, that
-     both routes render (the user). Rejected one route that also edits
-     (/cocktail/new?edit=<id>), because the address reads wrong. Each route
-     passes its own save (add or update), so nothing picks between writes (R2).
-   - Edit has its own address, /cocktail/<id>/edit (the user). Rejected editing
-     in place on the cocktail's page.
-   - The id stays, so the address, like and note stay with the cocktail.
-   - My calls, overrulable: Edit cocktail is a link (it navigates), "Cocktail
-     bearbeiten" in German; the form
-     keeps "Save cocktail"; the edit page's heading is "Edit cocktail" and its
-     back link returns to the cocktail's page; a catalogue or unknown id reads
-     "Cocktail not found", status 200, like the cocktail page. */
 
 const EDITED_NAME = 'Backbar Fizz';
 

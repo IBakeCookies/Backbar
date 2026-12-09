@@ -378,7 +378,16 @@ export class ShelfStore {
 		return this.#ownCocktails.some((cocktail) => cocktail.id === cocktailId);
 	}
 
-	/** Whether `addOwnCocktail` would keep the cocktail as entered: the check every read makes. */
+	/** The own cocktail as saved, what its editor starts from; undefined for any other id, and until it loads. */
+	getOwnCocktail(cocktailId: string): OwnCocktail | undefined {
+		const cocktail = this.#ownCocktails.find((ownCocktail) => ownCocktail.id === cocktailId);
+
+		if (cocktail === undefined) return undefined;
+
+		return pickOwnCocktail(cocktail);
+	}
+
+	/** Whether `addOwnCocktail` or `updateOwnCocktail` would keep the cocktail as entered: the check every read makes. */
 	canAddOwnCocktail(entered: Omit<OwnCocktail, 'id'>): boolean {
 		return isOwnCocktailRecord(
 			{
@@ -406,6 +415,24 @@ export class ShelfStore {
 		);
 
 		return ownCocktail.id;
+	}
+
+	/** Replaces an own cocktail in place with the one entered; its id stays, and its rating and note with it. */
+	updateOwnCocktail(cocktailId: string, entered: Omit<OwnCocktail, 'id'>): void {
+		const ownCocktail = {
+			id: cocktailId,
+			...entered,
+		};
+
+		this.#ownCocktails = this.#ownCocktails.flatMap((cocktail) =>
+			cocktail.id === cocktailId
+				? resolveOwnCocktails([ownCocktail], this.#ingredientById)
+				: cocktail,
+		);
+
+		this.#runWrite('Failed to save the cocktail', () =>
+			ownCocktailRepository.$updateOwnCocktail(ownCocktail),
+		);
 	}
 
 	/** Deletes an own cocktail and its rating and note with it. */

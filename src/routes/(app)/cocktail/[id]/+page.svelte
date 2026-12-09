@@ -9,6 +9,7 @@
 	import Check from '@lucide/svelte/icons/check';
 	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
 	import Minus from '@lucide/svelte/icons/minus';
+	import Pencil from '@lucide/svelte/icons/pencil';
 	import Plus from '@lucide/svelte/icons/plus';
 	import ThumbsDown from '@lucide/svelte/icons/thumbs-down';
 	import ThumbsUp from '@lucide/svelte/icons/thumbs-up';
@@ -219,36 +220,51 @@
 				</div>
 			</div>
 			{#if isOwn}
-				<Dialog.Root bind:open={isDeleteOpen}>
-					<Dialog.Trigger class="h-11 px-text-sm">
-						<Trash2 aria-hidden="true" />
-						<span>{m.cocktail_delete()}</span>
-					</Dialog.Trigger>
-					<Dialog.Content class="max-w-sm">
-						<Dialog.Title class="text-lg tracking-tight text-ty-primary normal-case">
-							{m.cocktail_delete_title({
-								name: cocktail.name,
-							})}
-						</Dialog.Title>
-						<p class="mt-text-xs text-sm">{m.cocktail_delete_body()}</p>
-						<div class="mt-box-md flex justify-end gap-text-sm">
-							<Button
-								variant="outline"
-								class="h-11 px-box-sm"
-								onclick={() => (isDeleteOpen = false)}
-							>
-								{m.common_cancel()}
-							</Button>
-							<Button
-								variant="destructive"
-								class="h-11 px-box-sm"
-								onclick={() => deleteCocktail(cocktail.id)}
-							>
-								{m.cocktail_delete_confirm()}
-							</Button>
-						</div>
-					</Dialog.Content>
-				</Dialog.Root>
+				<div class="flex flex-wrap gap-text-xs">
+					<Button
+						href={localizeHref(
+							resolve('/(app)/cocktail/[id]/edit', {
+								id: cocktail.id,
+							}),
+						)}
+						variant="outline"
+						size="sm"
+						class="h-11 px-text-sm"
+					>
+						<Pencil aria-hidden="true" />
+						<span>{m.edit_cocktail_title()}</span>
+					</Button>
+					<Dialog.Root bind:open={isDeleteOpen}>
+						<Dialog.Trigger class="h-11 px-text-sm">
+							<Trash2 aria-hidden="true" />
+							<span>{m.cocktail_delete()}</span>
+						</Dialog.Trigger>
+						<Dialog.Content class="max-w-sm">
+							<Dialog.Title class="text-lg tracking-tight text-ty-primary normal-case">
+								{m.cocktail_delete_title({
+									name: cocktail.name,
+								})}
+							</Dialog.Title>
+							<p class="mt-text-xs text-sm">{m.cocktail_delete_body()}</p>
+							<div class="mt-box-md flex justify-end gap-text-sm">
+								<Button
+									variant="outline"
+									class="h-11 px-box-sm"
+									onclick={() => (isDeleteOpen = false)}
+								>
+									{m.common_cancel()}
+								</Button>
+								<Button
+									variant="destructive"
+									class="h-11 px-box-sm"
+									onclick={() => deleteCocktail(cocktail.id)}
+								>
+									{m.cocktail_delete_confirm()}
+								</Button>
+							</div>
+						</Dialog.Content>
+					</Dialog.Root>
+				</div>
 			{/if}
 		</div>
 
