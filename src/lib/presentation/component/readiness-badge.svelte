@@ -12,7 +12,7 @@
 
 <span
 	class={cn(
-		'shrink-0 rounded-md border px-text-xs py-text-3xs text-xs font-semibold whitespace-nowrap',
+		'shrink-0 label-badge whitespace-nowrap',
 		missingCount === 0
 			? 'border-success-tint bg-success-wash text-success-strong'
 			: 'border-warning-tint bg-warning-wash text-warning-strong',

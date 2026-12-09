@@ -144,7 +144,7 @@
 										{/each}
 									</div>
 									<span
-										class="shrink-0 rounded-md border border-success-tint bg-success-wash px-text-xs py-text-3xs text-xs font-semibold whitespace-nowrap text-success-strong"
+										class="shrink-0 label-badge border-success-tint bg-success-wash whitespace-nowrap text-success-strong"
 										>{m.home_buy_next_ready({
 											count: row.readyIds.length,
 										})}</span

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { CocktailListMatch } from '#lib/business/model/cocktail-list.ts';
 	import type { Cocktail, TranslatableName } from '#lib/business/type/catalogue.ts';
+	import type { Rating } from '#lib/business/type/rating.ts';
 	import { resolve } from '$app/paths';
 	import ArrowRightLeft from '@lucide/svelte/icons/arrow-right-left';
 	import Plus from '@lucide/svelte/icons/plus';
@@ -17,11 +18,20 @@
 		match: CocktailListMatch;
 		getName: (ingredientId: string) => TranslatableName;
 		onAdd: (ingredientId: string) => void;
+		rating?: Rating;
 		withBadge?: boolean;
 		class?: string;
 	}
 
-	let { cocktail, match, getName, onAdd, withBadge = false, class: className }: Props = $props();
+	let {
+		cocktail,
+		match,
+		getName,
+		onAdd,
+		rating,
+		withBadge = false,
+		class: className,
+	}: Props = $props();
 
 	function formatMeta({ glass, abv }: Cocktail) {
 		return [glass && localizeName(glass), abv !== null && formatAbv(abv)]
@@ -58,6 +68,11 @@
 					>
 				</h3>
 				<p class="mt-text-3xs text-xs text-ty-silent">{formatMeta(cocktail)}</p>
+				{#if rating}
+					<span class="mt-text-xs inline-block label-badge text-ty-secondary">
+						{rating === 'like' ? m.cocktails_liked() : m.cocktails_disliked()}
+					</span>
+				{/if}
 			</div>
 			{#if withBadge}
 				<ReadinessBadge missingCount={match.missing.length} />

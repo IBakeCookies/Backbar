@@ -7,6 +7,8 @@ import { readUniqueParams } from '#lib/business/utils/search-param.ts';
 export type AddressParams = Pick<URLSearchParams, 'get' | 'getAll'>;
 
 const QUERY_KEY = 'q';
+const DISLIKED_KEY = 'disliked';
+const SHOW_DISLIKED = 'show';
 
 // A list repeats its key, one value each.
 const LIST_KEY: Record<keyof ListFilter, string> = {
@@ -34,12 +36,13 @@ const IS_TASTE: Record<Taste, true> = {
 	spicy: true,
 };
 
-/** /cocktails' search and filter from its address, which anyone can edit: an unknown value drops out, a repeated one counts once. */
+/** /cocktails' search, filter and Show disliked from its address, which anyone can edit: an unknown value drops out, a repeated one counts once. */
 export function readCocktailAddress(
 	searchParams: AddressParams,
 	ingredientIds: ReadonlySet<string>,
-): { query: string; filter: ListFilter } {
+): { query: string; filter: ListFilter; withDisliked?: boolean } {
 	const isIngredient = (id: string): id is string => ingredientIds.has(id);
+	const disliked = searchParams.get(DISLIKED_KEY);
 
 	return {
 		query: searchParams.get(QUERY_KEY) ?? '',
@@ -53,11 +56,19 @@ export function readCocktailAddress(
 				Object.hasOwn(IS_TASTE, value),
 			),
 		},
+		// Left out with its key, as the write leaves it out.
+		...(disliked !== null && {
+			withDisliked: disliked === SHOW_DISLIKED,
+		}),
 	};
 }
 
-/** The address's search for /cocktails' search and filter, `?` included; an empty field leaves its key out, so nothing set is ''. */
-export function writeCocktailAddress(query: string, filter: ListFilter): string {
+/** The address's search for /cocktails' search, filter and Show disliked, `?` included; an empty field leaves its key out, so nothing set is ''. */
+export function writeCocktailAddress(
+	query: string,
+	filter: ListFilter,
+	withDisliked = false,
+): string {
 	const searchParams = new URLSearchParams();
 
 	if (query !== '') searchParams.set(QUERY_KEY, query);
@@ -65,6 +76,8 @@ export function writeCocktailAddress(query: string, filter: ListFilter): string 
 	for (const [field, key] of Object.entries(LIST_KEY)) {
 		for (const value of filter[field as keyof ListFilter]) searchParams.append(key, value);
 	}
+
+	if (withDisliked) searchParams.set(DISLIKED_KEY, SHOW_DISLIKED);
 
 	const search = searchParams.toString();
 

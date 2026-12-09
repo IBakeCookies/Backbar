@@ -252,22 +252,26 @@ export class ShelfStore {
 		return this.#buckets.away[1].length;
 	}
 
-	/** The lists the filter narrows, each beside its unfiltered size for "N of M". */
-	filterBuckets(filter: ListFilter) {
-		return listFilteredBuckets(this.#listedCatalogue, this.#shelf, filter);
+	/** The lists the filter narrows, each beside its unfiltered size for "N of M"; with disliked cocktails, both count them. */
+	filterBuckets(filter: ListFilter, withDisliked = false) {
+		return listFilteredBuckets(
+			withDisliked ? (this.#catalogue ?? EMPTY_CATALOGUE) : this.#listedCatalogue,
+			this.#shelf,
+			filter,
+		);
 	}
 
 	search(query: string, filter?: ListFilter) {
 		return searchCocktails(this.#catalogue ?? EMPTY_CATALOGUE, this.#shelf, query, filter);
 	}
 
-	/** /cocktails' search and filter from its address; an ingredient counts only once the catalogue has loaded and has it. */
+	/** /cocktails' search, filter and Show disliked from its address; an ingredient counts only once the catalogue has loaded and has it. */
 	readCocktailAddress(searchParams: AddressParams) {
 		return readCocktailAddress(searchParams, new SvelteSet(this.#nameById.keys()));
 	}
 
-	writeCocktailAddress(query: string, filter: ListFilter) {
-		return writeCocktailAddress(query, filter);
+	writeCocktailAddress(query: string, filter: ListFilter, withDisliked: boolean) {
+		return writeCocktailAddress(query, filter, withDisliked);
 	}
 
 	/** What an ingredient picker offers for the typed text, past the ids it already holds. */

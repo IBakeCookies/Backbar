@@ -13,7 +13,7 @@ shared link brings them back. Each cocktail has its own page: the recipe, scaled
 fills each ingredient, its photo, and the five cocktails most like it. Home shows how many cocktails your shelf
 mixes, the first few ready, your bottles, each a click from leaving with
 Undo, and which bottle to buy next for the most new cocktails. Like or dislike a cocktail on its page:
-a disliked one leaves your lists, and Home shows your likes, the tags and strength they share, and how
+a disliked one leaves your lists until you tick Show disliked on `/cocktails`, where cards say Liked or Disliked, and Home shows your likes, the tags and strength they share, and how
 much of every cocktail your shelf mixes, with the bottles your ready cocktails use most. New cocktail on `/cocktails`
 adds a recipe of your own (its method, bottles with amounts, and steps), which then counts wherever the catalogue's
 do; its page can delete it. The Bar backup menu exports your bottles, ratings and own cocktails as

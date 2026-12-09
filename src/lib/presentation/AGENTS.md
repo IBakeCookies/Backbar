@@ -94,8 +94,8 @@ the wrong file.
   "search › finds a cocktail far from your shelf", and
   `cocktail-filter.e2e.ts`, "search › under a filter still finds a cocktail far
   from your shelf".
-- **The last list holds every cocktail not disliked 4+ away, fewest missing
-  first**, so a filter reaches every one. Pinned by `cocktail-list.test.ts`,
+- **The last list holds every cocktail 4+ away, fewest missing first**
+  (disliked ones only under Show disliked), so a filter reaches every one. Pinned by `cocktail-list.test.ts`,
   "lists the last bucket fewest missing first"; `cocktail-rating.e2e.ts`,
   "leaves its list on /cocktails".
 - **The `/cocktails` ingredient picker is buttons under an input, not an ARIA

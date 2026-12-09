@@ -41,6 +41,19 @@ describe('readCocktailAddress', () => {
 			tastes: ['sour'],
 		});
 	});
+
+	// Show disliked widens the lists rather than narrowing them, so it sits beside the filter.
+	it('reads Show disliked', () => {
+		expect(read('?disliked=show')).toMatchObject({
+			withDisliked: true,
+		});
+	});
+
+	it('reads any other Show disliked value as off', () => {
+		expect(read('?disliked=yes')).toMatchObject({
+			withDisliked: false,
+		});
+	});
 });
 
 describe('writeCocktailAddress', () => {
