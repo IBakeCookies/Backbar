@@ -54,6 +54,15 @@ export function readSavedOwnCocktails(page: Page) {
 	return readSavedKeys(page, 'own-cocktail');
 }
 
+/** The saved own cocktails' names: a poll on the key alone passes before an edit lands. */
+export async function readSavedOwnCocktailNames(page: Page) {
+	const records = (await readSaved(page, 'own-cocktail', 'getAll')) as {
+		name: string;
+	}[];
+
+	return records.map((record) => record.name);
+}
+
 /** The saved notes with their text: a poll on the key alone passes before an edit lands. */
 export function readSavedNotes(page: Page) {
 	return readSaved(page, 'note', 'getAll');

@@ -7,6 +7,7 @@
 
 import { expect, test, type Page } from '@playwright/test';
 import {
+	readSavedOwnCocktailNames,
 	readSavedOwnCocktails,
 	readSavedRatings,
 	refuseStorage,
@@ -477,6 +478,318 @@ test.describe('Delete cocktail', () => {
 		await goVia(page, 'Home');
 
 		await expect(getList(page, /^Liked$/).getByRole('link')).toHaveText(['Gimlet']);
+	});
+});
+
+/* A user changes a cocktail they added: Edit cocktail on its page opens the
+   New cocktail form, filled in with what they saved, and Save puts the change
+   on the cocktail's page at the same address. Leaving without Save changes
+   nothing.
+
+   Tests: e2e/own-cocktail.e2e.ts, "Edit cocktail" (this describe)
+   Pins: "Edit cocktail › a cocktail from the catalogue has none"
+   Out of scope:
+   - Editing or copying a catalogue cocktail (the user: own cocktails only).
+   - A "Discard changes?" guard; leaving drops the draft, as New cocktail does (the user).
+   - Lines naming a bottle the catalogue lacks: still the later "new bottles" slice.
+   - A method or unit the catalogue never uses, reachable only from a hand-edited
+     bar file: its select opens blank and Save waits for a pick.
+   Read before building:
+   - src/routes/(app)/cocktail/new/+page.svelte — the form and draft that move
+     into the shared component.
+   - src/lib/presentation/AGENTS.md — "Components" (no store reads: the form
+     takes what it needs as props); "A seeded editor copies its seed at mount"
+     (mount the form once the store has loaded, or a direct load of the edit
+     address opens it empty); Settled decisions, "The `/cocktails` filter and
+     the `/cocktail/new` draft stay in their routes" — reword it in this diff
+     for the shared form (the user approved; still no store).
+   - src/lib/business/store/shelf-store.svelte.ts — addOwnCocktail,
+     canAddOwnCocktail, deleteOwnCocktail: the update sits beside them, keeps
+     the id, replaces the cocktail in place and re-reads it through
+     resolveOwnCocktails, so the strength follows.
+   - src/lib/business/model/own-cocktail.ts — pickOwnCocktail is already the
+     Cocktail → saved shape that seeds the form; routes reach it through the
+     store (presentation-not-to-business-model).
+   - src/lib/data/repository/own-cocktail-repository.ts — $updateOwnCocktail
+     is already an upsert; the data layer does not change.
+   - src/routes/(app)/cocktail/[id]/+page.svelte — Edit goes beside Delete,
+     under the same isOwn; its not-found branch is what the edit address shows
+     for a catalogue or unknown id.
+   Decisions:
+   - One form component, presentation/component/own-cocktail-form.svelte, that
+     both routes render (the user). Rejected one route that also edits
+     (/cocktail/new?edit=<id>), because the address reads wrong. Each route
+     passes its own save (add or update), so nothing picks between writes (R2).
+   - Edit has its own address, /cocktail/<id>/edit (the user). Rejected editing
+     in place on the cocktail's page.
+   - The id stays, so the address, like and note stay with the cocktail.
+   - My calls, overrulable: Edit cocktail is a link (it navigates), "Cocktail
+     bearbeiten" in German; the form
+     keeps "Save cocktail"; the edit page's heading is "Edit cocktail" and its
+     back link returns to the cocktail's page; a catalogue or unknown id reads
+     "Cocktail not found", status 200, like the cocktail page. */
+
+const EDITED_NAME = 'Backbar Fizz';
+
+function getEditLink(page: Page) {
+	return page.getByRole('link', {
+		name: 'Edit cocktail',
+		exact: true,
+	});
+}
+
+/** From the cocktail's page to its filled-in form. */
+async function openEdit(page: Page) {
+	// Fails in seconds, not on the click's 60 s timeout, while the link is absent.
+	await expect(getEditLink(page)).toBeVisible();
+	await getEditLink(page).click();
+	await expect(getField(page, 'Name')).toBeVisible();
+}
+
+/** Saves the form and lands on the cocktail's page. */
+async function saveEdit(page: Page, name: string) {
+	await getSave(page).click();
+	// The heading alone could be the form's, so the address proves Save left it.
+	await expect(page).not.toHaveURL(/\/edit$/);
+	await expect(getName(page, name)).toBeVisible();
+}
+
+async function rename(page: Page, name: string) {
+	await openEdit(page);
+	await getField(page, 'Name').fill(name);
+	await saveEdit(page, name);
+}
+
+test.describe('Edit cocktail', () => {
+	test('a cocktail from the catalogue has none', async ({ page }) => {
+		await page.goto('/cocktail/negroni');
+		await expect(getName(page, 'Negroni')).toBeVisible();
+
+		await expect(getEditLink(page)).toHaveCount(0);
+	});
+
+	test('opens with its name filled in', async ({ page }) => {
+		await addCocktail(page, BACKBAR_SOUR);
+		await openEdit(page);
+
+		await expect(getField(page, 'Name')).toHaveValue(BACKBAR_SOUR.name);
+	});
+
+	test('opens with its amounts filled in', async ({ page }) => {
+		await addCocktail(page, BACKBAR_SOUR);
+		await openEdit(page);
+
+		await expect(getField(page, 'Amount of Gin')).toHaveValue('60');
+	});
+
+	test('opens with its steps filled in', async ({ page }) => {
+		await addCocktail(page, BACKBAR_SOUR);
+		await openEdit(page);
+
+		await expect(getField(page, 'Instructions')).toHaveValue(BACKBAR_SOUR.instructions);
+	});
+
+	test('opens filled in when its address is loaded directly', async ({ page }) => {
+		await addCocktail(page, BACKBAR_SOUR);
+		await waitUntilSaved(page, 1);
+		await page.goto(`${new URL(page.url()).pathname}/edit`);
+
+		await expect(getField(page, 'Name')).toHaveValue(BACKBAR_SOUR.name);
+	});
+
+	test('Save takes you back to its page', async ({ page }) => {
+		await addCocktail(page, BACKBAR_SOUR);
+		const address = page.url();
+		await openEdit(page);
+		await getSave(page).click();
+
+		await expect(page).toHaveURL(address);
+	});
+
+	test('a new name shows on its page', async ({ page }) => {
+		await addCocktail(page, BACKBAR_SOUR);
+		await openEdit(page);
+		await getField(page, 'Name').fill(EDITED_NAME);
+		await getSave(page).click();
+
+		await expect(getName(page, EDITED_NAME)).toBeVisible();
+	});
+
+	test('a changed amount shows on its page', async ({ page }) => {
+		await addCocktail(page, BACKBAR_SOUR);
+		await openEdit(page);
+		await getField(page, 'Amount of Gin').fill('45');
+		await saveEdit(page, BACKBAR_SOUR.name);
+
+		await expect(getRow(page, 'Gin')).toContainText('45 ml');
+	});
+
+	test('an ingredient you take out leaves its page', async ({ page }) => {
+		await addCocktail(page, BACKBAR_SOUR);
+		await openEdit(page);
+
+		await page
+			.getByRole('button', {
+				name: 'Remove Simple Syrup',
+				exact: true,
+			})
+			.click();
+
+		await saveEdit(page, BACKBAR_SOUR.name);
+
+		await expect(getRow(page, 'Simple Syrup')).toHaveCount(0);
+	});
+
+	// 30 ml of gin in 75, shaken, is 12.8 %.
+	test('its strength follows the new amounts', async ({ page }) => {
+		await addCocktail(page, BACKBAR_SOUR);
+		await openEdit(page);
+		await getField(page, 'Amount of Gin').fill('30');
+		await saveEdit(page, BACKBAR_SOUR.name);
+
+		await expect(
+			page.getByText('13%', {
+				exact: true,
+			}),
+		).toBeVisible();
+	});
+
+	test('keeps the method you left alone', async ({ page }) => {
+		await addCocktail(page, SPARE_ROOM_FIZZ);
+		await openEdit(page);
+		await saveEdit(page, SPARE_ROOM_FIZZ.name);
+
+		await expect(
+			page.getByText('Build', {
+				exact: true,
+			}),
+		).toBeVisible();
+	});
+
+	test('keeps a unit you left alone', async ({ page }) => {
+		await addCocktail(page, {
+			...BACKBAR_SOUR,
+			lines: [...BACKBAR_SOUR.lines, BITTERS],
+		});
+
+		await openEdit(page);
+		await saveEdit(page, BACKBAR_SOUR.name);
+
+		await expect(getRow(page, BITTERS.ingredient)).toContainText('2 dashes');
+	});
+
+	test('keeps an optional line optional', async ({ page }) => {
+		await stockShelf(page, SOUR_SHELF);
+
+		await addCocktail(page, {
+			...BACKBAR_SOUR,
+			lines: [
+				...BACKBAR_SOUR.lines,
+				{
+					...BITTERS,
+					isOptional: true,
+				},
+			],
+		});
+
+		await openEdit(page);
+		await saveEdit(page, BACKBAR_SOUR.name);
+
+		await expect(page.getByText('You have everything for this one.')).toBeVisible();
+	});
+
+	test('leaves one cocktail, not a copy', async ({ page }) => {
+		await addCocktail(page, BACKBAR_SOUR);
+		await rename(page, EDITED_NAME);
+		await search(page, 'backbar');
+
+		await expect(getResultCount(page, 'backbar')).toHaveText('1 result for “backbar”');
+	});
+
+	test('is still as you edited it after a reload', async ({ page }) => {
+		await addCocktail(page, BACKBAR_SOUR);
+		await rename(page, EDITED_NAME);
+		await expect.poll(() => readSavedOwnCocktailNames(page)).toEqual([EDITED_NAME]);
+		await page.reload();
+
+		await expect(getName(page, EDITED_NAME)).toBeVisible();
+	});
+
+	test('a like on it stays after you edit it', async ({ page }) => {
+		await addCocktail(page, BACKBAR_SOUR);
+		await rate(page, 'Like');
+		await rename(page, EDITED_NAME);
+
+		await expect(getRatingButton(page, 'Like')).toHaveAttribute('aria-pressed', 'true');
+	});
+
+	test('Save stays off when you clear its name', async ({ page }) => {
+		await addCocktail(page, BACKBAR_SOUR);
+		await openEdit(page);
+		await getField(page, 'Name').clear();
+
+		await expect(getSave(page)).toBeDisabled();
+	});
+
+	test('leaving without Save keeps it as it was', async ({ page }) => {
+		await addCocktail(page, BACKBAR_SOUR);
+		await openEdit(page);
+		await getField(page, 'Name').fill(EDITED_NAME);
+		await page.goBack();
+
+		await expect(getName(page, BACKBAR_SOUR.name)).toBeVisible();
+	});
+
+	test('a catalogue cocktail’s edit address is not found', async ({ page }) => {
+		await page.goto('/cocktail/negroni/edit');
+
+		await expect(getName(page, 'Cocktail not found')).toBeVisible();
+	});
+
+	test('your bar file carries the edit', async ({ page, browser }) => {
+		await addCocktail(page, BACKBAR_SOUR);
+		await rename(page, EDITED_NAME);
+		const file = await exportBar(page);
+		const other = await openOtherBrowser(browser);
+		await openShelf(other);
+		await importBar(other, file);
+		await expect(other.getByText(IMPORTED)).toBeVisible();
+		await search(other, 'backbar');
+
+		await expect(getCard(other, EDITED_NAME)).toBeVisible();
+	});
+
+	test('in a browser that cannot save, works for the visit', async ({ page }) => {
+		await refuseStorage(page);
+		await addCocktail(page, BACKBAR_SOUR);
+		await rename(page, EDITED_NAME);
+
+		await expect(getName(page, EDITED_NAME)).toBeVisible();
+	});
+
+	test('in German, Edit and Save keep you in German', async ({ page }) => {
+		await addCocktail(page, BACKBAR_SOUR);
+		await waitUntilSaved(page, 1);
+		await page.goto(`/de${new URL(page.url()).pathname}`);
+
+		const link = page.getByRole('link', {
+			name: 'Cocktail bearbeiten',
+			exact: true,
+		});
+
+		// Fails in seconds, not on the click's 60 s timeout, while the link is absent.
+		await expect(link).toBeVisible();
+		await link.click();
+		await expect(page).toHaveURL(/\/de\/cocktail\/[^/]+\/edit$/);
+
+		await page
+			.getByRole('button', {
+				name: 'Cocktail speichern',
+				exact: true,
+			})
+			.click();
+
+		await expect(page).toHaveURL(/\/de\/cocktail\/[^/]+$/);
 	});
 });
 
