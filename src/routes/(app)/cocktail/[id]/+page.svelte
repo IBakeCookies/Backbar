@@ -19,6 +19,7 @@
 	import { getShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
 	import CocktailPhoto from '#lib/presentation/component/cocktail-photo.svelte';
 	import ReadinessBadge from '#lib/presentation/component/readiness-badge.svelte';
+	import Stepper from '#lib/presentation/component/stepper.svelte';
 	import { Button } from '#lib/presentation/component/ui/button/index.ts';
 	import * as Dialog from '#lib/presentation/component/ui/dialog/index.ts';
 	import { formatAbv, formatAmount } from '#lib/presentation/utils/amount.ts';
@@ -69,11 +70,13 @@
 
 	let isAboutExpanded = $state(false);
 	let isDeleteOpen = $state(false);
+	let servings = $state(1);
 
-	// The page is reused when one cocktail links to another, whose story starts folded. Folded
-	// before it renders, so Back restores its scroll against the folded page.
+	// The page is reused when one cocktail links to another, which starts folded and at one serving.
+	// Folded before it renders, so Back restores its scroll against the folded page.
 	onNavigate(() => {
 		isAboutExpanded = false;
+		servings = 1;
 	});
 
 	/** Deleted once the page has left, so it never reads "not found"; replaced, so Back skips it. */
@@ -173,7 +176,7 @@
 				<div
 					class="flex min-w-0 flex-[999_1_30rem] card-shell flex-col gap-text-md rounded-xl p-box-md"
 				>
-					<span class="skeleton-block h-6 w-32"></span>
+					<span class="skeleton-block h-11 w-32 sm:h-8"></span>
 					{#each [1, 2, 3, 4] as line (line)}
 						<span class="skeleton-block h-5 w-full"></span>
 					{/each}
@@ -310,12 +313,24 @@
 					aria-labelledby="cocktail-ingredients"
 					class="flex card-shell flex-col rounded-xl p-box-md"
 				>
-					<h2
-						id="cocktail-ingredients"
-						class="text-lg font-semibold tracking-tight text-ty-primary"
-					>
-						{m.cocktail_ingredients()}
-					</h2>
+					<div class="flex flex-wrap items-center justify-between gap-text-md">
+						<h2
+							id="cocktail-ingredients"
+							class="text-lg font-semibold tracking-tight text-ty-primary"
+						>
+							{m.cocktail_ingredients()}
+						</h2>
+						<Stepper
+							bind:value={servings}
+							min={1}
+							label={m.cocktail_servings()}
+							decreaseLabel={m.cocktail_servings_fewer()}
+							increaseLabel={m.cocktail_servings_more()}
+							text={m.cocktail_servings_count({
+								count: servings,
+							})}
+						/>
+					</div>
 					<ul class="mt-text-sm">
 						<!-- By index: a recipe can name one ingredient twice. -->
 						{#each rows as row, index (index)}
@@ -335,7 +350,7 @@
 											)}>{name}</span
 										>
 										<span class="shrink-0 text-ty-primary tabular-nums">
-											{formatAmount(row.line)}
+											{formatAmount(row.line, servings)}
 										</span>
 									</div>
 									<p

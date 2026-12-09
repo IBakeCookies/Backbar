@@ -220,6 +220,19 @@
 	],
 	"cocktail_photo_credit": "© {credit}",
 	"cocktail_ingredients": "Zutaten",
+	"cocktail_servings": "Portionen",
+	"cocktail_servings_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} Portion",
+				"countPlural=other": "{count} Portionen"
+			}
+		}
+	],
+	"cocktail_servings_fewer": "Weniger Portionen",
+	"cocktail_servings_more": "Mehr Portionen",
 	"cocktail_on_shelf": "In deiner Bar",
 	"cocktail_optional": "Optional · zählt nie als fehlend",
 	"cocktail_always_on_hand": "Immer vorrätig",

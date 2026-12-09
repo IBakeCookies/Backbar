@@ -9,7 +9,7 @@ right now, and the ones you are 1, 2, 3, or 4 or more ingredients away from.
 browser) and see on `/cocktails` what they mix: ready now, or 1, 2, 3 or 4+
 ingredients away, searchable by name, narrowed by ingredient, strength and taste, with
 one-click adds. The search and filters live in the address, so Back, a reload or a
-shared link brings them back. Each cocktail has its own page: the recipe, what on your shelf
+shared link brings them back. Each cocktail has its own page: the recipe, scaled to any number of servings, what on your shelf
 fills each ingredient, its photo, and the five cocktails most like it. Home shows how many cocktails your shelf
 mixes, the first few ready, your bottles, each a click from leaving with
 Undo, and which bottle to buy next for the most new cocktails. Like or dislike a cocktail on its page:

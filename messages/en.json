@@ -220,6 +220,19 @@
 	],
 	"cocktail_photo_credit": "© {credit}",
 	"cocktail_ingredients": "Ingredients",
+	"cocktail_servings": "Servings",
+	"cocktail_servings_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} serving",
+				"countPlural=other": "{count} servings"
+			}
+		}
+	],
+	"cocktail_servings_fewer": "Fewer servings",
+	"cocktail_servings_more": "More servings",
 	"cocktail_on_shelf": "On your shelf",
 	"cocktail_optional": "Optional · never counts as missing",
 	"cocktail_always_on_hand": "Always on hand",
