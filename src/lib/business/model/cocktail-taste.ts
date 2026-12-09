@@ -1,6 +1,7 @@
 import type { Ingredient, RecipeLine } from '#lib/data/type/catalogue.ts';
 import { traceAncestors } from '#lib/business/utils/reach.ts';
 import { sumNumbers } from '#lib/business/utils/sum.ts';
+import { ML_UNIT, TOP_UP_UNIT } from '#lib/business/utils/unit.ts';
 
 /** The tastes read from upstream's words; Sweet and Dry come from sugar instead. */
 const WORDS = ['sour', 'bitter', 'fruity', 'herbal', 'spicy'] as const;
@@ -27,8 +28,8 @@ export function getTastes(
 	// Catalogue lines name catalogue ingredients.
 	const getIngredient = (line: TasteLine) => ingredientById.get(line.ingredientId)!;
 	const requiredLines = lines.filter((line) => !line.isOptional);
-	const measuredLines = requiredLines.filter((line) => line.unit.en === 'ml');
-	const unmeasuredLines = requiredLines.filter((line) => line.unit.en !== 'ml');
+	const measuredLines = requiredLines.filter((line) => line.unit.en === ML_UNIT);
+	const unmeasuredLines = requiredLines.filter((line) => line.unit.en !== ML_UNIT);
 	const volume = sumNumbers(measuredLines.map((line) => line.amount));
 
 	// A spirit counts toward the volume but carries no words: upstream tags spirits unevenly.
@@ -61,7 +62,7 @@ export function getTastes(
 		) / volume;
 
 	// A top-up waters the sugar down by an unknown amount, so it can only take a drink off Sweet.
-	const hasTopUp = unmeasuredLines.some((line) => line.unit.en === 'top-up');
+	const hasTopUp = unmeasuredLines.some((line) => line.unit.en === TOP_UP_UNIT);
 
 	if (sugar >= MIN_SWEET_SUGAR && !hasTopUp) tastes.push('sweet');
 

@@ -2,7 +2,7 @@
 	import type { PageProps } from './$types';
 	import type { RecipeRow } from '#lib/business/model/matching.ts';
 	import type { RecipeLine } from '#lib/business/type/catalogue.ts';
-	import { onNavigate } from '$app/navigation';
+	import { goto, onNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import ArrowRightLeft from '@lucide/svelte/icons/arrow-right-left';
@@ -12,12 +12,15 @@
 	import Plus from '@lucide/svelte/icons/plus';
 	import ThumbsDown from '@lucide/svelte/icons/thumbs-down';
 	import ThumbsUp from '@lucide/svelte/icons/thumbs-up';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import * as m from '#lib/paraglide/messages.js';
 	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import { splitSteps } from '#lib/business/utils/step.ts';
 	import { getShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
 	import CocktailPhoto from '#lib/presentation/component/cocktail-photo.svelte';
 	import ReadinessBadge from '#lib/presentation/component/readiness-badge.svelte';
+	import { Button } from '#lib/presentation/component/ui/button/index.ts';
+	import * as Dialog from '#lib/presentation/component/ui/dialog/index.ts';
 	import { formatAbv, formatAmount } from '#lib/presentation/utils/amount.ts';
 	import { cn } from '#lib/presentation/utils/index.ts';
 	import { localizeName } from '#lib/presentation/utils/locale.svelte.ts';
@@ -65,12 +68,24 @@
 	const match = $derived(shelfStore.matchCocktail(params.id));
 
 	let isAboutExpanded = $state(false);
+	let isDeleteOpen = $state(false);
 
 	// The page is reused when one cocktail links to another, whose story starts folded. Folded
 	// before it renders, so Back restores its scroll against the folded page.
 	onNavigate(() => {
 		isAboutExpanded = false;
 	});
+
+	/** Deleted once the page has left, so it never reads "not found"; replaced, so Back skips it. */
+	async function deleteCocktail(cocktailId: string) {
+		isDeleteOpen = false;
+
+		await goto(localizeHref(resolve('cocktails')), {
+			replaceState: true,
+		});
+
+		shelfStore.deleteOwnCocktail(cocktailId);
+	}
 
 	function getName(ingredientId: string) {
 		return localizeName(shelfStore.getName(ingredientId));
@@ -177,6 +192,8 @@
 		{@const { cocktail, missing, rows } = match}
 		{@const isReady = missing.length === 0}
 		{@const rating = shelfStore.getRating(cocktail.id)}
+		{@const isOwn = shelfStore.isOwnCocktail(cocktail.id)}
+		{@const steps = splitSteps(cocktail.instructions)}
 		<div class="flex flex-wrap items-start justify-between gap-x-grid-lg gap-y-grid-md">
 			<div class="flex min-w-0 flex-[1_1_22.5rem] flex-col gap-text-lg">
 				<h1 class="text-3xl leading-tight font-bold tracking-tight text-ty-primary sm:text-5xl">
@@ -199,13 +216,47 @@
 					{/each}
 				</div>
 			</div>
-			<div role="group" aria-label={m.cocktail_rate()} class="flex gap-text-xs">
-				{@render rateButton(m.cocktail_like(), ThumbsUp, rating === 'like', () =>
-					shelfStore.toggleRating(cocktail.id, 'like'),
-				)}
-				{@render rateButton(m.cocktail_dislike(), ThumbsDown, rating === 'dislike', () =>
-					shelfStore.toggleRating(cocktail.id, 'dislike'),
-				)}
+			<div class="flex flex-wrap gap-text-xs">
+				<div role="group" aria-label={m.cocktail_rate()} class="flex gap-text-xs">
+					{@render rateButton(m.cocktail_like(), ThumbsUp, rating === 'like', () =>
+						shelfStore.toggleRating(cocktail.id, 'like'),
+					)}
+					{@render rateButton(m.cocktail_dislike(), ThumbsDown, rating === 'dislike', () =>
+						shelfStore.toggleRating(cocktail.id, 'dislike'),
+					)}
+				</div>
+				{#if isOwn}
+					<Dialog.Root bind:open={isDeleteOpen}>
+						<Dialog.Trigger class="h-11 px-text-sm">
+							<Trash2 aria-hidden="true" />
+							<span>{m.cocktail_delete()}</span>
+						</Dialog.Trigger>
+						<Dialog.Content class="max-w-sm">
+							<Dialog.Title class="text-lg tracking-tight text-ty-primary normal-case">
+								{m.cocktail_delete_title({
+									name: cocktail.name,
+								})}
+							</Dialog.Title>
+							<p class="mt-text-xs text-sm">{m.cocktail_delete_body()}</p>
+							<div class="mt-box-md flex justify-end gap-text-sm">
+								<Button
+									variant="outline"
+									class="h-11 px-box-sm"
+									onclick={() => (isDeleteOpen = false)}
+								>
+									{m.common_cancel()}
+								</Button>
+								<Button
+									variant="destructive"
+									class="h-11 px-box-sm"
+									onclick={() => deleteCocktail(cocktail.id)}
+								>
+									{m.cocktail_delete_confirm()}
+								</Button>
+							</div>
+						</Dialog.Content>
+					</Dialog.Root>
+				{/if}
 			</div>
 		</div>
 
@@ -333,22 +384,25 @@
 					{/if}
 				</section>
 
-				<section aria-labelledby="cocktail-instructions" class="card-shell rounded-xl p-box-md">
-					<h2
-						id="cocktail-instructions"
-						class="text-lg font-semibold tracking-tight text-ty-primary"
-					>
-						{m.cocktail_instructions()}
-					</h2>
-					<ol
-						lang="en"
-						class="mt-text-sm flex list-decimal flex-col gap-text-sm pl-box-md leading-relaxed text-ty-primary"
-					>
-						{#each splitSteps(cocktail.instructions) as step, index (index)}
-							<li>{step}</li>
-						{/each}
-					</ol>
-				</section>
+				{#if steps.length > 0}
+					<section aria-labelledby="cocktail-instructions" class="card-shell rounded-xl p-box-md">
+						<h2
+							id="cocktail-instructions"
+							class="text-lg font-semibold tracking-tight text-ty-primary"
+						>
+							{m.cocktail_instructions()}
+						</h2>
+						<!-- Upstream's steps are English; the user's own are in whatever they typed. -->
+						<ol
+							lang={isOwn ? undefined : 'en'}
+							class="mt-text-sm flex list-decimal flex-col gap-text-sm pl-box-md leading-relaxed text-ty-primary"
+						>
+							{#each steps as step, index (index)}
+								<li>{step}</li>
+							{/each}
+						</ol>
+					</section>
+				{/if}
 
 				{#if cocktail.description}
 					{@const isLong = cocktail.description.length > READ_MORE_LENGTH}

@@ -233,5 +233,19 @@
 	"cocktail_shares": "Gemeinsam: {names}",
 	"cocktail_about": "Über den Drink",
 	"cocktail_read_more": "Weiterlesen",
-	"cocktail_show_less": "Weniger anzeigen"
+	"cocktail_show_less": "Weniger anzeigen",
+	"cocktail_delete": "Cocktail löschen",
+	"cocktail_delete_title": "{name} löschen?",
+	"cocktail_delete_body": "Das lässt sich nicht rückgängig machen.",
+	"cocktail_delete_confirm": "Löschen",
+	"common_cancel": "Abbrechen",
+	"new_cocktail_title": "Neuer Cocktail",
+	"new_cocktail_name": "Name",
+	"new_cocktail_add_ingredient": "Zutat hinzufügen",
+	"new_cocktail_amount": "Menge {name}",
+	"new_cocktail_unit": "Einheit {name}",
+	"new_cocktail_optional": "Optional",
+	"new_cocktail_is_optional": "{name} ist optional",
+	"new_cocktail_remove": "{name} entfernen",
+	"new_cocktail_save": "Cocktail speichern"
 }

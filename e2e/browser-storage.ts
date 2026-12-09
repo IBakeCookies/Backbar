@@ -45,6 +45,11 @@ export function readSavedRatings(page: Page) {
 	return readSavedKeys(page, 'rating');
 }
 
+/** The ids of the cocktails the user added and has not deleted. */
+export function readSavedOwnCocktails(page: Page) {
+	return readSavedKeys(page, 'own-cocktail');
+}
+
 /** Saves these ratings, as pressing Like or Dislike would; run after `stockShelf`, which creates the database. */
 export async function stockRatings(page: Page, ratings: Record<string, 'like' | 'dislike'>) {
 	await page.evaluate(

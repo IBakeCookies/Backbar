@@ -1,9 +1,7 @@
 import type { RecipeLine } from '#lib/business/type/catalogue.ts';
 import * as m from '#lib/paraglide/messages.js';
+import { TOP_UP_UNIT } from '#lib/business/utils/unit.ts';
 import { activeLocale, localizeName } from '#lib/presentation/utils/locale.svelte.ts';
-
-// Upstream's unit for filling the glass to the brim: its amount measures nothing.
-const TOP_UP_UNIT = 'top-up';
 
 /** "22.5 ml", "120–150 ml", "1 barspoon", "10 leaves"; a top-up reads "Top up", with no number. */
 export function formatAmount({ amount, amountMax, unit, unitPlural }: RecipeLine): string {

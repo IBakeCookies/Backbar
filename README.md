@@ -12,7 +12,9 @@ fills each ingredient, its photo, and the five cocktails most like it. Home show
 mixes, the first few ready, your bottles, each a click from leaving with
 Undo, and which bottle to buy next for the most new cocktails. Like or dislike a cocktail on its page:
 a disliked one leaves your lists, and Home shows your likes, the tags and strength they share, and how
-much of every cocktail your shelf mixes, with the bottles your ready cocktails use most. The Bar backup menu exports your bottles and ratings as
+much of every cocktail your shelf mixes, with the bottles your ready cocktails use most. New cocktail on `/cocktails`
+adds a recipe of your own (its method, bottles with amounts, and steps), which then counts wherever the catalogue's
+do; its page can delete it. The Bar backup menu exports your bottles, ratings and own cocktails as
 a file, and imports one into any browser. Cocktail data comes from [Bar Assistant](https://github.com/bar-assistant/data)
 (MIT), plus a few advocaat drinks of our own.
 

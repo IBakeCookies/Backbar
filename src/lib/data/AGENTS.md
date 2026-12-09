@@ -1,15 +1,15 @@
 # Data layer — rules
 
-Owns storage primitives (`storage/`) and repositories with `$`-prefixed
-controllers (`repository/`). Today that is the cookie backend (`storage/cookie.ts`)
-with the appearance cookies (`repository/appearance-repository.ts`), and the
-IndexedDB connection (`storage/indexed-db.ts`) with the shelf
-(`repository/shelf-repository.ts`), the ratings (`repository/rating-repository.ts`)
-and the import that replaces both in one transaction (`repository/bar-repository.ts`).
-It also owns the catalogue: the import from Bar Assistant behind `npm run data:update`,
-the files it commits (`catalogue/`, with upstream's `LICENSE`), the read the browser
-loads them by (`repository/catalogue-repository.ts`), its types (`type/`) and general
-helpers (`utils/`). Read with the root [AGENTS.md](../../../AGENTS.md).
+Owns storage primitives (`storage/`) and repositories with `$`-prefixed controllers
+(`repository/`). Today that is the cookie backend (`storage/cookie.ts`) with the appearance
+cookies (`repository/appearance-repository.ts`), and the IndexedDB connection
+(`storage/indexed-db.ts`) with the shelf (`repository/shelf-repository.ts`), the ratings
+(`repository/rating-repository.ts`), own cocktails (`repository/own-cocktail-repository.ts`)
+and the import that replaces all three in one transaction (`repository/bar-repository.ts`).
+It also owns the catalogue: the import from Bar Assistant behind `npm run data:update`, the
+files it commits (`catalogue/`, with upstream's `LICENSE`), the read the browser loads them
+by (`repository/catalogue-repository.ts`), its types (`type/`) and general helpers
+(`utils/`). Read with the root [AGENTS.md](../../../AGENTS.md).
 
 ## R1 — this layer never imports upward
 
@@ -35,7 +35,7 @@ Anything a calculation reads is persisted through a repository here, in
 storage that survives a reload.
 
 - **IndexedDB** (via a repository over `storage/indexed-db.ts`): everything a
-  calculation reads — the shelf (`shelf` store) and ratings (`rating` store).
+  calculation reads — the shelf, ratings and own cocktails (`shelf`, `rating`, `own-cocktail`).
 - **Cookies** (via `repository/appearance-repository.ts`): only what SSR must
   know before hydration — `hooks.server.ts` stamps the theme and scenery
   classes so the first paint is already correct. Nothing else.
@@ -80,9 +80,10 @@ and SvelteKit's `cookies.set`.
 ### The catalogue is upstream at one commit plus our additions, merged on read
 
 `npm run data:update` writes `catalogue/catalogue.json` from Bar Assistant with
-`catalogue/override.json` applied, so each ingredient has one `parentId` that
-matching and the filters both read. Only oz converts (30 ml); every other unit
-keeps upstream's word, spellings merged. A cocktail with an earlier one's name
-and lines is dropped. Photos stay upstream at that commit. `$readCatalogue`
-appends `catalogue/addition.json` (our drinks, `photo: null`), not the import,
-which pulls upstream's latest; an id clash fails `catalogue-repository.test.ts`.
+`catalogue/override.json` applied, so each ingredient has one `parentId` that matching and
+the filters both read. Only oz converts (30 ml); every other unit keeps upstream's word,
+spellings merged. A cocktail with an earlier one's name and lines is dropped. Photos stay
+upstream at that commit. `$readCatalogue` appends `catalogue/addition.json` (our drinks,
+`photo: null`), not the import, which pulls upstream's latest; an id clash fails
+`catalogue-repository.test.ts`. Own cocktails live in IndexedDB, not a server file (prod has no
+volume, Vercel no writable disk); `ShelfStore` joins them via `resolveOwnCocktails`, ids random.

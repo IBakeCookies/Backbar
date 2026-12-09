@@ -233,5 +233,19 @@
 	"cocktail_shares": "Shares {names}",
 	"cocktail_about": "About",
 	"cocktail_read_more": "Read more",
-	"cocktail_show_less": "Show less"
+	"cocktail_show_less": "Show less",
+	"cocktail_delete": "Delete cocktail",
+	"cocktail_delete_title": "Delete {name}?",
+	"cocktail_delete_body": "This can't be undone.",
+	"cocktail_delete_confirm": "Delete",
+	"common_cancel": "Cancel",
+	"new_cocktail_title": "New cocktail",
+	"new_cocktail_name": "Name",
+	"new_cocktail_add_ingredient": "Add an ingredient",
+	"new_cocktail_amount": "Amount of {name}",
+	"new_cocktail_unit": "Unit of {name}",
+	"new_cocktail_optional": "Optional",
+	"new_cocktail_is_optional": "{name} is optional",
+	"new_cocktail_remove": "Remove {name}",
+	"new_cocktail_save": "Save cocktail"
 }

@@ -1,4 +1,5 @@
 import type { Catalogue, Cocktail } from '#lib/data/type/catalogue.ts';
+import type { OwnCocktail } from '#lib/data/type/own-cocktail.ts';
 import type { Rating } from '#lib/data/type/rating.ts';
 import type { AddressParams } from '#lib/business/model/cocktail-address.ts';
 import { getContext, onMount, setContext } from 'svelte';
@@ -6,8 +7,10 @@ import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 import { logError, logWarning } from '#lib/logger.ts';
 import * as barRepository from '#lib/data/repository/bar-repository.ts';
 import * as catalogueRepository from '#lib/data/repository/catalogue-repository.ts';
+import * as ownCocktailRepository from '#lib/data/repository/own-cocktail-repository.ts';
 import * as ratingRepository from '#lib/data/repository/rating-repository.ts';
 import * as shelfRepository from '#lib/data/repository/shelf-repository.ts';
+import { createId } from '#lib/business/utils/id.ts';
 import { compareCocktailsByName } from '#lib/business/model/cocktail-filter.ts';
 import {
 	listCocktailBuckets,
@@ -19,6 +22,12 @@ import { readCocktailAddress, writeCocktailAddress } from '#lib/business/model/c
 import { rankBusiestBottles } from '#lib/business/model/busiest-bottle.ts';
 import { suggestIngredients } from '#lib/business/model/ingredient-suggestion.ts';
 import { matchCocktails, matchRecipe } from '#lib/business/model/matching.ts';
+import {
+	isOwnCocktailRecord,
+	listRecipeWords,
+	pickOwnCocktail,
+	resolveOwnCocktails,
+} from '#lib/business/model/own-cocktail.ts';
 import { resolveRatings } from '#lib/business/model/rating.ts';
 import { resolveShelf } from '#lib/business/model/shelf.ts';
 import { listSimilarCocktails } from '#lib/business/model/similar-cocktail.ts';
@@ -42,9 +51,9 @@ const EMPTY_CATALOGUE = {
 type ReportStorageError = () => void;
 
 /**
- * The catalogue, the bottles ticked on it and the cocktails rated. Reads in the
- * browser only: there is no IndexedDB during SSR, so the server paints the
- * loading state.
+ * The catalogue with the cocktails the user added, the bottles ticked on it and
+ * the cocktails rated. Reads in the browser only: there is no IndexedDB during
+ * SSR, so the server paints the loading state.
  */
 export class ShelfStore {
 	#reportStorageError: ReportStorageError;
@@ -52,10 +61,27 @@ export class ShelfStore {
 	// After a failed read nothing is saved, as the notice tells the user: changes are lost on reload.
 	#canSave = true;
 
-	#catalogue = $state.raw<Catalogue>();
+	#loadedCatalogue = $state.raw<Catalogue>();
+	#ownCocktails = $state.raw<Cocktail[]>([]);
 	readonly #shelf = new SvelteSet<string>();
 	readonly #ratings = new SvelteMap<string, Rating>();
 	#isLoaded = $state(false);
+
+	// Own cocktails join the catalogue, so every list, Buy next, Similar and the stats see them.
+	#catalogue = $derived(
+		this.#loadedCatalogue && {
+			...this.#loadedCatalogue,
+			cocktails: [...this.#loadedCatalogue.cocktails, ...this.#ownCocktails],
+		},
+	);
+
+	#ingredientById = $derived(
+		new SvelteMap(
+			this.#loadedCatalogue?.ingredients.map((ingredient) => [ingredient.id, ingredient]),
+		),
+	);
+
+	#recipeWords = $derived(listRecipeWords(this.#loadedCatalogue?.cocktails ?? []));
 
 	#dislikedIds = $derived(
 		new SvelteSet(
@@ -106,8 +132,8 @@ export class ShelfStore {
 	}
 
 	async #load() {
-		// Storage refused: the visit starts with no ticks and no ratings, and both still work.
-		const [catalogue, storedShelf, storedRatings] = await Promise.all([
+		// Storage refused: the visit starts with no ticks, ratings or own cocktails, and all still work.
+		const [catalogue, storedShelf, storedRatings, storedOwnCocktails] = await Promise.all([
 			catalogueRepository.$readCatalogue(),
 			shelfRepository
 				.$readShelf()
@@ -115,15 +141,25 @@ export class ShelfStore {
 			ratingRepository
 				.$readRatings()
 				.catch((error: unknown) => this.#onReadError('Failed to read the ratings', error)),
+			ownCocktailRepository
+				.$readOwnCocktails()
+				.catch((error: unknown) => this.#onReadError('Failed to read the own cocktails', error)),
 		]);
 
-		this.#catalogue = catalogue;
-		this.#replaceBar(storedShelf, storedRatings);
+		this.#loadedCatalogue = catalogue;
+		this.#replaceBar(storedShelf, storedRatings, storedOwnCocktails);
 		this.#isLoaded = true;
 	}
 
 	/** Holds the given bar, stored or imported, kept to what the loaded catalogue has; hands back what it now holds. */
-	#replaceBar(givenShelf: unknown, givenRatings: unknown) {
+	#replaceBar(givenShelf: unknown, givenRatings: unknown, givenOwnCocktails: unknown) {
+		// First, so the ratings resolve against a catalogue that has them.
+		this.#ownCocktails = resolveOwnCocktails(
+			givenOwnCocktails,
+			this.#ingredientById,
+			new SvelteSet(this.#loadedCatalogue!.cocktails.map((cocktail) => cocktail.id)),
+		);
+
 		const { ingredients, cocktails } = this.#catalogue!;
 		const ingredientIds = new SvelteSet(ingredients.map((ingredient) => ingredient.id));
 		const shelf = resolveShelf(givenShelf, ingredientIds);
@@ -141,6 +177,7 @@ export class ShelfStore {
 		return {
 			shelf,
 			ratings,
+			ownCocktails: this.#ownCocktails,
 		};
 	}
 
@@ -246,7 +283,7 @@ export class ShelfStore {
 		return writeCocktailAddress(query, filter);
 	}
 
-	/** What a filter's ingredient picker offers for the typed text, past the ids it already holds. */
+	/** What an ingredient picker offers for the typed text, past the ids it already holds. */
 	suggestIngredients(query: string, chosenIds: readonly string[]) {
 		return suggestIngredients(this.#catalogue ?? EMPTY_CATALOGUE, query, chosenIds);
 	}
@@ -305,6 +342,65 @@ export class ShelfStore {
 
 	filterGroups(query: string) {
 		return filterShelfGroups(this.#groups, this.#nameById, query);
+	}
+
+	/** The methods the catalogue's recipes use, most used first. */
+	get methods() {
+		return this.#recipeWords.methods;
+	}
+
+	/** The unit words the catalogue's recipes use, most used first. */
+	get units() {
+		return this.#recipeWords.units;
+	}
+
+	isOwnCocktail(cocktailId: string): boolean {
+		return this.#ownCocktails.some((cocktail) => cocktail.id === cocktailId);
+	}
+
+	/** Whether `addOwnCocktail` would keep the cocktail as entered: the check every read makes. */
+	canAddOwnCocktail(entered: Omit<OwnCocktail, 'id'>): boolean {
+		return isOwnCocktailRecord(
+			{
+				id: '',
+				...entered,
+			},
+			this.#ingredientById,
+		);
+	}
+
+	/** Adds the cocktail as entered and hands back its new id. Needs the catalogue loaded. */
+	addOwnCocktail(entered: Omit<OwnCocktail, 'id'>): string {
+		const ownCocktail = {
+			id: createId(),
+			...entered,
+		};
+
+		this.#ownCocktails = [
+			...this.#ownCocktails,
+			...resolveOwnCocktails([ownCocktail], this.#ingredientById),
+		];
+
+		if (this.#canSave) {
+			ownCocktailRepository
+				.$updateOwnCocktail(ownCocktail)
+				.catch((error: unknown) => this.#onStorageError('Failed to save the cocktail', error));
+		}
+
+		return ownCocktail.id;
+	}
+
+	/** Deletes an own cocktail and its rating with it. */
+	deleteOwnCocktail(cocktailId: string): void {
+		this.#ownCocktails = this.#ownCocktails.filter((cocktail) => cocktail.id !== cocktailId);
+		this.#ratings.delete(cocktailId);
+		this.#saveRating(cocktailId);
+
+		if (!this.#canSave) return;
+
+		ownCocktailRepository
+			.$deleteOwnCocktail(cocktailId)
+			.catch((error: unknown) => this.#onStorageError('Failed to delete the cocktail', error));
 	}
 
 	/** Undefined for a cocktail not rated. */
@@ -431,7 +527,12 @@ export class ShelfStore {
 
 	/** The bar held this visit, saved or not, as a file. */
 	exportBar(): File {
-		return writeBarFile(this.#shelf, this.#ratings, Date.now());
+		return writeBarFile(
+			this.#shelf,
+			this.#ratings,
+			this.#ownCocktails.map(pickOwnCocktail),
+			Date.now(),
+		);
 	}
 
 	/**
@@ -447,11 +548,15 @@ export class ShelfStore {
 
 		if (bar === undefined) return false;
 
-		const { shelf, ratings } = this.#replaceBar(bar.shelf, bar.ratings);
+		const { shelf, ratings, ownCocktails } = this.#replaceBar(
+			bar.shelf,
+			bar.ratings,
+			bar.cocktails,
+		);
 
 		if (this.#canSave) {
 			barRepository
-				.$importBar(shelf, ratings)
+				.$importBar(shelf, ratings, ownCocktails.map(pickOwnCocktail))
 				.catch((error: unknown) => this.#onStorageError('Failed to save the imported bar', error));
 		}
 

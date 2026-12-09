@@ -6,12 +6,15 @@
 	import Plus from '@lucide/svelte/icons/plus';
 	import X from '@lucide/svelte/icons/x';
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import * as m from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import { getShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
 	import CocktailCard from '#lib/presentation/component/cocktail-card.svelte';
 	import CocktailListSkeleton from '#lib/presentation/component/cocktail-list-skeleton.svelte';
 	import EmptyShelf from '#lib/presentation/component/empty-shelf.svelte';
+	import IngredientPicker from '#lib/presentation/component/ingredient-picker.svelte';
 	import SearchBox from '#lib/presentation/component/search-box.svelte';
 	import SearchResult from '#lib/presentation/component/search-result.svelte';
 	import ShelfHeader from '#lib/presentation/component/shelf-header.svelte';
@@ -56,11 +59,6 @@
 
 	let filter = $derived(address.filter);
 
-	const pickerQueries = $state<Record<FilterSection, string>>({
-		withIds: '',
-		withoutIds: '',
-	});
-
 	let isFilterPanelOpen = $state(false);
 
 	const isSearching = $derived(query.trim() !== '');
@@ -97,8 +95,6 @@
 			...filter,
 			[section]: [...filter[section], ingredientId],
 		});
-
-		pickerQueries[section] = '';
 	}
 
 	function removeFilterIngredient(section: FilterSection, ingredientId: string) {
@@ -122,14 +118,6 @@
 	function onQueryChange(value: string) {
 		query = value;
 		writeAddress();
-	}
-
-	function onPickerKeydown(
-		event: KeyboardEvent,
-		section: FilterSection,
-		firstId: string | undefined,
-	) {
-		if (event.key === 'Enter' && firstId !== undefined) addFilterIngredient(section, firstId);
 	}
 </script>
 
@@ -220,8 +208,6 @@
 {/snippet}
 
 {#snippet picker(section: FilterSection, title: string)}
-	{@const inputId = `cocktail-filter-${section}`}
-	{@const suggestions = shelfStore.suggestIngredients(pickerQueries[section], filter[section])}
 	<div class="flex flex-col gap-text-sm border-t border-line-soft pt-box-sm">
 		<h3 class="text-2xs font-bold tracking-wide text-ty-secondary uppercase">{title}</h3>
 		{#if filter[section].length > 0}
@@ -237,46 +223,15 @@
 				{/each}
 			</div>
 		{/if}
-		<div class="relative">
-			<label for={inputId} class="sr-only">
-				{m.cocktails_filter_input({
-					section: title,
-				})}
-			</label>
-			<input
-				id={inputId}
-				type="text"
-				autocomplete="off"
-				placeholder={m.cocktails_filter_add()}
-				disabled={!shelfStore.isLoaded}
-				bind:value={pickerQueries[section]}
-				onkeydown={(event) => onPickerKeydown(event, section, suggestions.at(0)?.id)}
-				class="field-input mt-0 min-h-11 border-dashed pl-box-2xl lg:min-h-9"
-			/>
-			<Plus class="field-icon" aria-hidden="true" />
-			{#if suggestions.length > 0}
-				<div
-					class="absolute inset-x-0 top-full z-30 mt-text-3xs flex flex-col rounded-lg border bg-popover p-text-3xs shadow-card"
-				>
-					{#each suggestions as suggestion, index (suggestion.id)}
-						<!-- The first is what Enter adds. -->
-						<button
-							type="button"
-							onclick={() => addFilterIngredient(section, suggestion.id)}
-							class={cn(
-								'flex min-h-11 items-center justify-between gap-text-sm rounded-md px-text-sm text-left text-sm text-ty-primary hover:bg-surface-hover lg:min-h-9',
-								index === 0 && 'bg-control hover:bg-control-hover',
-							)}
-						>
-							<span>{localizeName(shelfStore.getName(suggestion.id))}</span>
-							{#if suggestion.hasVariants}
-								<span class="text-xs text-ty-silent">{m.cocktails_filter_variants()}</span>
-							{/if}
-						</button>
-					{/each}
-				</div>
-			{/if}
-		</div>
+		<IngredientPicker
+			label={m.cocktails_filter_input({
+				section: title,
+			})}
+			suggest={(pickerQuery) => shelfStore.suggestIngredients(pickerQuery, filter[section])}
+			getName={(ingredientId) => localizeName(shelfStore.getName(ingredientId))}
+			onPick={(ingredientId) => addFilterIngredient(section, ingredientId)}
+			isDisabled={!shelfStore.isLoaded}
+		/>
 	</div>
 {/snippet}
 
@@ -313,11 +268,21 @@
 			oneAwayCount={shelfStore.oneAwayCount}
 		/>
 
-		<SearchBox
-			class="max-w-md flex-[1_1_18rem]"
-			bind:value={() => query, onQueryChange}
-			isDisabled={!shelfStore.isLoaded}
-		/>
+		<div class="flex max-w-md flex-[1_1_18rem] gap-text-sm">
+			<SearchBox
+				class="min-w-0 flex-1"
+				bind:value={() => query, onQueryChange}
+				isDisabled={!shelfStore.isLoaded}
+			/>
+			<Button
+				href={localizeHref(resolve('/(app)/cocktail/new'))}
+				variant="outline"
+				class="h-11 px-box-sm"
+			>
+				<Plus aria-hidden="true" />
+				<span>{m.new_cocktail_title()}</span>
+			</Button>
+		</div>
 	</div>
 
 	<div class="flex flex-col gap-grid-xl lg:flex-row lg:items-start">

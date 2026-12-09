@@ -3,8 +3,7 @@
    replaces the bar that browser had. A file that is not a Backbar bar changes
    nothing. In a browser that cannot save, both work for the visit, like ticks. */
 
-import { readFile } from 'node:fs/promises';
-import { expect, test, type Browser, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import {
 	readSavedRatings,
 	readSavedShelf,
@@ -12,69 +11,25 @@ import {
 	stockRatings,
 	stockShelf,
 } from '#e2e/browser-storage.ts';
+import {
+	bottle,
+	exportBar,
+	getMenuItem,
+	IMPORTED,
+	importBar,
+	jsonFile,
+	openBarMenu,
+	openOtherBrowser,
+	openShelf,
+	REFUSED,
+	startExport,
+} from '#e2e/bar-backup.ts';
 import { getRatingButton, PHOTO_HOST } from '#e2e/cocktail-page.ts';
-
-type BarFile = {
-	name: string;
-	mimeType: string;
-	buffer: Buffer;
-};
-
-const IMPORTED = 'Bar imported.';
-const REFUSED = "Couldn't import that file, so your bar is unchanged.";
 
 // Photos come from GitHub; blocked, no test needs the network.
 test.beforeEach(async ({ page }) => {
 	await page.route(PHOTO_HOST, (route) => route.abort());
 });
-
-function bottle(page: Page, name: RegExp) {
-	return page.getByRole('checkbox', {
-		name,
-	});
-}
-
-function getMenuItem(page: Page, name: 'Export bar' | 'Import bar') {
-	return page.getByRole('menuitem', {
-		name,
-	});
-}
-
-/** In the nav, on every page. */
-async function openBarMenu(page: Page) {
-	await page
-		.getByRole('banner')
-		.getByRole('button', {
-			name: 'Bar backup',
-			exact: true,
-		})
-		.click();
-}
-
-/** /shelf once its list has loaded, so the bar is read and the menu is live. */
-async function openShelf(page: Page) {
-	await page.goto('/shelf');
-	await expect(bottle(page, /^Gin\b/)).toBeVisible();
-}
-
-async function startExport(page: Page) {
-	await openBarMenu(page);
-	const download = page.waitForEvent('download');
-	await getMenuItem(page, 'Export bar').click();
-
-	return download;
-}
-
-/** Exports the bar the page holds and hands back the file, as another browser would receive it. */
-async function exportBar(page: Page): Promise<BarFile> {
-	const download = await startExport(page);
-
-	return {
-		name: download.suggestedFilename(),
-		mimeType: 'application/json',
-		buffer: await readFile(await download.path()),
-	};
-}
 
 /** A file exported from a browser whose shelf and ratings are these. */
 async function exportFrom(
@@ -89,36 +44,12 @@ async function exportFrom(
 	return exportBar(page);
 }
 
-async function importBar(page: Page, file: BarFile) {
-	await openBarMenu(page);
-	const chooser = page.waitForEvent('filechooser');
-	await getMenuItem(page, 'Import bar').click();
-	await (await chooser).setFiles(file);
-}
-
-/** A page in a second browser: its own storage, nothing shared with `page`. */
-async function openOtherBrowser(browser: Browser) {
-	const context = await browser.newContext();
-	const page = await context.newPage();
-	await page.route(PHOTO_HOST, (route) => route.abort());
-
-	return page;
-}
-
 /** The exported file's content, for a test to tamper with. */
 async function exportJson(page: Page, shelf: string[]) {
 	const file = await exportFrom(page, shelf);
 
 	return JSON.parse(file.buffer.toString()) as {
 		version: number;
-	};
-}
-
-function jsonFile(content: unknown): BarFile {
-	return {
-		name: 'bar.json',
-		mimeType: 'application/json',
-		buffer: Buffer.from(JSON.stringify(content)),
 	};
 }
 
