@@ -11,6 +11,7 @@
 	import { getShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
 	import CocktailCard from '#lib/presentation/component/cocktail-card.svelte';
 	import CocktailPhoto from '#lib/presentation/component/cocktail-photo.svelte';
+	import RatingBadge from '#lib/presentation/component/rating-badge.svelte';
 	import ReadinessBadge from '#lib/presentation/component/readiness-badge.svelte';
 	import Stepper from '#lib/presentation/component/stepper.svelte';
 	import SuggestionPicker from '#lib/presentation/component/suggestion-picker.svelte';
@@ -211,6 +212,7 @@
 				{#each picks as pick (pick.cocktail.id)}
 					{@const { cocktail, servings } = pick}
 					{@const { missing } = shelfStore.matchCocktail(cocktail.id)!}
+					{@const rating = shelfStore.getRating(cocktail.id)}
 					<li class="flex flex-wrap items-center gap-x-box-sm gap-y-text-xs divided-row">
 						<CocktailPhoto
 							photo={cocktail.photo}
@@ -236,6 +238,9 @@
 									})}
 									class="shrink whitespace-normal"
 								/>
+								{#if rating}
+									<RatingBadge {rating} />
+								{/if}
 							</div>
 							<p class="text-xs text-ty-silent">{formatCocktailMeta(cocktail, true)}</p>
 							<p class="text-sm text-ty-secondary">

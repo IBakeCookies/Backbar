@@ -333,6 +333,6 @@
 	"party_garnish": "{name} ×{servings}",
 	"party_add_label": "Add a cocktail to the party",
 	"party_add_placeholder": "Add a cocktail",
-	"party_add_cocktail": "Add {name} to party",
+	"party_add_cocktail": "Add to party: {name}",
 	"party_ready_hint": "You have every bottle for these. Add one to start the party."
 }

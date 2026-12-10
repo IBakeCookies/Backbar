@@ -26,6 +26,9 @@ Ideas, not yet picked:
 - Unit tests in `party.test.ts` for `findUnfilledOptionalIds`, `countPartyServings` and
   `listPartyGarnishes` (the Shelf column's optional check and the Prep counts); only
   `e2e/party-list.e2e.ts` covers them.
+- Unit tests for `suggestCocktails` (`cocktail-list.test.ts`), `pickSuggestions` and
+  `createStartMatcher` (the Add a cocktail field's order, limit and left-out picks); only
+  `e2e/party-list.e2e.ts` covers them.
 - A weekly GitHub job that runs `data:update` and opens a PR, once the repo is
   on GitHub.
 - Later: a public Vercel deploy. It is blocked on photos: Bar Assistant's carry

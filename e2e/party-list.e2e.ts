@@ -907,6 +907,41 @@ test.describe('each pick', () => {
 		).toBeVisible();
 	});
 
+	test('says Liked after Ready when you like it', async ({ page }) => {
+		// stockShelf creates the database the ratings go in.
+		await stockShelf(page, ['light-rum', 'lime-juice', 'simple-syrup']);
+
+		await stockRatings(page, {
+			daiquiri: 'like',
+		});
+
+		await pick(page, 'daiquiri');
+		await page.goto('/party');
+
+		await expect(getPick(page, 'Daiquiri').getByText(/^(Ready|Liked)$/)).toHaveText([
+			'Ready',
+			'Liked',
+		]);
+	});
+
+	test('says Disliked when you dislike it', async ({ page }) => {
+		// stockShelf creates the database the ratings go in.
+		await stockShelf(page, []);
+
+		await stockRatings(page, {
+			daiquiri: 'dislike',
+		});
+
+		await pick(page, 'daiquiri');
+		await page.goto('/party');
+
+		await expect(
+			getPick(page, 'Daiquiri').getByText('Disliked', {
+				exact: true,
+			}),
+		).toBeVisible();
+	});
+
 	test('names the bottles it needs, in recipe order', async ({ page }) => {
 		// Nothing on the shelf; name order would put Lime juice first.
 		await pick(page, 'margarita');
@@ -1236,7 +1271,7 @@ function getReadyNames(page: Page) {
 
 function getAddToParty(page: Page, cocktail: string) {
 	return getReadyNow(page).getByRole('button', {
-		name: `Add ${cocktail} to party`,
+		name: `Add to party: ${cocktail}`,
 		exact: true,
 	});
 }
@@ -1261,11 +1296,12 @@ test.describe('adding a cocktail on the party page', () => {
 
 	test('Enter adds the first suggestion', async ({ page }) => {
 		await openEmptyParty(page);
-		await typeIntoAddField(page, 'moscow');
+		// Mule in Paradise leads the suggestions; search order alone puts Moscow Mule first.
+		await typeIntoAddField(page, 'mule');
 
 		await getAddField(page).press('Enter');
 
-		await expect(getPicks(page)).toHaveText([/Moscow Mule/]);
+		await expect(getPicks(page)).toHaveText([/Mule in Paradise/]);
 	});
 
 	test('a cocktail added there starts at one serving', async ({ page }) => {
@@ -1454,12 +1490,14 @@ test.describe('an empty party list', () => {
 		await expect(getReadyNow(page)).toHaveCount(0);
 	});
 
-	test('in German, a card’s button reads “Boulevardier zur Party hinzufügen”', async ({ page }) => {
+	test('in German, a card’s button reads “Zur Party hinzufügen: Boulevardier”', async ({
+		page,
+	}) => {
 		await openEmptyParty(page, WELL_STOCKED, '/de/party');
 
 		await expect(
 			getReadyNow(page, /^Jetzt mixbar\b/).getByRole('button', {
-				name: 'Boulevardier zur Party hinzufügen',
+				name: 'Zur Party hinzufügen: Boulevardier',
 				exact: true,
 			}),
 		).toBeVisible();
