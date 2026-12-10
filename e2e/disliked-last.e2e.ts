@@ -365,6 +365,16 @@ test.describe('Buy next', () => {
 		await expect(getRow(page, 'Orange')).not.toContainText('ready');
 	});
 
+	test('puts no dot before such a bottle’s disliked count', async ({ page }) => {
+		await open(page, '/', VODKA, {
+			screwdriver: 'dislike',
+		});
+
+		await expect(getRow(page, 'Orange')).toBeVisible();
+
+		await expect(getRow(page, 'Orange')).not.toContainText('·');
+	});
+
 	test('says how many cocktails you dislike in German at /de', async ({ page }) => {
 		await open(page, '/de', READY_GIMLET, {
 			gibson: 'dislike',

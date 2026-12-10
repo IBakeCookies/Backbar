@@ -224,4 +224,17 @@ describe('rankUnlocks, with cocktails you dislike', () => {
 			dislikedReadyIds: ['rum-neat'],
 		});
 	});
+
+	it('keeps apart bottles that make different disliked cocktails ready', () => {
+		// Neither makes one you do not dislike ready.
+		const rows = rankWithDisliked(
+			{
+				'rum-neat': ['rum'],
+				'vodka-neat': ['vodka'],
+			},
+			['rum-neat', 'vodka-neat'],
+		);
+
+		expect(rows.map((row) => row.ingredientIds)).toEqual([['rum'], ['vodka']]);
+	});
 });
