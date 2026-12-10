@@ -15,6 +15,8 @@
 	import SearchResult from '#lib/presentation/component/search-result.svelte';
 	import ShelfHeader from '#lib/presentation/component/shelf-header.svelte';
 	import { Button } from '#lib/presentation/component/ui/button/index.ts';
+	import { formatDate } from '#lib/presentation/utils/date.ts';
+	import { cn } from '#lib/presentation/utils/index.ts';
 	import { localizeName } from '#lib/presentation/utils/locale.svelte.ts';
 	import {
 		addIngredientToShelf,
@@ -27,17 +29,20 @@
 
 	let query = $state('');
 	let readyColumnCount = $state(1);
+	// Below `sm` On my shelf folds to a summary; it starts folded on every visit.
+	let isShelfOpen = $state(false);
 
 	const notMadeInAWhile = $derived(shelfStore.notMadeInAWhile);
 </script>
 
 <svelte:head><title>{m.app_name()}</title></svelte:head>
 
-{#snippet cocktailCard(match: CocktailListMatch, withBadge = false, lastMadeAt?: number)}
+{#snippet cocktailCard(match: CocktailListMatch, withBadge = false)}
 	<CocktailCard
 		cocktail={shelfStore.getCocktail(match.cocktailId)}
 		{match}
-		{lastMadeAt}
+		summary={shelfStore.summarizeCocktail(match.cocktailId)}
+		rating={shelfStore.getRating(match.cocktailId)}
 		{withBadge}
 		getName={(ingredientId) => shelfStore.getName(ingredientId)}
 		onAdd={(ingredientId) => addIngredientToShelf(shelfStore, ingredientId)}
@@ -108,18 +113,35 @@
 					{/each}
 				</div>
 			{/if}
+			{#if notMadeInAWhile.length > 0}
+				<section aria-labelledby="home-not-made" class="flex flex-wrap items-center gap-text-sm">
+					<h2
+						id="home-not-made"
+						class="text-xs font-bold tracking-wide text-ty-secondary uppercase"
+					>
+						{m.home_not_made()}
+					</h2>
+					<ul class="flex flex-wrap gap-text-sm">
+						{#each notMadeInAWhile as { cocktail, lastMadeAt } (cocktail.id)}
+							<!-- The name's link stretches over the whole pill, as on a cocktail card. -->
+							<li
+								class="relative inline-flex min-h-11 items-center gap-text-xs rounded-lg border bg-control px-text-md text-sm font-medium backdrop-blur hover:bg-control-hover sm:min-h-8"
+							>
+								<a
+									href={localizeHref(
+										resolve('/(app)/cocktail/[id]', {
+											id: cocktail.id,
+										}),
+									)}
+									class="after:absolute after:inset-0">{cocktail.name}</a
+								>
+								<span class="text-xs text-ty-silent">· {formatDate(lastMadeAt)}</span>
+							</li>
+						{/each}
+					</ul>
+				</section>
+			{/if}
 		</section>
-
-		{#if notMadeInAWhile.length > 0}
-			<section aria-labelledby="home-not-made" class="flex flex-col gap-grid-sm">
-				<h2 id="home-not-made" class="list-heading">{m.home_not_made()}</h2>
-				<div class="card-grid">
-					{#each notMadeInAWhile.slice(0, readyColumnCount) as { match, lastMadeAt } (match.cocktailId)}
-						{@render cocktailCard(match, false, lastMadeAt)}
-					{/each}
-				</div>
-			</section>
-		{/if}
 
 		{#if shelfStore.unlockRanking.length > 0}
 			<section aria-labelledby="home-buy-next" class="flex flex-col gap-grid-sm">
@@ -130,55 +152,59 @@
 					</h2>
 					<p class="mt-text-3xs text-sm text-ty-silent">{m.home_buy_next_hint()}</p>
 				</div>
-				<ol class="card-grid card-grid-3">
+				<!-- On a phone the rows are one card with dividers; wider, each is its own card. -->
+				<ol
+					class="card-grid card-grid-3 max-sm:grid-cols-1 max-sm:gap-0 max-sm:card-shell max-sm:rounded-xl"
+				>
 					{#each shelfStore.unlockRanking as row, index (row.ingredientIds[0])}
-						<li class="flex min-w-0 card-shell gap-box-sm rounded-xl p-box-sm">
-							<!-- The ordered list already gives each row its place to a screen reader. -->
-							<span
-								aria-hidden="true"
-								class="flex size-8 flex-none items-center justify-center rounded-lg bg-surface-inset text-sm font-bold tabular-nums"
-								>{index + 1}</span
-							>
-							<div class="flex min-w-0 flex-1 flex-col gap-text-xs">
-								<div class="flex flex-wrap items-start justify-between gap-text-xs">
-									<div class="flex flex-wrap gap-text-xs">
-										{#each row.ingredientIds as ingredientId (ingredientId)}
-											{@const name = localizeName(shelfStore.getName(ingredientId))}
-											<Button
-												variant="outline"
-												size="sm"
-												aria-label={m.cocktails_add({
-													name,
-												})}
-												onclick={() => addIngredientToShelf(shelfStore, ingredientId)}
-												class="h-11 sm:h-8"
-											>
-												<Plus aria-hidden="true" />{name}
-											</Button>
-										{/each}
-									</div>
-									<span
-										class="shrink-0 label-badge border-success-tint bg-success-wash whitespace-nowrap text-success-strong"
-										>{m.home_buy_next_ready({
-											count: row.readyIds.length,
-										})}</span
-									>
-								</div>
-								<p class="text-sm text-ty-secondary">
-									{m.home_buy_next_makes({
-										names: row.readyIds
-											.map((cocktailId) => shelfStore.getCocktail(cocktailId).name)
-											.join(', '),
-									})}
-								</p>
+						<li
+							class="flex min-w-0 flex-col gap-text-sm p-box-sm max-sm:border-t max-sm:border-line-soft max-sm:first:border-t-0 sm:card-shell sm:rounded-xl"
+						>
+							<div class="flex items-center gap-text-sm">
+								<!-- The ordered list already gives each row its place to a screen reader. -->
+								<span
+									aria-hidden="true"
+									class="flex size-7 flex-none items-center justify-center rounded-lg bg-surface-inset text-sm font-bold tabular-nums"
+									>{index + 1}</span
+								>
+								<span
+									class="label-badge border-success-tint bg-success-wash whitespace-nowrap text-success-strong"
+									>{m.home_buy_next_ready({
+										count: row.readyIds.length,
+									})}</span
+								>
 								{#if row.closerCount > 0}
-									<p class="text-xs text-ty-silent">
+									<span class="ml-auto text-right text-xs text-ty-silent">
 										{m.home_buy_next_closer({
 											count: row.closerCount,
 										})}
-									</p>
+									</span>
 								{/if}
 							</div>
+							<div class="flex flex-wrap items-center gap-text-xs">
+								{#each row.ingredientIds as ingredientId, bottleIndex (ingredientId)}
+									{@const name = localizeName(shelfStore.getName(ingredientId))}
+									<Button
+										variant="outline"
+										size="sm"
+										aria-label={m.cocktails_add({
+											name,
+										})}
+										onclick={() => addIngredientToShelf(shelfStore, ingredientId)}
+										class="h-11 sm:h-8"
+									>
+										<Plus aria-hidden="true" />{name}
+									</Button>
+									{#if bottleIndex === 0 && row.ingredientIds.length > 1}
+										<span class="text-xs text-ty-silent">{m.home_buy_next_or()}</span>
+									{/if}
+								{/each}
+							</div>
+							<p class="line-clamp-2 text-sm text-ty-secondary">
+								{row.readyIds
+									.map((cocktailId) => shelfStore.getCocktail(cocktailId).name)
+									.join(', ')}
+							</p>
 						</li>
 					{/each}
 				</ol>
@@ -197,49 +223,77 @@
 			readyShare={shelfStore.readyShare}
 			cocktailCount={shelfStore.cocktailCount}
 			bottleCount={shelfStore.bottleCount}
-		/>
-
-		<section aria-labelledby="home-owned" class="flex flex-col gap-grid-sm">
-			<div class="flex min-h-11 items-center justify-between gap-grid-sm">
-				{@render heading('home-owned', m.home_owned(), shelfStore.bottleCount)}
-				<Button variant="outline" href={localizeHref(resolve('shelf'))} class="h-11 px-box-sm">
-					<Plus aria-hidden="true" />
-					{m.home_add_ingredients()}
-				</Button>
-			</div>
-			<div
-				class="grid card-shell grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-x-grid-lg gap-y-grid-md rounded-xl p-box-md"
-			>
-				{#each shelfStore.ownedGroups as group (group.id)}
-					{@const headingId = `home-group-${group.id ?? 'other'}`}
-					<section aria-labelledby={headingId} class="flex min-w-0 flex-col gap-text-sm">
-						<h3 id={headingId} class="flex gap-text-sm text-xs font-bold tracking-wide uppercase">
-							<span>{getShelfGroupName(shelfStore, group.id)}</span>
-							<span class="text-ty-silent tabular-nums">{group.rows.length}</span>
-						</h3>
-						<ul class="flex flex-wrap gap-text-xs">
-							{#each group.rows as row (row.id)}
-								{@const name = localizeName(shelfStore.getName(row.id))}
-								<li
-									class="inline-flex items-center rounded-lg bg-surface-inset pl-text-sm text-sm font-medium text-ty-primary"
+		>
+			{#snippet shelf(placement)}
+				<section
+					aria-labelledby="home-owned"
+					class={cn('flex card-shell flex-col gap-box-md rounded-xl p-box-md', placement)}
+				>
+					<div class="flex min-h-11 items-center justify-between gap-grid-sm">
+						{@render heading('home-owned', m.home_owned(), shelfStore.bottleCount)}
+						<Button variant="outline" href={localizeHref(resolve('shelf'))} class="h-11 px-box-sm">
+							<Plus aria-hidden="true" />
+							{m.home_add_ingredients()}
+						</Button>
+					</div>
+					{#if !isShelfOpen}
+						<p class="text-sm text-ty-secondary sm:hidden">
+							{shelfStore.ownedGroups
+								.map((group) =>
+									m.home_owned_group({
+										name: getShelfGroupName(shelfStore, group.id),
+										count: group.rows.length,
+									}),
+								)
+								.join(' · ')}
+						</p>
+						<Button variant="outline" onclick={() => (isShelfOpen = true)} class="h-11 sm:hidden">
+							{m.home_owned_show_all({
+								count: shelfStore.bottleCount,
+							})}
+						</Button>
+					{/if}
+					<div
+						class={cn(
+							'grid grid-cols-[repeat(auto-fill,minmax(16rem,1fr))] gap-x-grid-lg gap-y-grid-md',
+							!isShelfOpen && 'max-sm:hidden',
+						)}
+					>
+						{#each shelfStore.ownedGroups as group (group.id)}
+							{@const headingId = `home-group-${group.id ?? 'other'}`}
+							<section aria-labelledby={headingId} class="flex min-w-0 flex-col gap-text-sm">
+								<h3
+									id={headingId}
+									class="flex gap-text-sm text-xs font-bold tracking-wide uppercase"
 								>
-									<span>{name}</span>
-									<button
-										type="button"
-										aria-label={m.home_remove({
-											name,
-										})}
-										onclick={() => removeIngredientFromShelf(shelfStore, row.id)}
-										class="flex size-11 items-center justify-center rounded-md text-ty-secondary hover:text-ty-primary sm:size-8"
-									>
-										<X class="size-3.5" aria-hidden="true" />
-									</button>
-								</li>
-							{/each}
-						</ul>
-					</section>
-				{/each}
-			</div>
-		</section>
+									<span>{getShelfGroupName(shelfStore, group.id)}</span>
+									<span class="text-ty-silent tabular-nums">{group.rows.length}</span>
+								</h3>
+								<ul class="flex flex-wrap gap-text-xs">
+									{#each group.rows as row (row.id)}
+										{@const name = localizeName(shelfStore.getName(row.id))}
+										<li
+											class="inline-flex items-center rounded-lg bg-surface-inset pl-text-sm text-sm font-medium text-ty-primary"
+										>
+											<span>{name}</span>
+											<button
+												type="button"
+												aria-label={m.home_remove({
+													name,
+												})}
+												onclick={() => removeIngredientFromShelf(shelfStore, row.id)}
+												class="flex size-11 items-center justify-center rounded-md text-ty-secondary hover:text-ty-primary sm:size-8"
+											>
+												<X class="size-3.5" aria-hidden="true" />
+											</button>
+										</li>
+									{/each}
+								</ul>
+							</section>
+						{/each}
+					</div>
+				</section>
+			{/snippet}
+		</BarStats>
 	{/if}
 </div>

@@ -4,22 +4,24 @@
 	"home_see_all": "Alle {count} ansehen",
 	"home_owned": "In meiner Bar",
 	"home_add_ingredients": "Zutaten hinzufügen",
+	"home_owned_group": "{name} {count}",
+	"home_owned_show_all": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} Flasche zeigen",
+				"countPlural=other": "Alle {count} Flaschen zeigen"
+			}
+		}
+	],
 	"home_remove": "{name} aus der Bar entfernen",
 	"home_removed": "{name} ist nicht mehr in deiner Bar",
 	"home_buy_next": "Als Nächstes kaufen",
 	"home_buy_next_hint": "Eine Zutat mehr, sortiert danach, wie viele Cocktails sie mixbar macht.",
 	"home_buy_next_ready": "+{count} mixbar",
-	"home_buy_next_makes": "Macht {names} mixbar",
-	"home_buy_next_closer": [
-		{
-			"declarations": ["input count", "local countPlural = count: plural"],
-			"selectors": ["countPlural"],
-			"match": {
-				"countPlural=one": "{count} weiterer Cocktail einen Schritt näher",
-				"countPlural=other": "{count} weitere Cocktails einen Schritt näher"
-			}
-		}
-	],
+	"home_buy_next_closer": "{count} einen Schritt näher",
+	"home_buy_next_or": "oder",
 	"home_likes": "Vorlieben",
 	"home_liked": "Gemocht",
 	"home_liked_empty": "Markiere einen Cocktail auf seiner Seite mit „Mag ich“, um ihn hier zu behalten.",
@@ -33,11 +35,11 @@
 	"home_disliked_tags_empty": "Markiere Cocktails mit „Mag ich nicht“, um ihre gemeinsamen Tags zu sehen.",
 	"home_tag_count": "×{count}",
 	"home_strength": "Bevorzugte Stärke",
-	"home_strength_average": "Durchschnitt deiner gemochten Cocktails",
+	"home_strength_band": "Durchschnitt deiner gemochten Cocktails · {strength}",
 	"home_strength_empty": "Markiere Cocktails mit „Mag ich“, um zu sehen, wie stark du sie magst.",
 	"home_numbers": "Deine Bar in Zahlen",
 	"home_availability": "Verfügbarkeit",
-	"home_availability_ready": "{readyCount} von {cocktailCount} Cocktails jetzt mixbar",
+	"home_availability_ready": "von {cocktailCount} Cocktails jetzt mixbar",
 	"home_total_cocktails": "Cocktails",
 	"home_total_bottles": "Flaschen",
 	"home_busiest_bottles": "Meistgenutzte Flaschen",
@@ -55,7 +57,6 @@
 	"home_most_made": "Am häufigsten gemixt",
 	"home_most_made_empty": "Drück auf der Seite eines Cocktails „Hab ich gemixt“, um ihn hier zu zählen.",
 	"home_not_made": "Lange nicht gemixt",
-	"home_last_made": "Zuletzt gemixt am {date}",
 	"nav_switch_language": "Sprache wechseln",
 	"nav_switch_theme": "Design wechseln",
 	"nav_bar_backup": "Bar-Sicherung",

@@ -164,6 +164,15 @@ test.describe('Your taste', () => {
 		await expect(getPart(page, 'Preferred strength')).toContainText('19%');
 	});
 
+	test('names the band your average falls in', async ({ page }) => {
+		await openHome(page, WELL_STOCKED, RATINGS);
+
+		// 19% is past weak's 13 and within medium's 20.
+		await expect(getPart(page, 'Preferred strength')).toContainText(
+			'average of your liked cocktails · Medium',
+		);
+	});
+
 	test('splits your liked cocktails into weak, medium and strong', async ({ page }) => {
 		await openHome(page, WELL_STOCKED, RATINGS);
 
@@ -189,6 +198,12 @@ test.describe('Your bar in numbers', () => {
 		await openHome(page, WELL_STOCKED, RATINGS);
 
 		await expect(getPart(page, 'Availability')).toContainText('13 of 693 cocktails ready now');
+	});
+
+	test('puts the number of ready cocktails before their share', async ({ page }) => {
+		await openHome(page, WELL_STOCKED, RATINGS);
+
+		await expect(getPart(page, 'Availability')).toHaveText(/13 of 693 cocktails ready now.*1\.9%/);
 	});
 
 	test('counts every cocktail, your bottles, and the cocktails you like and dislike', async ({
@@ -407,5 +422,32 @@ test.describe('layout', () => {
 		await page.setViewportSize(THREE_COLUMNS);
 
 		await expect.poll(() => getTasteToLikesWidth(page)).toBeCloseTo(1);
+	});
+
+	async function getShelfTopToNumbersBottom(page: Page) {
+		const numbers = await getPart(page, 'Your bar in numbers').boundingBox();
+		const shelf = await getList(page, /^On my shelf\b/).boundingBox();
+
+		return (shelf?.y ?? Number.NaN) - (numbers?.y ?? Number.NaN) - (numbers?.height ?? Number.NaN);
+	}
+
+	test('On my shelf sits beside Your bar in numbers when the grid has four columns', async ({
+		page,
+	}) => {
+		await page.setViewportSize(WIDE);
+		await openHome(page, WELL_STOCKED, RATINGS);
+		await expect(getList(page, /^On my shelf\b/)).toBeVisible();
+
+		await expect.poll(() => getShelfTopToNumbersBottom(page)).toBeLessThan(0);
+	});
+
+	test('On my shelf sits beside Your bar in numbers when the grid has three columns', async ({
+		page,
+	}) => {
+		await page.setViewportSize(THREE_COLUMNS);
+		await openHome(page, WELL_STOCKED, RATINGS);
+		await expect(getList(page, /^On my shelf\b/)).toBeVisible();
+
+		await expect.poll(() => getShelfTopToNumbersBottom(page)).toBeLessThan(0);
 	});
 });

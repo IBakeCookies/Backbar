@@ -2,8 +2,8 @@
    the page says how many times they have made it and when they last did. A
    wrong press is taken back with Undo, or later with the X beside that line,
    which takes back the last press. Home lists the cocktails they can mix
-   now but have not made in 30 days or more, in one row right after Ready now,
-   and Your bar in numbers counts the five they made most. The log is saved in
+   now but have not made in 30 days or more, five at most, right after Ready
+   now, and Your bar in numbers counts the five they made most. The log is saved in
    their browser and travels in the bar backup file; in a browser that cannot
    save, it lasts the visit. */
 
@@ -109,9 +109,7 @@ function getNotMade(page: Page) {
 }
 
 function getNotMadeNames(page: Page) {
-	return getNotMade(page).getByRole('heading', {
-		level: 3,
-	});
+	return getNotMade(page).getByRole('link');
 }
 
 /** Inside Your bar in numbers, so a card of its own fails every test here. */
@@ -342,12 +340,21 @@ test.describe('Not made in a while', () => {
 		await expect(getNotMadeNames(page)).toHaveText(['Negroni', 'Gimlet', 'Martini']);
 	});
 
-	test('each card says when you last made it', async ({ page }) => {
+	test('each one says when you last made it', async ({ page }) => {
 		await makeOn(page, 'gimlet', NOV_10);
 
 		await openHome(page);
 
-		await expect(getCard(page, 'Gimlet', getNotMade(page))).toContainText('Last made Nov 10, 2026');
+		await expect(
+			getNotMade(page)
+				.getByRole('listitem')
+				.filter({
+					has: page.getByRole('link', {
+						name: 'Gimlet',
+						exact: true,
+					}),
+				}),
+		).toContainText('Nov 10, 2026');
 	});
 
 	test('comes right after Ready now', async ({ page }) => {
@@ -364,27 +371,34 @@ test.describe('Not made in a while', () => {
 		).toHaveText(/^Not made in a while\b/);
 	});
 
-	test.describe('fills one row', () => {
+	test.describe('lists five at most', () => {
 		test.beforeEach(async ({ page }) => {
-			for (const cocktailId of ['boulevardier', 'cardinale', 'daiquiri', 'gibson', 'gimlet']) {
+			for (const cocktailId of [
+				'boulevardier',
+				'cardinale',
+				'daiquiri',
+				'gibson',
+				'gimlet',
+				'martini',
+			]) {
 				await makeOn(page, cocktailId, NOV_10);
 			}
 		});
 
-		test('of four on a wide window', async ({ page }) => {
+		test('of five on a wide window', async ({ page }) => {
 			await page.setViewportSize(WIDE);
 
 			await openHome(page);
 
-			await expect(getNotMadeNames(page)).toHaveCount(4);
+			await expect(getNotMadeNames(page)).toHaveCount(5);
 		});
 
-		test('of one on a phone', async ({ page }) => {
+		test('of five on a phone', async ({ page }) => {
 			await page.setViewportSize(PHONE);
 
 			await openHome(page);
 
-			await expect(getNotMadeNames(page)).toHaveCount(1);
+			await expect(getNotMadeNames(page)).toHaveCount(5);
 		});
 	});
 

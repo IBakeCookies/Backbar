@@ -27,7 +27,7 @@ export function rankTags(cocktails: readonly Pick<Cocktail, 'tags'>[]) {
 	}));
 }
 
-/** The average strength and each band's share, a non-alcoholic cocktail counted as weak; undefined with no strength to read. */
+/** The average strength, the band it falls in, and each band's share, a non-alcoholic cocktail counted as weak; undefined with no strength to read. */
 export function getPreferredStrength(cocktails: readonly Pick<Cocktail, 'abv'>[]) {
 	const abvs = cocktails.map((cocktail) => cocktail.abv).filter((abv) => abv !== null);
 
@@ -36,8 +36,13 @@ export function getPreferredStrength(cocktails: readonly Pick<Cocktail, 'abv'>[]
 	const getShare = (...strengths: Strength[]) =>
 		abvs.filter((abv) => strengths.includes(getStrength(abv)!)).length / abvs.length;
 
+	const averageAbv = averageNumbers(abvs);
+	// Annotated, or the band widens to string in the object below.
+	const strength: Strength = getStrength(averageAbv)!;
+
 	return {
-		averageAbv: averageNumbers(abvs),
+		averageAbv,
+		strength,
 		shares: {
 			weak: getShare('non-alcoholic', 'weak'),
 			medium: getShare('medium'),

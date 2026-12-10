@@ -115,6 +115,8 @@
 						<CocktailCard
 							cocktail={shelfStore.getCocktail(match.cocktailId)}
 							{match}
+							summary={shelfStore.summarizeCocktail(match.cocktailId)}
+							rating={shelfStore.getRating(match.cocktailId)}
 							withBadge
 							getName={(ingredientId) => shelfStore.getName(ingredientId)}
 							onAdd={(ingredientId) => addIngredientToShelf(shelfStore, ingredientId)}

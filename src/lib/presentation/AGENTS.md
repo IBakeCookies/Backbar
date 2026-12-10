@@ -112,3 +112,8 @@ the wrong file.
   would read the store, which a component does not. The card reads a substitute
   stand-in as "instead" where the cocktail page names it; sharing their wording
   is a copy change, so it goes through `/plan`.
+- **Every card shows the same thing on every page**: required ingredients,
+  tastes, rating. Home's Not made in a while is at most five links at every
+  width, not a row of cards. On a phone, On my shelf starts folded on every
+  visit. Pinned by `cocktail-card.e2e.ts`, `made-it-log.e2e.ts` "lists five at
+  most" and `home.e2e.ts` "On my shelf on a phone".

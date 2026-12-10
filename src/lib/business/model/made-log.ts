@@ -2,6 +2,7 @@ import type { MadeEntry } from '#lib/data/type/made-entry.ts';
 import { countLocalDays } from '#lib/business/utils/day.ts';
 
 const MOST_MADE_LIMIT = 5;
+const NOT_MADE_LIMIT = 5;
 const NOT_MADE_DAYS = 30;
 
 /** Entries outlive catalogue updates and hand edits: keep each with a string id not seen before, a cocktail the catalogue still has and a time a Date can hold. */
@@ -64,7 +65,7 @@ export function rankMostMade(log: readonly MadeEntry[]) {
 		}));
 }
 
-/** The ready cocktails last made 30 or more calendar days before `now`, made longest ago first. */
+/** At most five ready cocktails last made 30 or more calendar days before `now`, made longest ago first. */
 export function listNotMadeInAWhile(
 	log: readonly MadeEntry[],
 	readyIds: ReadonlySet<string>,
@@ -76,6 +77,7 @@ export function listNotMadeInAWhile(
 				readyIds.has(cocktailId) && countLocalDays(lastMadeAt, now) >= NOT_MADE_DAYS,
 		)
 		.toSorted(([, first], [, second]) => first.lastMadeAt - second.lastMadeAt)
+		.slice(0, NOT_MADE_LIMIT)
 		.map(([cocktailId, { lastMadeAt }]) => ({
 			cocktailId,
 			lastMadeAt,

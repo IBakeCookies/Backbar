@@ -13,7 +13,7 @@
 	<div class="card-grid">
 		{#each [1, 2, 3] as card (card)}
 			<div class="flex card-shell gap-box-sm rounded-xl p-box-sm">
-				<span class="skeleton-block size-18 shrink-0"></span>
+				<span class="skeleton-block h-24 w-18 shrink-0"></span>
 				<div class="flex flex-1 flex-col gap-text-sm">
 					<span class="skeleton-block h-4 w-32"></span>
 					<span class="skeleton-block h-3 w-20"></span>

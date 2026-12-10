@@ -1,7 +1,8 @@
 /* A user opens Backbar's home page and sees at a glance how many cocktails
    their shelf mixes, one row of the cocktails they can make now with a way to
-   all of them, and the bottles they own, grouped as on /shelf, each one a
-   click from leaving the shelf, with Undo. Search there finds any cocktail by
+   all of them, and the bottles they own, grouped as on /shelf (on a phone,
+   summed up until Show all), each one a click from leaving the shelf, with
+   Undo. Search there finds any cocktail by
    name. A first visit is sent to stock the shelf. In German at /de. */
 
 import { expect, test, type Page } from '@playwright/test';
@@ -289,6 +290,49 @@ test.describe('On my shelf', () => {
 			.click();
 
 		await expect(page).toHaveURL(/\/shelf$/);
+	});
+});
+
+test.describe('On my shelf on a phone', () => {
+	test.beforeEach(async ({ page }) => {
+		await page.setViewportSize(PHONE);
+	});
+
+	function getShowAll(page: Page) {
+		return getOwnedCard(page).getByRole('button', {
+			name: 'Show all 11 bottles',
+		});
+	}
+
+	test('sums up your bottles by group', async ({ page }) => {
+		await openHome(page, WELL_STOCKED);
+
+		await expect(getOwnedCard(page)).toContainText('Spirits 3 · Juices 2');
+	});
+
+	test('keeps your bottles folded away', async ({ page }) => {
+		await openHome(page, WELL_STOCKED);
+		await expect(getOwnedCard(page)).toBeVisible();
+
+		await expect(
+			page.getByRole('button', {
+				name: 'Remove Gin from your shelf',
+			}),
+		).toBeHidden();
+	});
+
+	test('Show all lists every bottle', async ({ page }) => {
+		await openHome(page, WELL_STOCKED);
+
+		// Fails in seconds, not on the click's 60 s timeout, while the button is absent.
+		await expect(getShowAll(page)).toBeVisible();
+		await getShowAll(page).click();
+
+		await expect(
+			page.getByRole('button', {
+				name: 'Remove Gin from your shelf',
+			}),
+		).toBeVisible();
 	});
 });
 

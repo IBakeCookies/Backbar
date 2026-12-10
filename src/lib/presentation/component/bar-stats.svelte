@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { ShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
 	import type { Cocktail } from '#lib/business/type/catalogue.ts';
+	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 	import * as m from '#lib/paraglide/messages.js';
 	import { localizeHref } from '#lib/paraglide/runtime.js';
@@ -23,6 +24,8 @@
 		readyShare: number;
 		cocktailCount: number;
 		bottleCount: number;
+		/** The grid's last card, given the classes that place it. */
+		shelf: Snippet<[string]>;
 		class?: string;
 	}
 
@@ -38,6 +41,7 @@
 		readyShare,
 		cocktailCount,
 		bottleCount,
+		shelf,
 		class: className,
 	}: Props = $props();
 
@@ -45,6 +49,9 @@
 
 	// Four columns would leave the slot after the three cards empty; Your taste fills it.
 	const isTasteWide = $derived(columnCount >= 4);
+
+	// Three or four columns: Your bar in numbers spans two rows, the shelf fills the cells beside it.
+	const isNumbersTall = $derived(columnCount >= 3);
 
 	// Weak to strong, lightest to fullest; a legend dot takes its segment's fill.
 	const BANDS = [
@@ -132,7 +139,7 @@
 {/snippet}
 
 <div
-	class={cn('card-grid items-start', className)}
+	class={cn('card-grid', className)}
 	{@attach watchGridColumns((count) => {
 		columnCount = count;
 	})}
@@ -205,11 +212,17 @@
 			{#if preferredStrength === undefined}
 				{@render hint(m.home_strength_empty())}
 			{:else}
-				{@const { averageAbv, shares } = preferredStrength}
-				<p class="mt-text-xs text-3xl font-bold tracking-tight tabular-nums">
-					{formatAbv(averageAbv)}
+				{@const { averageAbv, strength, shares } = preferredStrength}
+				<p class="mt-text-xs flex flex-wrap items-baseline gap-x-text-md">
+					<span class="text-3xl font-bold tracking-tight tabular-nums">
+						{formatAbv(averageAbv)}
+					</span>
+					<span class="text-sm text-ty-silent">
+						{m.home_strength_band({
+							strength: STRENGTH_LABEL[strength](),
+						})}
+					</span>
 				</p>
-				<p class="text-sm text-ty-silent">{m.home_strength_average()}</p>
 				<div aria-hidden="true" class="mt-text-md flex h-2.5 overflow-hidden rounded-lg bg-control">
 					{#each BANDS as { strength, fill } (strength)}
 						<span class={fill} style:width="{shares[strength] * 100}%"></span>
@@ -229,21 +242,26 @@
 
 	<section
 		aria-labelledby="bar-stats-numbers"
-		class="flex card-shell flex-col gap-box-md rounded-xl p-box-md"
+		class={cn(
+			'flex card-shell flex-col gap-box-md rounded-xl p-box-md',
+			isNumbersTall && 'row-span-2',
+		)}
 	>
 		<h2 id="bar-stats-numbers" class="list-heading">{m.home_numbers()}</h2>
 		<section aria-labelledby="bar-stats-availability">
 			{@render partHeading('bar-stats-availability', m.home_availability())}
-			<p class="mt-text-xs text-3xl font-bold tracking-tight tabular-nums">
-				{formatPercent(readyShare)}
+			<p class="mt-text-xs flex flex-wrap items-baseline gap-x-text-sm">
+				<span class="text-3xl font-bold tracking-tight tabular-nums">{readyCount}</span>
+				<span class="text-sm text-ty-silent">
+					{m.home_availability_ready({
+						cocktailCount,
+					})}
+				</span>
+				<span class="ml-auto text-sm font-semibold text-ty-silent tabular-nums">
+					{formatPercent(readyShare)}
+				</span>
 			</p>
 			{@render meter(readyShare, 'mt-text-sm h-2')}
-			<p class="mt-text-sm text-sm text-ty-silent">
-				{m.home_availability_ready({
-					readyCount,
-					cocktailCount,
-				})}
-			</p>
 		</section>
 		<dl class="grid grid-cols-2 gap-text-md">
 			{@render total(m.home_total_cocktails(), cocktailCount)}
@@ -294,4 +312,6 @@
 			{/if}
 		</section>
 	</section>
+
+	{@render shelf(isNumbersTall ? 'col-[1/-2]' : 'col-span-full')}
 </div>

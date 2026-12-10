@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { CocktailListMatch } from '#lib/business/model/cocktail-list.ts';
+	import type { ShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
 	import type { Cocktail, TranslatableName } from '#lib/business/type/catalogue.ts';
 	import type { Rating } from '#lib/business/type/rating.ts';
 	import { resolve } from '$app/paths';
@@ -10,17 +11,17 @@
 	import CocktailPhoto from '#lib/presentation/component/cocktail-photo.svelte';
 	import ReadinessBadge from '#lib/presentation/component/readiness-badge.svelte';
 	import { formatAbv } from '#lib/presentation/utils/amount.ts';
-	import { formatDate } from '#lib/presentation/utils/date.ts';
 	import { cn } from '#lib/presentation/utils/index.ts';
 	import { localizeName } from '#lib/presentation/utils/locale.svelte.ts';
+	import { TASTE_LABEL } from '#lib/presentation/utils/taste-label.ts';
 
 	interface Props {
 		cocktail: Cocktail;
 		match: CocktailListMatch;
+		summary: ReturnType<ShelfStore['summarizeCocktail']>;
 		getName: (ingredientId: string) => TranslatableName;
 		onAdd: (ingredientId: string) => void;
 		rating?: Rating;
-		lastMadeAt?: number;
 		withBadge?: boolean;
 		class?: string;
 	}
@@ -28,10 +29,10 @@
 	let {
 		cocktail,
 		match,
+		summary,
 		getName,
 		onAdd,
 		rating,
-		lastMadeAt,
 		withBadge = false,
 		class: className,
 	}: Props = $props();
@@ -55,7 +56,7 @@
 		className,
 	)}
 >
-	<CocktailPhoto photo={cocktail.photo} iconClass="size-8" class="size-18 shrink-0 rounded-lg" />
+	<CocktailPhoto photo={cocktail.photo} iconClass="size-8" class="h-24 w-18 shrink-0 rounded-lg" />
 	<div class="flex min-w-0 flex-1 flex-col gap-text-sm">
 		<div class="flex items-start justify-between gap-text-sm">
 			<div class="min-w-0">
@@ -71,23 +72,34 @@
 					>
 				</h3>
 				<p class="mt-text-3xs text-xs text-ty-silent">{formatMeta(cocktail)}</p>
-				{#if lastMadeAt !== undefined}
-					<p class="mt-text-3xs text-xs text-ty-silent">
-						{m.home_last_made({
-							date: formatDate(lastMadeAt),
-						})}
-					</p>
-				{/if}
-				{#if rating}
-					<span class="mt-text-xs inline-block label-badge text-ty-secondary">
-						{rating === 'like' ? m.cocktails_liked() : m.cocktails_disliked()}
-					</span>
-				{/if}
+				<p class="mt-text-3xs text-sm text-ty-secondary">
+					{summary.ingredientIds
+						.map((ingredientId) => localizeName(getName(ingredientId)))
+						.join(' · ')}
+				</p>
 			</div>
 			{#if withBadge}
 				<ReadinessBadge missingCount={match.missing.length} />
 			{/if}
 		</div>
+		{#if summary.tastes.length > 0 || rating}
+			<div class="flex flex-wrap gap-text-xs">
+				{#if summary.tastes.length > 0}
+					<ul aria-label={m.cocktails_taste()} class="flex flex-wrap gap-text-xs">
+						{#each summary.tastes as taste (taste)}
+							<li class="label-badge border-brand-tint bg-brand-wash text-brand-strong">
+								{TASTE_LABEL[taste]()}
+							</li>
+						{/each}
+					</ul>
+				{/if}
+				{#if rating}
+					<span class="label-badge text-ty-secondary">
+						{rating === 'like' ? m.cocktails_liked() : m.cocktails_disliked()}
+					</span>
+				{/if}
+			</div>
+		{/if}
 		{#if match.missing.length > 0}
 			<div class="flex flex-wrap items-center gap-text-xs">
 				<span class="text-2xs font-bold tracking-wide uppercase">{m.cocktails_missing()}</span>

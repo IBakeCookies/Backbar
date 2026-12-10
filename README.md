@@ -15,8 +15,8 @@ has a page too, a click from its `/shelf` row or a recipe: the cocktails with it
 make ready, and what it counts as or can be replaced by. Home shows how many cocktails your shelf
 mixes, the first few ready, your bottles, each a click from leaving with
 Undo, and which bottle to buy next for the most new cocktails. Like or dislike a cocktail on its page:
-a disliked one leaves your lists until you tick Show disliked on `/cocktails`, where cards say Liked or Disliked, and Home shows your likes, the tags and strength they share, and how
-much of every cocktail your shelf mixes, with the bottles your ready cocktails use most. New cocktail on `/cocktails`
+a disliked one leaves your lists until you tick Show disliked on `/cocktails`, and Home shows your likes, the tags and strength they share, and how
+much of every cocktail your shelf mixes, with the bottles your ready cocktails use most. Every cocktail card names what goes in the drink, how it tastes, and whether you liked or disliked it. New cocktail on `/cocktails`
 adds a recipe of your own (its method, bottles with amounts, and steps), which then counts wherever the catalogue's
 do; its page can edit or delete it. Add to party on a cocktail's page puts it on `/party`, where each pick
 has its own servings; under the picks, Missing bottles lists what they lack, with Add, and Amounts each

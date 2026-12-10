@@ -137,13 +137,44 @@ test.describe('Buy next', () => {
 	test('names the cocktails a bottle makes ready', async ({ page }) => {
 		await openHome(page, GIN_LEMON_SUGAR);
 
-		await expect(getRow(page, 'Lime')).toContainText('Makes Gimlet, Tom Macy’s Gimlet ready');
+		await expect(
+			getRow(page, 'Lime').getByText('Gimlet, Tom Macy’s Gimlet', {
+				exact: true,
+			}),
+		).toBeVisible();
 	});
 
 	test('says how many more cocktails a bottle brings one step closer', async ({ page }) => {
 		await openHome(page, GIN_LEMON_SUGAR);
 
-		await expect(getRow(page, 'Raspberry Syrup')).toContainText('2 more cocktails one step closer');
+		await expect(getRow(page, 'Raspberry Syrup')).toContainText('2 one step closer');
+	});
+
+	test('offers the bottles of one row as alternatives', async ({ page }) => {
+		await openHome(page, VODKA);
+
+		await expect(
+			getRow(page, 'Orange').getByText('or', {
+				exact: true,
+			}),
+		).toHaveCount(1);
+	});
+
+	test('puts a row’s ready count above its bottles', async ({ page }) => {
+		await openHome(page, VODKA);
+
+		const readyCount = getRow(page, 'Orange').getByText(/^\+\d+ ready$/);
+		const firstBottle = getBuyNextAddButton(page, 'Orange');
+		await expect(readyCount).toBeVisible();
+
+		await expect
+			.poll(
+				async () =>
+					((await firstBottle.boundingBox())?.y ?? Number.NaN) -
+					((await readyCount.boundingBox())?.y ?? Number.NaN) -
+					((await readyCount.boundingBox())?.height ?? Number.NaN),
+			)
+			.toBeGreaterThanOrEqual(0);
 	});
 
 	test('says nothing of cocktails brought closer when a bottle brings none', async ({ page }) => {
@@ -206,11 +237,14 @@ test.describe('Buy next', () => {
 	});
 
 	test('speaks German at /de', async ({ page }) => {
-		await stockShelf(page, GIN_LEMON_SUGAR);
+		await stockShelf(page, VODKA);
 		await page.goto('/de');
 
-		await expect(getList(page, /^Als Nächstes kaufen\b/)).toContainText(
-			'Macht Gimlet, Tom Macy’s Gimlet mixbar',
-		);
+		// Orange, Blood Orange Juice or Orange juice share the first row.
+		await expect(
+			getList(page, /^Als Nächstes kaufen\b/).getByText('oder', {
+				exact: true,
+			}),
+		).toHaveCount(1);
 	});
 });

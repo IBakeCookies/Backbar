@@ -4,22 +4,24 @@
 	"home_see_all": "See all {count}",
 	"home_owned": "On my shelf",
 	"home_add_ingredients": "Add ingredients",
+	"home_owned_group": "{name} {count}",
+	"home_owned_show_all": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Show {count} bottle",
+				"countPlural=other": "Show all {count} bottles"
+			}
+		}
+	],
 	"home_remove": "Remove {name} from your shelf",
 	"home_removed": "{name} removed from your shelf",
 	"home_buy_next": "Buy next",
 	"home_buy_next_hint": "One more ingredient, ranked by how many cocktails it makes ready.",
 	"home_buy_next_ready": "+{count} ready",
-	"home_buy_next_makes": "Makes {names} ready",
-	"home_buy_next_closer": [
-		{
-			"declarations": ["input count", "local countPlural = count: plural"],
-			"selectors": ["countPlural"],
-			"match": {
-				"countPlural=one": "{count} more cocktail one step closer",
-				"countPlural=other": "{count} more cocktails one step closer"
-			}
-		}
-	],
+	"home_buy_next_closer": "{count} one step closer",
+	"home_buy_next_or": "or",
 	"home_likes": "Likes",
 	"home_liked": "Liked",
 	"home_liked_empty": "Like a cocktail on its page to keep it here.",
@@ -33,11 +35,11 @@
 	"home_disliked_tags_empty": "Dislike cocktails to see the tags they share.",
 	"home_tag_count": "×{count}",
 	"home_strength": "Preferred strength",
-	"home_strength_average": "average of your liked cocktails",
+	"home_strength_band": "average of your liked cocktails · {strength}",
 	"home_strength_empty": "Like cocktails to see how strong you like them.",
 	"home_numbers": "Your bar in numbers",
 	"home_availability": "Availability",
-	"home_availability_ready": "{readyCount} of {cocktailCount} cocktails ready now",
+	"home_availability_ready": "of {cocktailCount} cocktails ready now",
 	"home_total_cocktails": "Cocktails",
 	"home_total_bottles": "Bottles",
 	"home_busiest_bottles": "Busiest bottles",
@@ -55,7 +57,6 @@
 	"home_most_made": "Most made",
 	"home_most_made_empty": "Press “I made it” on a cocktail’s page to count it here.",
 	"home_not_made": "Not made in a while",
-	"home_last_made": "Last made {date}",
 	"nav_switch_language": "Switch language",
 	"nav_switch_theme": "Switch theme",
 	"nav_bar_backup": "Bar backup",

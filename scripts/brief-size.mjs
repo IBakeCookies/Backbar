@@ -17,7 +17,7 @@ const BUDGETS = {
 	'AGENTS.md': 255,
 	'src/lib/data/AGENTS.md': 96,
 	'src/lib/business/AGENTS.md': 156,
-	'src/lib/presentation/AGENTS.md': 115,
+	'src/lib/presentation/AGENTS.md': 120,
 	'src/lib/presentation/style/STYLE.md': 235,
 	'docs/testing.md': 240,
 	'docs/design.md': 155,

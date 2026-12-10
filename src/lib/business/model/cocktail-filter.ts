@@ -25,6 +25,13 @@ export type CocktailFilter = {
 	tastes: readonly Taste[];
 };
 
+/** The ingredients of a recipe's required lines, in recipe order. */
+export function listRequiredIngredientIds(
+	lines: readonly Pick<RecipeLine, 'ingredientId' | 'isOptional'>[],
+): string[] {
+	return lines.filter((line) => !line.isOptional).map((line) => line.ingredientId);
+}
+
 export function getStrength(abv: Cocktail['abv']) {
 	if (abv === null) return null;
 
@@ -63,11 +70,7 @@ export function filterCocktails(
 	return catalogue.cocktails
 		.filter((cocktail) => {
 			// Required lines' ids and their ancestors: a chosen id in here, or a variant of it, is used.
-			const usedIds = traceAncestors(
-				cocktail.lines.filter((line) => !line.isOptional).map((line) => line.ingredientId),
-				ingredientById,
-			);
-
+			const usedIds = traceAncestors(listRequiredIngredientIds(cocktail.lines), ingredientById);
 			const strength = getStrength(cocktail.abv);
 			const cocktailTastes = getTastes(cocktail.lines, ingredientById);
 

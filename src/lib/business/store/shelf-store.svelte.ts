@@ -15,7 +15,10 @@ import * as partyRepository from '#lib/data/repository/party-repository.ts';
 import * as ratingRepository from '#lib/data/repository/rating-repository.ts';
 import * as shelfRepository from '#lib/data/repository/shelf-repository.ts';
 import { createId } from '#lib/business/utils/id.ts';
-import { compareCocktailsByName } from '#lib/business/model/cocktail-filter.ts';
+import {
+	compareCocktailsByName,
+	listRequiredIngredientIds,
+} from '#lib/business/model/cocktail-filter.ts';
 import { getTastes, isTasteTag } from '#lib/business/model/cocktail-taste.ts';
 import {
 	listCocktailBuckets,
@@ -404,6 +407,16 @@ export class ShelfStore {
 		};
 	}
 
+	/** What a cocktail's card says of it: the ingredients of its required lines, in recipe order, and its tastes. */
+	summarizeCocktail(cocktailId: string) {
+		const { lines } = this.getCocktail(cocktailId);
+
+		return {
+			ingredientIds: listRequiredIngredientIds(lines),
+			tastes: getTastes(lines, this.#ingredientById),
+		};
+	}
+
 	/** A bottle with the cocktails that use it, what buying it makes ready and its stand-ins; undefined for an id the catalogue lacks, and until it loads. */
 	matchIngredient(ingredientId: string) {
 		const ingredient = this.#ingredientById.get(ingredientId);
@@ -730,13 +743,13 @@ export class ShelfStore {
 		}));
 	}
 
-	/** Ready now's matches for the cocktails not made in a while, made longest ago first, each with when. */
+	/** The ready cocktails not made in a while, made longest ago first, each with when. */
 	get notMadeInAWhile() {
-		const readyById = new SvelteMap(this.#buckets.ready.map((match) => [match.cocktailId, match]));
+		const readyIds = new SvelteSet(this.#buckets.ready.map((match) => match.cocktailId));
 
-		return listNotMadeInAWhile(this.#madeLog, new SvelteSet(readyById.keys()), Date.now()).map(
+		return listNotMadeInAWhile(this.#madeLog, readyIds, Date.now()).map(
 			({ cocktailId, lastMadeAt }) => ({
-				match: readyById.get(cocktailId)!,
+				cocktail: this.getCocktail(cocktailId),
 				lastMadeAt,
 			}),
 		);
