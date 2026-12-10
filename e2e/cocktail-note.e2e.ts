@@ -93,7 +93,7 @@ async function openCocktailWithoutSteps(page: Page) {
 }
 
 test.describe('where the box sits', () => {
-	test('under the steps, in the Instructions card', async ({ page }) => {
+	test('in the Instructions card', async ({ page }) => {
 		await page.goto('/cocktail/gimlet');
 
 		await expect(

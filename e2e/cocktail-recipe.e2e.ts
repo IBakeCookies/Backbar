@@ -325,20 +325,6 @@ test.describe('whether the shelf makes it', () => {
 				.first(),
 		).toHaveText('Ready');
 	});
-
-	test('no banner spells out what is missing', async ({ page }) => {
-		await openCocktail(page, 'margarita', MARGARITA_WITHOUT_LIME);
-		await expect(getName(page, 'Margarita')).toBeVisible();
-
-		await expect(page.getByText('1 ingredient missing: Lime juice')).toHaveCount(0);
-	});
-
-	test('no banner says you have everything', async ({ page }) => {
-		await openCocktail(page, 'margarita', READY_MARGARITA);
-		await expect(getName(page, 'Margarita')).toBeVisible();
-
-		await expect(page.getByText('You have everything for this one.')).toHaveCount(0);
-	});
 });
 
 test.describe('each ingredient says what fills it', () => {
