@@ -3,10 +3,11 @@
    of the drink's volume or more, where spirits count toward the volume but
    carry no words. Sweet and Dry come from its sugar: 150 g/L or more is
    Sweet, 50 g/L or less is Dry. Only ml lines count, so a sweetener in
-   barspoons leaves a drink neither, and a top-up keeps it from Sweet. */
+   barspoons leaves a drink neither, and a top-up keeps it from Sweet. The
+   cocktail's page leaves out an upstream tag naming a taste (isTasteTag). */
 
 import { describe, expect, it } from 'vitest';
-import { getTastes } from '#lib/business/model/cocktail-taste.ts';
+import { getTastes, isTasteTag } from '#lib/business/model/cocktail-taste.ts';
 
 function ingredient(parentId: string | null, sugarGramsPerLitre: number | null, words: string[]) {
 	return {
@@ -195,5 +196,19 @@ describe('getTastes', () => {
 		expect(readTastes([line('vodka', 60), line('lime-juice', 60, 'ml', true)])).not.toContain(
 			'sour',
 		);
+	});
+});
+
+describe('isTasteTag', () => {
+	it('is true for a tag naming a taste, in any case', () => {
+		expect(['Sour', 'sweet', 'DRY'].map(isTasteTag)).toEqual([true, true, true]);
+	});
+
+	it('is false for a tag naming none', () => {
+		expect(['Citrusy', 'Herbacious', 'IBA Cocktail'].map(isTasteTag)).toEqual([
+			false,
+			false,
+			false,
+		]);
 	});
 });

@@ -5,8 +5,9 @@ import { ML_UNIT, TOP_UP_UNIT } from '#lib/business/utils/unit.ts';
 
 /** The tastes read from upstream's words; Sweet and Dry come from sugar instead. */
 const WORDS = ['sour', 'bitter', 'fruity', 'herbal', 'spicy'] as const;
+const TASTES = [...WORDS, 'sweet', 'dry'] as const;
 
-export type Taste = (typeof WORDS)[number] | 'sweet' | 'dry';
+export type Taste = (typeof TASTES)[number];
 
 /** Of the drink's volume, what the ingredients carrying a word must make up. */
 const MIN_WORD_SHARE = 0.2;
@@ -19,6 +20,11 @@ const MAX_UNMEASURED_SUGAR = 50;
 type TasteLine = Pick<RecipeLine, 'ingredientId' | 'amount' | 'unit' | 'isOptional'>;
 
 type TasteIngredient = Pick<Ingredient, 'parentId' | 'sugarGramsPerLitre' | 'tasteDescriptors'>;
+
+/** Whether an upstream tag names a taste, which `getTastes` reads from the recipe instead. */
+export function isTasteTag(tag: string): boolean {
+	return (TASTES as readonly string[]).includes(tag.toLowerCase());
+}
 
 /** A drink's tastes from its required lines, where only ml lines are measured (a range by its `amount`). */
 export function getTastes(

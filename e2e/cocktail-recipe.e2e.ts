@@ -1,5 +1,5 @@
 /* A user opens a cocktail from its card on /cocktails and reads the whole
-   recipe: its glass, method, strength and tags, the photo with its credit,
+   recipe: its glass, method, strength, taste and tags, the photo with its credit,
    whether the shelf makes it, and for every ingredient what fills it (the
    bottle itself, a stand-in, or nothing yet), with one click to add what is
    missing and Undo to take it back. Then the garnish, the steps and the story
@@ -218,6 +218,31 @@ test.describe('the header', () => {
 				exact: true,
 			}),
 		).toBeVisible();
+	});
+
+	test('names the tastes', async ({ page }) => {
+		await page.goto('/cocktail/negroni');
+
+		await expect(page.getByText(/^Taste\s*Bitter, Herbal$/)).toBeVisible();
+	});
+
+	test('leaves out a tag that names a taste', async ({ page }) => {
+		await page.goto('/cocktail/negroni');
+		await expect(getName(page, 'Negroni')).toBeVisible();
+
+		// Upstream tags Negroni Bitter, which the Taste pill already names.
+		await expect(
+			page.getByText('Bitter', {
+				exact: true,
+			}),
+		).toHaveCount(0);
+	});
+
+	test('a cocktail with no taste names none', async ({ page }) => {
+		await page.goto('/cocktail/gimlet');
+		await expect(getName(page, 'Gimlet')).toBeVisible();
+
+		await expect(page.getByText(/^Taste\b/)).toHaveCount(0);
 	});
 
 	test('a cocktail with no glass names none', async ({ page }) => {

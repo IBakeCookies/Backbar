@@ -16,6 +16,7 @@ import * as ratingRepository from '#lib/data/repository/rating-repository.ts';
 import * as shelfRepository from '#lib/data/repository/shelf-repository.ts';
 import { createId } from '#lib/business/utils/id.ts';
 import { compareCocktailsByName } from '#lib/business/model/cocktail-filter.ts';
+import { getTastes, isTasteTag } from '#lib/business/model/cocktail-taste.ts';
 import {
 	listCocktailBuckets,
 	listFilteredBuckets,
@@ -388,7 +389,7 @@ export class ShelfStore {
 		return this.#cocktailById.get(cocktailId)!;
 	}
 
-	/** A cocktail with what fills each of its lines; undefined for an id the catalogue lacks, and until it loads. */
+	/** A cocktail with its tastes, the tags that name no taste, and what fills each of its lines; undefined for an id the catalogue lacks, and until it loads. */
 	matchCocktail(cocktailId: string) {
 		const cocktail = this.#cocktailById.get(cocktailId);
 
@@ -396,6 +397,8 @@ export class ShelfStore {
 
 		return {
 			cocktail,
+			tastes: getTastes(cocktail.lines, this.#ingredientById),
+			tags: cocktail.tags.filter((tag) => !isTasteTag(tag.en)),
 			// A cocktail is only found once the catalogue has loaded.
 			...matchRecipe(this.#catalogue!.ingredients, cocktail, this.#shelf),
 		};

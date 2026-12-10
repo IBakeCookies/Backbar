@@ -24,19 +24,9 @@
 	import { localizeName } from '#lib/presentation/utils/locale.svelte.ts';
 	import { addIngredientToShelf } from '#lib/presentation/utils/quick-add.ts';
 	import { STRENGTH_LABEL } from '#lib/presentation/utils/strength-label.ts';
+	import { TASTE_LABEL } from '#lib/presentation/utils/taste-label.ts';
 
 	type FilterSection = 'withIds' | 'withoutIds';
-
-	// Total, so a new taste fails to compile until it has a label; key order is the controls' order.
-	const TASTE_LABEL: Record<Taste, () => string> = {
-		sour: m.cocktails_taste_sour,
-		sweet: m.cocktails_taste_sweet,
-		bitter: m.cocktails_taste_bitter,
-		dry: m.cocktails_taste_dry,
-		fruity: m.cocktails_taste_fruity,
-		herbal: m.cocktails_taste_herbal,
-		spicy: m.cocktails_taste_spicy,
-	};
 
 	const STRENGTHS = Object.keys(STRENGTH_LABEL) as Strength[];
 	const TASTES = Object.keys(TASTE_LABEL) as Taste[];

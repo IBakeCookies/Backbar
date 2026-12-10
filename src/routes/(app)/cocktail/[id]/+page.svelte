@@ -31,6 +31,7 @@
 	import { cn } from '#lib/presentation/utils/index.ts';
 	import { localizeName } from '#lib/presentation/utils/locale.svelte.ts';
 	import { addIngredientToShelf, markCocktailMade } from '#lib/presentation/utils/quick-add.ts';
+	import { TASTE_LABEL } from '#lib/presentation/utils/taste-label.ts';
 
 	type Row = RecipeRow<RecipeLine>;
 
@@ -198,7 +199,7 @@
 			<p class="leading-relaxed">{m.cocktail_not_found_body()}</p>
 		</div>
 	{:else}
-		{@const { cocktail, missing, rows } = match}
+		{@const { cocktail, tastes, tags, missing, rows } = match}
 		{@const isReady = missing.length === 0}
 		{@const rating = shelfStore.getRating(cocktail.id)}
 		{@const isOnParty = shelfStore.hasPartyPick(cocktail.id)}
@@ -220,7 +221,13 @@
 					{#if cocktail.abv !== null}
 						{@render fact(m.cocktail_abv(), formatAbv(cocktail.abv))}
 					{/if}
-					{#each cocktail.tags as tag (tag.en)}
+					{#if tastes.length > 0}
+						{@render fact(
+							m.cocktails_taste(),
+							tastes.map((taste) => TASTE_LABEL[taste]()).join(', '),
+						)}
+					{/if}
+					{#each tags as tag (tag.en)}
 						<span class="rounded-lg border px-text-sm py-text-3xs text-ty-secondary backdrop-blur">
 							{localizeName(tag)}
 						</span>
