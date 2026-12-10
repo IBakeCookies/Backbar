@@ -368,6 +368,11 @@
 	@apply min-w-7 rounded-lg bg-control px-text-xs py-text-3xs text-center text-sm whitespace-nowrap tabular-nums backdrop-blur;
 }
 
+/* A row of a list in a `card-shell`: a hairline above every row but the first. */
+@utility divided-row {
+	@apply border-t border-line-soft py-box-xs first:border-t-0;
+}
+
 /* A small bordered label on a card: readiness, Buy next's "+N ready", a rating. The colours are the caller's. */
 @utility label-badge {
 	@apply rounded-md border px-text-xs py-text-3xs text-xs font-semibold;

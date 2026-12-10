@@ -5,7 +5,13 @@
    browser that cannot save, it lasts the visit. */
 
 import { expect, test, type Page } from '@playwright/test';
-import { readSavedParty, refuseStorage, stockRatings, stockShelf } from '#e2e/browser-storage.ts';
+import {
+	readSavedParty,
+	readSavedShelf,
+	refuseStorage,
+	stockRatings,
+	stockShelf,
+} from '#e2e/browser-storage.ts';
 import {
 	bottle,
 	exportBar,
@@ -15,7 +21,7 @@ import {
 	openShelf,
 	REFUSED,
 } from '#e2e/bar-backup.ts';
-import { PHOTO_HOST } from '#e2e/cocktail-page.ts';
+import { getList, PHOTO_HOST } from '#e2e/cocktail-page.ts';
 import catalogue from '#lib/data/catalogue/catalogue.json' with { type: 'json' };
 
 type SavedPick = {
@@ -425,5 +431,352 @@ test.describe('in a browser that cannot save', () => {
 		await openPartyFromNav(page);
 
 		await expect(getPicks(page)).toHaveText([/Gimlet/]);
+	});
+});
+
+/* Under the picks, /party shows what the party needs. Missing bottles lists
+   each bottle any pick lacks, once, with the picks that need it and an Add with
+   Undo. Amounts lists each ingredient's total for the picks' servings, so
+   raising a pick's servings raises its totals. */
+
+// Everything Poppa's Pride and Whiskey Sour need but Lemon and Lemon juice.
+const ALL_BUT_LEMON = ['bourbon-whiskey', 'ginger-syrup', 'mint', 'club-soda', 'simple-syrup'];
+
+function getMissing(page: Page, title = /^Missing bottles$/) {
+	return getList(page, title);
+}
+
+function getAmounts(page: Page, title = /^Amounts$/) {
+	return getList(page, title);
+}
+
+function getAddButton(page: Page, bottle: string) {
+	return getMissing(page).getByRole('button', {
+		name: `Add ${bottle} to your shelf`,
+		exact: true,
+	});
+}
+
+async function addMissing(page: Page, bottle: string) {
+	// Fails in seconds, not on the click's 60 s timeout, while the button is absent.
+	await expect(getAddButton(page, bottle)).toBeVisible();
+	await getAddButton(page, bottle).click();
+}
+
+function getAllThere(page: Page) {
+	return getMissing(page).getByText('You have every bottle these cocktails need.', {
+		exact: true,
+	});
+}
+
+/** An ingredient's rows in Amounts; German pages pass their own section. */
+function getAmountRows(page: Page, ingredient: string, amounts = getAmounts(page)) {
+	return amounts.getByRole('listitem').filter({
+		has: page.getByText(ingredient, {
+			exact: true,
+		}),
+	});
+}
+
+/** Raises a pick's servings on /party; German pages pass their own names. */
+async function addServings(page: Page, count: number, group: string, name = 'More servings') {
+	const button = page
+		.getByRole('group', {
+			name: group,
+			exact: true,
+		})
+		.getByRole('button', {
+			name,
+			exact: true,
+		});
+
+	await expect(button).toBeVisible();
+
+	for (let index = 0; index < count; index++) {
+		await button.click();
+	}
+}
+
+test.describe('missing bottles', () => {
+	test('lists each bottle your picks lack, the one most picks need first', async ({ page }) => {
+		// Both need Lime juice and Simple Syrup; only Gimlet Gin, only Daiquiri Light Rum.
+		await pick(page, 'gimlet');
+		await pick(page, 'daiquiri');
+		await page.goto('/party');
+
+		await expect(getMissing(page).getByRole('button')).toHaveText([
+			'Lime juice',
+			'Simple Syrup',
+			'Gin',
+			'Light Rum',
+		]);
+	});
+
+	test('names the picks that need each bottle', async ({ page }) => {
+		await pick(page, 'gimlet');
+		await pick(page, 'daiquiri');
+		await page.goto('/party');
+
+		await expect(
+			getMissing(page)
+				.getByRole('listitem')
+				.filter({
+					// Unscoped: `filter({ has })` resolves it inside each row.
+					has: page.getByRole('button', {
+						name: 'Add Lime juice to your shelf',
+						exact: true,
+					}),
+				}),
+		).toContainText('For Daiquiri, Gimlet');
+	});
+
+	test('never lists Water', async ({ page }) => {
+		// Hot Toddy: Bourbon Whiskey, Honey Syrup, Water.
+		await pick(page, 'hot-toddy');
+		await page.goto('/party');
+
+		await expect(getMissing(page).getByRole('button')).toHaveText([
+			'Bourbon Whiskey',
+			'Honey Syrup',
+		]);
+	});
+
+	test('a cocktail you dislike still counts', async ({ page }) => {
+		// stockShelf creates the database the ratings go in.
+		await stockShelf(page, []);
+
+		await stockRatings(page, {
+			gimlet: 'dislike',
+		});
+
+		await pick(page, 'gimlet');
+		await page.goto('/party');
+
+		await expect(getMissing(page).getByRole('button')).toHaveText([
+			'Gin',
+			'Lime juice',
+			'Simple Syrup',
+		]);
+	});
+
+	test('Add puts the bottle on your shelf', async ({ page }) => {
+		await stockShelf(page, ['gin', 'light-rum', 'simple-syrup']);
+		await pick(page, 'gimlet');
+		await pick(page, 'daiquiri');
+		await page.goto('/party');
+
+		await addMissing(page, 'Lime juice');
+
+		await expect.poll(() => readSavedShelf(page)).toContain('lime-juice');
+	});
+
+	test('one Add clears every row the bottle fills', async ({ page }) => {
+		// Poppa's Pride lacks Lemon, Whiskey Sour Lemon juice; Lemon makes Lemon juice.
+		await stockShelf(page, ALL_BUT_LEMON);
+		await pick(page, 'poppas-pride');
+		await pick(page, 'whiskey-sour');
+		await page.goto('/party');
+
+		await addMissing(page, 'Lemon');
+
+		await expect(getAllThere(page)).toBeVisible();
+	});
+
+	test('Undo brings back every row the Add cleared', async ({ page }) => {
+		await stockShelf(page, ALL_BUT_LEMON);
+		await pick(page, 'poppas-pride');
+		await pick(page, 'whiskey-sour');
+		await page.goto('/party');
+		await addMissing(page, 'Lemon');
+
+		await page
+			.getByRole('button', {
+				name: 'Undo',
+			})
+			.click();
+
+		await expect(getMissing(page).getByRole('button')).toHaveText(['Lemon', 'Lemon juice']);
+	});
+
+	test('with every bottle on your shelf, says you have them all', async ({ page }) => {
+		await stockShelf(page, ['gin', 'lime-juice', 'simple-syrup']);
+		await pick(page, 'gimlet');
+		await page.goto('/party');
+
+		await expect(getAllThere(page)).toBeVisible();
+	});
+});
+
+test.describe('amounts', () => {
+	test('lists every ingredient of your picks in name order', async ({ page }) => {
+		await pick(page, 'gimlet');
+		await pick(page, 'daiquiri');
+		await page.goto('/party');
+
+		await expect(getAmounts(page).getByRole('listitem')).toHaveText([
+			/^Gin/,
+			/^Light Rum/,
+			/^Lime juice/,
+			/^Simple Syrup/,
+		]);
+	});
+
+	test('still lists them all when nothing is missing', async ({ page }) => {
+		await stockShelf(page, ['gin', 'lime-juice', 'simple-syrup']);
+		await pick(page, 'gimlet');
+		await page.goto('/party');
+
+		await expect(getAmounts(page).getByRole('listitem')).toHaveText([
+			/^Gin/,
+			/^Lime juice/,
+			/^Simple Syrup/,
+		]);
+	});
+
+	test('adds an ingredient up across your picks', async ({ page }) => {
+		// Lime juice: 15 ml in Gimlet, 22.5 ml in Daiquiri.
+		await pick(page, 'gimlet');
+		await pick(page, 'daiquiri');
+		await page.goto('/party');
+
+		await expect(
+			getAmountRows(page, 'Lime juice').getByText('37.5 ml', {
+				exact: true,
+			}),
+		).toBeVisible();
+	});
+
+	test('multiplies a pick by its servings', async ({ page }) => {
+		await pick(page, 'daiquiri');
+		await page.goto('/party');
+
+		await addServings(page, 2, 'Servings of Daiquiri');
+
+		await expect(
+			getAmountRows(page, 'Lime juice').getByText('67.5 ml', {
+				exact: true,
+			}),
+		).toBeVisible();
+	});
+
+	test('a total of plain amounts is one number', async ({ page }) => {
+		// Gin: 60 ml in Gimlet, 60 ml in Gin & Tonic.
+		await pick(page, 'gimlet');
+		await pick(page, 'gin-tonic');
+		await page.goto('/party');
+
+		await expect(
+			getAmountRows(page, 'Gin').getByText('120 ml', {
+				exact: true,
+			}),
+		).toBeVisible();
+	});
+
+	test('a total is a range when one of its amounts is', async ({ page }) => {
+		// Light Rum: 45–60 ml in Mojito, 60 ml in Daiquiri.
+		await pick(page, 'mojito');
+		await pick(page, 'daiquiri');
+		await page.goto('/party');
+
+		await expect(
+			getAmountRows(page, 'Light Rum').getByText('105–120 ml', {
+				exact: true,
+			}),
+		).toBeVisible();
+	});
+
+	test('a top-up reads Top up, in one row', async ({ page }) => {
+		// Mojito and Baltimore Southside both top up with Club soda.
+		await pick(page, 'mojito');
+		await pick(page, 'baltimore-southside');
+		await page.goto('/party');
+
+		await expect(
+			getAmountRows(page, 'Club soda').getByText('Top up', {
+				exact: true,
+			}),
+		).toHaveCount(1);
+	});
+
+	test('an optional ingredient counts, marked optional', async ({ page }) => {
+		// Martini: Orange bitters, optional.
+		await pick(page, 'martini');
+		await page.goto('/party');
+
+		await expect(
+			getAmountRows(page, 'Orange bitters').getByText('optional', {
+				exact: true,
+			}),
+		).toBeVisible();
+	});
+
+	test('an optional ingredient is totalled apart from the same one that is not', async ({
+		page,
+	}) => {
+		// Orange bitters: 2 dashes, optional, in Martini; 2 dashes in Boothby.
+		await pick(page, 'martini');
+		await pick(page, 'boothby');
+		await page.goto('/party');
+
+		await expect(getAmountRows(page, 'Orange bitters')).toHaveCount(2);
+	});
+
+	test('each unit of an ingredient has its own row', async ({ page }) => {
+		// Lemon: 2 wedges in Poppa's Pride, 4 slices in Pimm's Cup.
+		await pick(page, 'poppas-pride');
+		await pick(page, 'pimms-cup');
+		await page.goto('/party');
+
+		await expect(getAmountRows(page, 'Lemon')).toHaveCount(2);
+	});
+
+	test('a recipe that names an ingredient twice gives it one total', async ({ page }) => {
+		// Belleville: Sweet Vermouth 7.5 ml, twice.
+		await pick(page, 'belleville');
+		await page.goto('/party');
+
+		await expect(
+			getAmountRows(page, 'Sweet Vermouth').getByText('15 ml', {
+				exact: true,
+			}),
+		).toBeVisible();
+	});
+
+	test('lists Water', async ({ page }) => {
+		await pick(page, 'hot-toddy');
+		await page.goto('/party');
+
+		await expect(
+			getAmountRows(page, 'Water').getByText('120 ml', {
+				exact: true,
+			}),
+		).toBeVisible();
+	});
+
+	test('in German, lists by the German names', async ({ page }) => {
+		// Light Rum reads Weißer Rum, after Limettensaft.
+		await pick(page, 'gimlet');
+		await pick(page, 'daiquiri');
+		await page.goto('/de/party');
+
+		await expect(getAmounts(page, /^Mengen$/).getByRole('listitem')).toHaveText([
+			/^Gin/,
+			/^Limettensaft/,
+			/^Weißer Rum/,
+			/^Zuckersirup/,
+		]);
+	});
+
+	test('in German, a total has a decimal comma', async ({ page }) => {
+		await pick(page, 'daiquiri');
+		await page.goto('/de/party');
+
+		await addServings(page, 2, 'Portionen von Daiquiri', 'Mehr Portionen');
+
+		await expect(
+			getAmountRows(page, 'Limettensaft', getAmounts(page, /^Mengen$/)).getByText('67,5 ml', {
+				exact: true,
+			}),
+		).toBeVisible();
 	});
 });

@@ -68,3 +68,14 @@ export function sortByLocalizedName(
 		}))
 		.toSorted((first, second) => first.name.localeCompare(second.name, activeLocale.value));
 }
+
+/** As sortByLocalizedName, the highest count first; a tie keeps name order. */
+export function sortByCountThenLocalizedName(
+	ids: readonly string[],
+	getCount: (id: string) => number,
+	getName: (id: string) => TranslatableName,
+) {
+	return sortByLocalizedName(ids, getName).toSorted(
+		(first, second) => getCount(second.id) - getCount(first.id),
+	);
+}

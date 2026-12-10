@@ -301,5 +301,10 @@
 	"party_empty": "Nothing on your party list yet.",
 	"party_browse": "Browse cocktails",
 	"party_servings": "Servings of {name}",
-	"party_remove": "Remove {name}"
+	"party_remove": "Remove {name}",
+	"party_missing": "Missing bottles",
+	"party_missing_for": "For {names}",
+	"party_missing_none": "You have every bottle these cocktails need.",
+	"party_amounts": "Amounts",
+	"party_optional": "optional"
 }

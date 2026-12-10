@@ -301,5 +301,10 @@
 	"party_empty": "Noch nichts auf deiner Partyliste.",
 	"party_browse": "Cocktails ansehen",
 	"party_servings": "Portionen von {name}",
-	"party_remove": "{name} entfernen"
+	"party_remove": "{name} entfernen",
+	"party_missing": "Fehlende Flaschen",
+	"party_missing_for": "Für {names}",
+	"party_missing_none": "Du hast alle Flaschen, die diese Cocktails brauchen.",
+	"party_amounts": "Mengen",
+	"party_optional": "optional"
 }

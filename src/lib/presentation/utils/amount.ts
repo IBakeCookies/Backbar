@@ -8,7 +8,12 @@ import { activeLocale, localizeName } from '#lib/presentation/utils/locale.svelt
  * "2 dashes"; a top-up reads "Top up", with no number.
  */
 export function formatAmount(
-	{ amount, amountMax, unit, unitPlural }: RecipeLine,
+	{
+		amount,
+		amountMax,
+		unit,
+		unitPlural,
+	}: Pick<RecipeLine, 'amount' | 'amountMax' | 'unit' | 'unitPlural'>,
 	servings: number,
 ): string {
 	if (unit.en === TOP_UP_UNIT) return m.cocktail_top_up();

@@ -47,7 +47,7 @@ import {
 	pickOwnCocktail,
 	resolveOwnCocktails,
 } from '#lib/business/model/own-cocktail.ts';
-import { resolveParty } from '#lib/business/model/party.ts';
+import { findMissingBottles, resolveParty, sumPartyAmounts } from '#lib/business/model/party.ts';
 import { resolveRatings } from '#lib/business/model/rating.ts';
 import { resolveShelf } from '#lib/business/model/shelf.ts';
 import { listSimilarCocktails } from '#lib/business/model/similar-cocktail.ts';
@@ -642,6 +642,22 @@ export class ShelfStore {
 				servings,
 			}))
 			.toSorted((first, second) => compareCocktailsByName(first.cocktail, second.cocktail));
+	}
+
+	/** Each bottle a pick lacks, a disliked one's included, beside the picks that lack it in name order. Needs the catalogue loaded. */
+	get partyMissingBottles() {
+		return findMissingBottles(
+			{
+				ingredients: this.#catalogue!.ingredients,
+				cocktails: this.partyPicks.map((pick) => pick.cocktail),
+			},
+			this.#shelf,
+		);
+	}
+
+	/** Each ingredient's totals for the picks' servings, a disliked pick's included. */
+	get partyAmounts() {
+		return sumPartyAmounts(this.partyPicks);
 	}
 
 	/** Puts the cocktail on the party list at one serving. */
