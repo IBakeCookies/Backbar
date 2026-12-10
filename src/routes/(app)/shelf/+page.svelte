@@ -122,10 +122,12 @@
 					<ul>
 						{#each group.rows as row (row.id)}
 							{@const name = localizeName(shelfStore.getName(row.id))}
+							{@const isOwned = !row.isHeading && shelfStore.has(row.id)}
 							<li
 								class={cn(
-									'flex items-center',
+									'flex items-center rounded-md',
 									row.isFamilyStart && 'border-t border-line-soft first:border-t-0',
+									isOwned && 'bg-brand-wash',
 								)}
 							>
 								{#if row.isHeading}
@@ -135,11 +137,10 @@
 										{name}
 									</span>
 								{:else}
-									{@const isOwned = shelfStore.has(row.id)}
 									<label
 										class={cn(
 											'flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-text-xs rounded-md px-text-2xs text-sm sm:min-h-8',
-											isOwned ? 'bg-brand-wash' : 'hover:bg-surface-hover',
+											!isOwned && 'hover:bg-surface-hover',
 										)}
 									>
 										<input
