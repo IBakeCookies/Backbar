@@ -359,7 +359,7 @@
 					{m.cocktail_made()}
 				</Button>
 				{#if made}
-					<div class="flex items-center gap-text-xs">
+					<div class="flex items-center justify-between gap-text-xs">
 						<p class="text-sm text-ty-silent">
 							{m.cocktail_made_count({
 								count: made.count,
