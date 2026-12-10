@@ -245,4 +245,24 @@ describe('listSimilarCocktails, with a cocktail you dislike', () => {
 			'foxtrot',
 		]);
 	});
+
+	it('leaves out a disliked one when the fifth shares nothing', () => {
+		// None of the six shares a family with This.
+		expect(
+			listSimilarCocktails(
+				{
+					ingredients: INGREDIENTS,
+					cocktails: [
+						cocktail('this', 'This', ['gin']),
+						cocktail('alpha', 'Alpha', ['vodka']),
+						...['bravo', 'charlie', 'delta', 'echo', 'foxtrot'].map((id) =>
+							cocktail(id, id, ['campari']),
+						),
+					],
+				},
+				'this',
+				new Set(['alpha']),
+			).map((similar) => similar.cocktailId),
+		).toEqual(['bravo', 'charlie', 'delta', 'echo', 'foxtrot']);
+	});
 });

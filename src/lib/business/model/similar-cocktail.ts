@@ -14,8 +14,8 @@ const SIMILAR_COUNT = 5;
 
 /**
  * The five cocktails not disliked sharing the largest share of families with this one, then the
- * disliked ones sharing as large a share as the fifth; ties in name order, each with the families
- * both use in this one's recipe order. The id names a catalogue cocktail.
+ * disliked ones sharing some, and as large a share as the fifth; ties in name order, each with the
+ * families both use in this one's recipe order. The id names a catalogue cocktail.
  */
 export function listSimilarCocktails(
 	catalogue: SimilarCatalogue,
@@ -26,8 +26,8 @@ export function listSimilarCocktails(
 		catalogue.ingredients.map((ingredient) => [ingredient.id, ingredient.parentId]),
 	);
 
-	// Optional lines name families too, and no cocktail is dropped for sharing none (none can reach
-	// a top five). The design canvas does both the other way; this is the decided rule.
+	// Optional lines name families too, and the five drop no cocktail for sharing none. The design
+	// canvas does both the other way; this is the decided rule.
 	const namedIds = new Set(
 		catalogue.cocktails.flatMap((cocktail) => cocktail.lines.map((line) => line.ingredientId)),
 	);
@@ -76,7 +76,9 @@ export function listSimilarCocktails(
 		.filter(
 			(similar, index) =>
 				index < SIMILAR_COUNT ||
-				(dislikedIds.has(similar.cocktail.id) && similar.score >= ranked[SIMILAR_COUNT - 1].score),
+				(dislikedIds.has(similar.cocktail.id) &&
+					similar.score > 0 &&
+					similar.score >= ranked[SIMILAR_COUNT - 1].score),
 		)
 		.map(({ cocktail, sharedIds }) => ({
 			cocktailId: cocktail.id,

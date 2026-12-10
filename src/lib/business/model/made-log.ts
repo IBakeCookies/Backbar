@@ -66,7 +66,7 @@ export function rankMostMade(log: readonly MadeEntry[]) {
 		}));
 }
 
-/** At most five ready cocktails last made 30 or more calendar days before `now`: a disliked one last, then made longest ago first. */
+/** The five ready cocktails made longest ago, if 30 or more calendar days before `now`; a disliked one of them last. */
 export function listNotMadeInAWhile(
 	log: readonly MadeEntry[],
 	readyIds: ReadonlySet<string>,
@@ -79,12 +79,11 @@ export function listNotMadeInAWhile(
 				([cocktailId, { lastMadeAt }]) =>
 					readyIds.has(cocktailId) && countLocalDays(lastMadeAt, now) >= NOT_MADE_DAYS,
 			)
-			.toSorted(([, first], [, second]) => first.lastMadeAt - second.lastMadeAt),
+			.toSorted(([, first], [, second]) => first.lastMadeAt - second.lastMadeAt)
+			.slice(0, NOT_MADE_LIMIT),
 		([cocktailId]) => dislikedIds.has(cocktailId),
-	)
-		.slice(0, NOT_MADE_LIMIT)
-		.map(([cocktailId, { lastMadeAt }]) => ({
-			cocktailId,
-			lastMadeAt,
-		}));
+	).map(([cocktailId, { lastMadeAt }]) => ({
+		cocktailId,
+		lastMadeAt,
+	}));
 }
