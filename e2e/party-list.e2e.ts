@@ -434,7 +434,7 @@ test.describe('in a browser that cannot save', () => {
 	});
 });
 
-/* Under the picks, /party shows what the party needs. Missing bottles lists
+/* Beside the picks, /party shows what the party needs. Missing bottles lists
    each bottle any pick lacks, once, with the picks that need it and an Add with
    Undo. Amounts lists each ingredient's total for the picks' servings, so
    raising a pick's servings raises its totals. */
@@ -469,9 +469,9 @@ function getAllThere(page: Page) {
 	});
 }
 
-/** An ingredient's rows in Amounts; German pages pass their own section. */
+/** An ingredient's rows in the Amounts table; German pages pass their own section. */
 function getAmountRows(page: Page, ingredient: string, amounts = getAmounts(page)) {
-	return amounts.getByRole('listitem').filter({
+	return amounts.getByRole('row').filter({
 		has: page.getByText(ingredient, {
 			exact: true,
 		}),
@@ -613,7 +613,7 @@ test.describe('amounts', () => {
 		await pick(page, 'daiquiri');
 		await page.goto('/party');
 
-		await expect(getAmounts(page).getByRole('listitem')).toHaveText([
+		await expect(getAmounts(page).getByRole('rowheader')).toHaveText([
 			/^Gin/,
 			/^Light Rum/,
 			/^Lime juice/,
@@ -626,7 +626,7 @@ test.describe('amounts', () => {
 		await pick(page, 'gimlet');
 		await page.goto('/party');
 
-		await expect(getAmounts(page).getByRole('listitem')).toHaveText([
+		await expect(getAmounts(page).getByRole('rowheader')).toHaveText([
 			/^Gin/,
 			/^Lime juice/,
 			/^Simple Syrup/,
@@ -759,7 +759,7 @@ test.describe('amounts', () => {
 		await pick(page, 'daiquiri');
 		await page.goto('/de/party');
 
-		await expect(getAmounts(page, /^Mengen$/).getByRole('listitem')).toHaveText([
+		await expect(getAmounts(page, /^Mengen$/).getByRole('rowheader')).toHaveText([
 			/^Gin/,
 			/^Limettensaft/,
 			/^Weißer Rum/,
@@ -778,5 +778,403 @@ test.describe('amounts', () => {
 				exact: true,
 			}),
 		).toBeVisible();
+	});
+});
+
+/* The party list tells a host what they are making and what to buy at a glance:
+   a summary under the title, Ready or Needs on each pick with its glass,
+   strength, method and bottles, how much of each missing bottle, a Shelf column
+   in Amounts, Missing bottles and Amounts beside the picks on a desktop, a Prep
+   card, and Print list. Espresso Martini's espresso reads in shots. */
+
+function getPick(page: Page, cocktail: string) {
+	return getPicks(page).filter({
+		// Unscoped: `filter({ has })` resolves it inside each row.
+		has: page.getByRole('link', {
+			name: cocktail,
+			exact: true,
+		}),
+	});
+}
+
+function getMissingRow(page: Page, bottle: string) {
+	return getMissing(page)
+		.getByRole('listitem')
+		.filter({
+			has: page.getByRole('button', {
+				name: `Add ${bottle} to your shelf`,
+				exact: true,
+			}),
+		});
+}
+
+function getPrep(page: Page) {
+	return getList(page, /^Prep$/);
+}
+
+function getPrepList(page: Page, name: 'Glasses' | 'Method' | 'Garnish') {
+	return getPrep(page)
+		.getByRole('list', {
+			name,
+			exact: true,
+		})
+		.getByRole('listitem');
+}
+
+function getPrintButton(page: Page) {
+	return page.getByRole('button', {
+		name: 'Print list',
+		exact: true,
+	});
+}
+
+/** The distance from the bottom right of the picks to the top left of Missing bottles. */
+async function getMissingOffset(page: Page) {
+	const picks = await page
+		.getByRole('list', {
+			name: 'Party list',
+		})
+		.boundingBox();
+
+	const missing = await getMissing(page).boundingBox();
+
+	return {
+		right: (missing?.x ?? Number.NaN) - (picks?.x ?? Number.NaN) - (picks?.width ?? Number.NaN),
+		below: (missing?.y ?? Number.NaN) - (picks?.y ?? Number.NaN) - (picks?.height ?? Number.NaN),
+	};
+}
+
+test.describe('the summary', () => {
+	test('says how many cocktails, drinks and bottles to buy', async ({ page }) => {
+		// Daiquiri is ready; Margarita lacks only Tequila Blanco.
+		await stockShelf(page, ['light-rum', 'lime-juice', 'simple-syrup', 'triple-sec']);
+		await pick(page, 'daiquiri');
+		await pick(page, 'margarita');
+		await page.goto('/party');
+
+		await addServings(page, 1, 'Servings of Daiquiri');
+
+		await expect(
+			page.getByText('2 cocktails · 3 drinks · 1 bottle to buy', {
+				exact: true,
+			}),
+		).toBeVisible();
+	});
+
+	test('with every bottle on your shelf, leaves out bottles to buy', async ({ page }) => {
+		await stockShelf(page, ['light-rum', 'lime-juice', 'simple-syrup']);
+		await pick(page, 'daiquiri');
+		await page.goto('/party');
+
+		await expect(
+			page.getByText('1 cocktail · 1 drink', {
+				exact: true,
+			}),
+		).toBeVisible();
+	});
+
+	test('in German, counts Cocktails, Drinks and Flaschen', async ({ page }) => {
+		// Nothing on the shelf: Gin, Light Rum, Lime juice and Simple Syrup to buy.
+		await pick(page, 'daiquiri');
+		await pick(page, 'gimlet');
+		await page.goto('/de/party');
+
+		await expect(
+			page.getByText('2 Cocktails · 2 Drinks · 4 Flaschen zu kaufen', {
+				exact: true,
+			}),
+		).toBeVisible();
+	});
+});
+
+test.describe('each pick', () => {
+	test('says Ready when your shelf makes it', async ({ page }) => {
+		await stockShelf(page, ['light-rum', 'lime-juice', 'simple-syrup']);
+		await pick(page, 'daiquiri');
+		await page.goto('/party');
+
+		await expect(
+			getPick(page, 'Daiquiri').getByText('Ready', {
+				exact: true,
+			}),
+		).toBeVisible();
+	});
+
+	test('names the bottles it needs, in recipe order', async ({ page }) => {
+		// Nothing on the shelf; name order would put Lime juice first.
+		await pick(page, 'margarita');
+		await page.goto('/party');
+
+		await expect(
+			getPick(page, 'Margarita').getByText('Needs Tequila Blanco, Triple Sec, Lime juice', {
+				exact: true,
+			}),
+		).toBeVisible();
+	});
+
+	test('shows its glass, strength and method', async ({ page }) => {
+		await pick(page, 'daiquiri');
+		await page.goto('/party');
+
+		await expect(
+			getPick(page, 'Daiquiri').getByText('Coupe · 18% · Shake', {
+				exact: true,
+			}),
+		).toBeVisible();
+	});
+
+	test('lists the bottles it needs, leaving out optional ones', async ({ page }) => {
+		// Margarita: Agave Syrup is optional.
+		await pick(page, 'margarita');
+		await page.goto('/party');
+
+		await expect(
+			getPick(page, 'Margarita').getByText('Tequila Blanco · Triple Sec · Lime juice', {
+				exact: true,
+			}),
+		).toBeVisible();
+	});
+});
+
+test.describe('a missing bottle', () => {
+	test('says how much of a bottle your picks need', async ({ page }) => {
+		// Margarita: 60 ml of Tequila Blanco a serving.
+		await pick(page, 'margarita');
+		await page.goto('/party');
+
+		await addServings(page, 1, 'Servings of Margarita');
+
+		await expect(
+			getMissingRow(page, 'Tequila Blanco').getByText('120 ml', {
+				exact: true,
+			}),
+		).toBeVisible();
+	});
+});
+
+test.describe('the Shelf column of amounts', () => {
+	test('says On your shelf for a bottle you have', async ({ page }) => {
+		await stockShelf(page, ['triple-sec']);
+		await pick(page, 'margarita');
+		await page.goto('/party');
+
+		await expect(
+			getAmountRows(page, 'Triple Sec').getByText('On your shelf', {
+				exact: true,
+			}),
+		).toBeVisible();
+	});
+
+	test('says Buy for a bottle your picks lack', async ({ page }) => {
+		await stockShelf(page, ['triple-sec']);
+		await pick(page, 'margarita');
+		await page.goto('/party');
+
+		await expect(
+			getAmountRows(page, 'Tequila Blanco').getByText('Buy', {
+				exact: true,
+			}),
+		).toBeVisible();
+	});
+
+	test('says Not on your shelf for an optional ingredient you lack', async ({ page }) => {
+		await stockShelf(page, ['triple-sec']);
+		await pick(page, 'margarita');
+		await page.goto('/party');
+
+		await expect(
+			getAmountRows(page, 'Agave Syrup').getByText('Not on your shelf', {
+				exact: true,
+			}),
+		).toBeVisible();
+	});
+
+	test('says On your shelf for an optional ingredient you have', async ({ page }) => {
+		await stockShelf(page, ['triple-sec', 'agave-syrup']);
+		await pick(page, 'margarita');
+		await page.goto('/party');
+
+		await expect(
+			getAmountRows(page, 'Agave Syrup').getByText('On your shelf', {
+				exact: true,
+			}),
+		).toBeVisible();
+	});
+});
+
+test.describe('the layout', () => {
+	test('on a desktop, Missing bottles sit beside your picks', async ({ page }) => {
+		await pick(page, 'daiquiri');
+		await page.goto('/party');
+		await expect(getMissing(page)).toBeVisible();
+
+		await expect.poll(async () => (await getMissingOffset(page)).right).toBeGreaterThanOrEqual(0);
+	});
+
+	test.describe('on a phone', () => {
+		test.use({
+			viewport: {
+				width: 390,
+				height: 844,
+			},
+		});
+
+		test('Missing bottles come after your picks', async ({ page }) => {
+			await pick(page, 'daiquiri');
+			await page.goto('/party');
+			await expect(getMissing(page)).toBeVisible();
+
+			await expect.poll(async () => (await getMissingOffset(page)).below).toBeGreaterThanOrEqual(0);
+		});
+	});
+
+	test.describe('on a 320 px phone in German', () => {
+		test.use({
+			viewport: {
+				width: 320,
+				height: 700,
+			},
+		});
+
+		test('the page does not scroll sideways', async ({ page }) => {
+			// Margarita gives all three Shelf words: In deiner Bar, Kaufen, Nicht in deiner Bar.
+			await stockShelf(page, ['triple-sec']);
+			await pick(page, 'margarita');
+			await page.goto('/de/party');
+			await expect(getAmounts(page, /^Mengen$/)).toBeVisible();
+
+			expect(
+				await page.evaluate(
+					() => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+				),
+			).toBe(true);
+		});
+	});
+});
+
+test.describe('prep', () => {
+	test('counts the glasses your picks need, most first', async ({ page }) => {
+		// Negroni: Lowball; Daiquiri: Coupe.
+		await pick(page, 'negroni');
+		await pick(page, 'daiquiri');
+		await page.goto('/party');
+
+		await addServings(page, 1, 'Servings of Negroni');
+
+		await expect(getPrepList(page, 'Glasses')).toHaveText(['Lowball 2', 'Coupe 1']);
+	});
+
+	test('counts how many to build and how many to shake, most first', async ({ page }) => {
+		// Negroni: Build; Daiquiri: Shake, which name order would put last.
+		await pick(page, 'negroni');
+		await pick(page, 'daiquiri');
+		await page.goto('/party');
+
+		await addServings(page, 1, 'Servings of Daiquiri');
+
+		await expect(getPrepList(page, 'Method')).toHaveText(['Shake 2', 'Build 1']);
+	});
+
+	test('lists a pick’s garnish with its servings', async ({ page }) => {
+		await pick(page, 'daiquiri');
+		await page.goto('/party');
+
+		await addServings(page, 1, 'Servings of Daiquiri');
+
+		await expect(getPrepList(page, 'Garnish')).toHaveText(['Daiquiri ×2 · Lime wedge']);
+	});
+
+	test('leaves out a pick without a garnish', async ({ page }) => {
+		// Espresso Martini has no garnish.
+		await pick(page, 'espresso-martini');
+		await pick(page, 'daiquiri');
+		await page.goto('/party');
+
+		await expect(getPrepList(page, 'Garnish')).toHaveText(['Daiquiri ×1 · Lime wedge']);
+	});
+});
+
+test.describe('printing', () => {
+	test('Print list opens the print dialog', async ({ page }) => {
+		await pick(page, 'daiquiri');
+		await page.goto('/party');
+		await expect(getPrintButton(page)).toBeVisible();
+
+		await page.evaluate(() => {
+			window.print = () => {
+				document.body.dataset.printed = 'true';
+			};
+		});
+
+		await getPrintButton(page).click();
+
+		await expect(page.locator('body')).toHaveAttribute('data-printed', 'true');
+	});
+
+	test('leaves out your picks', async ({ page }) => {
+		await pick(page, 'daiquiri');
+		await page.goto('/party');
+		await expect(getPicks(page)).toHaveCount(1);
+
+		await page.emulateMedia({
+			media: 'print',
+		});
+
+		await expect(
+			page.getByRole('list', {
+				name: 'Party list',
+			}),
+		).toBeHidden();
+	});
+
+	test('leaves out the nav', async ({ page }) => {
+		await pick(page, 'daiquiri');
+		await page.goto('/party');
+		await expect(getNavLink(page, 'Party')).toBeVisible();
+
+		await page.emulateMedia({
+			media: 'print',
+		});
+
+		await expect(
+			page.getByRole('navigation', {
+				name: 'Main',
+			}),
+		).toBeHidden();
+	});
+
+	test('leaves out Prep', async ({ page }) => {
+		await pick(page, 'daiquiri');
+		await page.goto('/party');
+		// Shown on screen, so hidden below means printing hid it.
+		await expect(getPrep(page)).toBeVisible();
+
+		await page.emulateMedia({
+			media: 'print',
+		});
+
+		await expect(getPrep(page)).toBeHidden();
+	});
+
+	test('keeps Missing bottles', async ({ page }) => {
+		await pick(page, 'daiquiri');
+		await page.goto('/party');
+
+		await page.emulateMedia({
+			media: 'print',
+		});
+
+		await expect(getMissing(page)).toBeVisible();
+	});
+
+	test('keeps Amounts', async ({ page }) => {
+		await pick(page, 'daiquiri');
+		await page.goto('/party');
+
+		await page.emulateMedia({
+			media: 'print',
+		});
+
+		await expect(getAmounts(page)).toBeVisible();
 	});
 });

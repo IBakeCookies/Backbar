@@ -36,7 +36,7 @@
 </script>
 
 <div class="flex min-h-screen flex-col text-ty-secondary antialiased">
-	<Nav bottleCount={shelfStore.bottleCount}>
+	<Nav bottleCount={shelfStore.bottleCount} class="print:hidden">
 		{#snippet actions()}
 			<DropdownMenu.Root>
 				<DropdownMenu.Trigger aria-label={m.nav_switch_theme()}>
@@ -131,7 +131,7 @@
 		{@render children()}
 	</main>
 	<!-- Outside <main>, so it is the page's contentinfo. -->
-	<footer class="page-column pb-page text-xs text-ty-silent">
+	<footer class="page-column pb-page text-xs text-ty-silent print:hidden">
 		<a href={CATALOGUE_SOURCE_URL} class="hover:text-ty-primary hover:underline">
 			{m.footer_credit()}
 		</a>

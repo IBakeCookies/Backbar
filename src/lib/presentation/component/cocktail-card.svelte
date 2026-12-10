@@ -9,7 +9,10 @@
 	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import CocktailPhoto from '#lib/presentation/component/cocktail-photo.svelte';
 	import ReadinessBadge from '#lib/presentation/component/readiness-badge.svelte';
-	import { formatAbv } from '#lib/presentation/utils/amount.ts';
+	import {
+		formatCocktailMeta,
+		formatIngredientNames,
+	} from '#lib/presentation/utils/cocktail-meta.ts';
 	import { cn } from '#lib/presentation/utils/index.ts';
 	import { localizeName } from '#lib/presentation/utils/locale.svelte.ts';
 	import { TASTE_LABEL } from '#lib/presentation/utils/taste-label.ts';
@@ -35,12 +38,6 @@
 		withBadge = false,
 		class: className,
 	}: Props = $props();
-
-	function formatMeta({ glass, abv }: Cocktail) {
-		return [glass && localizeName(glass), abv !== null && formatAbv(abv)]
-			.filter(Boolean)
-			.join(' · ');
-	}
 
 	// A double-clicked Add chip is gone by the second click, which then lands on a card.
 	function onCardLinkClick(event: MouseEvent) {
@@ -70,11 +67,9 @@
 						class="after:absolute after:inset-0 hover:underline">{cocktail.name}</a
 					>
 				</h3>
-				<p class="mt-text-3xs text-xs text-ty-silent">{formatMeta(cocktail)}</p>
+				<p class="mt-text-3xs text-xs text-ty-silent">{formatCocktailMeta(cocktail)}</p>
 				<p class="mt-text-3xs text-sm text-ty-secondary">
-					{summary.ingredientIds
-						.map((ingredientId) => localizeName(getName(ingredientId)))
-						.join(' · ')}
+					{formatIngredientNames(summary.ingredientIds, getName)}
 				</p>
 			</div>
 			{#if withBadge}

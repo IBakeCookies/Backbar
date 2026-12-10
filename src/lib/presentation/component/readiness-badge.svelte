@@ -4,10 +4,11 @@
 
 	interface Props {
 		missingCount: number;
+		missingLabel?: string;
 		class?: string;
 	}
 
-	let { missingCount, class: className }: Props = $props();
+	let { missingCount, missingLabel, class: className }: Props = $props();
 </script>
 
 <span
@@ -21,7 +22,8 @@
 >
 	{missingCount === 0
 		? m.cocktails_ready_badge()
-		: m.cocktails_missing_badge({
+		: (missingLabel ??
+			m.cocktails_missing_badge({
 				count: missingCount,
-			})}
+			}))}
 </span>

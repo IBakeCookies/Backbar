@@ -51,7 +51,14 @@ import {
 	pickOwnCocktail,
 	resolveOwnCocktails,
 } from '#lib/business/model/own-cocktail.ts';
-import { findMissingBottles, resolveParty, sumPartyAmounts } from '#lib/business/model/party.ts';
+import {
+	countPartyServings,
+	findMissingBottles,
+	findUnfilledOptionalIds,
+	listPartyGarnishes,
+	resolveParty,
+	sumPartyAmounts,
+} from '#lib/business/model/party.ts';
 import { resolveRatings } from '#lib/business/model/rating.ts';
 import { resolveShelf } from '#lib/business/model/shelf.ts';
 import { listSimilarCocktails } from '#lib/business/model/similar-cocktail.ts';
@@ -660,15 +667,37 @@ export class ShelfStore {
 			.toSorted((first, second) => compareCocktailsByName(first.cocktail, second.cocktail));
 	}
 
+	/** The catalogue's ingredients with the picks' cocktails. Needs the catalogue loaded. */
+	get #partyCatalogue() {
+		return {
+			ingredients: this.#catalogue!.ingredients,
+			cocktails: this.partyPicks.map((pick) => pick.cocktail),
+		};
+	}
+
 	/** Each bottle a pick lacks, a disliked one's included, beside the picks that lack it in name order. Needs the catalogue loaded. */
 	get partyMissingBottles() {
-		return findMissingBottles(
-			{
-				ingredients: this.#catalogue!.ingredients,
-				cocktails: this.partyPicks.map((pick) => pick.cocktail),
-			},
-			this.#shelf,
-		);
+		return findMissingBottles(this.#partyCatalogue, this.#shelf);
+	}
+
+	/** The ingredients of the picks' optional lines the shelf does not fill. Needs the catalogue loaded. */
+	get partyUnfilledOptionalIds() {
+		return findUnfilledOptionalIds(this.#partyCatalogue, this.#shelf);
+	}
+
+	/** The picks' servings per glass, keyed by its English word. */
+	get partyGlasses() {
+		return countPartyServings(this.partyPicks, 'glass');
+	}
+
+	/** The picks' servings per method, keyed by its English word. */
+	get partyMethods() {
+		return countPartyServings(this.partyPicks, 'method');
+	}
+
+	/** The picks with a garnish, in name order, each beside it. */
+	get partyGarnishes() {
+		return listPartyGarnishes(this.partyPicks);
 	}
 
 	/** Each ingredient's totals for the picks' servings, a disliked pick's included. */

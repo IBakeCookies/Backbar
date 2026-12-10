@@ -289,5 +289,46 @@
 	"party_missing_for": "For {names}",
 	"party_missing_none": "You have every bottle these cocktails need.",
 	"party_amounts": "Amounts",
-	"party_optional": "optional"
+	"party_optional": "optional",
+	"party_summary_cocktails": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} cocktail",
+				"countPlural=other": "{count} cocktails"
+			}
+		}
+	],
+	"party_summary_drinks": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} drink",
+				"countPlural=other": "{count} drinks"
+			}
+		}
+	],
+	"party_summary_bottles": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} bottle to buy",
+				"countPlural=other": "{count} bottles to buy"
+			}
+		}
+	],
+	"party_needs": "Needs {names}",
+	"party_print": "Print list",
+	"party_ingredient": "Ingredient",
+	"party_total": "Total",
+	"party_shelf": "Shelf",
+	"party_buy": "Buy",
+	"party_not_on_shelf": "Not on your shelf",
+	"party_prep": "Prep",
+	"party_glasses": "Glasses",
+	"party_method": "Method",
+	"party_garnish": "{name} ×{servings} · {garnish}"
 }

@@ -1,7 +1,7 @@
-import type { Cocktail, RecipeLine } from '#lib/data/type/catalogue.ts';
+import type { Cocktail, RecipeLine, TranslatableName } from '#lib/data/type/catalogue.ts';
 import type { MatchingCatalogue } from '#lib/business/model/matching.ts';
 import { sumNumbers } from '#lib/business/utils/sum.ts';
-import { matchCocktails } from '#lib/business/model/matching.ts';
+import { ASSUMED_INGREDIENT_ID, matchCocktails } from '#lib/business/model/matching.ts';
 
 type PartyLine = {
 	line: RecipeLine;
@@ -47,6 +47,70 @@ export function findMissingBottles(catalogue: MatchingCatalogue, shelf: Readonly
 			ingredientId,
 			bottleLacks.map((lack) => lack.cocktailId),
 		]),
+	);
+}
+
+/** The ingredients of the cocktails' optional lines the shelf does not fill, stand-ins counted and Water assumed. */
+export function findUnfilledOptionalIds(catalogue: MatchingCatalogue, shelf: ReadonlySet<string>) {
+	const matches = matchCocktails(catalogue, shelf);
+
+	return new Set(
+		catalogue.cocktails.flatMap((cocktail, index) =>
+			cocktail.lines
+				.filter(
+					(line, lineIndex) =>
+						line.isOptional &&
+						line.ingredientId !== ASSUMED_INGREDIENT_ID &&
+						matches[index].lines[lineIndex].filledBy === null,
+				)
+				.map((line) => line.ingredientId),
+		),
+	);
+}
+
+/** The picks' servings per glass or per method, keyed by its English word; a pick without one is left out. */
+export function countPartyServings(
+	picks: readonly {
+		cocktail: Pick<Cocktail, 'glass' | 'method'>;
+		servings: number;
+	}[],
+	field: 'glass' | 'method',
+) {
+	const counts = new Map<
+		string,
+		{
+			name: TranslatableName;
+			count: number;
+		}
+	>();
+
+	for (const { cocktail, servings } of picks) {
+		const name = cocktail[field];
+
+		if (name === null) continue;
+
+		counts.set(name.en, {
+			name,
+			count: (counts.get(name.en)?.count ?? 0) + servings,
+		});
+	}
+
+	return counts;
+}
+
+/** The picks with a garnish, in their order, each beside it. */
+export function listPartyGarnishes<PartyPick extends { cocktail: Pick<Cocktail, 'garnish'> }>(
+	picks: readonly PartyPick[],
+) {
+	return picks.flatMap((pick) =>
+		pick.cocktail.garnish === null
+			? []
+			: [
+					{
+						...pick,
+						garnish: pick.cocktail.garnish,
+					},
+				],
 	);
 }
 

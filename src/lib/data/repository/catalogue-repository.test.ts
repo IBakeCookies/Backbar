@@ -22,6 +22,23 @@ describe('$readCatalogue', () => {
 		expect(cocktail?.lines.map((line) => line.ingredientId)).toEqual(lineIds);
 	});
 
+	it('reads Espresso Martini’s espresso in shots, not upstream’s “strong”', () => {
+		const espresso = catalogue.cocktails
+			.find((cocktail) => cocktail.id === 'espresso-martini')
+			?.lines.find((line) => line.ingredientId === 'espresso');
+
+		expect(espresso).toMatchObject({
+			unit: {
+				en: 'shot',
+				de: 'Shot',
+			},
+			unitPlural: {
+				en: 'shots',
+				de: 'Shots',
+			},
+		});
+	});
+
 	it.each(['cocktails', 'ingredients'] as const)('uses each id once in %s', (kind) => {
 		const ids = catalogue[kind].map((item) => item.id);
 

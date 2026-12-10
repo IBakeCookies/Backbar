@@ -1,14 +1,24 @@
 <script lang="ts">
+	import type { ShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
 	import { resolve } from '$app/paths';
 	import Plus from '@lucide/svelte/icons/plus';
+	import Printer from '@lucide/svelte/icons/printer';
 	import X from '@lucide/svelte/icons/x';
 	import * as m from '#lib/paraglide/messages.js';
 	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { sumNumbers } from '#lib/business/utils/sum.ts';
 	import { getShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
+	import CocktailPhoto from '#lib/presentation/component/cocktail-photo.svelte';
+	import ReadinessBadge from '#lib/presentation/component/readiness-badge.svelte';
 	import Stepper from '#lib/presentation/component/stepper.svelte';
 	import { Button } from '#lib/presentation/component/ui/button/index.ts';
 	import { formatAmount } from '#lib/presentation/utils/amount.ts';
 	import {
+		formatCocktailMeta,
+		formatIngredientNames,
+	} from '#lib/presentation/utils/cocktail-meta.ts';
+	import {
+		localizeName,
 		sortByCountThenLocalizedName,
 		sortByLocalizedName,
 	} from '#lib/presentation/utils/locale.svelte.ts';
@@ -17,6 +27,7 @@
 	const shelfStore = getShelfStore();
 	const getName = (ingredientId: string) => shelfStore.getName(ingredientId);
 
+	const picks = $derived(shelfStore.partyPicks);
 	const missingBottles = $derived(shelfStore.partyMissingBottles);
 	const missingOrder = $derived(
 		sortByCountThenLocalizedName(
@@ -26,14 +37,67 @@
 		),
 	);
 	const amounts = $derived(shelfStore.partyAmounts);
+	const unfilledOptionalIds = $derived(shelfStore.partyUnfilledOptionalIds);
+	const garnishes = $derived(shelfStore.partyGarnishes);
+
+	const summary = $derived(
+		[
+			m.party_summary_cocktails({
+				count: picks.length,
+			}),
+			m.party_summary_drinks({
+				count: sumNumbers(picks.map((pick) => pick.servings)),
+			}),
+			...(missingBottles.size > 0
+				? [
+						m.party_summary_bottles({
+							count: missingBottles.size,
+						}),
+					]
+				: []),
+		].join(' · '),
+	);
 </script>
 
 <svelte:head><title>{m.party_title()} — {m.app_name()}</title></svelte:head>
 
+{#snippet prepHeading(id: string, title: string)}
+	<h3 {id} class="text-2xs font-bold tracking-wide text-ty-silent uppercase">{title}</h3>
+{/snippet}
+
+{#snippet prepCounts(id: string, title: string, counts: ShelfStore['partyGlasses'])}
+	<div class="flex flex-col gap-text-xs">
+		{@render prepHeading(id, title)}
+		<ul aria-labelledby={id} class="flex flex-wrap gap-text-xs">
+			{#each sortByCountThenLocalizedName( [...counts.keys()], (key) => counts.get(key)!.count, (key) => counts.get(key)!.name ) as { id: key, name } (key)}
+				<li class="label-badge text-ty-secondary">
+					{name}
+					<span class="font-bold text-ty-primary tabular-nums">{counts.get(key)!.count}</span>
+				</li>
+			{/each}
+		</ul>
+	</div>
+{/snippet}
+
 <div class="flex flex-col gap-grid-lg">
-	<h1 id="party-title" class="text-2xl font-semibold tracking-tight text-ty-primary sm:text-3xl">
-		{m.party_title()}
-	</h1>
+	<div class="flex flex-wrap items-end justify-between gap-x-box-sm gap-y-text-sm">
+		<div class="flex flex-col gap-text-2xs">
+			<h1
+				id="party-title"
+				class="text-2xl font-semibold tracking-tight text-ty-primary sm:text-3xl"
+			>
+				{m.party_title()}
+			</h1>
+			{#if picks.length > 0}
+				<p class="text-sm text-ty-secondary">{summary}</p>
+			{/if}
+		</div>
+		{#if picks.length > 0}
+			<Button variant="outline" onclick={() => window.print()} class="h-11 px-box-md print:hidden">
+				<Printer aria-hidden="true" />{m.party_print()}
+			</Button>
+		{/if}
+	</div>
 
 	{#if !shelfStore.isLoaded}
 		<div aria-hidden="true" class="flex card-shell flex-col gap-text-md rounded-xl p-box-md">
@@ -42,7 +106,7 @@
 			{/each}
 		</div>
 		<p class="sr-only">{m.shelf_loading()}</p>
-	{:else if shelfStore.partyPicks.length === 0}
+	{:else if picks.length === 0}
 		<div class="flex card-shell flex-col items-start gap-text-sm rounded-xl p-box-md">
 			<p class="leading-relaxed">{m.party_empty()}</p>
 			<Button href={localizeHref(resolve('cocktails'))} class="h-11 px-box-md">
@@ -50,100 +114,199 @@
 			</Button>
 		</div>
 	{:else}
-		<ul aria-labelledby="party-title" class="card-shell rounded-xl px-box-md py-box-xs">
-			{#each shelfStore.partyPicks as pick (pick.cocktail.id)}
-				{@const { cocktail, servings } = pick}
-				<li
-					class="flex flex-wrap items-center justify-between gap-x-box-sm gap-y-text-xs divided-row"
-				>
-					<a
-						href={localizeHref(
-							resolve('/(app)/cocktail/[id]', {
-								id: cocktail.id,
-							}),
-						)}
-						class="font-semibold text-ty-primary hover:underline">{cocktail.name}</a
-					>
-					<div class="ml-auto flex items-center gap-text-xs">
-						<Stepper
-							bind:value={
-								() => servings, (value) => shelfStore.setPartyServings(cocktail.id, value)
-							}
-							min={1}
-							label={m.party_servings({
-								name: cocktail.name,
-							})}
-							decreaseLabel={m.cocktail_servings_fewer()}
-							increaseLabel={m.cocktail_servings_more()}
-							text={m.cocktail_servings_count({
-								count: servings,
-							})}
+		<!-- On a desktop, picks then Prep on the left, Missing bottles and Amounts spanning both rows on the right. -->
+		<div
+			class="flex flex-col gap-grid-lg lg:grid lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:items-start print:flex"
+		>
+			<ul
+				aria-labelledby="party-title"
+				class="card-shell rounded-xl px-box-md py-box-xs print:hidden"
+			>
+				{#each picks as pick (pick.cocktail.id)}
+					{@const { cocktail, servings } = pick}
+					{@const { missing } = shelfStore.matchCocktail(cocktail.id)!}
+					<li class="flex flex-wrap items-center gap-x-box-sm gap-y-text-xs divided-row">
+						<CocktailPhoto
+							photo={cocktail.photo}
+							iconClass="size-5"
+							class="size-12 shrink-0 rounded-lg"
 						/>
-						<button
-							type="button"
-							aria-label={m.party_remove({
-								name: cocktail.name,
-							})}
-							onclick={() => shelfStore.removePartyPick(cocktail.id)}
-							class="flex size-11 items-center justify-center rounded-md text-ty-secondary hover:bg-surface-hover hover:text-ty-primary sm:size-8"
-						>
-							<X class="size-4" aria-hidden="true" />
-						</button>
-					</div>
-				</li>
-			{/each}
-		</ul>
-
-		<section aria-labelledby="party-missing" class="flex flex-col gap-grid-sm">
-			<h2 id="party-missing" class="list-heading">{m.party_missing()}</h2>
-			{#if missingOrder.length === 0}
-				<p class="text-sm text-ty-silent">{m.party_missing_none()}</p>
-			{:else}
-				<ul class="card-shell rounded-xl px-box-md py-box-xs">
-					{#each missingOrder as { id, name } (id)}
-						<li class="flex flex-wrap items-center gap-x-box-sm gap-y-text-xs divided-row">
-							<Button
-								variant="outline"
-								size="sm"
-								aria-label={m.cocktails_add({
-									name,
+						<div class="flex min-w-0 flex-1 basis-48 flex-col gap-text-3xs">
+							<div class="flex flex-wrap items-center gap-x-text-sm gap-y-text-3xs">
+								<a
+									href={localizeHref(
+										resolve('/(app)/cocktail/[id]', {
+											id: cocktail.id,
+										}),
+									)}
+									class="font-semibold text-ty-primary hover:underline">{cocktail.name}</a
+								>
+								<ReadinessBadge
+									missingCount={missing.length}
+									missingLabel={m.party_needs({
+										names: missing
+											.map((ingredientId) => localizeName(getName(ingredientId)))
+											.join(', '),
+									})}
+									class="shrink whitespace-normal"
+								/>
+							</div>
+							<p class="text-xs text-ty-silent">{formatCocktailMeta(cocktail, true)}</p>
+							<p class="text-sm text-ty-secondary">
+								{formatIngredientNames(
+									shelfStore.summarizeCocktail(cocktail.id).ingredientIds,
+									getName,
+								)}
+							</p>
+						</div>
+						<div class="ml-auto flex items-center gap-text-xs">
+							<Stepper
+								bind:value={
+									() => servings, (value) => shelfStore.setPartyServings(cocktail.id, value)
+								}
+								min={1}
+								label={m.party_servings({
+									name: cocktail.name,
 								})}
-								onclick={() => addIngredientToShelf(shelfStore, id)}
-								class="h-11 sm:h-8"
-							>
-								<Plus aria-hidden="true" />{name}
-							</Button>
-							<span class="text-sm text-ty-secondary">
-								{m.party_missing_for({
-									names: missingBottles
-										.get(id)!
-										.map((cocktailId) => shelfStore.getCocktail(cocktailId).name)
-										.join(', '),
+								decreaseLabel={m.cocktail_servings_fewer()}
+								increaseLabel={m.cocktail_servings_more()}
+								text={m.cocktail_servings_count({
+									count: servings,
 								})}
-							</span>
-						</li>
-					{/each}
-				</ul>
-			{/if}
-		</section>
-
-		<section aria-labelledby="party-amounts" class="flex flex-col gap-grid-sm">
-			<h2 id="party-amounts" class="list-heading">{m.party_amounts()}</h2>
-			<ul class="card-shell rounded-xl px-box-md py-box-xs">
-				{#each sortByLocalizedName([...amounts.keys()], getName) as { id, name } (id)}
-					{#each amounts.get(id)! as total, index (index)}
-						<li class="flex items-baseline gap-text-sm divided-row">
-							<span class="font-medium text-ty-primary">{name}</span>
-							{#if total.isOptional}
-								<span class="text-xs text-ty-silent">{m.party_optional()}</span>
-							{/if}
-							<span class="ml-auto shrink-0 whitespace-nowrap text-ty-primary tabular-nums"
-								>{formatAmount(total, 1)}</span
+							/>
+							<button
+								type="button"
+								aria-label={m.party_remove({
+									name: cocktail.name,
+								})}
+								onclick={() => shelfStore.removePartyPick(cocktail.id)}
+								class="flex size-11 items-center justify-center rounded-md text-ty-secondary hover:bg-surface-hover hover:text-ty-primary sm:size-8"
 							>
-						</li>
-					{/each}
+								<X class="size-4" aria-hidden="true" />
+							</button>
+						</div>
+					</li>
 				{/each}
 			</ul>
-		</section>
+
+			<div class="flex min-w-0 flex-col gap-grid-lg lg:col-start-2 lg:row-span-2">
+				<section aria-labelledby="party-missing" class="flex flex-col gap-grid-sm">
+					<h2 id="party-missing" class="list-heading">{m.party_missing()}</h2>
+					{#if missingOrder.length === 0}
+						<p class="text-sm text-ty-silent">{m.party_missing_none()}</p>
+					{:else}
+						<ul class="card-shell rounded-xl px-box-md py-box-xs">
+							{#each missingOrder as { id, name } (id)}
+								<li class="flex flex-wrap items-center gap-x-box-sm gap-y-text-xs divided-row">
+									<Button
+										variant="outline"
+										size="sm"
+										aria-label={m.cocktails_add({
+											name,
+										})}
+										onclick={() => addIngredientToShelf(shelfStore, id)}
+										class="h-11 sm:h-8"
+									>
+										<Plus aria-hidden="true" />{name}
+									</Button>
+									<span class="text-sm font-semibold text-ty-primary tabular-nums">
+										{amounts
+											.get(id)!
+											.filter((total) => !total.isOptional)
+											.map((total) => formatAmount(total, 1))
+											.join(', ')}
+									</span>
+									<span class="text-sm text-ty-secondary">
+										{m.party_missing_for({
+											names: missingBottles
+												.get(id)!
+												.map((cocktailId) => shelfStore.getCocktail(cocktailId).name)
+												.join(', '),
+										})}
+									</span>
+								</li>
+							{/each}
+						</ul>
+					{/if}
+				</section>
+
+				<section aria-labelledby="party-amounts" class="flex flex-col gap-grid-sm">
+					<h2 id="party-amounts" class="list-heading">{m.party_amounts()}</h2>
+					<div class="card-shell rounded-xl px-box-md py-box-xs">
+						<table class="w-full text-sm">
+							<thead>
+								<tr class="text-left text-2xs tracking-wide text-ty-silent uppercase">
+									<th scope="col" class="py-box-2xs pr-text-sm font-bold">{m.party_ingredient()}</th
+									>
+									<th scope="col" class="py-box-2xs pr-text-sm text-right font-bold"
+										>{m.party_total()}</th
+									>
+									<th scope="col" class="py-box-2xs font-bold">{m.party_shelf()}</th>
+								</tr>
+							</thead>
+							<tbody>
+								{#each sortByLocalizedName([...amounts.keys()], getName) as { id, name } (id)}
+									{#each amounts.get(id)! as total, index (index)}
+										<tr class="border-t border-line-soft">
+											<th
+												scope="row"
+												class="py-box-xs pr-text-sm text-left font-medium text-ty-primary"
+											>
+												<span>{name}</span>
+												{#if total.isOptional}
+													<span class="text-xs font-normal text-ty-silent"
+														>{m.party_optional()}</span
+													>
+												{/if}
+											</th>
+											<td
+												class="py-box-xs pr-text-sm text-right whitespace-nowrap text-ty-primary tabular-nums"
+												>{formatAmount(total, 1)}</td
+											>
+											<td class="py-box-xs">
+												{#if missingBottles.has(id)}
+													<span class="font-semibold text-warning-strong">{m.party_buy()}</span>
+												{:else if total.isOptional && unfilledOptionalIds.has(id)}
+													<span class="text-ty-silent">{m.party_not_on_shelf()}</span>
+												{:else}
+													<span class="text-success-strong">{m.cocktail_on_shelf()}</span>
+												{/if}
+											</td>
+										</tr>
+									{/each}
+								{/each}
+							</tbody>
+						</table>
+					</div>
+				</section>
+			</div>
+
+			<section
+				aria-labelledby="party-prep"
+				class="flex min-w-0 flex-col gap-grid-sm lg:col-start-1 print:hidden"
+			>
+				<h2 id="party-prep" class="list-heading">{m.party_prep()}</h2>
+				<div class="grid card-shell grid-cols-2 gap-x-box-md gap-y-box-sm rounded-xl p-box-md">
+					{@render prepCounts('party-glasses', m.party_glasses(), shelfStore.partyGlasses)}
+					{@render prepCounts('party-method', m.party_method(), shelfStore.partyMethods)}
+					{#if garnishes.length > 0}
+						<div class="col-span-2 flex flex-col gap-text-xs">
+							{@render prepHeading('party-garnish', m.cocktail_garnish())}
+							<ul aria-labelledby="party-garnish" class="flex flex-col gap-text-2xs text-sm">
+								{#each garnishes as { cocktail, servings, garnish } (cocktail.id)}
+									<li class="text-ty-primary">
+										{m.party_garnish({
+											name: cocktail.name,
+											servings,
+											garnish,
+										})}
+									</li>
+								{/each}
+							</ul>
+						</div>
+					{/if}
+				</div>
+			</section>
+		</div>
 	{/if}
 </div>

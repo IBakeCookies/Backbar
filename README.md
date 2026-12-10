@@ -19,8 +19,8 @@ a disliked one leaves your lists until you tick Show disliked on `/cocktails`, a
 much of every cocktail your shelf mixes, with the bottles your ready cocktails use most. Every cocktail card names what goes in the drink, how it tastes, and whether you liked or disliked it. New cocktail on `/cocktails`
 adds a recipe of your own (its method, bottles with amounts, and steps), which then counts wherever the catalogue's
 do; its page can edit or delete it. Add to party on a cocktail's page puts it on `/party`, where each pick
-has its own servings; under the picks, Missing bottles lists what they lack, with Add, and Amounts each
-ingredient's total for those servings. I made it on a cocktail's page counts each time you mix it, with Undo, and the X beside
+has its own servings and says Ready or what it needs; beside the picks, Missing bottles lists what they lack and how much, with Add,
+Amounts each ingredient's total for those servings and whether to buy it, and Prep the glasses, methods and garnishes. Print list prints what to buy. I made it on a cocktail's page counts each time you mix it, with Undo, and the X beside
 the count takes back the last one; Home then lists the
 ready cocktails you have not made in 30 days and your five most made. The Bar backup menu exports your bottles,
 ratings, own cocktails, notes, party list and what you made as a file, and imports one into any browser. Cocktail data comes from [Bar Assistant](https://github.com/bar-assistant/data)
