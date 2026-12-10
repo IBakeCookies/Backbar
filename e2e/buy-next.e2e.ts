@@ -160,7 +160,7 @@ test.describe('Buy next', () => {
 		).toHaveCount(1);
 	});
 
-	test('puts a row’s ready count above its bottles', async ({ page }) => {
+	test('puts a row’s bottles first, its ready count beside or below them', async ({ page }) => {
 		await openHome(page, VODKA);
 
 		const readyCount = getRow(page, 'Orange').getByText(/^\+\d+ ready$/);
@@ -170,9 +170,8 @@ test.describe('Buy next', () => {
 		await expect
 			.poll(
 				async () =>
-					((await firstBottle.boundingBox())?.y ?? Number.NaN) -
 					((await readyCount.boundingBox())?.y ?? Number.NaN) -
-					((await readyCount.boundingBox())?.height ?? Number.NaN),
+					((await firstBottle.boundingBox())?.y ?? Number.NaN),
 			)
 			.toBeGreaterThanOrEqual(0);
 	});

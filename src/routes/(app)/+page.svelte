@@ -160,45 +160,47 @@
 						<li
 							class="flex min-w-0 flex-col gap-text-sm p-box-sm max-sm:border-t max-sm:border-line-soft max-sm:first:border-t-0 sm:card-shell sm:rounded-xl"
 						>
-							<div class="flex items-center gap-text-sm">
-								<!-- The ordered list already gives each row its place to a screen reader. -->
-								<span
-									aria-hidden="true"
-									class="flex size-7 flex-none items-center justify-center rounded-lg bg-surface-inset text-sm font-bold tabular-nums"
-									>{index + 1}</span
-								>
-								<span
-									class="label-badge border-success-tint bg-success-wash whitespace-nowrap text-success-strong"
-									>{m.home_buy_next_ready({
-										count: row.readyIds.length,
-									})}</span
-								>
-								{#if row.closerCount > 0}
-									<span class="ml-auto text-right text-xs text-ty-silent">
-										{m.home_buy_next_closer({
-											count: row.closerCount,
-										})}
-									</span>
-								{/if}
-							</div>
-							<div class="flex flex-wrap items-center gap-text-xs">
-								{#each row.ingredientIds as ingredientId, bottleIndex (ingredientId)}
-									{@const name = localizeName(shelfStore.getName(ingredientId))}
-									<Button
-										variant="outline"
-										size="sm"
-										aria-label={m.cocktails_add({
-											name,
-										})}
-										onclick={() => addIngredientToShelf(shelfStore, ingredientId)}
-										class="h-11 sm:h-8"
+							<!-- The counts sit beside the bottles, or wrap below them when there is no room. -->
+							<div class="flex flex-wrap items-center justify-between gap-text-sm">
+								<div class="flex flex-wrap items-center gap-text-xs">
+									<!-- The ordered list already gives each row its place to a screen reader. -->
+									<span
+										aria-hidden="true"
+										class="flex size-7 flex-none items-center justify-center rounded-lg bg-surface-inset text-sm font-bold tabular-nums"
+										>{index + 1}</span
 									>
-										<Plus aria-hidden="true" />{name}
-									</Button>
-									{#if bottleIndex === 0 && row.ingredientIds.length > 1}
-										<span class="text-xs text-ty-silent">{m.home_buy_next_or()}</span>
+									{#each row.ingredientIds as ingredientId, bottleIndex (ingredientId)}
+										{@const name = localizeName(shelfStore.getName(ingredientId))}
+										<Button
+											variant="outline"
+											size="sm"
+											aria-label={m.cocktails_add({
+												name,
+											})}
+											onclick={() => addIngredientToShelf(shelfStore, ingredientId)}
+											class="h-11 sm:h-8"
+										>
+											<Plus aria-hidden="true" />{name}
+										</Button>
+										{#if bottleIndex === 0 && row.ingredientIds.length > 1}
+											<span class="text-xs text-ty-silent">{m.home_buy_next_or()}</span>
+										{/if}
+									{/each}
+								</div>
+								<div class="flex items-center gap-text-xs whitespace-nowrap">
+									{#if row.closerCount > 0}
+										<span class="text-xs text-ty-silent">
+											{m.home_buy_next_closer({
+												count: row.closerCount,
+											})}
+										</span>
 									{/if}
-								{/each}
+									<span class="label-badge border-success-tint bg-success-wash text-success-strong"
+										>{m.home_buy_next_ready({
+											count: row.readyIds.length,
+										})}</span
+									>
+								</div>
 							</div>
 							<p class="line-clamp-2 text-sm text-ty-secondary">
 								{row.readyIds
