@@ -9,15 +9,19 @@
 	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import { sumNumbers } from '#lib/business/utils/sum.ts';
 	import { getShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
+	import CocktailCard from '#lib/presentation/component/cocktail-card.svelte';
 	import CocktailPhoto from '#lib/presentation/component/cocktail-photo.svelte';
 	import ReadinessBadge from '#lib/presentation/component/readiness-badge.svelte';
 	import Stepper from '#lib/presentation/component/stepper.svelte';
+	import SuggestionPicker from '#lib/presentation/component/suggestion-picker.svelte';
 	import { Button } from '#lib/presentation/component/ui/button/index.ts';
 	import { formatAmount } from '#lib/presentation/utils/amount.ts';
 	import {
 		formatCocktailMeta,
 		formatIngredientNames,
 	} from '#lib/presentation/utils/cocktail-meta.ts';
+	import { watchGridColumns } from '#lib/presentation/utils/grid-column.ts';
+	import { cn } from '#lib/presentation/utils/index.ts';
 	import {
 		localizeName,
 		sortByCountThenLocalizedName,
@@ -27,6 +31,8 @@
 
 	const shelfStore = getShelfStore();
 	const getName = (ingredientId: string) => shelfStore.getName(ingredientId);
+
+	let readyColumnCount = $state(1);
 
 	const picks = $derived(shelfStore.partyPicks);
 	const missingBottles = $derived(shelfStore.partyMissingBottles);
@@ -82,7 +88,7 @@
 
 <div class="flex flex-col gap-grid-lg">
 	<div class="flex flex-wrap items-end justify-between gap-x-box-sm gap-y-text-sm">
-		<div class="flex flex-col gap-text-2xs">
+		<div class="flex min-w-0 flex-[1_1_20rem] flex-col gap-text-2xs">
 			<h1
 				id="party-title"
 				class="text-2xl font-semibold tracking-tight text-ty-primary sm:text-3xl"
@@ -93,15 +99,32 @@
 				<p class="text-ty-secondary">{summary}</p>
 			{/if}
 		</div>
-		{#if picks.length > 0}
-			<Button
-				variant="outline"
-				onclick={() => window.print()}
-				class="h-11 px-box-md max-sm:w-11 max-sm:px-0 print:hidden"
-			>
-				<Printer aria-hidden="true" /><span class="max-sm:sr-only">{m.party_print()}</span>
-			</Button>
-		{/if}
+		<div
+			class={cn(
+				'flex min-w-0 gap-text-xs print:hidden',
+				picks.length > 0 ? 'max-w-xl flex-[1_1_26rem]' : 'max-w-md flex-[1_1_20rem]',
+			)}
+		>
+			<SuggestionPicker
+				label={m.party_add_label()}
+				placeholder={m.party_add_placeholder()}
+				suggest={(query) => shelfStore.suggestCocktails(query)}
+				getName={(cocktailId) => shelfStore.getCocktail(cocktailId).name}
+				onPick={(cocktailId) => shelfStore.addPartyPick(cocktailId)}
+				isDisabled={!shelfStore.isLoaded}
+				inputClass="border-solid backdrop-blur lg:min-h-11"
+				class="min-w-0 flex-1"
+			/>
+			{#if picks.length > 0}
+				<Button
+					variant="outline"
+					onclick={() => window.print()}
+					class="h-11 px-box-md max-sm:w-11 max-sm:px-0"
+				>
+					<Printer aria-hidden="true" /><span class="max-sm:sr-only">{m.party_print()}</span>
+				</Button>
+			{/if}
+		</div>
 	</div>
 
 	{#if !shelfStore.isLoaded}
@@ -112,12 +135,70 @@
 		</div>
 		<p class="sr-only">{m.shelf_loading()}</p>
 	{:else if picks.length === 0}
-		<div class="flex card-shell flex-col items-start gap-text-sm rounded-xl p-box-md">
+		<div
+			class="flex card-shell flex-wrap items-center justify-between gap-x-box-xl gap-y-text-sm rounded-xl p-box-md"
+		>
 			<p class="leading-relaxed">{m.party_empty()}</p>
 			<Button href={localizeHref(resolve('cocktails'))} class="h-11 px-box-md">
 				{m.party_browse()}
 			</Button>
 		</div>
+		{#if shelfStore.readyCount > 0}
+			<section aria-labelledby="party-ready" class="flex flex-col gap-grid-sm">
+				<div class="flex min-h-11 flex-wrap items-center justify-between gap-grid-sm">
+					<div>
+						<h2 id="party-ready" class="list-heading">
+							<span>{m.cocktails_ready()}</span>
+							<span class="count-badge">{shelfStore.readyCount}</span>
+						</h2>
+						<p class="mt-text-3xs text-sm text-ty-silent">{m.party_ready_hint()}</p>
+					</div>
+					{#if shelfStore.readyCount > readyColumnCount}
+						<Button
+							variant="outline"
+							href={localizeHref(resolve('cocktails'))}
+							class="h-11 px-box-sm"
+						>
+							{m.home_see_all({
+								count: shelfStore.readyCount,
+							})}
+						</Button>
+					{/if}
+				</div>
+				<div
+					class="card-grid"
+					{@attach watchGridColumns((count) => {
+						readyColumnCount = count;
+					})}
+				>
+					{#each shelfStore.readyMatches.slice(0, readyColumnCount) as match (match.cocktailId)}
+						{@const cocktail = shelfStore.getCocktail(match.cocktailId)}
+						<div class="flex min-w-0 flex-col gap-text-xs">
+							<CocktailCard
+								{cocktail}
+								{match}
+								summary={shelfStore.summarizeCocktail(match.cocktailId)}
+								rating={shelfStore.getRating(match.cocktailId)}
+								{getName}
+								onAdd={(ingredientId) => addIngredientToShelf(shelfStore, ingredientId)}
+								class="flex-1"
+							/>
+							<Button
+								variant="outline"
+								size="sm"
+								aria-label={m.party_add_cocktail({
+									name: cocktail.name,
+								})}
+								onclick={() => shelfStore.addPartyPick(match.cocktailId)}
+								class="h-11 self-start sm:h-8"
+							>
+								<Plus aria-hidden="true" />{m.cocktail_party_add()}
+							</Button>
+						</div>
+					{/each}
+				</div>
+			</section>
+		{/if}
 	{:else}
 		<!-- On a desktop, picks then Prep on the left, Missing bottles and Amounts spanning both rows on the right. -->
 		<div

@@ -7,7 +7,7 @@
 	import ArrowUp from '@lucide/svelte/icons/arrow-up';
 	import X from '@lucide/svelte/icons/x';
 	import * as m from '#lib/paraglide/messages.js';
-	import IngredientPicker from '#lib/presentation/component/ingredient-picker.svelte';
+	import SuggestionPicker from '#lib/presentation/component/suggestion-picker.svelte';
 	import { Button } from '#lib/presentation/component/ui/button/index.ts';
 	import { cn } from '#lib/presentation/utils/index.ts';
 	import { localizeName } from '#lib/presentation/utils/locale.svelte.ts';
@@ -233,8 +233,9 @@
 				{/each}
 			</ul>
 		{/if}
-		<IngredientPicker
+		<SuggestionPicker
 			label={m.new_cocktail_add_ingredient()}
+			placeholder={m.cocktails_filter_add()}
 			suggest={(query) =>
 				suggestIngredients(
 					query,

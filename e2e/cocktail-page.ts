@@ -35,6 +35,10 @@ export const WELL_STOCKED = [
 	'lemon-juice',
 ];
 
+// Makes Gimlet and Tom Macy's Gimlet, nothing else: one bottle each in
+// Spirits (Gin), Juices (Lime juice) and Sweeteners (Simple Syrup).
+export const READY_GIMLET = ['gin', 'lime-juice', 'simple-syrup'];
+
 export function getList(page: Page, title: RegExp) {
 	return page.getByRole('region', {
 		name: title,

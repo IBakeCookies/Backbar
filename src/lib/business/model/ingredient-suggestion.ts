@@ -1,4 +1,5 @@
 import type { Ingredient, RecipeLine } from '#lib/data/type/catalogue.ts';
+import { pickSuggestions } from '#lib/business/utils/suggestion.ts';
 import { createNameMatcher } from '#lib/business/utils/word-match.ts';
 import { countLinesByIngredientId } from '#lib/business/model/shelf-tree.ts';
 
@@ -8,8 +9,6 @@ type SuggestionCatalogue = {
 		lines: readonly Pick<RecipeLine, 'ingredientId'>[];
 	}[];
 };
-
-const SUGGESTION_LIMIT = 6;
 
 /**
  * The ingredients whose English or German name holds the query, past `excludedIds`: a name
@@ -26,16 +25,15 @@ export function suggestIngredients(
 	const lineCountById = countLinesByIngredientId(catalogue.cocktails);
 	const parentIds = new Set(catalogue.ingredients.map((ingredient) => ingredient.parentId));
 
-	return catalogue.ingredients
-		.filter(({ id, name }) => !excludedIds.includes(id) && isMatch(name))
-		.toSorted(
-			(first, second) =>
-				Number(isStart(second.name)) - Number(isStart(first.name)) ||
-				(lineCountById.get(second.id) ?? 0) - (lineCountById.get(first.id) ?? 0),
-		)
-		.slice(0, SUGGESTION_LIMIT)
-		.map(({ id }) => ({
-			id,
-			hasVariants: parentIds.has(id),
-		}));
+	return pickSuggestions(
+		catalogue.ingredients
+			.filter(({ id, name }) => !excludedIds.includes(id) && isMatch(name))
+			.toSorted(
+				(first, second) => (lineCountById.get(second.id) ?? 0) - (lineCountById.get(first.id) ?? 0),
+			),
+		({ name }) => isStart(name),
+	).map(({ id }) => ({
+		id,
+		hasVariants: parentIds.has(id),
+	}));
 }

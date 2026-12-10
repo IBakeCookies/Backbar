@@ -18,7 +18,8 @@ Undo, and which bottle to buy next for the most new cocktails. Like or dislike a
 a disliked one is marked Disliked and comes last in your lists, and Home shows your likes, the tags and strength they share, and how
 much of every cocktail your shelf mixes, with the bottles your ready cocktails use most. Every cocktail card names what goes in the drink, how it tastes, and whether you liked or disliked it. New cocktail on `/cocktails`
 adds a recipe of your own (its method, bottles with amounts, and steps), which then counts wherever the catalogue's
-do; its page can edit or delete it. Add to party on a cocktail's page puts it on `/party`, where each pick
+do; its page can edit or delete it. Add to party on a cocktail's page, or the Add a cocktail field on `/party` itself,
+puts it on the party list; an empty list offers a row of the cocktails you can make now. On `/party` each pick
 has its own servings and says Ready or what it needs; beside the picks, Missing bottles lists what they lack and how much, with Add,
 Amounts each ingredient's total for those servings and whether to buy it, and Prep the glasses, methods and garnishes. Print list prints what to buy. I made it on a cocktail's page counts each time you mix it, with Undo, and the X beside
 the count takes back the last one; Home then lists the

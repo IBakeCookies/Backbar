@@ -27,6 +27,7 @@ import {
 	listFilteredBuckets,
 	NO_FILTER,
 	searchCocktails,
+	suggestCocktails,
 	type ListFilter,
 } from '#lib/business/model/cocktail-list.ts';
 import { readBarFile, writeBarFile } from '#lib/business/model/bar-file.ts';
@@ -396,6 +397,17 @@ export class ShelfStore {
 	/** What an ingredient picker offers for the typed text, past the ids it already holds. */
 	suggestIngredients(query: string, chosenIds: readonly string[]) {
 		return suggestIngredients(this.#catalogue ?? EMPTY_CATALOGUE, query, chosenIds);
+	}
+
+	/** What the party page's picker offers for the typed text, past the cocktails already on the list. */
+	suggestCocktails(query: string) {
+		return suggestCocktails(
+			this.#catalogue ?? EMPTY_CATALOGUE,
+			this.#shelf,
+			query,
+			new SvelteSet(this.#party.keys()),
+			this.#dislikedIds,
+		);
 	}
 
 	has(ingredientId: string): boolean {

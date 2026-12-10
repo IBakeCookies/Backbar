@@ -5,26 +5,37 @@
 
 	type Suggestion = {
 		id: string;
-		hasVariants: boolean;
+		hasVariants?: boolean;
 	};
 
 	interface Props {
 		label: string;
+		placeholder: string;
 		suggest: (query: string) => Suggestion[];
-		getName: (ingredientId: string) => string;
-		onPick: (ingredientId: string) => void;
+		getName: (id: string) => string;
+		onPick: (id: string) => void;
 		isDisabled?: boolean;
+		inputClass?: string;
 		class?: string;
 	}
 
-	let { label, suggest, getName, onPick, isDisabled = false, class: className }: Props = $props();
+	let {
+		label,
+		placeholder,
+		suggest,
+		getName,
+		onPick,
+		isDisabled = false,
+		inputClass,
+		class: className,
+	}: Props = $props();
 
 	const inputId = $props.id();
 	let query = $state('');
 	const suggestions = $derived(suggest(query));
 
-	function pick(ingredientId: string) {
-		onPick(ingredientId);
+	function pick(id: string) {
+		onPick(id);
 		query = '';
 	}
 
@@ -41,11 +52,11 @@
 		id={inputId}
 		type="text"
 		autocomplete="off"
-		placeholder={m.cocktails_filter_add()}
+		{placeholder}
 		disabled={isDisabled}
 		bind:value={query}
 		onkeydown={onKeydown}
-		class="field-input mt-0 min-h-11 border-dashed pl-box-2xl lg:min-h-9"
+		class={cn('field-input mt-0 min-h-11 border-dashed pl-box-2xl lg:min-h-9', inputClass)}
 	/>
 	<Plus class="field-icon" aria-hidden="true" />
 	{#if suggestions.length > 0}

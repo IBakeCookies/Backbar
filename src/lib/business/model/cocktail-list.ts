@@ -1,6 +1,8 @@
 import type { CocktailFilter, FilterCatalogue } from '#lib/business/model/cocktail-filter.ts';
 import type { MatchingCatalogue } from '#lib/business/model/matching.ts';
 import { moveItemsToEnd } from '#lib/business/utils/move-to-end.ts';
+import { pickSuggestions } from '#lib/business/utils/suggestion.ts';
+import { createStartMatcher } from '#lib/business/utils/word-match.ts';
 import { filterCocktails } from '#lib/business/model/cocktail-filter.ts';
 import {
 	bucketMatches,
@@ -92,4 +94,29 @@ export function searchCocktails(
 		),
 		(match) => dislikedIds.has(match.cocktailId),
 	);
+}
+
+/** What the party page's picker offers: the cocktails whose name holds the query, past `excludedIds`, a name starting with it first, then in search order. Nothing for a blank query. */
+export function suggestCocktails(
+	catalogue: ListCatalogue,
+	shelf: ReadonlySet<string>,
+	query: string,
+	excludedIds: ReadonlySet<string>,
+	dislikedIds: ReadonlySet<string>,
+) {
+	if (query.trim() === '') return [];
+
+	const isStart = createStartMatcher(query);
+	// The filter's view of the cocktails, which carries their names.
+	const cocktails: FilterCatalogue['cocktails'] = catalogue.cocktails;
+	const nameById = new Map(cocktails.map((cocktail) => [cocktail.id, cocktail.name]));
+
+	return pickSuggestions(
+		searchCocktails(catalogue, shelf, query, NO_FILTER, dislikedIds).filter(
+			(match) => !excludedIds.has(match.cocktailId),
+		),
+		(match) => isStart(nameById.get(match.cocktailId)!),
+	).map((match) => ({
+		id: match.cocktailId,
+	}));
 }

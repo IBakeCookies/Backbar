@@ -12,12 +12,11 @@ import {
 	openCocktails,
 	PHOTO_HOST,
 	PIXEL,
+	READY_GIMLET,
 	WELL_STOCKED,
 } from '#e2e/cocktail-page.ts';
 import { readSavedShelf, stockShelf } from '#e2e/browser-storage.ts';
 
-// Makes Gimlet and Tom Macy's Gimlet, nothing else.
-const READY_GIMLET = ['gin', 'lime-juice', 'simple-syrup'];
 // Gimlet is 1 away, missing Simple Syrup, third by name in a list of 6.
 const GIN_AND_LIME = ['gin', 'lime-juice'];
 

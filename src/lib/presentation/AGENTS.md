@@ -100,9 +100,9 @@ the wrong file.
 - **A dislike never hides a cocktail**: it is badged, listed last, and counted
   everywhere but Buy next's rank. Pinned by `cocktail-list.test.ts`, "comes
   last in the last bucket, however little it is missing".
-- **The `/cocktails` ingredient picker is buttons under an input, not an ARIA
+- **`suggestion-picker.svelte` is buttons under an input, not an ARIA
   combobox**, which would promise arrow keys the design lacks; Enter adds the
-  first. It offers every catalogue ingredient, kinds included, so "Without
+  first. `/cocktails`' offers every ingredient, kinds included, so "Without
   Spirits" can be asked. Strength is one radio choice, not checkboxes.
 - **The `/cocktails` filter stays in its route, New and Edit's draft in
   `own-cocktail-form.svelte`.** A store for either adds more surface than it

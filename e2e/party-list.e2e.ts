@@ -21,7 +21,14 @@ import {
 	openShelf,
 	REFUSED,
 } from '#e2e/bar-backup.ts';
-import { getList, PHOTO_HOST } from '#e2e/cocktail-page.ts';
+import {
+	getList,
+	PHONE,
+	PHOTO_HOST,
+	READY_GIMLET,
+	WELL_STOCKED,
+	WIDE,
+} from '#e2e/cocktail-page.ts';
 import catalogue from '#lib/data/catalogue/catalogue.json' with { type: 'json' };
 
 type SavedPick = {
@@ -1176,5 +1183,305 @@ test.describe('printing', () => {
 		});
 
 		await expect(getAmounts(page)).toBeVisible();
+	});
+});
+
+/* A host adds cocktails on /party itself: typing in "Add a cocktail" lists the
+   cocktails whose name holds it, past those already on the list, as buttons
+   under the field, and a press (Enter, for the first) puts one on at one
+   serving. An empty party list also shows one row of the cocktails they can
+   make now, each with Add to party, and See all N. */
+
+function getAddField(page: Page, label = 'Add a cocktail to the party') {
+	return page.getByLabel(label, {
+		exact: true,
+	});
+}
+
+async function typeIntoAddField(page: Page, text: string) {
+	// Fails in seconds, not on the fill's 60 s timeout, while the field is absent.
+	await expect(getAddField(page)).toBeVisible();
+	await getAddField(page).fill(text);
+}
+
+/** The buttons whose name matches: the suggestions, on a page with no other such button. */
+function getSuggestions(page: Page, name: RegExp | string) {
+	return page.getByRole('button', {
+		name,
+		exact: typeof name === 'string',
+	});
+}
+
+/** An empty /party, past loading, so what is typed reaches the hydrated field. */
+async function openEmptyParty(page: Page, shelf: string[] = [], path = '/party') {
+	await stockShelf(page, shelf);
+	await page.goto(path);
+
+	await expect(
+		page.getByRole('link', {
+			name: /^(Browse cocktails|Cocktails ansehen)$/,
+		}),
+	).toBeVisible();
+}
+
+function getReadyNow(page: Page, title = /^Ready now\b/) {
+	return getList(page, title);
+}
+
+function getReadyNames(page: Page) {
+	return getReadyNow(page).getByRole('heading', {
+		level: 3,
+	});
+}
+
+function getAddToParty(page: Page, cocktail: string) {
+	return getReadyNow(page).getByRole('button', {
+		name: `Add ${cocktail} to party`,
+		exact: true,
+	});
+}
+
+test.describe('adding a cocktail on the party page', () => {
+	test('typing suggests the cocktails whose name holds it', async ({ page }) => {
+		await openEmptyParty(page);
+
+		await typeIntoAddField(page, 'mule');
+
+		await expect(getSuggestions(page, 'Moscow Mule')).toBeVisible();
+	});
+
+	test('a suggestion you press goes on your party list', async ({ page }) => {
+		await openEmptyParty(page);
+		await typeIntoAddField(page, 'mule');
+
+		await getSuggestions(page, 'Moscow Mule').click();
+
+		await expect(getPicks(page)).toHaveText([/Moscow Mule/]);
+	});
+
+	test('Enter adds the first suggestion', async ({ page }) => {
+		await openEmptyParty(page);
+		await typeIntoAddField(page, 'moscow');
+
+		await getAddField(page).press('Enter');
+
+		await expect(getPicks(page)).toHaveText([/Moscow Mule/]);
+	});
+
+	test('a cocktail added there starts at one serving', async ({ page }) => {
+		await openEmptyParty(page);
+		await typeIntoAddField(page, 'moscow');
+
+		await getAddField(page).press('Enter');
+
+		await expect(getServings(page, 'Moscow Mule')).toHaveText('1 serving');
+	});
+
+	test('the field clears once a cocktail is added', async ({ page }) => {
+		await openEmptyParty(page);
+		await typeIntoAddField(page, 'moscow');
+
+		await getAddField(page).press('Enter');
+
+		await expect(getAddField(page)).toHaveValue('');
+	});
+
+	test('a cocktail added there joins your picks in name order', async ({ page }) => {
+		await pick(page, 'negroni');
+		await page.goto('/party');
+		await expect(getPicks(page)).toHaveCount(1);
+		await typeIntoAddField(page, 'moscow');
+
+		await getAddField(page).press('Enter');
+
+		await expect(getPicks(page)).toHaveText([/Moscow Mule/, /Negroni/]);
+	});
+
+	test('leaves out a cocktail already on your list', async ({ page }) => {
+		await pick(page, 'negroni');
+		await page.goto('/party');
+		await expect(getPicks(page)).toHaveCount(1);
+		await typeIntoAddField(page, 'negroni');
+		// Shown, so the one missing below is left out, not unsuggested.
+		await expect(getSuggestions(page, 'Negroni Sbagliato')).toBeVisible();
+
+		await expect(getSuggestions(page, 'Negroni')).toHaveCount(0);
+	});
+
+	test('in German, the field reads “Cocktail zur Party hinzufügen”', async ({ page }) => {
+		await openEmptyParty(page, [], '/de/party');
+
+		await expect(getAddField(page, 'Cocktail zur Party hinzufügen')).toBeVisible();
+	});
+
+	test('printing leaves the field out', async ({ page }) => {
+		await pick(page, 'daiquiri');
+		await page.goto('/party');
+		// Shown on screen, so hidden below means printing hid it.
+		await expect(getAddField(page)).toBeVisible();
+
+		await page.emulateMedia({
+			media: 'print',
+		});
+
+		await expect(getAddField(page)).toBeHidden();
+	});
+});
+
+test.describe('the cocktails the field suggests', () => {
+	// On an empty shelf, /cocktails search order puts Moscow Mule first and
+	// Mule in Paradise eighth of the ten names holding "mule".
+
+	test('a name that starts with what you typed comes first', async ({ page }) => {
+		await openEmptyParty(page);
+
+		await typeIntoAddField(page, 'mule');
+
+		await expect(getSuggestions(page, /mule/i).first()).toHaveText('Mule in Paradise');
+	});
+
+	test('the rest follow, fewest bottles away first', async ({ page }) => {
+		await openEmptyParty(page);
+
+		await typeIntoAddField(page, 'mule');
+
+		await expect(getSuggestions(page, /mule/i)).toHaveText([
+			'Mule in Paradise',
+			'Moscow Mule',
+			'Dead Sea Mule',
+			'Marigold Mule',
+			'Monte Mule Recipe',
+			'Ciderhouse Mule',
+		]);
+	});
+
+	test('are six at most', async ({ page }) => {
+		await openEmptyParty(page);
+
+		await typeIntoAddField(page, 'mule');
+
+		await expect(getSuggestions(page, /mule/i)).toHaveCount(6);
+	});
+});
+
+test.describe('an empty party list', () => {
+	test('shows one row of the cocktails you can make', async ({ page }) => {
+		await page.setViewportSize(WIDE);
+
+		await openEmptyParty(page, WELL_STOCKED);
+
+		await expect(getReadyNames(page)).toHaveText([
+			'Boulevardier',
+			'Cardinale',
+			'Daiquiri',
+			'Gibson',
+		]);
+	});
+
+	test('on a phone, shows the first of them', async ({ page }) => {
+		await page.setViewportSize(PHONE);
+
+		await openEmptyParty(page, WELL_STOCKED);
+
+		await expect(getReadyNames(page)).toHaveText(['Boulevardier']);
+	});
+
+	test('counts every cocktail you can make', async ({ page }) => {
+		await openEmptyParty(page, WELL_STOCKED);
+
+		await expect(
+			getReadyNow(page).getByRole('heading', {
+				level: 2,
+			}),
+		).toHaveText(/^Ready now\s*14$/);
+	});
+
+	test('See all leads to the cocktails', async ({ page }) => {
+		await openEmptyParty(page, WELL_STOCKED);
+
+		const seeAll = page.getByRole('link', {
+			name: 'See all 14',
+		});
+
+		// Fails in seconds, not on the click's 60 s timeout, while the link is absent.
+		await expect(seeAll).toBeVisible();
+
+		await seeAll.click();
+
+		await expect(page).toHaveURL(/\/cocktails$/);
+	});
+
+	test('when one row holds them all, needs no See all', async ({ page }) => {
+		await page.setViewportSize(WIDE);
+		await openEmptyParty(page, READY_GIMLET);
+		await expect(getReadyNames(page)).toHaveCount(2);
+
+		await expect(
+			page.getByRole('link', {
+				name: /^See all\b/,
+			}),
+		).toHaveCount(0);
+	});
+
+	test('Add to party puts that cocktail on your list', async ({ page }) => {
+		await openEmptyParty(page, WELL_STOCKED);
+		await expect(getAddToParty(page, 'Boulevardier')).toBeVisible();
+
+		await getAddToParty(page, 'Boulevardier').click();
+
+		await expect(getPicks(page)).toHaveText([/Boulevardier/]);
+	});
+
+	test('once a cocktail is on it, Ready now makes way for your list', async ({ page }) => {
+		await openEmptyParty(page, WELL_STOCKED);
+		await expect(getReadyNow(page)).toBeVisible();
+
+		await getAddToParty(page, 'Boulevardier').click();
+
+		await expect(getReadyNow(page)).toHaveCount(0);
+	});
+
+	test('beside Ready now, still links you to Cocktails', async ({ page }) => {
+		await openEmptyParty(page, WELL_STOCKED);
+
+		await expect(getEmptyHint(page)).toHaveAttribute('href', '/cocktails');
+	});
+
+	test('with nothing ready, shows no Ready now', async ({ page }) => {
+		// Campari alone makes nothing.
+		await openEmptyParty(page, ['campari']);
+
+		await expect(getReadyNow(page)).toHaveCount(0);
+	});
+
+	test('in German, a card’s button reads “Boulevardier zur Party hinzufügen”', async ({ page }) => {
+		await openEmptyParty(page, WELL_STOCKED, '/de/party');
+
+		await expect(
+			getReadyNow(page, /^Jetzt mixbar\b/).getByRole('button', {
+				name: 'Boulevardier zur Party hinzufügen',
+				exact: true,
+			}),
+		).toBeVisible();
+	});
+
+	test.describe('on a 320 px phone in German', () => {
+		test.use({
+			viewport: {
+				width: 320,
+				height: 700,
+			},
+		});
+
+		test('the page does not scroll sideways', async ({ page }) => {
+			await openEmptyParty(page, WELL_STOCKED, '/de/party');
+			await expect(getReadyNow(page, /^Jetzt mixbar\b/)).toBeVisible();
+
+			expect(
+				await page.evaluate(
+					() => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+				),
+			).toBe(true);
+		});
 	});
 });

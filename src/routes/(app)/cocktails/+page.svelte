@@ -15,7 +15,7 @@
 	import CocktailCard from '#lib/presentation/component/cocktail-card.svelte';
 	import CocktailListSkeleton from '#lib/presentation/component/cocktail-list-skeleton.svelte';
 	import EmptyShelf from '#lib/presentation/component/empty-shelf.svelte';
-	import IngredientPicker from '#lib/presentation/component/ingredient-picker.svelte';
+	import SuggestionPicker from '#lib/presentation/component/suggestion-picker.svelte';
 	import SearchBox from '#lib/presentation/component/search-box.svelte';
 	import SearchResult from '#lib/presentation/component/search-result.svelte';
 	import ShelfHeader from '#lib/presentation/component/shelf-header.svelte';
@@ -240,10 +240,11 @@
 				{/each}
 			</div>
 		{/if}
-		<IngredientPicker
+		<SuggestionPicker
 			label={m.cocktails_filter_input({
 				section: title,
 			})}
+			placeholder={m.cocktails_filter_add()}
 			suggest={(pickerQuery) => shelfStore.suggestIngredients(pickerQuery, filter[section])}
 			getName={(ingredientId) => localizeName(shelfStore.getName(ingredientId))}
 			onPick={(ingredientId) => addFilterIngredient(section, ingredientId)}

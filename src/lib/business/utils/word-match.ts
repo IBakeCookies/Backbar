@@ -12,10 +12,17 @@ export function createWordMatcher(query: string): (text: string) => boolean {
 	};
 }
 
+/** Tests whether a text starts with the query, folded. */
+export function createStartMatcher(query: string): (text: string) => boolean {
+	const foldedQuery = foldText(query.trim());
+
+	return (text) => foldText(text).startsWith(foldedQuery);
+}
+
 /** Tests a name in English or German: `isMatch` holds every word of the query, `isStart` starts with the query, folded. */
 export function createNameMatcher(query: string) {
 	const isWordMatch = createWordMatcher(query);
-	const foldedQuery = foldText(query.trim());
+	const isStartMatch = createStartMatcher(query);
 
 	function listTexts(name: TranslatableName) {
 		return [name.en, name.de].filter((text) => text !== undefined);
@@ -23,7 +30,6 @@ export function createNameMatcher(query: string) {
 
 	return {
 		isMatch: (name: TranslatableName) => listTexts(name).some(isWordMatch),
-		isStart: (name: TranslatableName) =>
-			listTexts(name).some((text) => foldText(text).startsWith(foldedQuery)),
+		isStart: (name: TranslatableName) => listTexts(name).some(isStartMatch),
 	};
 }
