@@ -139,7 +139,7 @@ has-focus-visible:ring-ring`; the field keeps `outline-none focus:ring-0`
 - **A general-purpose class cluster becomes an `@utility` at its first use
   (AGENTS.md §0), not a wrapper component** —
   `page-column`, `card-shell`, `card-grid` (`card-grid-3`), `list-heading`,
-  `count-badge`, `banner-shell`, `field-input`, `range-track`,
+  `count-badge`, `field-input`, `range-track`,
   `hint-underline`. A wrapper
   would cost each caller a level it cannot always afford (a heading level, a
   label association).

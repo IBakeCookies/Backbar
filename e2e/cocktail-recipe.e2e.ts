@@ -8,6 +8,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
 	getCard,
+	getCocktailHeader,
 	getSearchBox,
 	openCocktail,
 	openCocktails,
@@ -288,23 +289,55 @@ test.describe('the photo', () => {
 	});
 });
 
+/* The cocktail page says whether your shelf makes the drink in a small pill,
+   "Ready" or "2 missing", first in the header's row of pills. */
 test.describe('whether the shelf makes it', () => {
-	test('with everything on the shelf, it is ready', async ({ page }) => {
+	function getPill(page: Page, text: string) {
+		return getCocktailHeader(page, 'Margarita').getByText(text, {
+			exact: true,
+		});
+	}
+
+	test('with everything on the shelf, the header says Ready', async ({ page }) => {
 		await openCocktail(page, 'margarita', READY_MARGARITA);
 
-		await expect(page.getByText('You have everything for this one.')).toBeVisible();
+		await expect(getPill(page, 'Ready')).toBeVisible();
 	});
 
-	test('names the one ingredient missing', async ({ page }) => {
+	test('with one ingredient missing, the header says 1 missing', async ({ page }) => {
 		await openCocktail(page, 'margarita', MARGARITA_WITHOUT_LIME);
 
-		await expect(page.getByText('1 ingredient missing: Lime juice')).toBeVisible();
+		await expect(getPill(page, '1 missing')).toBeVisible();
 	});
 
-	test('names every ingredient missing, the optional one aside', async ({ page }) => {
+	test('an optional line does not count as missing', async ({ page }) => {
 		await openCocktail(page, 'margarita', ['tequila-blanco']);
 
-		await expect(page.getByText('2 ingredients missing: Triple Sec, Lime juice')).toBeVisible();
+		await expect(getPill(page, '2 missing')).toBeVisible();
+	});
+
+	test('the pill comes first, before the glass', async ({ page }) => {
+		await openCocktail(page, 'margarita', READY_MARGARITA);
+
+		await expect(
+			getCocktailHeader(page, 'Margarita')
+				.getByText(/^(Ready|Glass)$/)
+				.first(),
+		).toHaveText('Ready');
+	});
+
+	test('no banner spells out what is missing', async ({ page }) => {
+		await openCocktail(page, 'margarita', MARGARITA_WITHOUT_LIME);
+		await expect(getName(page, 'Margarita')).toBeVisible();
+
+		await expect(page.getByText('1 ingredient missing: Lime juice')).toHaveCount(0);
+	});
+
+	test('no banner says you have everything', async ({ page }) => {
+		await openCocktail(page, 'margarita', READY_MARGARITA);
+		await expect(getName(page, 'Margarita')).toBeVisible();
+
+		await expect(page.getByText('You have everything for this one.')).toHaveCount(0);
 	});
 });
 
@@ -436,7 +469,11 @@ test.describe('adding a missing ingredient from the page', () => {
 	test('the cocktail is then ready', async ({ page }) => {
 		await addLimeJuice(page);
 
-		await expect(page.getByText('You have everything for this one.')).toBeVisible();
+		await expect(
+			getCocktailHeader(page, 'Margarita').getByText('Ready', {
+				exact: true,
+			}),
+		).toBeVisible();
 	});
 
 	test('Undo takes it off the shelf again', async ({ page }) => {

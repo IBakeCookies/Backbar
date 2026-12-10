@@ -141,6 +141,17 @@
 	</span>
 {/snippet}
 
+{#snippet noteBox(cocktailId: string)}
+	<textarea
+		id="cocktail-note"
+		aria-labelledby="cocktail-note-label"
+		rows="3"
+		bind:value={
+			() => shelfStore.getNote(cocktailId) ?? '', (note) => shelfStore.setNote(cocktailId, note)
+		}
+		class="field-input leading-relaxed"></textarea>
+{/snippet}
+
 {#snippet rateButton(label: string, Icon: typeof ThumbsUp, isPressed: boolean, onclick: () => void)}
 	<button
 		type="button"
@@ -171,12 +182,10 @@
 				<span class="skeleton-block h-10 w-full max-w-sm"></span>
 				<span class="skeleton-block h-6 w-full max-w-md"></span>
 			</div>
-			<span class="skeleton-block h-12 w-full"></span>
 			<div class="flex flex-wrap items-start gap-grid-lg">
 				<div class="flex flex-[1_1_18rem] flex-col gap-grid-sm lg:max-w-md">
 					<span class="skeleton-block aspect-16/10 rounded-xl sm:aspect-4/5"></span>
 					<span class="skeleton-block h-11 w-full"></span>
-					<span class="skeleton-block h-28 w-full"></span>
 					<span class="skeleton-block h-11 w-full"></span>
 					<span class="skeleton-block h-11 w-full"></span>
 				</div>
@@ -200,7 +209,6 @@
 		</div>
 	{:else}
 		{@const { cocktail, tastes, tags, missing, rows } = match}
-		{@const isReady = missing.length === 0}
 		{@const rating = shelfStore.getRating(cocktail.id)}
 		{@const isOnParty = shelfStore.hasPartyPick(cocktail.id)}
 		{@const made = shelfStore.getMade(cocktail.id)}
@@ -212,6 +220,7 @@
 					{cocktail.name}
 				</h1>
 				<div class="flex flex-wrap gap-text-xs text-sm">
+					<ReadinessBadge missingCount={missing.length} class="backdrop-blur" />
 					{#if cocktail.glass}
 						{@render fact(m.cocktail_glass(), localizeName(cocktail.glass))}
 					{/if}
@@ -283,29 +292,6 @@
 			{/if}
 		</div>
 
-		<p
-			class={cn(
-				'mb-0 banner-shell font-semibold',
-				isReady
-					? 'border-success-tint bg-success-wash text-success-strong'
-					: 'border-warning-tint bg-warning-wash text-warning-strong',
-			)}
-		>
-			{#if isReady}
-				<Check class="size-4.5 shrink-0" aria-hidden="true" />
-			{:else}
-				<CircleDashed class="size-4.5 shrink-0" aria-hidden="true" />
-			{/if}
-			<span>
-				{isReady
-					? m.cocktail_ready()
-					: m.cocktail_missing_summary({
-							count: missing.length,
-							names: missing.map(getName).join(', '),
-						})}
-			</span>
-		</p>
-
 		<div class="flex flex-wrap items-start gap-grid-lg">
 			<div class="flex flex-[1_1_18rem] flex-col gap-grid-sm lg:sticky lg:top-22 lg:max-w-md">
 				<figure class="relative">
@@ -336,19 +322,6 @@
 				{#if rating === 'dislike'}
 					<p class="text-sm text-ty-silent">{m.cocktail_disliked_note()}</p>
 				{/if}
-				<div>
-					<label for="cocktail-note" class="text-sm font-semibold text-ty-primary">
-						{m.cocktail_note()}
-					</label>
-					<textarea
-						id="cocktail-note"
-						rows="3"
-						bind:value={
-							() => shelfStore.getNote(cocktail.id) ?? '',
-							(note) => shelfStore.setNote(cocktail.id, note)
-						}
-						class="field-input leading-relaxed backdrop-blur"></textarea>
-				</div>
 				<Button
 					variant="outline"
 					class="h-11 px-box-sm"
@@ -498,6 +471,26 @@
 								<li>{step}</li>
 							{/each}
 						</ol>
+						<div class="mt-box-sm border-t border-line-soft pt-box-sm">
+							<label
+								id="cocktail-note-label"
+								for="cocktail-note"
+								class="text-sm font-semibold text-ty-primary"
+							>
+								{m.cocktail_note()}
+							</label>
+							{@render noteBox(cocktail.id)}
+						</div>
+					</section>
+				{:else}
+					<section aria-labelledby="cocktail-note-label" class="card-shell rounded-xl p-box-md">
+						<h2
+							id="cocktail-note-label"
+							class="text-lg font-semibold tracking-tight text-ty-primary"
+						>
+							{m.cocktail_note()}
+						</h2>
+						{@render noteBox(cocktail.id)}
 					</section>
 				{/if}
 

@@ -27,6 +27,7 @@ import {
 } from '#e2e/bar-backup.ts';
 import {
 	getCard,
+	getCocktailHeader,
 	getList,
 	getRatingButton,
 	getSearchBox,
@@ -354,7 +355,11 @@ test.describe('a cocktail you add', () => {
 			],
 		});
 
-		await expect(page.getByText('You have everything for this one.')).toBeVisible();
+		await expect(
+			getCocktailHeader(page, BACKBAR_SOUR.name).getByText('Ready', {
+				exact: true,
+			}),
+		).toBeVisible();
 	});
 
 	test('is ready on /cocktails when your shelf has its bottles', async ({ page }) => {
@@ -649,7 +654,11 @@ test.describe('Edit cocktail', () => {
 		await openEdit(page);
 		await saveEdit(page, BACKBAR_SOUR.name);
 
-		await expect(page.getByText('You have everything for this one.')).toBeVisible();
+		await expect(
+			getCocktailHeader(page, BACKBAR_SOUR.name).getByText('Ready', {
+				exact: true,
+			}),
+		).toBeVisible();
 	});
 
 	test('leaves one cocktail, not a copy', async ({ page }) => {

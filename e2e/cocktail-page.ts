@@ -81,6 +81,17 @@ export async function openCocktail(page: Page, cocktailId: string, shelf: string
 	await page.goto(`/cocktail/${cocktailId}`);
 }
 
+/** The block a cocktail's page opens with: its name and the pills under it. */
+export function getCocktailHeader(page: Page, name: string) {
+	return page
+		.getByRole('heading', {
+			level: 1,
+			name,
+			exact: true,
+		})
+		.locator('xpath=..');
+}
+
 /** Like or Dislike on a cocktail's page. */
 export function getRatingButton(page: Page, name: 'Like' | 'Dislike') {
 	return page

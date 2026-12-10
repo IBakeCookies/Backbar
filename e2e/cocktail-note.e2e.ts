@@ -1,5 +1,6 @@
 /* A user keeps their own note on a cocktail ("less sugar", "Plymouth works
-   better") in a "Your note" box on its page, under Like and Dislike. It saves
+   better") in a "Your note" box under the cocktail's steps, in a card of its own
+   when the cocktail has none. It saves
    as they type and is there on their next visit; clearing the box removes it.
    Notes travel in the bar backup file. In a browser that cannot save, a note
    lasts the visit. */
@@ -8,6 +9,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { readSavedNotes, refuseStorage } from '#e2e/browser-storage.ts';
 import {
 	exportBar,
+	IMPORTED,
 	importBar,
 	jsonFile,
 	openOtherBrowser,
@@ -57,6 +59,71 @@ async function writeNoteAndLeave(page: Page) {
 	await openSimilar(page, 'Batanga');
 	await expect(getTitle(page, 'Batanga')).toBeVisible();
 }
+
+/** An own cocktail saved without steps, brought in by a bar file. */
+async function openCocktailWithoutSteps(page: Page) {
+	await openShelf(page);
+	const bar = JSON.parse((await exportBar(page)).buffer.toString()) as Record<string, unknown>;
+
+	bar.cocktails = [
+		{
+			id: 'gin-neat',
+			name: 'Gin Neat',
+			method: {
+				en: 'Build',
+			},
+			instructions: '',
+			lines: [
+				{
+					ingredientId: 'gin',
+					amount: 60,
+					unit: {
+						en: 'ml',
+					},
+					isOptional: false,
+				},
+			],
+		},
+	];
+
+	await importBar(page, jsonFile(bar));
+	await expect(page.getByText(IMPORTED)).toBeVisible();
+	await page.goto('/cocktail/gin-neat');
+	await expect(getTitle(page, 'Gin Neat')).toBeVisible();
+}
+
+test.describe('where the box sits', () => {
+	test('under the steps, in the Instructions card', async ({ page }) => {
+		await page.goto('/cocktail/gimlet');
+
+		await expect(
+			page
+				.getByRole('region', {
+					name: 'Instructions',
+				})
+				.getByRole('textbox', {
+					name: 'Your note',
+					exact: true,
+				}),
+		).toBeVisible();
+	});
+
+	test('a cocktail of your own with no steps keeps it in a card of its own', async ({ page }) => {
+		await openCocktailWithoutSteps(page);
+
+		await expect(
+			page
+				.getByRole('region', {
+					name: 'Your note',
+					exact: true,
+				})
+				.getByRole('textbox', {
+					name: 'Your note',
+					exact: true,
+				}),
+		).toBeVisible();
+	});
+});
 
 test.describe('on a cocktail’s page', () => {
 	test('a note you write is still there after a reload', async ({ page }) => {

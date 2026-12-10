@@ -232,17 +232,6 @@
 	],
 	"cocktail_made_toast": "Marked {name} as made",
 	"cocktail_made_remove_last": "Remove the last time you made it",
-	"cocktail_ready": "You have everything for this one.",
-	"cocktail_missing_summary": [
-		{
-			"declarations": ["input count", "input names", "local countPlural = count: plural"],
-			"selectors": ["countPlural"],
-			"match": {
-				"countPlural=one": "{count} ingredient missing: {names}",
-				"countPlural=other": "{count} ingredients missing: {names}"
-			}
-		}
-	],
 	"cocktail_photo_credit": "© {credit}",
 	"cocktail_ingredients": "Ingredients",
 	"cocktail_servings": "Servings",

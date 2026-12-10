@@ -232,17 +232,6 @@
 	],
 	"cocktail_made_toast": "{name} als gemixt vermerkt",
 	"cocktail_made_remove_last": "Das letzte Mal entfernen",
-	"cocktail_ready": "Du hast alles dafür da.",
-	"cocktail_missing_summary": [
-		{
-			"declarations": ["input count", "input names", "local countPlural = count: plural"],
-			"selectors": ["countPlural"],
-			"match": {
-				"countPlural=one": "{count} Zutat fehlt: {names}",
-				"countPlural=other": "{count} Zutaten fehlen: {names}"
-			}
-		}
-	],
 	"cocktail_photo_credit": "© {credit}",
 	"cocktail_ingredients": "Zutaten",
 	"cocktail_servings": "Portionen",

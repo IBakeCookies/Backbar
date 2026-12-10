@@ -373,7 +373,7 @@
 	@apply border-t border-line-soft py-box-xs first:border-t-0;
 }
 
-/* A small bordered label on a card: readiness, Buy next's "+N ready", a rating. The colours are the caller's. */
+/* A small bordered label: readiness, Buy next's "+N ready", a rating. The colours are the caller's. */
 @utility label-badge {
 	@apply rounded-md border px-text-xs py-text-3xs text-xs font-semibold;
 }
@@ -398,18 +398,6 @@
    rather than asserted — scripts/inset-contrast.mjs — and
    the step is 0.1 per side with `ukiyo` overriding it at 0.14, that being the
    one card 0.1 leaves this row invisible on (base.css). */
-/* An advisory strip across the top of the page's column: the storage banner and the
-   example day's. Geometry only — each carries its own severity tokens, since one is a
-   failure and the other is a standing note (STYLE.md, "A repeated cluster becomes an
-   `@utility`"). The blur is geometry too, and shared: both banners are a tint at
-   low alpha over the page, so both need whatever is behind them smeared for the
-   same reason `card-shell` does. It sat on the example day's call site alone
-   long enough to be worth saying — one caller blurring and the other not is the
-   shape diverging, not a severity. */
-@utility banner-shell {
-	@apply mb-grid-lg flex items-center gap-grid-sm rounded-xl border p-box-md text-sm backdrop-blur;
-}
-
 /* The app's text field, and the recipe a new one has to match (STYLE.md, "A
    repeated cluster becomes an `@utility`"): the add and ✎ titles, the tag field
    they share, the analytics tag rename, and the day menu's date and routine-name
