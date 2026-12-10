@@ -38,9 +38,9 @@
 		<p class="mt-text-sm text-sm leading-relaxed lg:hidden">{m.shelf_rule()}</p>
 	</div>
 
-	<!-- Sticks just under the nav (123px tall below md, 73px from md), which overlaps it by a hair. -->
+	<!-- Floats a hair under the nav (123px tall below md, 73px from md). -->
 	<div
-		class="sticky top-30 z-10 -mx-page-sm border-b border-line-soft bg-surface-float px-page-sm pt-box-sm pb-box-xs backdrop-blur sm:-mx-page-md sm:px-page-md md:top-18 lg:-mx-page lg:flex lg:items-start lg:gap-grid-xl lg:px-page"
+		class="sticky top-33 z-10 rounded-xl border border-line-soft bg-surface-float px-box-sm pt-box-sm pb-box-xs backdrop-blur md:top-20 lg:flex lg:items-start lg:gap-grid-xl"
 	>
 		<div class="max-w-md lg:w-md lg:shrink-0">
 			<label class="relative block">
@@ -72,7 +72,7 @@
 		<p class="hidden max-w-xl pt-text-xs text-sm leading-relaxed lg:block">{m.shelf_rule()}</p>
 		<nav
 			aria-label={m.shelf_groups()}
-			class="nice-scrollbar -mx-page-sm flex min-h-11 gap-text-xs overflow-x-auto px-page-sm sm:hidden"
+			class="nice-scrollbar -mx-box-sm flex min-h-11 gap-text-xs overflow-x-auto px-box-sm sm:hidden"
 		>
 			{#each groups as group (group.id)}
 				{@const { ownedCount, tickableCount } = shelfStore.countGroup(group.id)}
