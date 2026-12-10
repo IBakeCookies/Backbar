@@ -120,20 +120,13 @@
 	"shelf_loading": "Deine Bar wird geladen…",
 	"shelf_filter": "Zutaten filtern",
 	"shelf_filter_hint": "Enter hakt den ersten Treffer an.",
+	"shelf_filter_pick": "Enter hakt {name} an.",
 	"shelf_rule": "Hak die genaue Flasche an. Eine bestimmte Flasche zählt auch, wenn ein Rezept nur ihre Sorte verlangt, nie umgekehrt.",
 	"shelf_no_match": "Keine Zutat passt.",
 	"shelf_other": "Sonstiges",
 	"shelf_group_count": "{ownedCount} von {tickableCount}",
-	"shelf_recipes": [
-		{
-			"declarations": ["input count", "local countPlural = count: plural"],
-			"selectors": ["countPlural"],
-			"match": {
-				"countPlural=one": "{count} Rezept",
-				"countPlural=other": "{count} Rezepte"
-			}
-		}
-	],
+	"shelf_recipes": "Rezepte",
+	"shelf_groups": "Gruppen",
 	"toast_storage_error": "Dieser Browser kann deine Bar und Bewertungen nicht speichern, darum gehen Änderungen beim Neuladen verloren.",
 	"toast_bar_imported": "Bar importiert.",
 	"toast_bar_refused": "Diese Datei lässt sich nicht importieren, deine Bar bleibt unverändert.",

@@ -206,6 +206,37 @@ describe('listShelfGroups', () => {
 	});
 });
 
+/* A family whose own ingredient fills no line (Citrus juice, Syrups) shows it
+   as a label above its bottles, not below them. */
+describe("listShelfGroups, a family's label", () => {
+	const LABELLED_TREE = [
+		node('juices', 0, [
+			node('citrus-juice', 0, [node('lime-juice', 200), node('lemon-juice', 150)]),
+			node('pineapple-juice', 30),
+		]),
+	];
+
+	function labelledRowsOf() {
+		return listShelfGroups(LABELLED_TREE)[0].rows;
+	}
+
+	it('lists the label above its bottles, so Citrus juice comes before Lime juice', () => {
+		expect(
+			labelledRowsOf()
+				.map((row) => row.id)
+				.slice(0, 3),
+		).toEqual(['citrus-juice', 'lime-juice', 'lemon-juice']);
+	});
+
+	it('starts a labelled family at its label', () => {
+		expect(
+			labelledRowsOf()
+				.filter((row) => row.isFamilyStart)
+				.map((row) => row.id),
+		).toEqual(['citrus-juice', 'pineapple-juice']);
+	});
+});
+
 const NAME_BY_ID = new Map([
 	[
 		'lime-juice',

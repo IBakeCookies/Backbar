@@ -232,7 +232,7 @@ test.describe('a disliked cocktail', () => {
 					name: /^Gin\b/,
 				}),
 			}),
-		).toContainText('139 recipes');
+		).toContainText('139');
 	});
 });
 

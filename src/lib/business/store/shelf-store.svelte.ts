@@ -783,18 +783,22 @@ export class ShelfStore {
 		this.#saveIngredient(ingredientId);
 	}
 
-	/** Ticks the query's first tickable, unticked row; false for a blank query or when none is left. */
-	tickFirstMatch(query: string): boolean {
-		if (query.trim() === '') return false;
+	/** The query's first tickable, unticked row, which Enter ticks; none for a blank query or when none is left. */
+	findFirstMatch(query: string): string | undefined {
+		if (query.trim() === '') return undefined;
 
-		const row = this.filterGroups(query)
+		return this.filterGroups(query)
 			.flatMap((group) => group.rows)
-			.find((candidate) => !candidate.isHeading && !this.#shelf.has(candidate.id));
+			.find((row) => !row.isHeading && !this.#shelf.has(row.id))?.id;
+	}
 
-		if (!row) return false;
+	/** Ticks `findFirstMatch`'s row; false when there is none. */
+	tickFirstMatch(query: string): boolean {
+		const ingredientId = this.findFirstMatch(query);
 
-		this.#shelf.add(row.id);
-		this.#saveIngredient(row.id);
+		if (ingredientId === undefined) return false;
+
+		this.add(ingredientId);
 
 		return true;
 	}

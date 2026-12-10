@@ -4,6 +4,7 @@
    mixes. In German at /de/shelf. */
 
 import { expect, test, type Page } from '@playwright/test';
+import { PHONE, WIDE } from '#e2e/cocktail-page.ts';
 import { readSavedShelf, refuseStorage, STORAGE_NOTICE } from '#e2e/browser-storage.ts';
 
 function bottle(page: Page, name: RegExp) {
@@ -79,16 +80,6 @@ test('ingredients of no kind are grouped under Other', async ({ page }) => {
 				name: /^Saline solution\b/,
 			}),
 	).toBeVisible();
-});
-
-test('each bottle shows how many recipes name it', async ({ page }) => {
-	await page.goto('/shelf');
-
-	await expect(
-		page.getByRole('listitem').filter({
-			has: bottle(page, /^Tequila Blanco\b/),
-		}),
-	).toContainText(/\d+ recipes/);
 });
 
 test('a family lists its most-used bottle first, so Tequila Blanco comes before Tequila', async ({
@@ -312,5 +303,255 @@ test.describe('when the browser refuses storage', () => {
 		await page.waitForTimeout(500);
 
 		await expect(page.getByText(STORAGE_NOTICE)).toHaveCount(1);
+	});
+});
+
+/* The shelf is quicker to scan and to fill. On a wide screen the group cards
+   stack in columns with no empty gaps, and in German every count stays clear
+   of its arrow. Ticked bottles stand out, and each count is a bare number. The
+   filter stays on screen, and its hint names the bottle Enter will tick. On a
+   phone, a row of group chips jumps to each group. */
+test.describe('Shelf redesign', () => {
+	function filterBox(page: Page) {
+		return page.getByRole('textbox', {
+			name: 'Filter ingredients',
+		});
+	}
+
+	function groupChips(page: Page) {
+		return page.getByRole('navigation', {
+			name: 'Groups',
+		});
+	}
+
+	function readNameWeight(page: Page, name: string) {
+		return page
+			.getByRole('main')
+			.getByText(name, {
+				exact: true,
+			})
+			.evaluate((element) => Number(getComputedStyle(element).fontWeight));
+	}
+
+	function readRowBackground(page: Page, name: RegExp) {
+		return bottle(page, name).evaluate((input: HTMLInputElement) =>
+			[input.closest('li'), ...(input.labels ?? [])]
+				.map((element) => {
+					const style = getComputedStyle(element as Element);
+
+					return `${style.backgroundColor} ${style.backgroundImage}`;
+				})
+				.join(),
+		);
+	}
+
+	test.describe('on a wide screen', () => {
+		test.beforeEach(async ({ page }) => {
+			await page.setViewportSize(WIDE);
+		});
+
+		test('each group card starts right under the card above it', async ({ page }) => {
+			await page.goto('/shelf');
+			await expect(bottle(page, /^Gin\b/)).toBeVisible();
+
+			const largestGap = await page
+				.getByRole('main')
+				.getByRole('region')
+				.evaluateAll((cards) => {
+					const boxes = cards.map((card) => card.getBoundingClientRect());
+
+					return Math.max(
+						...boxes.map((box) => {
+							const above = boxes.filter(
+								(other) =>
+									other.bottom <= box.top && other.left < box.right && box.left < other.right,
+							);
+
+							return above.length === 0
+								? 0
+								: box.top - Math.max(...above.map((other) => other.bottom));
+						}),
+					);
+				});
+
+			expect(largestGap).toBeLessThanOrEqual(32);
+		});
+
+		test('in German every bottle and its count fit inside its row', async ({ page }) => {
+			await page.goto('/de/shelf');
+			await expect(bottle(page, /^Passionsfruchtsirup\b/)).toBeVisible();
+
+			const overflowing = await page.getByRole('checkbox').evaluateAll((inputs) =>
+				(inputs as HTMLInputElement[])
+					.flatMap((input) => [...(input.labels ?? [])])
+					.filter((label) => label.scrollWidth > label.clientWidth)
+					.map((label) => label.textContent?.trim()),
+			);
+
+			expect(overflowing).toEqual([]);
+		});
+
+		test('a wide screen shows no group chips', async ({ page }) => {
+			await page.goto('/shelf');
+			await expect(bottle(page, /^Gin\b/)).toBeVisible();
+
+			await expect(groupChips(page)).toBeHidden();
+		});
+	});
+
+	test("a bottle's count is a bare number", async ({ page }) => {
+		await page.goto('/shelf');
+
+		await expect(
+			page.getByRole('listitem').filter({
+				has: bottle(page, /^Tequila Blanco\b/),
+			}),
+		).toHaveText(/^\s*Tequila Blanco\s*\d+\s*$/);
+	});
+
+	test('a group card says once that its counts are recipes', async ({ page }) => {
+		await page.goto('/shelf');
+
+		await expect(
+			page
+				.getByRole('region', {
+					name: /^Juices\b/,
+				})
+				.getByText('recipes', {
+					exact: true,
+				}),
+		).toHaveCount(1);
+	});
+
+	test('a ticked bottle reads bolder than an unticked one', async ({ page }) => {
+		await page.goto('/shelf');
+		await bottle(page, /^Lime juice\b/).check();
+		const regularWeight = await readNameWeight(page, 'Lemon juice');
+
+		await expect.poll(() => readNameWeight(page, 'Lime juice')).toBeGreaterThan(regularWeight);
+	});
+
+	test("a ticked bottle's row is tinted", async ({ page }) => {
+		await page.goto('/shelf');
+		await bottle(page, /^Lime juice\b/).check();
+		// Off the row, so its hover colour is not what gets compared.
+		await page.mouse.move(0, 0);
+		const untickedBackground = await readRowBackground(page, /^Lemon juice\b/);
+
+		await expect.poll(() => readRowBackground(page, /^Lime juice\b/)).not.toBe(untickedBackground);
+	});
+
+	test('the filter stays on screen after scrolling to the bottom', async ({ page }) => {
+		await page.goto('/shelf');
+		await expect(bottle(page, /^Gin\b/)).toBeVisible();
+		await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+
+		await expect(filterBox(page)).toBeInViewport();
+	});
+
+	test.describe('the filter hint', () => {
+		test('before typing, the hint says Enter ticks the top match', async ({ page }) => {
+			await page.goto('/shelf');
+
+			await expect(page.getByText('Enter ticks the top match.')).toBeVisible();
+		});
+
+		test('the hint names the bottle Enter will tick', async ({ page }) => {
+			await page.goto('/shelf');
+			await filterBox(page).fill('gin');
+
+			await expect(page.getByText('Enter ticks Gin.')).toBeVisible();
+		});
+
+		test('the hint skips a bottle already on the shelf', async ({ page }) => {
+			await page.goto('/shelf');
+			await bottle(page, /^Gin\b/).check();
+			await filterBox(page).fill('gin');
+
+			await expect(page.getByText('Enter ticks Navy Strength Gin.')).toBeVisible();
+		});
+
+		test('the hint goes once every match is on the shelf', async ({ page }) => {
+			await page.goto('/shelf');
+			await bottle(page, /^Campari\b/).check();
+			await filterBox(page).fill('campari');
+			await expect(bottle(page, /^Campari\b/)).toBeChecked();
+
+			await expect(page.getByText(/^Enter ticks\b/)).toHaveCount(0);
+		});
+
+		test('the hint goes when nothing matches', async ({ page }) => {
+			await page.goto('/shelf');
+			await filterBox(page).fill('xyz');
+			await expect(page.getByText('No ingredient matches.')).toBeVisible();
+
+			await expect(page.getByText(/^Enter ticks\b/)).toHaveCount(0);
+		});
+
+		test('the hint goes when only a label matches', async ({ page }) => {
+			await page.goto('/shelf');
+			await filterBox(page).fill('midori');
+
+			await expect(
+				page.getByRole('main').getByText('Midori', {
+					exact: true,
+				}),
+			).toBeVisible();
+
+			await expect(page.getByText(/^Enter ticks\b/)).toHaveCount(0);
+		});
+	});
+
+	test.describe('on a phone', () => {
+		test.beforeEach(async ({ page }) => {
+			await page.setViewportSize(PHONE);
+		});
+
+		test('a group chip jumps to its group', async ({ page }) => {
+			await page.goto('/shelf');
+			await expect(bottle(page, /^Gin\b/)).toBeVisible();
+
+			const heading = page
+				.getByRole('region', {
+					name: /^Bitters\b/,
+				})
+				.getByRole('heading');
+
+			const chip = groupChips(page).getByRole('link', {
+				name: /^Bitters\b/,
+			});
+
+			await expect(heading).not.toBeInViewport();
+			await expect(chip).toBeVisible();
+			await chip.click();
+
+			await expect(heading).toBeInViewport();
+		});
+
+		test('a group chip counts the ticked bottles of those its group can tick', async ({ page }) => {
+			await page.goto('/shelf');
+			await bottle(page, /^Lime juice\b/).check();
+
+			const tickableCount = await page
+				.getByRole('region', {
+					name: /^Juices\b/,
+				})
+				.getByRole('checkbox')
+				.count();
+
+			await expect(
+				groupChips(page).getByRole('link', {
+					name: /^Juices\b/,
+				}),
+			).toHaveText(new RegExp(`^\\s*Juices\\s*1/${tickableCount}\\s*$`));
+		});
+
+		test('while filtering, only the groups with a match keep a chip', async ({ page }) => {
+			await page.goto('/shelf');
+			await filterBox(page).fill('lime juice');
+			await expect(bottle(page, /^Lime juice\b/)).toBeVisible();
+
+			await expect(groupChips(page).getByRole('link')).toHaveText([/^\s*Juices\b/]);
+		});
 	});
 });

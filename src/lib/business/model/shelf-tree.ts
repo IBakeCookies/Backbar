@@ -65,13 +65,25 @@ function listFamily(node: ShelfNode): ShelfNode[] {
 	return [node, ...node.children.flatMap(listFamily)];
 }
 
-/** Each family by line count, the families by their busiest bottle. */
+function sortByLineCount(nodes: ShelfNode[]): ShelfNode[] {
+	return nodes.toSorted((first, second) => second.lineCount - first.lineCount);
+}
+
+/**
+ * Each family by line count, its label (a root no recipe can use) first;
+ * the families by their busiest bottle.
+ */
 function listRows(families: ShelfNode[][]): ShelfRow[] {
 	return families
-		.map((family) => family.toSorted((first, second) => second.lineCount - first.lineCount))
-		.toSorted((first, second) => second[0].lineCount - first[0].lineCount)
-		.flatMap((family) =>
-			family.map(({ id, lineCount, isHeading }, index) => ({
+		.map((family) => ({
+			busiest: Math.max(...family.map((node) => node.lineCount)),
+			rows: family[0].isHeading
+				? [family[0], ...sortByLineCount(family.slice(1))]
+				: sortByLineCount(family),
+		}))
+		.toSorted((first, second) => second.busiest - first.busiest)
+		.flatMap(({ rows }) =>
+			rows.map(({ id, lineCount, isHeading }, index) => ({
 				id,
 				lineCount,
 				isHeading,

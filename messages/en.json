@@ -120,20 +120,13 @@
 	"shelf_loading": "Loading your shelf…",
 	"shelf_filter": "Filter ingredients",
 	"shelf_filter_hint": "Enter ticks the top match.",
+	"shelf_filter_pick": "Enter ticks {name}.",
 	"shelf_rule": "Tick the exact bottle. A specific bottle also counts when a recipe asks for its kind, never the reverse.",
 	"shelf_no_match": "No ingredient matches.",
 	"shelf_other": "Other",
 	"shelf_group_count": "{ownedCount} of {tickableCount}",
-	"shelf_recipes": [
-		{
-			"declarations": ["input count", "local countPlural = count: plural"],
-			"selectors": ["countPlural"],
-			"match": {
-				"countPlural=one": "{count} recipe",
-				"countPlural=other": "{count} recipes"
-			}
-		}
-	],
+	"shelf_recipes": "recipes",
+	"shelf_groups": "Groups",
 	"toast_storage_error": "This browser can't save your shelf or ratings, so changes are lost on reload.",
 	"toast_bar_imported": "Bar imported.",
 	"toast_bar_refused": "Couldn't import that file, so your bar is unchanged.",

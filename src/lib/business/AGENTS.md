@@ -147,3 +147,9 @@ IndexedDB, as the e2e helpers do, so an injected seam would have one adapter and
 one Add can clear two rows, Lemon and Lemon juice (the user, with Fable; not the
 fewest bottles). Pinned by "one Add clears every row the bottle fills" in
 `e2e/party-list.e2e.ts`.
+
+### Inside a family, most-used first; only a label leads
+
+`listRows` in `model/shelf-tree.ts` keeps a family's bottles by line count (the
+user, over A to Z); a root no recipe can use moves to the top as their label.
+Pinned by "a family lists its most-used bottle first" in `e2e/shelf.e2e.ts`.
