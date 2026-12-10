@@ -1,16 +1,33 @@
 /* The two lists /cocktails shows: the buckets, in name order but the last
-   fewest missing first, and a search over every cocktail, fewest missing first. */
+   fewest missing first, and a search over every cocktail, fewest missing first;
+   a disliked cocktail comes last in each. */
 
 import { describe, expect, it } from 'vitest';
 import { catalogueFixture } from '#lib/business/model/catalogue.fixture.ts';
 import {
 	listCocktailBuckets,
 	listFilteredBuckets,
+	NO_FILTER,
 	searchCocktails,
 } from '#lib/business/model/cocktail-list.ts';
 
-function searchIds(shelf: string[], query: string) {
-	return searchCocktails(catalogueFixture, new Set(shelf), query).map((match) => match.cocktailId);
+function searchIds(shelf: string[], query: string, dislikedIds: string[] = []) {
+	return searchCocktails(
+		catalogueFixture,
+		new Set(shelf),
+		query,
+		NO_FILTER,
+		new Set(dislikedIds),
+	).map((match) => match.cocktailId);
+}
+
+function listBucketIds(
+	missingCount: keyof ReturnType<typeof listCocktailBuckets>['away'],
+	dislikedIds: string[],
+) {
+	return listCocktailBuckets(catalogueFixture, new Set(), NO_FILTER, new Set(dislikedIds)).away[
+		missingCount
+	].map((match) => match.cocktailId);
 }
 
 describe('listCocktailBuckets', () => {
@@ -50,6 +67,29 @@ describe('searchCocktails', () => {
 			'tom-sour',
 			'whiskey-sour',
 		]);
+	});
+});
+
+describe('a disliked cocktail', () => {
+	it('comes last in its bucket', () => {
+		// By name, Dead Man's Handle leads this bucket.
+		expect(listBucketIds(1, ['dead-mans-handle'])).toEqual([
+			'double-lime',
+			'z-ecume-sour',
+			'dead-mans-handle',
+		]);
+	});
+
+	it('comes last in the last bucket, however little it is missing', () => {
+		// Four Away is missing fewer than Five Away, so it leads this bucket.
+		expect(listBucketIds(4, ['four-away'])).toEqual(['five-away', 'four-away']);
+	});
+
+	it('comes last in a search, however little it is missing', () => {
+		// Tommy's Margarita is ready, so it leads this search.
+		expect(
+			searchIds(['tequila-blanco', 'lime-juice', 'agave-syrup'], 'margarita', ['tommys-margarita']),
+		).toEqual(['margarita', 'tommys-margarita']);
 	});
 });
 

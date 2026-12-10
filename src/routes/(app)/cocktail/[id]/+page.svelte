@@ -22,6 +22,7 @@
 	import { splitSteps } from '#lib/business/utils/step.ts';
 	import { getShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
 	import CocktailPhoto from '#lib/presentation/component/cocktail-photo.svelte';
+	import RatingBadge from '#lib/presentation/component/rating-badge.svelte';
 	import ReadinessBadge from '#lib/presentation/component/readiness-badge.svelte';
 	import Stepper from '#lib/presentation/component/stepper.svelte';
 	import { Button } from '#lib/presentation/component/ui/button/index.ts';
@@ -539,6 +540,9 @@
 										)}
 										class="font-semibold text-ty-primary hover:underline">{similar.cocktail.name}</a
 									>
+									{#if shelfStore.getRating(similar.cocktail.id) === 'dislike'}
+										<RatingBadge rating="dislike" />
+									{/if}
 									<p class="mt-text-3xs text-xs text-ty-silent">
 										{m.cocktail_shares({
 											names: similar.sharedIds.map(getName).join(', '),

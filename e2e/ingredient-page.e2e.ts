@@ -149,7 +149,7 @@ test.describe('the cocktails with it', () => {
 		await expect(getSeeAll(page, /^See all\b/)).toHaveCount(0);
 	});
 
-	test('leave out the ones you dislike', async ({ page }) => {
+	test('count the ones you dislike', async ({ page }) => {
 		await page.setViewportSize(PHONE);
 		await stockShelf(page, WELL_STOCKED);
 
@@ -159,7 +159,7 @@ test.describe('the cocktails with it', () => {
 
 		await openIngredient(page, 'cola');
 
-		await expect(getSeeAll(page, 'See all 4')).toBeVisible();
+		await expect(getSeeAll(page, 'See all 5')).toBeVisible();
 	});
 
 	test('when no recipe uses it, says so', async ({ page }) => {

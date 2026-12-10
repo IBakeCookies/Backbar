@@ -316,9 +316,10 @@ test.describe('Not made in a while', () => {
 		await expect(getNotMadeNames(page)).toHaveText(['Negroni']);
 	});
 
-	test('leaves out a cocktail you dislike', async ({ page }) => {
-		await makeOn(page, 'gimlet', NOV_10);
-		await makeOn(page, 'negroni', NOV_10);
+	test('lists a cocktail you dislike last', async ({ page }) => {
+		// Made longest ago, Negroni would come first.
+		await makeOn(page, 'gimlet', NOV_5);
+		await makeOn(page, 'negroni', NOV_1);
 
 		await stockRatings(page, {
 			negroni: 'dislike',
@@ -326,7 +327,7 @@ test.describe('Not made in a while', () => {
 
 		await openHome(page);
 
-		await expect(getNotMadeNames(page)).toHaveText(['Gimlet']);
+		await expect(getNotMadeNames(page)).toHaveText(['Gimlet', 'Negroni']);
 	});
 
 	test('lists the one you made longest ago first', async ({ page }) => {
@@ -478,7 +479,7 @@ test.describe('Most made', () => {
 		]);
 	});
 
-	test('leaves out a cocktail you dislike', async ({ page }) => {
+	test('counts a cocktail you dislike', async ({ page }) => {
 		await makeOn(page, 'gimlet', NOV_10, 2);
 		await makeOn(page, 'negroni', NOV_10);
 
@@ -488,7 +489,10 @@ test.describe('Most made', () => {
 
 		await openHome(page);
 
-		await expect(getMostMade(page).getByRole('listitem')).toHaveText([/^Negroni\s*1$/]);
+		await expect(getMostMade(page).getByRole('listitem')).toHaveText([
+			/^Gimlet\s*2$/,
+			/^Negroni\s*1$/,
+		]);
 	});
 
 	test('opens a cocktail from it', async ({ page }) => {

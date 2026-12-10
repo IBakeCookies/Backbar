@@ -58,6 +58,22 @@ function listSimilarIds(cocktails: ReturnType<typeof cocktail>[]) {
 	return listSimilar(cocktails).map((similar) => similar.cocktailId);
 }
 
+/** This (Gin, Lime juice) beside five cocktails of Gin alone, each sharing half, and `disliked`, which the user dislikes. */
+function listSimilarIdsWithDisliked(disliked: ReturnType<typeof cocktail>) {
+	return listSimilarCocktails(
+		{
+			ingredients: INGREDIENTS,
+			cocktails: [
+				cocktail('this', 'This', ['gin', 'lime-juice']),
+				disliked,
+				...['bravo', 'charlie', 'delta', 'echo', 'foxtrot'].map((id) => cocktail(id, id, ['gin'])),
+			],
+		},
+		'this',
+		new Set([disliked.id]),
+	).map((similar) => similar.cocktailId);
+}
+
 describe('listSimilarCocktails', () => {
 	it('ranks by the share of their ingredients the two have in common', () => {
 		// Alpha shares the most (3 of 6), Charlie the largest share (3 of 4).
@@ -190,6 +206,43 @@ describe('listSimilarCocktails', () => {
 				cocktailId: 'alpha',
 				sharedIds: ['gin'],
 			},
+		]);
+	});
+});
+
+describe('listSimilarCocktails, with a cocktail you dislike', () => {
+	it('keeps five you do not dislike, the disliked one after them', () => {
+		// Alpha shares all of This, more than any other.
+		expect(listSimilarIdsWithDisliked(cocktail('alpha', 'Alpha', ['gin', 'lime-juice']))).toEqual([
+			'bravo',
+			'charlie',
+			'delta',
+			'echo',
+			'foxtrot',
+			'alpha',
+		]);
+	});
+
+	it('lists a disliked one as alike as the fifth', () => {
+		// Alpha shares half, as the five do, and its name comes first.
+		expect(listSimilarIdsWithDisliked(cocktail('alpha', 'Alpha', ['gin']))).toEqual([
+			'bravo',
+			'charlie',
+			'delta',
+			'echo',
+			'foxtrot',
+			'alpha',
+		]);
+	});
+
+	it('leaves out a disliked one less alike than the fifth', () => {
+		// Alpha shares a third.
+		expect(listSimilarIdsWithDisliked(cocktail('alpha', 'Alpha', ['gin', 'campari']))).toEqual([
+			'bravo',
+			'charlie',
+			'delta',
+			'echo',
+			'foxtrot',
 		]);
 	});
 });

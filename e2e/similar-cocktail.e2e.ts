@@ -1,6 +1,6 @@
 /* A user reading a cocktail's page sees the five cocktails most like it, by
    the share of ingredients the two have in common, a variant counting as its
-   family. Each one says what the two share and whether the shelf makes it,
+   family (then the disliked ones as alike: e2e/disliked-last.e2e.ts). Each one says what the two share and whether the shelf makes it,
    and opens with one click. In German at /de/cocktail/<id>. */
 
 import { expect, test, type Page } from '@playwright/test';

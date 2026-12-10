@@ -11,6 +11,7 @@
 	import CocktailCard from '#lib/presentation/component/cocktail-card.svelte';
 	import CocktailListSkeleton from '#lib/presentation/component/cocktail-list-skeleton.svelte';
 	import EmptyShelf from '#lib/presentation/component/empty-shelf.svelte';
+	import RatingBadge from '#lib/presentation/component/rating-badge.svelte';
 	import SearchBox from '#lib/presentation/component/search-box.svelte';
 	import SearchResult from '#lib/presentation/component/search-result.svelte';
 	import ShelfHeader from '#lib/presentation/component/shelf-header.svelte';
@@ -195,17 +196,33 @@
 											})}
 										</span>
 									{/if}
-									<span class="label-badge border-success-tint bg-success-wash text-success-strong"
-										>{m.home_buy_next_ready({
-											count: row.readyIds.length,
-										})}</span
-									>
+									{#if row.readyIds.length > 0}
+										<span
+											class="label-badge border-success-tint bg-success-wash text-success-strong"
+											>{m.home_buy_next_ready({
+												count: row.readyIds.length,
+											})}</span
+										>
+									{/if}
+									{#if row.dislikedReadyIds.length > 0}
+										<span class="text-xs text-ty-silent">
+											{row.readyIds.length > 0 ? '· ' : ''}{m.home_buy_next_disliked({
+												count: row.dislikedReadyIds.length,
+											})}
+										</span>
+									{/if}
 								</div>
 							</div>
 							<p class="line-clamp-2 text-sm text-ty-secondary">
-								{row.readyIds
-									.map((cocktailId) => shelfStore.getCocktail(cocktailId).name)
-									.join(', ')}
+								{#each [...row.readyIds, ...row.dislikedReadyIds] as cocktailId, nameIndex (cocktailId)}
+									{@const name = shelfStore.getCocktail(cocktailId).name}
+									<!-- The comma joins the name, not the markup's whitespace, which would sit before it. -->
+									{nameIndex > 0
+										? `, ${name}`
+										: name}{#if shelfStore.getRating(cocktailId) === 'dislike'}
+										<RatingBadge rating="dislike" class="ml-text-xs" />
+									{/if}
+								{/each}
 							</p>
 						</li>
 					{/each}

@@ -49,7 +49,6 @@
 	}
 
 	let filter = $derived(address.filter);
-	let withDisliked = $derived(Boolean(address.withDisliked));
 
 	let isFilterPanelOpen = $state(false);
 
@@ -60,12 +59,12 @@
 	);
 
 	const isFiltering = $derived(filterCount > 0);
-	const filteredBuckets = $derived(shelfStore.filterBuckets(filter, withDisliked));
+	const filteredBuckets = $derived(shelfStore.filterBuckets(filter));
 
 	// Written at once, kit's history state kept: goto writes it after an async hop a reload can beat.
 	// goto still runs, replacing, so page.url follows for the language switch.
 	function writeAddress() {
-		const href = page.url.pathname + shelfStore.writeCocktailAddress(query, filter, withDisliked);
+		const href = page.url.pathname + shelfStore.writeCocktailAddress(query, filter);
 		history.replaceState(history.state, '', href);
 
 		goto(href, {
@@ -109,13 +108,10 @@
 		writeAddress();
 	}
 
-	function onShowDislikedChange(isChecked: boolean) {
-		withDisliked = isChecked;
-		writeAddress();
-	}
-
 	function openRandomReadyCocktail() {
-		const { cocktailId } = pickRandomItem(filteredBuckets.ready.matches);
+		const { cocktailId } = pickRandomItem(
+			shelfStore.listSurpriseMatches(filteredBuckets.ready.matches),
+		);
 
 		goto(
 			localizeHref(
@@ -430,21 +426,6 @@
 						{/each}
 					</div>
 				</fieldset>
-				<div class="border-t border-line-soft pt-box-sm">
-					<label
-						for="cocktail-show-disliked"
-						class="flex min-h-11 cursor-pointer items-center gap-text-sm text-sm lg:min-h-8"
-					>
-						<input
-							id="cocktail-show-disliked"
-							type="checkbox"
-							bind:checked={() => withDisliked, onShowDislikedChange}
-							disabled={!shelfStore.isLoaded}
-							class="size-4 shrink-0 appearance-auto accent-brand"
-						/>
-						<span>{m.cocktails_show_disliked()}</span>
-					</label>
-				</div>
 			</div>
 		</aside>
 

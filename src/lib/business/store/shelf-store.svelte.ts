@@ -3,6 +3,7 @@ import type { MadeEntry } from '#lib/data/type/made-entry.ts';
 import type { OwnCocktail } from '#lib/data/type/own-cocktail.ts';
 import type { Rating } from '#lib/data/type/rating.ts';
 import type { AddressParams } from '#lib/business/model/cocktail-address.ts';
+import type { CocktailListMatch } from '#lib/business/model/cocktail-list.ts';
 import { getContext, onMount, setContext } from 'svelte';
 import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 import { logError, logWarning } from '#lib/logger.ts';
@@ -15,6 +16,7 @@ import * as partyRepository from '#lib/data/repository/party-repository.ts';
 import * as ratingRepository from '#lib/data/repository/rating-repository.ts';
 import * as shelfRepository from '#lib/data/repository/shelf-repository.ts';
 import { createId } from '#lib/business/utils/id.ts';
+import { moveItemsToEnd } from '#lib/business/utils/move-to-end.ts';
 import {
 	compareCocktailsByName,
 	listRequiredIngredientIds,
@@ -126,18 +128,6 @@ export class ShelfStore {
 		),
 	);
 
-	// What the lists, their counts and Buy next read: a disliked cocktail stays out of them.
-	#listedCatalogue = $derived(
-		this.#catalogue
-			? {
-					...this.#catalogue,
-					cocktails: this.#catalogue.cocktails.filter(
-						(cocktail) => !this.#dislikedIds.has(cocktail.id),
-					),
-				}
-			: EMPTY_CATALOGUE,
-	);
-
 	#groups = $derived(this.#catalogue ? listShelfGroups(buildShelfTree(this.#catalogue)) : []);
 
 	#nameById = $derived(
@@ -150,13 +140,22 @@ export class ShelfStore {
 		new SvelteMap(this.#catalogue?.cocktails.map((cocktail) => [cocktail.id, cocktail])),
 	);
 
-	#buckets = $derived(listCocktailBuckets(this.#listedCatalogue, this.#shelf));
+	#buckets = $derived(
+		listCocktailBuckets(
+			this.#catalogue ?? EMPTY_CATALOGUE,
+			this.#shelf,
+			NO_FILTER,
+			this.#dislikedIds,
+		),
+	);
 
 	#likedCocktails = $derived(this.#listRatedCocktails('like'));
 
 	#dislikedCocktails = $derived(this.#listRatedCocktails('dislike'));
 
-	#unlockRanking = $derived(rankUnlocks(this.#listedCatalogue, this.#shelf));
+	#unlockRanking = $derived(
+		rankUnlocks(this.#catalogue ?? EMPTY_CATALOGUE, this.#shelf, this.#dislikedIds),
+	);
 
 	#madeTally = $derived(tallyMadeLog(this.#madeLog));
 
@@ -358,26 +357,40 @@ export class ShelfStore {
 		return this.#buckets.away[1].length;
 	}
 
-	/** The lists the filter narrows, each beside its unfiltered size for "N of M"; with disliked cocktails, both count them. */
-	filterBuckets(filter: ListFilter, withDisliked = false) {
+	/** The lists the filter narrows, each beside its unfiltered size for "N of M". */
+	filterBuckets(filter: ListFilter) {
 		return listFilteredBuckets(
-			withDisliked ? (this.#catalogue ?? EMPTY_CATALOGUE) : this.#listedCatalogue,
+			this.#catalogue ?? EMPTY_CATALOGUE,
 			this.#shelf,
 			filter,
+			this.#dislikedIds,
 		);
 	}
 
-	search(query: string, filter?: ListFilter) {
-		return searchCocktails(this.#catalogue ?? EMPTY_CATALOGUE, this.#shelf, query, filter);
+	/** What Surprise me draws from among the ready matches: those not disliked, or every one when none is left. */
+	listSurpriseMatches(readyMatches: readonly CocktailListMatch[]) {
+		const notDisliked = readyMatches.filter((match) => !this.#dislikedIds.has(match.cocktailId));
+
+		return notDisliked.length > 0 ? notDisliked : readyMatches;
 	}
 
-	/** /cocktails' search, filter and Show disliked from its address; an ingredient counts only once the catalogue has loaded and has it. */
+	search(query: string, filter?: ListFilter) {
+		return searchCocktails(
+			this.#catalogue ?? EMPTY_CATALOGUE,
+			this.#shelf,
+			query,
+			filter,
+			this.#dislikedIds,
+		);
+	}
+
+	/** /cocktails' search and filter from its address; an ingredient counts only once the catalogue has loaded and has it. */
 	readCocktailAddress(searchParams: AddressParams) {
 		return readCocktailAddress(searchParams, new SvelteSet(this.#nameById.keys()));
 	}
 
-	writeCocktailAddress(query: string, filter: ListFilter, withDisliked: boolean) {
-		return writeCocktailAddress(query, filter, withDisliked);
+	writeCocktailAddress(query: string, filter: ListFilter) {
+		return writeCocktailAddress(query, filter);
 	}
 
 	/** What an ingredient picker offers for the typed text, past the ids it already holds. */
@@ -441,17 +454,17 @@ export class ShelfStore {
 
 		const isTickableBottle = isTickable(ingredients, namedIds, ingredientId);
 		const isOnShelf = this.#shelf.has(ingredientId);
-		const [{ readyIds }] = listUnlocks(this.#listedCatalogue, this.#shelf, [ingredientId]);
+		const [{ readyIds }] = listUnlocks(this.#catalogue!, this.#shelf, [ingredientId]);
 
 		return {
 			ingredient,
-			matches: searchCocktails(this.#listedCatalogue, this.#shelf, '', filter),
+			matches: searchCocktails(this.#catalogue!, this.#shelf, '', filter, this.#dislikedIds),
 			// /cocktails under the same filter, so See all lists these matches.
 			search: writeCocktailAddress('', filter),
 			// A bottle /shelf can't tick is never owned, as `#isOwned` has it for its rows.
 			isOwned: isTickableBottle && isOnShelf,
 			canBuy: isTickableBottle && !isOnShelf,
-			readyIds,
+			readyIds: moveItemsToEnd(readyIds, (cocktailId) => this.#dislikedIds.has(cocktailId)),
 			...listBottleStandIns(ingredients, namedIds, ingredientId),
 		};
 	}
@@ -616,7 +629,7 @@ export class ShelfStore {
 	}
 
 	get busiestBottles() {
-		return rankBusiestBottles(this.#listedCatalogue, this.#shelf).map((bottle) => ({
+		return rankBusiestBottles(this.#catalogue ?? EMPTY_CATALOGUE, this.#shelf).map((bottle) => ({
 			...bottle,
 			name: this.getName(bottle.ingredientId),
 		}));
@@ -762,21 +775,19 @@ export class ShelfStore {
 		if (last) this.unmarkMade(last.id);
 	}
 
-	/** The five made most, ready or not; a disliked cocktail stays out. */
+	/** The five made most, ready or not. */
 	get mostMade() {
-		return rankMostMade(
-			this.#madeLog.filter((entry) => !this.#dislikedIds.has(entry.cocktailId)),
-		).map(({ cocktailId, count }) => ({
+		return rankMostMade(this.#madeLog).map(({ cocktailId, count }) => ({
 			cocktail: this.getCocktail(cocktailId),
 			count,
 		}));
 	}
 
-	/** The ready cocktails not made in a while, made longest ago first, each with when. */
+	/** The ready cocktails not made in a while, a disliked one last, then made longest ago first, each with when. */
 	get notMadeInAWhile() {
 		const readyIds = new SvelteSet(this.#buckets.ready.map((match) => match.cocktailId));
 
-		return listNotMadeInAWhile(this.#madeLog, readyIds, Date.now()).map(
+		return listNotMadeInAWhile(this.#madeLog, readyIds, Date.now(), this.#dislikedIds).map(
 			({ cocktailId, lastMadeAt }) => ({
 				cocktail: this.getCocktail(cocktailId),
 				lastMadeAt,

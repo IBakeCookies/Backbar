@@ -8,6 +8,7 @@
 	import { getShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
 	import CocktailCard from '#lib/presentation/component/cocktail-card.svelte';
 	import CocktailListSkeleton from '#lib/presentation/component/cocktail-list-skeleton.svelte';
+	import RatingBadge from '#lib/presentation/component/rating-badge.svelte';
 	import { Button } from '#lib/presentation/component/ui/button/index.ts';
 	import { watchGridColumns } from '#lib/presentation/utils/grid-column.ts';
 	import { localizeName, sortByLocalizedName } from '#lib/presentation/utils/locale.svelte.ts';
@@ -27,13 +28,16 @@
 	</title>
 </svelte:head>
 
-{#snippet chip(href: string, text: string)}
-	<li>
+{#snippet chip(href: string, text: string, isDisliked = false)}
+	<li class="flex items-center gap-text-xs">
 		<a
 			{href}
 			class="inline-flex min-h-11 items-center rounded-lg bg-surface-inset px-text-sm text-sm font-medium text-ty-primary hover:underline sm:min-h-8"
 			>{text}</a
 		>
+		{#if isDisliked}
+			<RatingBadge rating="dislike" />
+		{/if}
 	</li>
 {/snippet}
 
@@ -147,6 +151,7 @@
 										}),
 									),
 									shelfStore.getCocktail(cocktailId).name,
+									shelfStore.getRating(cocktailId) === 'dislike',
 								)}
 							{/each}
 						</ul>

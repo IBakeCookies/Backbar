@@ -21,10 +21,14 @@ Picked, waiting for `/plan`:
     phone), plus See all N. It uses the same CocktailCard, with an Add to
     party button under each.
 
+- Buy next weighted by taste, picked 2026-12-10: among bottles that make
+  equally many cocktails you don't dislike ready, the one making more
+  liked-tag cocktails ready goes first. Liked tags are You like's top 5; a
+  bottle counts the ready cocktails carrying one. Order: not-disliked count →
+  taste → disliked count → brings closer → id. A silent reorder, no copy.
+
 Ideas, not yet picked:
 
-- Buy next weighted by taste: ties in the unlock ranking go to bottles that
-  make liked-tag cocktails ready.
 - PWA: install on a phone and run offline (cache the catalogue; photos already
   fall back to the glass icon).
 

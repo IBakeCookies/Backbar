@@ -41,6 +41,11 @@ function rankIds(catalogue: Parameters<typeof rankUnlocks>[0], shelf: string[] =
 	return rankUnlocks(catalogue, new Set(shelf)).map((row) => row.ingredientIds);
 }
 
+/** The ranking on an empty shelf, with the cocktails `dislikedIds` names disliked. */
+function rankWithDisliked(recipes: Record<string, string[]>, dislikedIds: string[]) {
+	return rankUnlocks(buildCatalogue(recipes), new Set(), new Set(dislikedIds));
+}
+
 describe('rankUnlocks', () => {
 	it('ranks bottles by how many cocktails each makes ready', () => {
 		const catalogue = buildCatalogue({
@@ -157,5 +162,66 @@ describe('rankUnlocks', () => {
 		});
 
 		expect(rankUnlocks(catalogue, new Set())).toHaveLength(6);
+	});
+});
+
+describe('rankUnlocks, with cocktails you dislike', () => {
+	it('ranks a bottle by the cocktails it makes ready that you do not dislike', () => {
+		// Rum makes three ready, two of them disliked; Vodka makes two.
+		const rows = rankWithDisliked(
+			{
+				'rum-neat': ['rum'],
+				'rum-rocks': ['rum'],
+				'rum-up': ['rum'],
+				'vodka-neat': ['vodka'],
+				'vodka-rocks': ['vodka'],
+			},
+			['rum-neat', 'rum-rocks'],
+		);
+
+		expect(rows.map((row) => row.ingredientIds)).toEqual([['vodka'], ['rum']]);
+	});
+
+	it('puts a bottle that makes only disliked cocktails ready after the rest', () => {
+		const rows = rankWithDisliked(
+			{
+				'rum-neat': ['rum'],
+				'rum-rocks': ['rum'],
+				'vodka-neat': ['vodka'],
+			},
+			['rum-neat', 'rum-rocks'],
+		);
+
+		expect(rows.map((row) => row.ingredientIds)).toEqual([['vodka'], ['rum']]);
+	});
+
+	it('breaks a tie by the disliked cocktails a bottle also makes ready, before those it brings closer', () => {
+		// Each makes one you do not dislike ready; only Vodka brings Vodka Lime closer.
+		const rows = rankWithDisliked(
+			{
+				'rum-neat': ['rum'],
+				'rum-rocks': ['rum'],
+				'vodka-neat': ['vodka'],
+				'vodka-lime': ['vodka', 'lime'],
+			},
+			['rum-rocks'],
+		);
+
+		expect(rows.map((row) => row.ingredientIds)).toEqual([['rum'], ['vodka']]);
+	});
+
+	it('lists the disliked cocktails a bottle makes ready apart from the others', () => {
+		const [row] = rankWithDisliked(
+			{
+				'rum-neat': ['rum'],
+				'rum-rocks': ['rum'],
+			},
+			['rum-neat'],
+		);
+
+		expect(row).toMatchObject({
+			readyIds: ['rum-rocks'],
+			dislikedReadyIds: ['rum-neat'],
+		});
 	});
 });

@@ -1,13 +1,11 @@
 /* A user likes or dislikes a cocktail on its page, and can take either back;
-   the choice is still there after a reload. A disliked cocktail stays out of
-   their lists, the home page's ready count, Buy next and other cocktails'
-   Similar lists, while name search still finds it, so the dislike can be taken
-   back. */
+   the choice is still there after a reload. A disliked cocktail comes last in
+   their lists (e2e/disliked-last.e2e.ts); name search finds it, and /shelf's
+   recipe counts and what Similar says cocktails share ignore the dislike. */
 
 import { expect, test, type Page } from '@playwright/test';
 import {
 	getCard,
-	getList,
 	getRatingButton,
 	getSearchBox,
 	getSimilar,
@@ -19,12 +17,7 @@ import { readSavedRatings, refuseStorage, STORAGE_NOTICE } from '#e2e/browser-st
 
 // Makes Gimlet and Tom Macy's Gimlet, nothing else.
 const READY_GIMLET = ['gin', 'lime-juice', 'simple-syrup'];
-// Six cocktails are 1 away, Gimlet among them.
-const GIN_AND_LIME = ['gin', 'lime-juice'];
-// Buy next: the gins make Gin & Tonic ready, Apple Brandy Calvados & Tonic,
-// Becherovka only Beton.
-const TONIC = ['tonic'];
-const DISLIKED_NOTE = 'You disliked this cocktail, so it stays out of your results and Buy next.';
+const DISLIKED_NOTE = 'You disliked this cocktail, so it comes last in your lists and in Buy next.';
 
 // Photos come from GitHub; blocked, no test needs the network.
 test.beforeEach(async ({ page }) => {
@@ -80,7 +73,7 @@ test.describe('on a cocktail’s page', () => {
 		await expect(getRatingButton(page, 'Like')).toHaveAttribute('aria-pressed', 'false');
 	});
 
-	test('a dislike says the cocktail stays out of your results and Buy next', async ({ page }) => {
+	test('a dislike says the cocktail comes last in your lists and in Buy next', async ({ page }) => {
 		await dislike(page, 'gimlet', []);
 
 		await expect(page.getByText(DISLIKED_NOTE)).toBeVisible();
@@ -119,64 +112,6 @@ test.describe('on a cocktail’s page', () => {
 });
 
 test.describe('a disliked cocktail', () => {
-	test('leaves its list on /cocktails', async ({ page }) => {
-		await dislike(page, 'gimlet', GIN_AND_LIME);
-
-		await goTo(page, 'All cocktails');
-
-		await expect(
-			getList(page, /^1 ingredient away\b/).getByRole('heading', {
-				level: 2,
-			}),
-		).toHaveText(/^1 ingredient away\s*5$/);
-	});
-
-	test('no longer counts as ready on the home page', async ({ page }) => {
-		await dislike(page, 'gimlet', READY_GIMLET);
-
-		await goTo(page, 'Home');
-
-		await expect(
-			getList(page, /^Ready now\b/).getByRole('heading', {
-				level: 2,
-			}),
-		).toHaveText(/^Ready now\s*1$/);
-	});
-
-	test('no longer counts toward Buy next', async ({ page }) => {
-		await dislike(page, 'beton', TONIC);
-
-		await goTo(page, 'Home');
-
-		await expect(getList(page, /^Buy next\b/).getByRole('button')).toHaveText([
-			'Navy Strength Gin',
-			'Old Tom Gin',
-			'Gin',
-			'Apple Brandy',
-		]);
-	});
-
-	test('leaves the Similar list of a cocktail like it, for the next most similar', async ({
-		page,
-	}) => {
-		await dislike(page, 'batanga', []);
-
-		await getSimilar(page)
-			.getByRole('link', {
-				name: 'Margarita',
-				exact: true,
-			})
-			.click();
-
-		await expect(getSimilar(page).getByRole('link')).toHaveText([
-			'Pinky Gonzales',
-			'Frozen Margarita',
-			'Matador',
-			'Mezcal Margarita',
-			'Tequila Matador',
-		]);
-	});
-
 	test('still lists the cocktails like it on its own page', async ({ page }) => {
 		await dislike(page, 'batanga', []);
 

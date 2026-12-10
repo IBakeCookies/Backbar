@@ -8,6 +8,7 @@
 	import * as m from '#lib/paraglide/messages.js';
 	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import CocktailPhoto from '#lib/presentation/component/cocktail-photo.svelte';
+	import RatingBadge from '#lib/presentation/component/rating-badge.svelte';
 	import ReadinessBadge from '#lib/presentation/component/readiness-badge.svelte';
 	import {
 		formatCocktailMeta,
@@ -88,9 +89,7 @@
 					</ul>
 				{/if}
 				{#if rating}
-					<span class="label-badge text-ty-secondary">
-						{rating === 'like' ? m.cocktails_liked() : m.cocktails_disliked()}
-					</span>
+					<RatingBadge {rating} />
 				{/if}
 			</div>
 		{/if}

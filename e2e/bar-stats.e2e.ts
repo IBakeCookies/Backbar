@@ -8,8 +8,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { getList, openCocktail, PHOTO_HOST, rate, WELL_STOCKED, WIDE } from '#e2e/cocktail-page.ts';
 import { stockRatings, stockShelf } from '#e2e/browser-storage.ts';
 
-// WELL_STOCKED makes 14; Gin & Tonic is the one disliked cocktail among them,
-// so 13 stay ready. Tags past the six list tags, and strength:
+// WELL_STOCKED makes 14, Gin & Tonic, the one disliked cocktail among them,
+// counted. Tags past the six list tags, and strength:
 const RATINGS = {
 	americano: 'like', // Bitter; 9.77 %, weak; 1 missing
 	daiquiri: 'like', // no tag left; 18.29 %, medium
@@ -189,21 +189,19 @@ test.describe('Your bar in numbers', () => {
 	test('shows the share of every cocktail you can mix', async ({ page }) => {
 		await openHome(page, WELL_STOCKED, RATINGS);
 
-		await expect(getPart(page, 'Availability')).toContainText('1.9%');
+		await expect(getPart(page, 'Availability')).toContainText('2%');
 	});
 
-	test('says how many of every cocktail are ready, a disliked one not counted', async ({
-		page,
-	}) => {
+	test('says how many of every cocktail are ready, a disliked one counted', async ({ page }) => {
 		await openHome(page, WELL_STOCKED, RATINGS);
 
-		await expect(getPart(page, 'Availability')).toContainText('13 of 693 cocktails ready now');
+		await expect(getPart(page, 'Availability')).toContainText('14 of 693 cocktails ready now');
 	});
 
 	test('puts the number of ready cocktails before their share', async ({ page }) => {
 		await openHome(page, WELL_STOCKED, RATINGS);
 
-		await expect(getPart(page, 'Availability')).toHaveText(/13 of 693 cocktails ready now.*1\.9%/);
+		await expect(getPart(page, 'Availability')).toHaveText(/14 of 693 cocktails ready now.*2%/);
 	});
 
 	test('counts every cocktail, your bottles, and the cocktails you like and dislike', async ({
@@ -252,20 +250,20 @@ test.describe('Busiest bottles', () => {
 		await expect(getBottleRow(page, 'Gin')).toHaveText(/^Gin\s*10$/);
 	});
 
-	// Gin & Tonic is ready, so Gin would read 10.
-	test('leaves out a cocktail you dislike', async ({ page }) => {
+	// Gin & Tonic is ready, so left out, Gin would read 9.
+	test('counts a cocktail you dislike', async ({ page }) => {
 		await openHome(page, WELL_STOCKED, {
 			'gin-tonic': 'dislike',
 		});
 
-		await expect(getBottleRow(page, 'Gin')).toHaveText(/^Gin\s*9$/);
+		await expect(getBottleRow(page, 'Gin')).toHaveText(/^Gin\s*10$/);
 	});
 
 	test('says how many cocktails are ready', async ({ page }) => {
 		await openHome(page, WELL_STOCKED, RATINGS);
 
 		await expect(getBusiestBottles(page)).toContainText(
-			'How many of your 13 ready cocktails each one goes into.',
+			'How many of your 14 ready cocktails each one goes into.',
 		);
 	});
 
@@ -317,7 +315,7 @@ test.describe('with nothing rated', () => {
 		await openHome(page, WELL_STOCKED, {});
 
 		await expect(getPart(page, 'Disliked')).toContainText(
-			'Dislike a cocktail on its page to keep it out of your results.',
+			'Dislike a cocktail on its page to move it to the end of your lists.',
 		);
 	});
 
@@ -378,7 +376,7 @@ test.describe('in German', () => {
 	test('writes the availability the German way', async ({ page }) => {
 		await openHome(page, WELL_STOCKED, RATINGS, '/de');
 
-		await expect(getPart(page, 'Verfügbarkeit')).toContainText('1,9 %');
+		await expect(getPart(page, 'Verfügbarkeit')).toContainText('2 %');
 	});
 });
 

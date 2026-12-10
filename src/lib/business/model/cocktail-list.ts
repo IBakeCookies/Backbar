@@ -1,5 +1,6 @@
 import type { CocktailFilter, FilterCatalogue } from '#lib/business/model/cocktail-filter.ts';
 import type { MatchingCatalogue } from '#lib/business/model/matching.ts';
+import { moveItemsToEnd } from '#lib/business/utils/move-to-end.ts';
 import { filterCocktails } from '#lib/business/model/cocktail-filter.ts';
 import {
 	bucketMatches,
@@ -42,9 +43,10 @@ export function listCocktailBuckets(
 	catalogue: ListCatalogue,
 	shelf: ReadonlySet<string>,
 	filter = NO_FILTER,
+	dislikedIds: ReadonlySet<string> = new Set(),
 ) {
-	// Bucketing keeps the order, so the last bucket lists fewest missing first.
-	return bucketMatches(searchCocktails(catalogue, shelf, '', filter));
+	// Bucketing keeps the order, so each bucket lists a disliked cocktail last and the last one fewest missing first.
+	return bucketMatches(searchCocktails(catalogue, shelf, '', filter, dislikedIds));
 }
 
 /** Each list the filter narrows, joined by missing count to the same list unfiltered; the last one is open-ended. */
@@ -52,10 +54,11 @@ export function listFilteredBuckets(
 	catalogue: ListCatalogue,
 	shelf: ReadonlySet<string>,
 	filter: ListFilter,
+	dislikedIds: ReadonlySet<string> = new Set(),
 ) {
 	const all = listCocktailBuckets(catalogue, shelf);
 	const allAway: Readonly<Record<string, readonly CocktailListMatch[]>> = all.away;
-	const { ready, away } = listCocktailBuckets(catalogue, shelf, filter);
+	const { ready, away } = listCocktailBuckets(catalogue, shelf, filter, dislikedIds);
 
 	return {
 		ready: {
@@ -75,14 +78,18 @@ export function listFilteredBuckets(
 	};
 }
 
-/** Every cocktail whose name matches, however much it is missing: fewest missing first, then by name. */
+/** Every cocktail whose name matches, however much it is missing: a disliked one last, then fewest missing first, then by name. */
 export function searchCocktails(
 	catalogue: ListCatalogue,
 	shelf: ReadonlySet<string>,
 	query: string,
 	filter = NO_FILTER,
+	dislikedIds: ReadonlySet<string> = new Set(),
 ) {
-	return matchInNameOrder(catalogue, shelf, query, filter).toSorted(
-		(first, second) => first.missing.length - second.missing.length,
+	return moveItemsToEnd(
+		matchInNameOrder(catalogue, shelf, query, filter).toSorted(
+			(first, second) => first.missing.length - second.missing.length,
+		),
+		(match) => dislikedIds.has(match.cocktailId),
 	);
 }

@@ -1,5 +1,6 @@
 import type { MadeEntry } from '#lib/data/type/made-entry.ts';
 import { countLocalDays } from '#lib/business/utils/day.ts';
+import { moveItemsToEnd } from '#lib/business/utils/move-to-end.ts';
 
 const MOST_MADE_LIMIT = 5;
 const NOT_MADE_LIMIT = 5;
@@ -65,18 +66,22 @@ export function rankMostMade(log: readonly MadeEntry[]) {
 		}));
 }
 
-/** At most five ready cocktails last made 30 or more calendar days before `now`, made longest ago first. */
+/** At most five ready cocktails last made 30 or more calendar days before `now`: a disliked one last, then made longest ago first. */
 export function listNotMadeInAWhile(
 	log: readonly MadeEntry[],
 	readyIds: ReadonlySet<string>,
 	now: number,
+	dislikedIds: ReadonlySet<string> = new Set(),
 ) {
-	return [...tallyMadeLog(log)]
-		.filter(
-			([cocktailId, { lastMadeAt }]) =>
-				readyIds.has(cocktailId) && countLocalDays(lastMadeAt, now) >= NOT_MADE_DAYS,
-		)
-		.toSorted(([, first], [, second]) => first.lastMadeAt - second.lastMadeAt)
+	return moveItemsToEnd(
+		[...tallyMadeLog(log)]
+			.filter(
+				([cocktailId, { lastMadeAt }]) =>
+					readyIds.has(cocktailId) && countLocalDays(lastMadeAt, now) >= NOT_MADE_DAYS,
+			)
+			.toSorted(([, first], [, second]) => first.lastMadeAt - second.lastMadeAt),
+		([cocktailId]) => dislikedIds.has(cocktailId),
+	)
 		.slice(0, NOT_MADE_LIMIT)
 		.map(([cocktailId, { lastMadeAt }]) => ({
 			cocktailId,

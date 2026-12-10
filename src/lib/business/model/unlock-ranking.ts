@@ -40,27 +40,41 @@ export function listUnlocks(
 }
 
 /**
- * The bottles one purchase away from more ready cocktails, best first. A row holds every bottle
- * that makes the same cocktails ready, the one bringing most others one step closer first.
+ * The bottles one purchase away from more ready cocktails, best first: by the ready cocktails not
+ * disliked, then the disliked ones. A row holds every bottle that makes the same cocktails ready,
+ * the one bringing most others one step closer first.
  */
-export function rankUnlocks(catalogue: UnlockCatalogue, shelf: ReadonlySet<string>) {
+export function rankUnlocks(
+	catalogue: UnlockCatalogue,
+	shelf: ReadonlySet<string>,
+	dislikedIds: ReadonlySet<string> = new Set(),
+) {
 	const unownedIds = catalogue.ingredients.map(({ id }) => id).filter((id) => !shelf.has(id));
 
 	const bottles = listUnlocks(catalogue, shelf, unownedIds)
 		.filter((bottle) => bottle.readyIds.length > 0)
+		.map(({ id, readyIds, closerCount }) => ({
+			id,
+			allReadyIds: readyIds,
+			readyIds: readyIds.filter((cocktailId) => !dislikedIds.has(cocktailId)),
+			dislikedReadyIds: readyIds.filter((cocktailId) => dislikedIds.has(cocktailId)),
+			closerCount,
+		}))
 		.toSorted(
 			(first, second) =>
 				second.readyIds.length - first.readyIds.length ||
+				second.dislikedReadyIds.length - first.dislikedReadyIds.length ||
 				second.closerCount - first.closerCount ||
 				(first.id < second.id ? -1 : 1),
 		);
 
 	// Sorted first, so each row leads with its best bottle and the rows come out best first.
-	const rows = Map.groupBy(bottles, (bottle) => bottle.readyIds.join(' '));
+	const rows = Map.groupBy(bottles, (bottle) => bottle.allReadyIds.join(' '));
 
 	return [...rows.values()].slice(0, ROW_CAP).map(([top, ...rest]) => ({
 		ingredientIds: [top.id, ...rest.map((bottle) => bottle.id)],
 		readyIds: top.readyIds,
+		dislikedReadyIds: top.dislikedReadyIds,
 		closerCount: top.closerCount,
 	}));
 }

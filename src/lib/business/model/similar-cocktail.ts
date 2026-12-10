@@ -1,5 +1,6 @@
 import type { Cocktail, Ingredient, RecipeLine } from '#lib/data/type/catalogue.ts';
 import { getJaccardIndex } from '#lib/business/utils/jaccard.ts';
+import { moveItemsToEnd } from '#lib/business/utils/move-to-end.ts';
 import { compareCocktailsByName } from '#lib/business/model/cocktail-filter.ts';
 
 type SimilarCatalogue = {
@@ -12,14 +13,14 @@ type SimilarCatalogue = {
 const SIMILAR_COUNT = 5;
 
 /**
- * The cocktails sharing the largest share of families with this one, ties in name order, each
- * with the families both use in this one's recipe order. The id names a catalogue cocktail. An
- * excluded cocktail is never listed, though its recipe still names families.
+ * The five cocktails not disliked sharing the largest share of families with this one, then the
+ * disliked ones sharing as large a share as the fifth; ties in name order, each with the families
+ * both use in this one's recipe order. The id names a catalogue cocktail.
  */
 export function listSimilarCocktails(
 	catalogue: SimilarCatalogue,
 	cocktailId: string,
-	excludedIds: ReadonlySet<string> = new Set(),
+	dislikedIds: ReadonlySet<string> = new Set(),
 ) {
 	const parentIdById = new Map(
 		catalogue.ingredients.map((ingredient) => [ingredient.id, ingredient.parentId]),
@@ -52,22 +53,31 @@ export function listSimilarCocktails(
 		catalogue.cocktails.find((cocktail) => cocktail.id === cocktailId)!,
 	);
 
-	return catalogue.cocktails
-		.filter((cocktail) => cocktail.id !== cocktailId && !excludedIds.has(cocktail.id))
-		.map((cocktail) => {
-			const otherFamilies = listFamilies(cocktail);
+	const ranked = moveItemsToEnd(
+		catalogue.cocktails
+			.filter((cocktail) => cocktail.id !== cocktailId)
+			.map((cocktail) => {
+				const otherFamilies = listFamilies(cocktail);
 
-			return {
-				cocktail,
-				score: getJaccardIndex(families, otherFamilies),
-				sharedIds: [...families].filter((id) => otherFamilies.has(id)),
-			};
-		})
-		.toSorted(
-			(first, second) =>
-				second.score - first.score || compareCocktailsByName(first.cocktail, second.cocktail),
+				return {
+					cocktail,
+					score: getJaccardIndex(families, otherFamilies),
+					sharedIds: [...families].filter((id) => otherFamilies.has(id)),
+				};
+			})
+			.toSorted(
+				(first, second) =>
+					second.score - first.score || compareCocktailsByName(first.cocktail, second.cocktail),
+			),
+		(similar) => dislikedIds.has(similar.cocktail.id),
+	);
+
+	return ranked
+		.filter(
+			(similar, index) =>
+				index < SIMILAR_COUNT ||
+				(dislikedIds.has(similar.cocktail.id) && similar.score >= ranked[SIMILAR_COUNT - 1].score),
 		)
-		.slice(0, SIMILAR_COUNT)
 		.map(({ cocktail, sharedIds }) => ({
 			cocktailId: cocktail.id,
 			sharedIds,
