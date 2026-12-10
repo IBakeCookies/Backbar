@@ -8,6 +8,7 @@
 	import ArrowRightLeft from '@lucide/svelte/icons/arrow-right-left';
 	import Check from '@lucide/svelte/icons/check';
 	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
+	import Martini from '@lucide/svelte/icons/martini';
 	import Minus from '@lucide/svelte/icons/minus';
 	import PartyPopper from '@lucide/svelte/icons/party-popper';
 	import Pencil from '@lucide/svelte/icons/pencil';
@@ -25,9 +26,10 @@
 	import { Button } from '#lib/presentation/component/ui/button/index.ts';
 	import * as Dialog from '#lib/presentation/component/ui/dialog/index.ts';
 	import { formatAbv, formatAmount } from '#lib/presentation/utils/amount.ts';
+	import { formatDate } from '#lib/presentation/utils/date.ts';
 	import { cn } from '#lib/presentation/utils/index.ts';
 	import { localizeName } from '#lib/presentation/utils/locale.svelte.ts';
-	import { addIngredientToShelf } from '#lib/presentation/utils/quick-add.ts';
+	import { addIngredientToShelf, markCocktailMade } from '#lib/presentation/utils/quick-add.ts';
 
 	type Row = RecipeRow<RecipeLine>;
 
@@ -174,6 +176,7 @@
 					<span class="skeleton-block h-11 w-full"></span>
 					<span class="skeleton-block h-28 w-full"></span>
 					<span class="skeleton-block h-11 w-full"></span>
+					<span class="skeleton-block h-11 w-full"></span>
 				</div>
 				<div
 					class="flex min-w-0 flex-[999_1_30rem] card-shell flex-col gap-text-md rounded-xl p-box-md"
@@ -198,6 +201,7 @@
 		{@const isReady = missing.length === 0}
 		{@const rating = shelfStore.getRating(cocktail.id)}
 		{@const isOnParty = shelfStore.hasPartyPick(cocktail.id)}
+		{@const made = shelfStore.getMade(cocktail.id)}
 		{@const isOwn = shelfStore.isOwnCocktail(cocktail.id)}
 		{@const steps = splitSteps(cocktail.instructions)}
 		<div class="flex flex-wrap items-start justify-between gap-x-grid-lg gap-y-grid-md">
@@ -345,6 +349,22 @@
 					<PartyPopper aria-hidden="true" />
 					{isOnParty ? m.cocktail_party_remove() : m.cocktail_party_add()}
 				</Button>
+				<Button
+					variant="outline"
+					class="h-11 px-box-sm"
+					onclick={() => markCocktailMade(shelfStore, cocktail.id)}
+				>
+					<Martini aria-hidden="true" />
+					{m.cocktail_made()}
+				</Button>
+				{#if made}
+					<p class="text-sm text-ty-silent">
+						{m.cocktail_made_count({
+							count: made.count,
+							date: formatDate(made.lastMadeAt),
+						})}
+					</p>
+				{/if}
 			</div>
 
 			<div class="flex min-w-0 flex-[999_1_30rem] flex-col gap-grid-md">

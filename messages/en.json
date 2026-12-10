@@ -52,6 +52,10 @@
 		}
 	],
 	"home_busiest_bottles_empty": "Once a cocktail is ready, the bottles it uses show here.",
+	"home_most_made": "Most made",
+	"home_most_made_empty": "Press “I made it” on a cocktail’s page to count it here.",
+	"home_not_made": "Not made in a while",
+	"home_last_made": "Last made {date}",
 	"nav_switch_language": "Switch language",
 	"nav_switch_theme": "Switch theme",
 	"nav_bar_backup": "Bar backup",
@@ -215,6 +219,18 @@
 	"cocktail_note": "Your note",
 	"cocktail_party_add": "Add to party",
 	"cocktail_party_remove": "Remove from party",
+	"cocktail_made": "I made it",
+	"cocktail_made_count": [
+		{
+			"declarations": ["input count", "input date", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Made once, last on {date}",
+				"countPlural=other": "Made {count} times, last on {date}"
+			}
+		}
+	],
+	"cocktail_made_toast": "Marked {name} as made",
 	"cocktail_ready": "You have everything for this one.",
 	"cocktail_missing_summary": [
 		{

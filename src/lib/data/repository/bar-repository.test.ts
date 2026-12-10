@@ -1,6 +1,6 @@
-/* An imported bar replaces the saved shelf, ratings, own cocktails, notes
-   and party list in one go: a write that fails partway keeps the whole old
-   bar, never half of each. */
+/* An imported bar replaces the saved shelf, ratings, own cocktails, notes,
+   party list and made log in one go: a write that fails partway keeps the
+   whole old bar, never half of each. */
 
 import type { Rating } from '#lib/data/type/rating.ts';
 import { IDBFactory } from 'fake-indexeddb';
@@ -38,6 +38,7 @@ describe('bar-repository', () => {
 			[],
 			new Map(),
 			new Map(),
+			[],
 		);
 
 		expect(await shelf.$readShelf()).toEqual(['gin']);
@@ -52,6 +53,7 @@ describe('bar-repository', () => {
 			[],
 			new Map(),
 			new Map(),
+			[],
 		);
 
 		expect(await ratings.$readRatings()).toEqual([
@@ -75,6 +77,7 @@ describe('bar-repository', () => {
 				[],
 				new Map(),
 				new Map(),
+				[],
 			),
 		).rejects.toThrow();
 
@@ -91,6 +94,7 @@ describe('bar-repository', () => {
 				[],
 				new Map(),
 				new Map(),
+				[],
 			),
 		).rejects.toThrow();
 
@@ -155,6 +159,7 @@ describe('bar-repository', () => {
 				[BACKBAR_SOUR],
 				new Map(),
 				new Map(),
+				[],
 			);
 
 			expect(await ownCocktails.$readOwnCocktails()).toEqual([BACKBAR_SOUR]);
@@ -170,6 +175,7 @@ describe('bar-repository', () => {
 					[BACKBAR_SOUR],
 					new Map(),
 					new Map(),
+					[],
 				),
 			).rejects.toThrow();
 
@@ -201,6 +207,7 @@ describe('bar-repository', () => {
 				[],
 				new Map([['gimlet', 'Less sugar.']]),
 				new Map(),
+				[],
 			);
 
 			expect(await notes.$readNotes()).toEqual([
@@ -221,6 +228,7 @@ describe('bar-repository', () => {
 					[],
 					new Map([['gimlet', 'Less sugar.']]),
 					new Map(),
+					[],
 				),
 			).rejects.toThrow();
 
@@ -257,6 +265,7 @@ describe('bar-repository', () => {
 				[],
 				new Map(),
 				new Map([['gimlet', 3]]),
+				[],
 			);
 
 			expect(await party.$readParty()).toEqual([
@@ -277,6 +286,7 @@ describe('bar-repository', () => {
 					[],
 					new Map(),
 					new Map([['gimlet', 3]]),
+					[],
 				),
 			).rejects.toThrow();
 
@@ -284,6 +294,65 @@ describe('bar-repository', () => {
 				{
 					cocktailId: 'negroni',
 					servings: 2,
+				},
+			]);
+		});
+	});
+
+	// The bar file carries the log, and an import replaces it with the rest. Brief: e2e/made-it-log.e2e.ts.
+	describe('made log', () => {
+		const GIMLET_MADE = {
+			id: 'a1',
+			cocktailId: 'gimlet',
+			madeAt: 1_796_900_000_000,
+		};
+
+		/** The browser with a bar, plus Negroni made once. */
+		async function openBrowserWithALog() {
+			const browser = await openBrowserWithABar();
+			const log = await import('#lib/data/repository/made-repository.ts');
+
+			await log.$createMadeEntry({
+				id: 'b1',
+				cocktailId: 'negroni',
+				madeAt: 1_796_800_000_000,
+			});
+
+			return {
+				...browser,
+				log,
+			};
+		}
+
+		it('replaces the saved log with the imported one', async () => {
+			const { log, bar } = await openBrowserWithALog();
+
+			await bar.$importBar(['gin'], new Map<string, Rating>(), [], new Map(), new Map(), [
+				GIMLET_MADE,
+			]);
+
+			expect(await log.$readMadeLog()).toEqual([GIMLET_MADE]);
+		});
+
+		it('keeps the old log when a rating fails to write', async () => {
+			const { log, bar } = await openBrowserWithALog();
+
+			await expect(
+				bar.$importBar(
+					['gin'],
+					new Map<string, Rating>([[INVALID_KEY, 'like']]),
+					[],
+					new Map(),
+					new Map(),
+					[GIMLET_MADE],
+				),
+			).rejects.toThrow();
+
+			expect(await log.$readMadeLog()).toEqual([
+				{
+					id: 'b1',
+					cocktailId: 'negroni',
+					madeAt: 1_796_800_000_000,
 				},
 			]);
 		});

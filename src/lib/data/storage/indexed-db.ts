@@ -7,14 +7,16 @@
  * - own-cocktail: one record per cocktail the user added, as entered, keyed by id
  * - note: one { cocktailId, note } record per cocktail with a note, keyed by cocktailId
  * - party: one { cocktailId, servings } record per cocktail on the party list, keyed by cocktailId
+ * - made: one { id, cocktailId, madeAt } record per press of I made it, keyed by id
  */
 
+import type { MadeEntry } from '#lib/data/type/made-entry.ts';
 import type { OwnCocktail } from '#lib/data/type/own-cocktail.ts';
 import type { Rating } from '#lib/data/type/rating.ts';
 import { logWarning } from '#lib/logger.ts';
 
 const DATABASE_NAME = 'backbar';
-const DATABASE_VERSION = 5;
+const DATABASE_VERSION = 6;
 // Both keyed by the on-disk version: this tab has spent its stale-build reload
 // (sessionStorage), and a reload is known to change nothing (localStorage).
 const RELOAD_SPENT_KEY = 'backbar:schema-reload-spent';
@@ -29,6 +31,8 @@ export const OWN_COCKTAIL_STORE = 'own-cocktail';
 export const NOTE_STORE = 'note';
 
 export const PARTY_STORE = 'party';
+
+export const MADE_STORE = 'made';
 
 export function putShelfIngredient(store: IDBObjectStore, ingredientId: string) {
 	return store.put(ingredientId, ingredientId);
@@ -57,6 +61,10 @@ export function putPartyPick(store: IDBObjectStore, cocktailId: string, servings
 		cocktailId,
 		servings,
 	});
+}
+
+export function putMadeEntry(store: IDBObjectStore, entry: MadeEntry) {
+	return store.put(entry);
 }
 
 let databasePromise: Promise<IDBDatabase> | null = null;
@@ -229,6 +237,12 @@ function open(version?: number): Promise<IDBDatabase> {
 			if (!database.objectStoreNames.contains(PARTY_STORE)) {
 				database.createObjectStore(PARTY_STORE, {
 					keyPath: 'cocktailId',
+				});
+			}
+
+			if (!database.objectStoreNames.contains(MADE_STORE)) {
+				database.createObjectStore(MADE_STORE, {
+					keyPath: 'id',
 				});
 			}
 		};

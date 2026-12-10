@@ -10,6 +10,7 @@
 	import CocktailPhoto from '#lib/presentation/component/cocktail-photo.svelte';
 	import ReadinessBadge from '#lib/presentation/component/readiness-badge.svelte';
 	import { formatAbv } from '#lib/presentation/utils/amount.ts';
+	import { formatDate } from '#lib/presentation/utils/date.ts';
 	import { cn } from '#lib/presentation/utils/index.ts';
 	import { localizeName } from '#lib/presentation/utils/locale.svelte.ts';
 
@@ -19,6 +20,7 @@
 		getName: (ingredientId: string) => TranslatableName;
 		onAdd: (ingredientId: string) => void;
 		rating?: Rating;
+		lastMadeAt?: number;
 		withBadge?: boolean;
 		class?: string;
 	}
@@ -29,6 +31,7 @@
 		getName,
 		onAdd,
 		rating,
+		lastMadeAt,
 		withBadge = false,
 		class: className,
 	}: Props = $props();
@@ -68,6 +71,13 @@
 					>
 				</h3>
 				<p class="mt-text-3xs text-xs text-ty-silent">{formatMeta(cocktail)}</p>
+				{#if lastMadeAt !== undefined}
+					<p class="mt-text-3xs text-xs text-ty-silent">
+						{m.home_last_made({
+							date: formatDate(lastMadeAt),
+						})}
+					</p>
+				{/if}
 				{#if rating}
 					<span class="mt-text-xs inline-block label-badge text-ty-secondary">
 						{rating === 'like' ? m.cocktails_liked() : m.cocktails_disliked()}

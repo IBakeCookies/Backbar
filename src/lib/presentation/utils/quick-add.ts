@@ -30,3 +30,16 @@ export function removeIngredientFromShelf(shelfStore: ShelfStore, ingredientId: 
 		() => shelfStore.add(ingredientId),
 	);
 }
+
+/** Logs the cocktail as made now and raises a toast whose Undo takes back that press only. */
+export function markCocktailMade(shelfStore: ShelfStore, cocktailId: string) {
+	const entryId = shelfStore.markMade(cocktailId);
+
+	showUndoToast(
+		m.cocktail_made_toast({
+			name: shelfStore.getCocktail(cocktailId).name,
+		}),
+		m.common_undo(),
+		() => shelfStore.unmarkMade(entryId),
+	);
+}

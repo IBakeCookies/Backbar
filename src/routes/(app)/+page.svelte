@@ -27,14 +27,17 @@
 
 	let query = $state('');
 	let readyColumnCount = $state(1);
+
+	const notMadeInAWhile = $derived(shelfStore.notMadeInAWhile);
 </script>
 
 <svelte:head><title>{m.app_name()}</title></svelte:head>
 
-{#snippet cocktailCard(match: CocktailListMatch, withBadge = false)}
+{#snippet cocktailCard(match: CocktailListMatch, withBadge = false, lastMadeAt?: number)}
 	<CocktailCard
 		cocktail={shelfStore.getCocktail(match.cocktailId)}
 		{match}
+		{lastMadeAt}
 		{withBadge}
 		getName={(ingredientId) => shelfStore.getName(ingredientId)}
 		onAdd={(ingredientId) => addIngredientToShelf(shelfStore, ingredientId)}
@@ -107,6 +110,17 @@
 			{/if}
 		</section>
 
+		{#if notMadeInAWhile.length > 0}
+			<section aria-labelledby="home-not-made" class="flex flex-col gap-grid-sm">
+				<h2 id="home-not-made" class="list-heading">{m.home_not_made()}</h2>
+				<div class="card-grid">
+					{#each notMadeInAWhile.slice(0, readyColumnCount) as { match, lastMadeAt } (match.cocktailId)}
+						{@render cocktailCard(match, false, lastMadeAt)}
+					{/each}
+				</div>
+			</section>
+		{/if}
+
 		{#if shelfStore.unlockRanking.length > 0}
 			<section aria-labelledby="home-buy-next" class="flex flex-col gap-grid-sm">
 				<div>
@@ -178,6 +192,7 @@
 			dislikedTags={shelfStore.dislikedTags}
 			preferredStrength={shelfStore.preferredStrength}
 			busiestBottles={shelfStore.busiestBottles}
+			mostMade={shelfStore.mostMade}
 			readyCount={shelfStore.readyCount}
 			readyShare={shelfStore.readyShare}
 			cocktailCount={shelfStore.cocktailCount}

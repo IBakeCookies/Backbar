@@ -1,9 +1,12 @@
+import type { MadeEntry } from '#lib/data/type/made-entry.ts';
 import type { OwnCocktail } from '#lib/data/type/own-cocktail.ts';
 import type { Rating } from '#lib/data/type/rating.ts';
 import {
+	MADE_STORE,
 	NOTE_STORE,
 	OWN_COCKTAIL_STORE,
 	PARTY_STORE,
+	putMadeEntry,
 	putNote,
 	putOwnCocktail,
 	putPartyPick,
@@ -14,16 +17,17 @@ import {
 	withTransaction,
 } from '#lib/data/storage/indexed-db.ts';
 
-/** Replaces the saved shelf, ratings, own cocktails, notes and party list in one transaction, so a write that fails partway keeps the whole old bar. */
+/** Replaces the saved shelf, ratings, own cocktails, notes, party list and made log in one transaction, so a write that fails partway keeps the whole old bar. */
 export async function $importBar(
 	shelf: string[],
 	ratings: ReadonlyMap<string, Rating>,
 	ownCocktails: OwnCocktail[],
 	notes: ReadonlyMap<string, string>,
 	party: ReadonlyMap<string, number>,
+	madeLog: readonly MadeEntry[],
 ): Promise<void> {
 	await withTransaction(
-		[SHELF_STORE, RATING_STORE, OWN_COCKTAIL_STORE, NOTE_STORE, PARTY_STORE],
+		[SHELF_STORE, RATING_STORE, OWN_COCKTAIL_STORE, NOTE_STORE, PARTY_STORE, MADE_STORE],
 		'readwrite',
 		(transaction) => {
 			const shelfStore = transaction.objectStore(SHELF_STORE);
@@ -31,12 +35,14 @@ export async function $importBar(
 			const ownCocktailStore = transaction.objectStore(OWN_COCKTAIL_STORE);
 			const noteStore = transaction.objectStore(NOTE_STORE);
 			const partyStore = transaction.objectStore(PARTY_STORE);
+			const madeStore = transaction.objectStore(MADE_STORE);
 
 			shelfStore.clear();
 			ratingStore.clear();
 			ownCocktailStore.clear();
 			noteStore.clear();
 			partyStore.clear();
+			madeStore.clear();
 
 			for (const ingredientId of shelf) putShelfIngredient(shelfStore, ingredientId);
 
@@ -47,6 +53,8 @@ export async function $importBar(
 			for (const [cocktailId, note] of notes) putNote(noteStore, cocktailId, note);
 
 			for (const [cocktailId, servings] of party) putPartyPick(partyStore, cocktailId, servings);
+
+			for (const entry of madeLog) putMadeEntry(madeStore, entry);
 		},
 	);
 }

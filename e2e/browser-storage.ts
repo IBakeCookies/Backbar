@@ -73,6 +73,17 @@ export function readSavedParty(page: Page) {
 	return readSaved(page, 'party', 'getAll');
 }
 
+/** The saved "I made it" entries, one per press. */
+export function readSavedMadeLog(page: Page) {
+	return readSaved(page, 'made', 'getAll') as Promise<
+		{
+			id: string;
+			cocktailId: string;
+			madeAt: number;
+		}[]
+	>;
+}
+
 /** Saves these ratings, as pressing Like or Dislike would; run after `stockShelf`, which creates the database. */
 export async function stockRatings(page: Page, ratings: Record<string, 'like' | 'dislike'>) {
 	await page.evaluate(

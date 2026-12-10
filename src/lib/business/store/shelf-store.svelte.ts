@@ -1,4 +1,5 @@
 import type { Catalogue, Cocktail } from '#lib/data/type/catalogue.ts';
+import type { MadeEntry } from '#lib/data/type/made-entry.ts';
 import type { OwnCocktail } from '#lib/data/type/own-cocktail.ts';
 import type { Rating } from '#lib/data/type/rating.ts';
 import type { AddressParams } from '#lib/business/model/cocktail-address.ts';
@@ -7,6 +8,7 @@ import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 import { logError, logWarning } from '#lib/logger.ts';
 import * as barRepository from '#lib/data/repository/bar-repository.ts';
 import * as catalogueRepository from '#lib/data/repository/catalogue-repository.ts';
+import * as madeRepository from '#lib/data/repository/made-repository.ts';
 import * as noteRepository from '#lib/data/repository/note-repository.ts';
 import * as ownCocktailRepository from '#lib/data/repository/own-cocktail-repository.ts';
 import * as partyRepository from '#lib/data/repository/party-repository.ts';
@@ -25,6 +27,12 @@ import { readBarFile, writeBarFile } from '#lib/business/model/bar-file.ts';
 import { readCocktailAddress, writeCocktailAddress } from '#lib/business/model/cocktail-address.ts';
 import { rankBusiestBottles } from '#lib/business/model/busiest-bottle.ts';
 import { suggestIngredients } from '#lib/business/model/ingredient-suggestion.ts';
+import {
+	listNotMadeInAWhile,
+	rankMostMade,
+	resolveMadeLog,
+	tallyMadeLog,
+} from '#lib/business/model/made-log.ts';
 import {
 	isTickable,
 	listBottleStandIns,
@@ -64,8 +72,8 @@ type ReportStorageError = () => void;
 
 /**
  * The catalogue with the cocktails the user added, the bottles ticked on it, the
- * cocktails rated, the notes on them and the party list. Reads in the browser only: there is no
- * IndexedDB during SSR, so the server paints the loading state.
+ * cocktails rated, the notes on them, the party list and the made log. Reads in the browser only:
+ * there is no IndexedDB during SSR, so the server paints the loading state.
  */
 export class ShelfStore {
 	#reportStorageError: ReportStorageError;
@@ -80,6 +88,7 @@ export class ShelfStore {
 	readonly #notes = new SvelteMap<string, string>();
 	// Servings by cocktail id.
 	readonly #party = new SvelteMap<string, number>();
+	#madeLog = $state.raw<MadeEntry[]>([]);
 	#isLoaded = $state(false);
 
 	// Own cocktails join the catalogue, so every list, Buy next, Similar and the stats see them.
@@ -138,6 +147,8 @@ export class ShelfStore {
 
 	#unlockRanking = $derived(rankUnlocks(this.#listedCatalogue, this.#shelf));
 
+	#madeTally = $derived(tallyMadeLog(this.#madeLog));
+
 	constructor(reportStorageError: ReportStorageError) {
 		this.#reportStorageError = reportStorageError;
 
@@ -147,29 +158,48 @@ export class ShelfStore {
 	}
 
 	async #load() {
-		// Storage refused: the visit starts with no ticks, ratings, own cocktails, notes or picks, and all still work.
-		const [catalogue, storedShelf, storedRatings, storedOwnCocktails, storedNotes, storedParty] =
-			await Promise.all([
-				catalogueRepository.$readCatalogue(),
-				shelfRepository
-					.$readShelf()
-					.catch((error: unknown) => this.#onReadError('Failed to read the shelf', error)),
-				ratingRepository
-					.$readRatings()
-					.catch((error: unknown) => this.#onReadError('Failed to read the ratings', error)),
-				ownCocktailRepository
-					.$readOwnCocktails()
-					.catch((error: unknown) => this.#onReadError('Failed to read the own cocktails', error)),
-				noteRepository
-					.$readNotes()
-					.catch((error: unknown) => this.#onReadError('Failed to read the notes', error)),
-				partyRepository
-					.$readParty()
-					.catch((error: unknown) => this.#onReadError('Failed to read the party list', error)),
-			]);
+		// Storage refused: the visit starts with no ticks, ratings, own cocktails, notes, picks or log, and all still work.
+		const [
+			catalogue,
+			storedShelf,
+			storedRatings,
+			storedOwnCocktails,
+			storedNotes,
+			storedParty,
+			storedMadeLog,
+		] = await Promise.all([
+			catalogueRepository.$readCatalogue(),
+			shelfRepository
+				.$readShelf()
+				.catch((error: unknown) => this.#onReadError('Failed to read the shelf', error)),
+			ratingRepository
+				.$readRatings()
+				.catch((error: unknown) => this.#onReadError('Failed to read the ratings', error)),
+			ownCocktailRepository
+				.$readOwnCocktails()
+				.catch((error: unknown) => this.#onReadError('Failed to read the own cocktails', error)),
+			noteRepository
+				.$readNotes()
+				.catch((error: unknown) => this.#onReadError('Failed to read the notes', error)),
+			partyRepository
+				.$readParty()
+				.catch((error: unknown) => this.#onReadError('Failed to read the party list', error)),
+			madeRepository
+				.$readMadeLog()
+				.catch((error: unknown) => this.#onReadError('Failed to read the made log', error)),
+		]);
 
 		this.#loadedCatalogue = catalogue;
-		this.#replaceBar(storedShelf, storedRatings, storedOwnCocktails, storedNotes, storedParty);
+
+		this.#replaceBar(
+			storedShelf,
+			storedRatings,
+			storedOwnCocktails,
+			storedNotes,
+			storedParty,
+			storedMadeLog,
+		);
+
 		this.#isLoaded = true;
 	}
 
@@ -180,8 +210,9 @@ export class ShelfStore {
 		givenOwnCocktails: unknown,
 		givenNotes: unknown,
 		givenParty: unknown,
+		givenMadeLog: unknown,
 	) {
-		// First, so the ratings, notes and picks resolve against a catalogue that has them.
+		// First, so the ratings, notes, picks and log resolve against a catalogue that has them.
 		this.#ownCocktails = resolveOwnCocktails(
 			givenOwnCocktails,
 			this.#ingredientById,
@@ -195,6 +226,8 @@ export class ShelfStore {
 		const ratings = resolveRatings(givenRatings, cocktailIds);
 		const notes = resolveNotes(givenNotes, cocktailIds);
 		const party = resolveParty(givenParty, cocktailIds);
+
+		this.#madeLog = resolveMadeLog(givenMadeLog, cocktailIds);
 
 		this.#shelf.clear();
 
@@ -218,6 +251,7 @@ export class ShelfStore {
 			ownCocktails: this.#ownCocktails,
 			notes,
 			party,
+			madeLog: this.#madeLog,
 		};
 	}
 
@@ -499,7 +533,7 @@ export class ShelfStore {
 		);
 	}
 
-	/** Deletes an own cocktail and its rating, note and pick with it. */
+	/** Deletes an own cocktail and its rating, note, pick and log with it. */
 	deleteOwnCocktail(cocktailId: string): void {
 		this.#ownCocktails = this.#ownCocktails.filter((cocktail) => cocktail.id !== cocktailId);
 		this.#ratings.delete(cocktailId);
@@ -508,6 +542,10 @@ export class ShelfStore {
 		this.#saveNote(cocktailId);
 		this.#party.delete(cocktailId);
 		this.#savePartyPick(cocktailId);
+
+		for (const entry of this.#madeLog.filter((made) => made.cocktailId === cocktailId)) {
+			this.unmarkMade(entry.id);
+		}
 
 		this.#runWrite('Failed to delete the cocktail', () =>
 			ownCocktailRepository.$deleteOwnCocktail(cocktailId),
@@ -627,6 +665,54 @@ export class ShelfStore {
 		this.#savePartyPick(cocktailId);
 	}
 
+	/** How many times the cocktail was made and when last; undefined for one never made. */
+	getMade(cocktailId: string) {
+		return this.#madeTally.get(cocktailId);
+	}
+
+	/** Logs the cocktail as made now and hands back the entry's id, which `unmarkMade` takes back. */
+	markMade(cocktailId: string): string {
+		const entry = {
+			id: createId(),
+			cocktailId,
+			madeAt: Date.now(),
+		};
+
+		this.#madeLog = [...this.#madeLog, entry];
+
+		this.#runWrite('Failed to save the made log', () => madeRepository.$createMadeEntry(entry));
+
+		return entry.id;
+	}
+
+	unmarkMade(entryId: string): void {
+		this.#madeLog = this.#madeLog.filter((entry) => entry.id !== entryId);
+
+		this.#runWrite('Failed to save the made log', () => madeRepository.$deleteMadeEntry(entryId));
+	}
+
+	/** The five made most, ready or not; a disliked cocktail stays out. */
+	get mostMade() {
+		return rankMostMade(
+			this.#madeLog.filter((entry) => !this.#dislikedIds.has(entry.cocktailId)),
+		).map(({ cocktailId, count }) => ({
+			cocktail: this.getCocktail(cocktailId),
+			count,
+		}));
+	}
+
+	/** Ready now's matches for the cocktails not made in a while, made longest ago first, each with when. */
+	get notMadeInAWhile() {
+		const readyById = new SvelteMap(this.#buckets.ready.map((match) => [match.cocktailId, match]));
+
+		return listNotMadeInAWhile(this.#madeLog, new SvelteSet(readyById.keys()), Date.now()).map(
+			({ cocktailId, lastMadeAt }) => ({
+				match: readyById.get(cocktailId)!,
+				lastMadeAt,
+			}),
+		);
+	}
+
 	/** A heading row is never owned: it has no tick. */
 	#isOwned(row: { id: string; isHeading: boolean }) {
 		return !row.isHeading && this.#shelf.has(row.id);
@@ -692,6 +778,7 @@ export class ShelfStore {
 			this.#ownCocktails.map(pickOwnCocktail),
 			this.#notes,
 			this.#party,
+			this.#madeLog,
 			Date.now(),
 		);
 	}
@@ -709,16 +796,24 @@ export class ShelfStore {
 
 		if (bar === undefined) return false;
 
-		const { shelf, ratings, ownCocktails, notes, party } = this.#replaceBar(
+		const { shelf, ratings, ownCocktails, notes, party, madeLog } = this.#replaceBar(
 			bar.shelf,
 			bar.ratings,
 			bar.cocktails,
 			bar.notes,
 			bar.party,
+			bar.made,
 		);
 
 		this.#runWrite('Failed to save the imported bar', () =>
-			barRepository.$importBar(shelf, ratings, ownCocktails.map(pickOwnCocktail), notes, party),
+			barRepository.$importBar(
+				shelf,
+				ratings,
+				ownCocktails.map(pickOwnCocktail),
+				notes,
+				party,
+				madeLog,
+			),
 		);
 
 		return true;

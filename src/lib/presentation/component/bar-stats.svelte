@@ -18,6 +18,7 @@
 		dislikedTags: ShelfStore['dislikedTags'];
 		preferredStrength: ShelfStore['preferredStrength'];
 		busiestBottles: ShelfStore['busiestBottles'];
+		mostMade: ShelfStore['mostMade'];
 		readyCount: number;
 		readyShare: number;
 		cocktailCount: number;
@@ -32,6 +33,7 @@
 		dislikedTags,
 		preferredStrength,
 		busiestBottles,
+		mostMade,
 		readyCount,
 		readyShare,
 		cocktailCount,
@@ -272,6 +274,23 @@
 						</li>
 					{/each}
 				</ul>
+			{/if}
+		</section>
+		<section aria-labelledby="bar-stats-most-made">
+			{@render partHeading('bar-stats-most-made', m.home_most_made())}
+			{#if mostMade.length === 0}
+				{@render hint(m.home_most_made_empty())}
+			{:else}
+				<ol class="mt-text-xs">
+					{#each mostMade as { cocktail, count } (cocktail.id)}
+						<li
+							class="flex items-center justify-between gap-box-xs border-t border-line-soft py-box-xs"
+						>
+							{@render cocktailLink(cocktail, 'font-semibold text-ty-primary')}
+							<strong class="tabular-nums">{count}</strong>
+						</li>
+					{/each}
+				</ol>
 			{/if}
 		</section>
 	</section>

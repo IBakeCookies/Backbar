@@ -52,6 +52,10 @@
 		}
 	],
 	"home_busiest_bottles_empty": "Sobald ein Cocktail mixbar ist, stehen hier seine Flaschen.",
+	"home_most_made": "Am häufigsten gemixt",
+	"home_most_made_empty": "Drück auf der Seite eines Cocktails „Hab ich gemixt“, um ihn hier zu zählen.",
+	"home_not_made": "Lange nicht gemixt",
+	"home_last_made": "Zuletzt gemixt am {date}",
 	"nav_switch_language": "Sprache wechseln",
 	"nav_switch_theme": "Design wechseln",
 	"nav_bar_backup": "Bar-Sicherung",
@@ -215,6 +219,18 @@
 	"cocktail_note": "Deine Notiz",
 	"cocktail_party_add": "Zur Party hinzufügen",
 	"cocktail_party_remove": "Von der Party entfernen",
+	"cocktail_made": "Hab ich gemixt",
+	"cocktail_made_count": [
+		{
+			"declarations": ["input count", "input date", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Einmal gemixt, zuletzt am {date}",
+				"countPlural=other": "{count}-mal gemixt, zuletzt am {date}"
+			}
+		}
+	],
+	"cocktail_made_toast": "{name} als gemixt vermerkt",
 	"cocktail_ready": "Du hast alles dafür da.",
 	"cocktail_missing_summary": [
 		{

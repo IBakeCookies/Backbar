@@ -383,3 +383,87 @@ describe('party list', () => {
 		]);
 	});
 });
+
+// Brief: e2e/made-it-log.e2e.ts.
+describe('made log', () => {
+	it('deletes an own cocktail and its log with it', async () => {
+		const { store } = await mount();
+		const id = store.addOwnCocktail(enterOwnCocktail(store, 'Spec Sour'));
+
+		store.markMade(id);
+		store.markMade(id);
+		await expectSaved('made', 'getAll').toHaveLength(2);
+
+		store.deleteOwnCocktail(id);
+
+		expect(store.getMade(id)).toBeUndefined();
+		await expectSaved('made', 'getAll').toEqual([]);
+	});
+
+	it('imports the log of an own cocktail from the same file', async () => {
+		const { store } = await mount();
+		const id = '0b5a4c1e6f0e4f439a522f1d8c7e3b10';
+
+		const file = new File(
+			[
+				JSON.stringify({
+					app: 'backbar',
+					version: 5,
+					shelf: [],
+					ratings: [],
+					cocktails: [
+						{
+							id,
+							...enterOwnCocktail(store, 'Backbar Sour'),
+						},
+					],
+					notes: [],
+					party: [],
+					made: [
+						{
+							id: 'a1',
+							cocktailId: id,
+							madeAt: 1_796_900_000_000,
+						},
+					],
+				}),
+			],
+			'bar.json',
+		);
+
+		expect(await store.importBar(file)).toBe(true);
+
+		expect(store.getMade(id)).toEqual({
+			count: 1,
+			lastMadeAt: 1_796_900_000_000,
+		});
+	});
+
+	it('leaves the saved log untouched after a failed read', async () => {
+		const { store: earlier } = await mount();
+
+		earlier.markMade('gimlet');
+		await expectSaved('made', 'getAll').toHaveLength(1);
+
+		IDBDatabase.prototype.transaction = function (
+			this: IDBDatabase,
+			...args: Parameters<IDBDatabase['transaction']>
+		) {
+			if (args[1] === 'readonly') throw new DOMException('Storage is blocked', 'SecurityError');
+
+			return originalTransaction.apply(this, args);
+		};
+
+		const { store } = await mount();
+
+		IDBDatabase.prototype.transaction = originalTransaction;
+		store.markMade('negroni');
+		await settle();
+
+		expect(
+			(await readSaved('made', 'getAll')).map(
+				(entry) => (entry as { cocktailId: string }).cocktailId,
+			),
+		).toEqual(['gimlet']);
+	});
+});

@@ -33,8 +33,6 @@ Ideas, not yet picked:
     ("67,5 ml"); one recipe naming an ingredient twice.
 - Buy next weighted by taste: ties in the unlock ranking go to bottles that
   make liked-tag cocktails ready.
-- "I made it" log with dates: a "most made" stat on Home and "not made in a
-  while" suggestions.
 - PWA: install on a phone and run offline (cache the catalogue; photos already
   fall back to the glass icon).
 
