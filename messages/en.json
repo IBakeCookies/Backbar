@@ -330,5 +330,5 @@
 	"party_prep": "Prep",
 	"party_glasses": "Glasses",
 	"party_method": "Method",
-	"party_garnish": "{name} ×{servings} · {garnish}"
+	"party_garnish": "{name} ×{servings}"
 }

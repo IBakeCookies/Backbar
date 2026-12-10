@@ -32,6 +32,9 @@ Ideas, not yet picked:
 
 - UI for everything above, built with the design skill, not before.
 - Prune the Fallow-only style tokens listed in `STYLE.md`.
+- Unit tests in `party.test.ts` for `findUnfilledOptionalIds`, `countPartyServings` and
+  `listPartyGarnishes` (the Shelf column's optional check and the Prep counts); only
+  `e2e/party-list.e2e.ts` covers them.
 - A weekly GitHub job that runs `data:update` and opens a PR, once the repo is
   on GitHub.
 - Later: a public Vercel deploy. It is blocked on photos: Bar Assistant's carry

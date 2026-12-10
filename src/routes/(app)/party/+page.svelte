@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { ShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
 	import { resolve } from '$app/paths';
+	import Check from '@lucide/svelte/icons/check';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Printer from '@lucide/svelte/icons/printer';
 	import X from '@lucide/svelte/icons/x';
@@ -62,7 +63,7 @@
 <svelte:head><title>{m.party_title()} — {m.app_name()}</title></svelte:head>
 
 {#snippet prepHeading(id: string, title: string)}
-	<h3 {id} class="text-2xs font-bold tracking-wide text-ty-silent uppercase">{title}</h3>
+	<h3 {id} class="text-sm font-semibold text-ty-primary">{title}</h3>
 {/snippet}
 
 {#snippet prepCounts(id: string, title: string, counts: ShelfStore['partyGlasses'])}
@@ -89,12 +90,16 @@
 				{m.party_title()}
 			</h1>
 			{#if picks.length > 0}
-				<p class="text-sm text-ty-secondary">{summary}</p>
+				<p class="text-ty-secondary">{summary}</p>
 			{/if}
 		</div>
 		{#if picks.length > 0}
-			<Button variant="outline" onclick={() => window.print()} class="h-11 px-box-md print:hidden">
-				<Printer aria-hidden="true" />{m.party_print()}
+			<Button
+				variant="outline"
+				onclick={() => window.print()}
+				class="h-11 px-box-md max-sm:w-11 max-sm:px-0 print:hidden"
+			>
+				<Printer aria-hidden="true" /><span class="max-sm:sr-only">{m.party_print()}</span>
 			</Button>
 		{/if}
 	</div>
@@ -209,14 +214,15 @@
 									>
 										<Plus aria-hidden="true" />{name}
 									</Button>
-									<span class="text-sm font-semibold text-ty-primary tabular-nums">
-										{amounts
-											.get(id)!
-											.filter((total) => !total.isOptional)
-											.map((total) => formatAmount(total, 1))
-											.join(', ')}
-									</span>
 									<span class="text-sm text-ty-secondary">
+										<span class="font-semibold text-ty-primary tabular-nums"
+											>{amounts
+												.get(id)!
+												.filter((total) => !total.isOptional)
+												.map((total) => formatAmount(total, 1))
+												.join(', ')}</span
+										>
+										·
 										{m.party_missing_for({
 											names: missingBottles
 												.get(id)!
@@ -265,11 +271,19 @@
 											>
 											<td class="py-box-xs">
 												{#if missingBottles.has(id)}
-													<span class="font-semibold text-warning-strong">{m.party_buy()}</span>
+													<span
+														class="label-badge border-warning-tint bg-warning-wash text-warning-strong"
+														>{m.party_buy()}</span
+													>
 												{:else if total.isOptional && unfilledOptionalIds.has(id)}
 													<span class="text-ty-silent">{m.party_not_on_shelf()}</span>
 												{:else}
-													<span class="text-success-strong">{m.cocktail_on_shelf()}</span>
+													<span class="inline-flex items-center gap-text-3xs text-ty-silent"
+														><Check
+															class="size-3.5"
+															aria-hidden="true"
+														/>{m.cocktail_on_shelf()}</span
+													>
 												{/if}
 											</td>
 										</tr>
@@ -283,29 +297,33 @@
 
 			<section
 				aria-labelledby="party-prep"
-				class="flex min-w-0 flex-col gap-grid-sm lg:col-start-1 print:hidden"
+				class="flex min-w-0 card-shell flex-col gap-box-sm rounded-xl p-box-md lg:col-start-1 print:hidden"
 			>
-				<h2 id="party-prep" class="list-heading">{m.party_prep()}</h2>
-				<div class="grid card-shell grid-cols-2 gap-x-box-md gap-y-box-sm rounded-xl p-box-md">
+				<h2 id="party-prep" class="text-2xs font-bold tracking-wide text-ty-silent uppercase">
+					{m.party_prep()}
+				</h2>
+				<div class="flex flex-wrap gap-x-box-lg gap-y-box-sm">
 					{@render prepCounts('party-glasses', m.party_glasses(), shelfStore.partyGlasses)}
 					{@render prepCounts('party-method', m.party_method(), shelfStore.partyMethods)}
-					{#if garnishes.length > 0}
-						<div class="col-span-2 flex flex-col gap-text-xs">
-							{@render prepHeading('party-garnish', m.cocktail_garnish())}
-							<ul aria-labelledby="party-garnish" class="flex flex-col gap-text-2xs text-sm">
-								{#each garnishes as { cocktail, servings, garnish } (cocktail.id)}
-									<li class="text-ty-primary">
-										{m.party_garnish({
+				</div>
+				{#if garnishes.length > 0}
+					<div class="flex flex-col gap-text-xs">
+						{@render prepHeading('party-garnish', m.cocktail_garnish())}
+						<ul aria-labelledby="party-garnish" class="flex flex-col gap-text-2xs text-sm">
+							{#each garnishes as { cocktail, servings, garnish } (cocktail.id)}
+								<li>
+									<span class="font-semibold text-ty-primary"
+										>{m.party_garnish({
 											name: cocktail.name,
 											servings,
-											garnish,
-										})}
-									</li>
-								{/each}
-							</ul>
-						</div>
-					{/if}
-				</div>
+										})}</span
+									>
+									<span class="text-ty-secondary">· {garnish}</span>
+								</li>
+							{/each}
+						</ul>
+					</div>
+				{/if}
 			</section>
 		</div>
 	{/if}
