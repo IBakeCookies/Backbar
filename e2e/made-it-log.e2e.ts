@@ -246,6 +246,46 @@ test.describe('on a cocktail’s page', () => {
 	});
 });
 
+/* On a cocktail's page, I made it is the filled button when your shelf makes the
+   drink, and stays an outline when something is missing, so the Add to your
+   shelf buttons are what stands out then. */
+test.describe('how much I made it stands out', () => {
+	/** The fill the app's main buttons have in the current theme. */
+	function readPrimaryFill(page: Page) {
+		return page.evaluate(() => {
+			const probe = document.body.appendChild(document.createElement('div'));
+			probe.style.backgroundColor = 'var(--primary)';
+			const fill = getComputedStyle(probe).backgroundColor;
+			probe.remove();
+
+			return fill;
+		});
+	}
+
+	test('with everything on the shelf, it is the filled button', async ({ page }) => {
+		await stockShelf(page, WELL_STOCKED);
+		await page.goto('/cocktail/negroni');
+		await expect(getMadeButton(page)).toBeVisible();
+
+		await expect(getMadeButton(page)).toHaveCSS('background-color', await readPrimaryFill(page));
+	});
+
+	test('with an ingredient missing, it is not filled', async ({ page }) => {
+		await stockShelf(
+			page,
+			WELL_STOCKED.filter((id) => id !== 'campari'),
+		);
+
+		await page.goto('/cocktail/negroni');
+		await expect(getMadeButton(page)).toBeVisible();
+
+		await expect(getMadeButton(page)).not.toHaveCSS(
+			'background-color',
+			await readPrimaryFill(page),
+		);
+	});
+});
+
 test.describe('Not made in a while', () => {
 	test.beforeEach(async ({ page }) => {
 		await stockShelf(page, WELL_STOCKED);

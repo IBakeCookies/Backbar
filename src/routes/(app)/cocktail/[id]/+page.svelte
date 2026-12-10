@@ -331,8 +331,8 @@
 					{isOnParty ? m.cocktail_party_remove() : m.cocktail_party_add()}
 				</Button>
 				<Button
-					variant="outline"
-					class="h-11 px-box-sm"
+					variant={missing.length === 0 ? 'default' : 'outline'}
+					class="h-11 px-box-sm backdrop-blur"
 					onclick={() => markCocktailMade(shelfStore, cocktail.id)}
 				>
 					<Martini aria-hidden="true" />
