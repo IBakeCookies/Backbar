@@ -1,6 +1,6 @@
 /* A user likes or dislikes a cocktail on its page, and can take either back;
-   the choice is still there after a reload. A disliked cocktail comes last in
-   their lists (e2e/disliked-last.e2e.ts); name search finds it, and /shelf's
+   the choice is still there after a reload. A disliked cocktail keeps its
+   place in their lists (e2e/disliked-cocktail.e2e.ts); name search finds it, and /shelf's
    recipe counts and what Similar says cocktails share ignore the dislike. */
 
 import { expect, test, type Page } from '@playwright/test';
@@ -17,7 +17,9 @@ import { readSavedRatings, refuseStorage, STORAGE_NOTICE } from '#e2e/browser-st
 
 // Makes Gimlet and Tom Macy's Gimlet, nothing else.
 const READY_GIMLET = ['gin', 'lime-juice', 'simple-syrup'];
-const DISLIKED_NOTE = 'You disliked this cocktail, so it comes last in your lists and in Buy next.';
+
+const DISLIKED_NOTE =
+	'You disliked this cocktail. It keeps its place in your lists, marked Disliked, and Buy next ranks bottles without it.';
 
 // Photos come from GitHub; blocked, no test needs the network.
 test.beforeEach(async ({ page }) => {
@@ -73,7 +75,9 @@ test.describe('on a cocktail’s page', () => {
 		await expect(getRatingButton(page, 'Like')).toHaveAttribute('aria-pressed', 'false');
 	});
 
-	test('a dislike says the cocktail comes last in your lists and in Buy next', async ({ page }) => {
+	test('a dislike says the cocktail keeps its place, and Buy next ranks without it', async ({
+		page,
+	}) => {
 		await dislike(page, 'gimlet', []);
 
 		await expect(page.getByText(DISLIKED_NOTE)).toBeVisible();

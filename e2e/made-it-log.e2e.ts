@@ -316,8 +316,8 @@ test.describe('Not made in a while', () => {
 		await expect(getNotMadeNames(page)).toHaveText(['Negroni']);
 	});
 
-	test('lists a cocktail you dislike last', async ({ page }) => {
-		// Made longest ago, Negroni would come first.
+	test('lists a cocktail you dislike in its place', async ({ page }) => {
+		// Made longest ago, Negroni comes first.
 		await makeOn(page, 'gimlet', NOV_5);
 		await makeOn(page, 'negroni', NOV_1);
 
@@ -327,7 +327,7 @@ test.describe('Not made in a while', () => {
 
 		await openHome(page);
 
-		await expect(getNotMadeNames(page)).toHaveText(['Gimlet', 'Negroni']);
+		await expect(getNotMadeNames(page)).toHaveText(['Negroni', 'Gimlet']);
 	});
 
 	test('lists the one you made longest ago first', async ({ page }) => {

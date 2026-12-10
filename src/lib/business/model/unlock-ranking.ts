@@ -73,6 +73,7 @@ export function rankUnlocks(
 
 	return [...rows.values()].slice(0, ROW_CAP).map(([top, ...rest]) => ({
 		ingredientIds: [top.id, ...rest.map((bottle) => bottle.id)],
+		allReadyIds: top.allReadyIds,
 		readyIds: top.readyIds,
 		dislikedReadyIds: top.dislikedReadyIds,
 		closerCount: top.closerCount,

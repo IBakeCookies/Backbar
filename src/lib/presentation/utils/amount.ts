@@ -35,10 +35,10 @@ export function formatAbv(abv: number): string {
 	});
 }
 
-/** A share from 0 to 1 as a percent, to one decimal at most: "1.9%", "1,9 %". */
-export function formatPercent(share: number): string {
+/** A share from 0 to 1 as a percent, to `fractionDigits` decimals at most: "1.9%", "1,9 %". */
+export function formatPercent(share: number, fractionDigits = 1): string {
 	return new Intl.NumberFormat(activeLocale.value, {
 		style: 'percent',
-		maximumFractionDigits: 1,
+		maximumFractionDigits: fractionDigits,
 	}).format(share);
 }

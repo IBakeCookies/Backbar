@@ -189,18 +189,4 @@ describe('listNotMadeInAWhile', () => {
 			),
 		).toEqual(['gimlet']);
 	});
-
-	it('lists a disliked one last among the five made longest ago', () => {
-		// Alpha, made longest ago, is disliked; Foxtrot, made last, is the sixth.
-		const ids = ['alpha', 'bravo', 'charlie', 'delta', 'echo', 'foxtrot'];
-
-		expect(
-			listNotMadeInAWhile(
-				ids.map((id, index) => made(id, daysAgo(40 - index))),
-				new Set(ids),
-				TODAY,
-				new Set(['alpha']),
-			).map((row) => row.cocktailId),
-		).toEqual(['bravo', 'charlie', 'delta', 'echo', 'alpha']);
-	});
 });

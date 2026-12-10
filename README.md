@@ -10,12 +10,12 @@ browser) and see on `/cocktails` what they mix: ready now, or 1, 2, 3 or 4+
 ingredients away, searchable by name, narrowed by ingredient, strength and taste, with
 one-click adds; Surprise me opens a random ready one. The search and filters live in the address, so Back, a reload or a
 shared link brings them back. Each cocktail has its own page: the recipe, scaled to any number of servings, what on your shelf
-fills each ingredient, its photo, a note of your own that saves as you type, and the five cocktails most like it. Each bottle
+fills each ingredient, its photo, a note of your own that saves as you type, and the cocktails most like it, each with how alike it is, as a percent. Each bottle
 has a page too, a click from its `/shelf` row or a recipe: the cocktails with it, what buying it would
 make ready, and what it counts as or can be replaced by. Home shows how many cocktails your shelf
 mixes, the first few ready, your bottles, each a click from leaving with
 Undo, and which bottle to buy next for the most new cocktails. Like or dislike a cocktail on its page:
-a disliked one is marked Disliked and comes last in your lists, and Home shows your likes, the tags and strength they share, and how
+a disliked one is marked Disliked and keeps its place in your lists, and Home shows your likes, the tags and strength they share, and how
 much of every cocktail your shelf mixes, with the bottles your ready cocktails use most. Every cocktail card names what goes in the drink, how it tastes, and whether you liked or disliked it. New cocktail on `/cocktails`
 adds a recipe of your own (its method, bottles with amounts, and steps), which then counts wherever the catalogue's
 do; its page can edit or delete it. Add to party on a cocktail's page, or the Add a cocktail field on `/party` itself,

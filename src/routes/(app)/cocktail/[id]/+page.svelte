@@ -27,7 +27,7 @@
 	import Stepper from '#lib/presentation/component/stepper.svelte';
 	import { Button } from '#lib/presentation/component/ui/button/index.ts';
 	import * as Dialog from '#lib/presentation/component/ui/dialog/index.ts';
-	import { formatAbv, formatAmount } from '#lib/presentation/utils/amount.ts';
+	import { formatAbv, formatAmount, formatPercent } from '#lib/presentation/utils/amount.ts';
 	import { formatDate } from '#lib/presentation/utils/date.ts';
 	import { cn } from '#lib/presentation/utils/index.ts';
 	import { localizeName } from '#lib/presentation/utils/locale.svelte.ts';
@@ -549,6 +549,9 @@
 										})}
 									</p>
 								</div>
+								<span class="shrink-0 label-badge text-ty-secondary tabular-nums"
+									>{formatPercent(similar.score, 0)}</span
+								>
 								<ReadinessBadge missingCount={similar.missingCount} />
 							</li>
 						{/each}

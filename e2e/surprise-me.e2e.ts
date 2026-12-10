@@ -1,7 +1,7 @@
 /* On /cocktails, a user who can't decide presses Surprise me and lands on one
    cocktail they can mix right now, picked at random from Ready now under the
    filters they set, one they dislike only when no other is ready
-   (e2e/disliked-last.e2e.ts). The button sits in Ready now's heading and shows
+   (e2e/disliked-cocktail.e2e.ts). The button sits in Ready now's heading and shows
    only while Ready now holds a cocktail. In German at /de/cocktails. */
 
 import { expect, test, type Page } from '@playwright/test';

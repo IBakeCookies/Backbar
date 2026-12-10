@@ -1,6 +1,5 @@
 import type { Cocktail, Ingredient, RecipeLine } from '#lib/data/type/catalogue.ts';
 import { getJaccardIndex } from '#lib/business/utils/jaccard.ts';
-import { moveItemsToEnd } from '#lib/business/utils/move-to-end.ts';
 import { compareCocktailsByName } from '#lib/business/model/cocktail-filter.ts';
 
 type SimilarCatalogue = {
@@ -11,11 +10,13 @@ type SimilarCatalogue = {
 };
 
 const SIMILAR_COUNT = 5;
+const SIMILAR_FLOOR = 0.25;
 
 /**
- * The five cocktails not disliked sharing the largest share of families with this one, then the
- * disliked ones sharing some, and as large a share as the fifth; ties in name order, each with the
- * families both use in this one's recipe order. The id names a catalogue cocktail.
+ * The cocktails sharing the largest share of families with this one, down to the fifth not
+ * disliked, a disliked one in its place; ties in name order. Only those sharing a quarter or more,
+ * unless none does. Each with its share (Jaccard) and the families both use in this one's recipe
+ * order. The id names a catalogue cocktail.
  */
 export function listSimilarCocktails(
 	catalogue: SimilarCatalogue,
@@ -26,8 +27,8 @@ export function listSimilarCocktails(
 		catalogue.ingredients.map((ingredient) => [ingredient.id, ingredient.parentId]),
 	);
 
-	// Optional lines name families too, and the five drop no cocktail for sharing none. The design
-	// canvas does both the other way; this is the decided rule.
+	// Optional lines name families too. The design canvas does it the other way; this is the
+	// decided rule.
 	const namedIds = new Set(
 		catalogue.cocktails.flatMap((cocktail) => cocktail.lines.map((line) => line.ingredientId)),
 	);
@@ -53,35 +54,34 @@ export function listSimilarCocktails(
 		catalogue.cocktails.find((cocktail) => cocktail.id === cocktailId)!,
 	);
 
-	const ranked = moveItemsToEnd(
-		catalogue.cocktails
-			.filter((cocktail) => cocktail.id !== cocktailId)
-			.map((cocktail) => {
-				const otherFamilies = listFamilies(cocktail);
+	const ranked = catalogue.cocktails
+		.filter((cocktail) => cocktail.id !== cocktailId)
+		.map((cocktail) => {
+			const otherFamilies = listFamilies(cocktail);
 
-				return {
-					cocktail,
-					score: getJaccardIndex(families, otherFamilies),
-					sharedIds: [...families].filter((id) => otherFamilies.has(id)),
-				};
-			})
-			.toSorted(
-				(first, second) =>
-					second.score - first.score || compareCocktailsByName(first.cocktail, second.cocktail),
-			),
-		(similar) => dislikedIds.has(similar.cocktail.id),
-	);
+			return {
+				cocktail,
+				score: getJaccardIndex(families, otherFamilies),
+				sharedIds: [...families].filter((id) => otherFamilies.has(id)),
+			};
+		})
+		.toSorted(
+			(first, second) =>
+				second.score - first.score || compareCocktailsByName(first.cocktail, second.cocktail),
+		);
 
-	return ranked
-		.filter(
-			(similar, index) =>
-				index < SIMILAR_COUNT ||
-				(dislikedIds.has(similar.cocktail.id) &&
-					similar.score > 0 &&
-					similar.score >= ranked[SIMILAR_COUNT - 1].score),
-		)
-		.map(({ cocktail, sharedIds }) => ({
+	const aboveFloor = ranked.filter((similar) => similar.score >= SIMILAR_FLOOR);
+	const floored = aboveFloor.length > 0 ? aboveFloor : ranked;
+
+	const fifth = floored
+		.filter((similar) => !dislikedIds.has(similar.cocktail.id))
+		.at(SIMILAR_COUNT - 1);
+
+	return (fifth === undefined ? floored : floored.slice(0, floored.indexOf(fifth) + 1)).map(
+		({ cocktail, score, sharedIds }) => ({
 			cocktailId: cocktail.id,
+			score,
 			sharedIds,
-		}));
+		}),
+	);
 }

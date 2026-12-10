@@ -1,6 +1,5 @@
 import type { CocktailFilter, FilterCatalogue } from '#lib/business/model/cocktail-filter.ts';
 import type { MatchingCatalogue } from '#lib/business/model/matching.ts';
-import { moveItemsToEnd } from '#lib/business/utils/move-to-end.ts';
 import { pickSuggestions } from '#lib/business/utils/suggestion.ts';
 import { createStartMatcher } from '#lib/business/utils/word-match.ts';
 import { filterCocktails } from '#lib/business/model/cocktail-filter.ts';
@@ -45,10 +44,9 @@ export function listCocktailBuckets(
 	catalogue: ListCatalogue,
 	shelf: ReadonlySet<string>,
 	filter = NO_FILTER,
-	dislikedIds: ReadonlySet<string> = new Set(),
 ) {
-	// Bucketing keeps the order, so each bucket lists a disliked cocktail last and the last one fewest missing first.
-	return bucketMatches(searchCocktails(catalogue, shelf, '', filter, dislikedIds));
+	// Bucketing keeps the order, so the last bucket lists fewest missing first.
+	return bucketMatches(searchCocktails(catalogue, shelf, '', filter));
 }
 
 /** Each list the filter narrows, joined by missing count to the same list unfiltered; the last one is open-ended. */
@@ -56,11 +54,10 @@ export function listFilteredBuckets(
 	catalogue: ListCatalogue,
 	shelf: ReadonlySet<string>,
 	filter: ListFilter,
-	dislikedIds: ReadonlySet<string> = new Set(),
 ) {
 	const all = listCocktailBuckets(catalogue, shelf);
 	const allAway: Readonly<Record<string, readonly CocktailListMatch[]>> = all.away;
-	const { ready, away } = listCocktailBuckets(catalogue, shelf, filter, dislikedIds);
+	const { ready, away } = listCocktailBuckets(catalogue, shelf, filter);
 
 	return {
 		ready: {
@@ -80,19 +77,15 @@ export function listFilteredBuckets(
 	};
 }
 
-/** Every cocktail whose name matches, however much it is missing: a disliked one last, then fewest missing first, then by name. */
+/** Every cocktail whose name matches, however much it is missing: fewest missing first, then by name. */
 export function searchCocktails(
 	catalogue: ListCatalogue,
 	shelf: ReadonlySet<string>,
 	query: string,
 	filter = NO_FILTER,
-	dislikedIds: ReadonlySet<string> = new Set(),
 ) {
-	return moveItemsToEnd(
-		matchInNameOrder(catalogue, shelf, query, filter).toSorted(
-			(first, second) => first.missing.length - second.missing.length,
-		),
-		(match) => dislikedIds.has(match.cocktailId),
+	return matchInNameOrder(catalogue, shelf, query, filter).toSorted(
+		(first, second) => first.missing.length - second.missing.length,
 	);
 }
 
@@ -102,7 +95,6 @@ export function suggestCocktails(
 	shelf: ReadonlySet<string>,
 	query: string,
 	excludedIds: ReadonlySet<string>,
-	dislikedIds: ReadonlySet<string>,
 ) {
 	if (query.trim() === '') return [];
 
@@ -112,9 +104,7 @@ export function suggestCocktails(
 	const nameById = new Map(cocktails.map((cocktail) => [cocktail.id, cocktail.name]));
 
 	return pickSuggestions(
-		searchCocktails(catalogue, shelf, query, NO_FILTER, dislikedIds).filter(
-			(match) => !excludedIds.has(match.cocktailId),
-		),
+		searchCocktails(catalogue, shelf, query).filter((match) => !excludedIds.has(match.cocktailId)),
 		(match) => isStart(nameById.get(match.cocktailId)!),
 	).map((match) => ({
 		id: match.cocktailId,

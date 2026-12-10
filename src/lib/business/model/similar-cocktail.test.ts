@@ -1,6 +1,6 @@
 /* Similar cocktails: the share of families two recipes have in common
    (Jaccard), each ingredient counting as the highest ancestor some recipe
-   names. */
+   names; a quarter at least, unless none shares that much. */
 
 import { describe, expect, it } from 'vitest';
 import { listSimilarCocktails } from '#lib/business/model/similar-cocktail.ts';
@@ -58,6 +58,14 @@ function listSimilarIds(cocktails: ReturnType<typeof cocktail>[]) {
 	return listSimilar(cocktails).map((similar) => similar.cocktailId);
 }
 
+/** Each similar cocktail with what it shares, its score aside. */
+function listShared(cocktails: ReturnType<typeof cocktail>[]) {
+	return listSimilar(cocktails).map(({ cocktailId, sharedIds }) => ({
+		cocktailId,
+		sharedIds,
+	}));
+}
+
 /** This (Gin, Lime juice) beside five cocktails of Gin alone, each sharing half, and `disliked`, which the user dislikes. */
 function listSimilarIdsWithDisliked(disliked: ReturnType<typeof cocktail>) {
 	return listSimilarCocktails(
@@ -94,6 +102,57 @@ describe('listSimilarCocktails', () => {
 		).toEqual(['charlie', 'bravo', 'alpha']);
 	});
 
+	it('gives each the share of families the two have in common', () => {
+		// Alpha shares 3 of the 4 either uses, Bravo 2 of 3.
+		expect(
+			listSimilar([
+				cocktail('this', 'This', ['gin', 'lime-juice', 'simple-syrup']),
+				cocktail('alpha', 'Alpha', ['gin', 'lime-juice', 'simple-syrup', 'club-soda']),
+				cocktail('bravo', 'Bravo', ['gin', 'lime-juice']),
+			]),
+		).toEqual([
+			expect.objectContaining({
+				score: 3 / 4,
+			}),
+			expect.objectContaining({
+				score: 2 / 3,
+			}),
+		]);
+	});
+
+	it('leaves out one sharing less than a quarter', () => {
+		// Alpha shares 1 of 6, Bravo 2 of 4.
+		expect(
+			listSimilarIds([
+				cocktail('this', 'This', ['gin', 'lime-juice', 'simple-syrup']),
+				cocktail('alpha', 'Alpha', ['gin', 'campari', 'sweet-vermouth', 'club-soda']),
+				cocktail('bravo', 'Bravo', ['gin', 'lime-juice', 'campari']),
+			]),
+		).toEqual(['bravo']);
+	});
+
+	it('keeps one sharing a quarter', () => {
+		expect(
+			listSimilarIds([
+				cocktail('this', 'This', ['gin', 'lime-juice']),
+				cocktail('alpha', 'Alpha', ['gin', 'campari', 'sweet-vermouth']),
+				cocktail('bravo', 'Bravo', ['gin', 'lime-juice']),
+			]),
+		).toEqual(['bravo', 'alpha']);
+	});
+
+	it('lists the five most alike, however little they share, when none shares a quarter', () => {
+		// Each shares 1 of 6.
+		expect(
+			listSimilarIds([
+				cocktail('this', 'This', ['gin', 'lime-juice', 'simple-syrup']),
+				...['alpha', 'bravo', 'charlie', 'delta', 'echo', 'foxtrot'].map((id) =>
+					cocktail(id, id, ['gin', 'campari', 'sweet-vermouth', 'club-soda']),
+				),
+			]),
+		).toEqual(['alpha', 'bravo', 'charlie', 'delta', 'echo']);
+	});
+
 	it('leaves the cocktail itself out', () => {
 		expect(
 			listSimilarIds([cocktail('this', 'This', ['gin']), cocktail('alpha', 'Alpha', ['gin'])]),
@@ -124,7 +183,7 @@ describe('listSimilarCocktails', () => {
 
 	it('names what the two share in this cocktail’s recipe order', () => {
 		expect(
-			listSimilar([
+			listShared([
 				cocktail('this', 'This', ['lime-juice', 'gin', 'simple-syrup']),
 				cocktail('alpha', 'Alpha', ['gin', 'lime-juice']),
 			]),
@@ -139,7 +198,7 @@ describe('listSimilarCocktails', () => {
 	it('counts a variant as the highest ancestor some recipe names', () => {
 		// Wheated bourbon's parent Bourbon is named too, but Whiskey is higher.
 		expect(
-			listSimilar([
+			listShared([
 				cocktail('this', 'This', ['wheated-bourbon']),
 				cocktail('alpha', 'Alpha', ['bourbon-whiskey']),
 				cocktail('bravo', 'Bravo', ['rye-whiskey']),
@@ -163,7 +222,7 @@ describe('listSimilarCocktails', () => {
 
 	it('keeps apart what only a parent no recipe names joins', () => {
 		expect(
-			listSimilar([
+			listShared([
 				cocktail('this', 'This', ['gin', 'lime-juice']),
 				cocktail('alpha', 'Alpha', ['vodka', 'lime-juice']),
 			]),
@@ -177,7 +236,7 @@ describe('listSimilarCocktails', () => {
 
 	it('counts two lines of one family once', () => {
 		expect(
-			listSimilar([
+			listShared([
 				cocktail('this', 'This', ['bourbon-whiskey', 'rye-whiskey', 'lime-juice']),
 				cocktail('alpha', 'Alpha', ['whiskey', 'lime-juice']),
 			]),
@@ -192,7 +251,7 @@ describe('listSimilarCocktails', () => {
 	it('leaves optional lines out on both sides', () => {
 		// Counted, This's would be shared with Alpha, and Bravo's with This.
 		expect(
-			listSimilar([
+			listShared([
 				cocktail('this', 'This', ['gin', 'lime-juice'], ['simple-syrup']),
 				cocktail('alpha', 'Alpha', ['gin', 'simple-syrup']),
 				cocktail('bravo', 'Bravo', ['gin'], ['lime-juice']),
@@ -211,27 +270,26 @@ describe('listSimilarCocktails', () => {
 });
 
 describe('listSimilarCocktails, with a cocktail you dislike', () => {
-	it('keeps five you do not dislike, the disliked one after them', () => {
+	it('lists a disliked one in its place, then five you do not dislike', () => {
 		// Alpha shares all of This, more than any other.
 		expect(listSimilarIdsWithDisliked(cocktail('alpha', 'Alpha', ['gin', 'lime-juice']))).toEqual([
+			'alpha',
 			'bravo',
 			'charlie',
 			'delta',
 			'echo',
 			'foxtrot',
-			'alpha',
 		]);
 	});
 
-	it('lists a disliked one as alike as the fifth', () => {
-		// Alpha shares half, as the five do, and its name comes first.
-		expect(listSimilarIdsWithDisliked(cocktail('alpha', 'Alpha', ['gin']))).toEqual([
+	it('leaves out a disliked one ranked after the fifth you do not dislike', () => {
+		// Zulu shares half, as the five do, but its name comes last.
+		expect(listSimilarIdsWithDisliked(cocktail('zulu', 'Zulu', ['gin']))).toEqual([
 			'bravo',
 			'charlie',
 			'delta',
 			'echo',
 			'foxtrot',
-			'alpha',
 		]);
 	});
 
@@ -244,25 +302,5 @@ describe('listSimilarCocktails, with a cocktail you dislike', () => {
 			'echo',
 			'foxtrot',
 		]);
-	});
-
-	it('leaves out a disliked one when the fifth shares nothing', () => {
-		// None of the six shares a family with This.
-		expect(
-			listSimilarCocktails(
-				{
-					ingredients: INGREDIENTS,
-					cocktails: [
-						cocktail('this', 'This', ['gin']),
-						cocktail('alpha', 'Alpha', ['vodka']),
-						...['bravo', 'charlie', 'delta', 'echo', 'foxtrot'].map((id) =>
-							cocktail(id, id, ['campari']),
-						),
-					],
-				},
-				'this',
-				new Set(['alpha']),
-			).map((similar) => similar.cocktailId),
-		).toEqual(['bravo', 'charlie', 'delta', 'echo', 'foxtrot']);
 	});
 });

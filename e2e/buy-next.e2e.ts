@@ -1,6 +1,6 @@
 /* A user with bottles on their shelf sees on the home page which one bottle to
    buy next: up to six rows, three to a line, ranked by how many cocktails each
-   makes ready (those they dislike apart: e2e/disliked-last.e2e.ts), each
+   makes ready (those they dislike apart: e2e/disliked-cocktail.e2e.ts), each
    naming those cocktails and how many more it brings one step closer, every
    bottle a click from the shelf, with Undo. Bottles that make the same
    cocktails ready share a row. In German at /de. */

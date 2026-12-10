@@ -1,12 +1,17 @@
 /* A user reading a cocktail's page sees the five cocktails most like it, by
    the share of ingredients the two have in common, a variant counting as its
-   family (then the disliked ones as alike: e2e/disliked-last.e2e.ts). Each one says what the two share and whether the shelf makes it,
-   and opens with one click. In German at /de/cocktail/<id>. */
+   family, and that share as a percent; one sharing less than a quarter is left
+   out, unless none shares that much (a disliked one keeps its place:
+   e2e/disliked-cocktail.e2e.ts). Each one says what the two share and whether
+   the shelf makes it, and opens with one click. In German at
+   /de/cocktail/<id>. */
 
 import { expect, test, type Page } from '@playwright/test';
 import { getSimilar, openCocktail, openSimilar, PHOTO_HOST } from '#e2e/cocktail-page.ts';
 
 const READY_MARGARITA = ['tequila-blanco', 'triple-sec', 'lime-juice'];
+// "75%", or "75 %" in German.
+const PERCENT = /^\d+\s?%$/;
 // Batanga is Margarita's Tequila and Lime juice, plus Cola.
 const READY_BATANGA = [...READY_MARGARITA, 'cola'];
 
@@ -39,6 +44,31 @@ test.describe('on a cocktail’s page', () => {
 			'Matador',
 			'Mezcal Margarita',
 		]);
+	});
+
+	test('says how alike each one is', async ({ page }) => {
+		await openCocktail(page, 'margarita', []);
+
+		await expect(getSimilar(page).getByText(PERCENT)).toHaveText([
+			'75%',
+			'60%',
+			'50%',
+			'50%',
+			'50%',
+		]);
+	});
+
+	test('leaves out one sharing less than a quarter of the ingredients', async ({ page }) => {
+		// Only Gemišt shares a quarter or more of Kir's (its White wine, a third).
+		await openCocktail(page, 'kir', []);
+
+		await expect(getSimilar(page).getByRole('link')).toHaveText(['Gemišt']);
+	});
+
+	test('lists the five most alike when none shares a quarter', async ({ page }) => {
+		await openCocktail(page, 'pimms-cup', []);
+
+		await expect(getSimilar(page).getByRole('link')).toHaveCount(5);
 	});
 
 	test('says what each one shares with it, by family', async ({ page }) => {
@@ -136,6 +166,12 @@ test.describe('in German', () => {
 				},
 			),
 		).toBeVisible();
+	});
+
+	test('says how alike each one is in German', async ({ page }) => {
+		await page.goto('/de/cocktail/margarita');
+
+		await expect(getSimilar(page, SIMILAR_DE).getByText(PERCENT).first()).toHaveText(/^75\s%$/);
 	});
 
 	test('a similar cocktail opens its German page', async ({ page }) => {

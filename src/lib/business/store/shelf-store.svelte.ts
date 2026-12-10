@@ -16,7 +16,6 @@ import * as partyRepository from '#lib/data/repository/party-repository.ts';
 import * as ratingRepository from '#lib/data/repository/rating-repository.ts';
 import * as shelfRepository from '#lib/data/repository/shelf-repository.ts';
 import { createId } from '#lib/business/utils/id.ts';
-import { moveItemsToEnd } from '#lib/business/utils/move-to-end.ts';
 import {
 	compareCocktailsByName,
 	listRequiredIngredientIds,
@@ -141,14 +140,7 @@ export class ShelfStore {
 		new SvelteMap(this.#catalogue?.cocktails.map((cocktail) => [cocktail.id, cocktail])),
 	);
 
-	#buckets = $derived(
-		listCocktailBuckets(
-			this.#catalogue ?? EMPTY_CATALOGUE,
-			this.#shelf,
-			NO_FILTER,
-			this.#dislikedIds,
-		),
-	);
+	#buckets = $derived(listCocktailBuckets(this.#catalogue ?? EMPTY_CATALOGUE, this.#shelf));
 
 	#likedCocktails = $derived(this.#listRatedCocktails('like'));
 
@@ -360,12 +352,7 @@ export class ShelfStore {
 
 	/** The lists the filter narrows, each beside its unfiltered size for "N of M". */
 	filterBuckets(filter: ListFilter) {
-		return listFilteredBuckets(
-			this.#catalogue ?? EMPTY_CATALOGUE,
-			this.#shelf,
-			filter,
-			this.#dislikedIds,
-		);
+		return listFilteredBuckets(this.#catalogue ?? EMPTY_CATALOGUE, this.#shelf, filter);
 	}
 
 	/** What Surprise me draws from among the ready matches: those not disliked, or every one when none is left. */
@@ -376,13 +363,7 @@ export class ShelfStore {
 	}
 
 	search(query: string, filter?: ListFilter) {
-		return searchCocktails(
-			this.#catalogue ?? EMPTY_CATALOGUE,
-			this.#shelf,
-			query,
-			filter,
-			this.#dislikedIds,
-		);
+		return searchCocktails(this.#catalogue ?? EMPTY_CATALOGUE, this.#shelf, query, filter);
 	}
 
 	/** /cocktails' search and filter from its address; an ingredient counts only once the catalogue has loaded and has it. */
@@ -406,7 +387,6 @@ export class ShelfStore {
 			this.#shelf,
 			query,
 			new SvelteSet(this.#party.keys()),
-			this.#dislikedIds,
 		);
 	}
 
@@ -470,13 +450,13 @@ export class ShelfStore {
 
 		return {
 			ingredient,
-			matches: searchCocktails(this.#catalogue!, this.#shelf, '', filter, this.#dislikedIds),
+			matches: searchCocktails(this.#catalogue!, this.#shelf, '', filter),
 			// /cocktails under the same filter, so See all lists these matches.
 			search: writeCocktailAddress('', filter),
 			// A bottle /shelf can't tick is never owned, as `#isOwned` has it for its rows.
 			isOwned: isTickableBottle && isOnShelf,
 			canBuy: isTickableBottle && !isOnShelf,
-			readyIds: moveItemsToEnd(readyIds, (cocktailId) => this.#dislikedIds.has(cocktailId)),
+			readyIds,
 			...listBottleStandIns(ingredients, namedIds, ingredientId),
 		};
 	}
@@ -501,6 +481,7 @@ export class ShelfStore {
 
 		return similarCocktails.map((similar, index) => ({
 			cocktail: cocktails[index],
+			score: similar.score,
 			sharedIds: similar.sharedIds,
 			missingCount: missingCounts[index],
 		}));
@@ -795,11 +776,11 @@ export class ShelfStore {
 		}));
 	}
 
-	/** The ready cocktails not made in a while, a disliked one last, then made longest ago first, each with when. */
+	/** The ready cocktails not made in a while, made longest ago first, each with when. */
 	get notMadeInAWhile() {
 		const readyIds = new SvelteSet(this.#buckets.ready.map((match) => match.cocktailId));
 
-		return listNotMadeInAWhile(this.#madeLog, readyIds, Date.now(), this.#dislikedIds).map(
+		return listNotMadeInAWhile(this.#madeLog, readyIds, Date.now()).map(
 			({ cocktailId, lastMadeAt }) => ({
 				cocktail: this.getCocktail(cocktailId),
 				lastMadeAt,

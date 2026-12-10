@@ -1,9 +1,11 @@
 /* A user who dislikes a cocktail still sees it everywhere it belongs, marked
-   Disliked and listed last, so the app serves a party as well as their own
-   taste: in /cocktails' lists and search, Home's Ready now and count, Buy next,
-   Similar and an ingredient's page. Buy next still ranks a bottle by the
-   cocktails it makes ready that they do not dislike, and says how many
-   disliked ones it adds. Show disliked is gone. In German at /de. */
+   Disliked and in the place it would have unrated, so a friend at their bar
+   sees the closest match first: in /cocktails' lists and search, Home's Ready
+   now and Not made in a while, Buy next's names, Similar and an ingredient's
+   page. Similar lists cocktails until five they do not dislike are shown,
+   each with how alike it is. Buy next still ranks a bottle by the cocktails it
+   makes ready that they do not dislike; Surprise me still passes over one they
+   dislike. In German at /de. */
 
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
@@ -56,14 +58,14 @@ function getPageTitle(page: Page, name: string) {
 }
 
 test.describe('on /cocktails', () => {
-	test('lists a cocktail you dislike last in Ready now', async ({ page }) => {
+	test('lists a cocktail you dislike in its place in Ready now', async ({ page }) => {
 		await open(page, '/cocktails', READY_GIMLET, {
 			gimlet: 'dislike',
 		});
 
 		await expect(getCardNames(getList(page, READY_NOW))).toHaveText([
-			'Tom Macy’s Gimlet',
 			'Gimlet',
+			'Tom Macy’s Gimlet',
 		]);
 	});
 
@@ -79,7 +81,7 @@ test.describe('on /cocktails', () => {
 		).toHaveText(/^Ready now\s*2$/);
 	});
 
-	test('lists a cocktail you dislike last in a list further away', async ({ page }) => {
+	test('lists a cocktail you dislike in its place in a list further away', async ({ page }) => {
 		await open(page, '/cocktails', GIN_AND_LIME, {
 			'french-gimlet': 'dislike',
 		});
@@ -93,29 +95,29 @@ test.describe('on /cocktails', () => {
 			.click();
 
 		await expect(getCardNames(oneAway)).toHaveText([
+			'French Gimlet',
 			'Gibson',
 			'Gimlet',
 			'Gin & Tonic',
 			'Martini',
 			'Tom Macy’s Gimlet',
-			'French Gimlet',
 		]);
 	});
 
-	test('lists a cocktail you dislike last among what a search finds', async ({ page }) => {
+	test('lists a cocktail you dislike in its place among what a search finds', async ({ page }) => {
 		await open(page, '/cocktails', READY_GIMLET, {
 			gimlet: 'dislike',
 		});
 
 		await getSearchBox(page).fill('gimlet');
 
-		// Gimlet is ready, so by what it misses it would come first.
+		// Gimlet is ready, so by what it misses it comes first.
 		await expect(getCardNames(page.getByRole('main'))).toHaveText([
+			'Gimlet',
 			'Tom Macy’s Gimlet',
 			'French Gimlet',
 			'Cucumber Gimlet',
 			'Creole Gimlet',
-			'Gimlet',
 		]);
 	});
 
@@ -217,9 +219,9 @@ test.describe('Surprise me', () => {
 	});
 
 	test('passes over a cocktail you dislike while another is ready', async ({ page }) => {
-		// The last of Ready now, were every ready cocktail drawn from.
+		// The first of Ready now, were every ready cocktail drawn from.
 		await page.addInitScript(() => {
-			Math.random = () => 0.99;
+			Math.random = () => 0;
 		});
 
 		await open(page, '/cocktails', READY_GIMLET, {
@@ -233,14 +235,14 @@ test.describe('Surprise me', () => {
 });
 
 test.describe('on the home page', () => {
-	test('lists a cocktail you dislike last in Ready now', async ({ page }) => {
+	test('lists a cocktail you dislike in its place in Ready now', async ({ page }) => {
 		await open(page, '/', READY_GIMLET, {
 			gimlet: 'dislike',
 		});
 
 		await expect(getCardNames(getList(page, READY_NOW))).toHaveText([
-			'Tom Macy’s Gimlet',
 			'Gimlet',
+			'Tom Macy’s Gimlet',
 		]);
 	});
 
@@ -324,12 +326,12 @@ test.describe('Buy next', () => {
 		await expect(getRow(page, 'Dry Vermouth')).toContainText(/\+1 ready\s*·\s*1 disliked/);
 	});
 
-	test('names the cocktails you dislike last, marked Disliked', async ({ page }) => {
+	test('names the cocktails you dislike in name order, marked Disliked', async ({ page }) => {
 		await open(page, '/', READY_GIMLET, {
 			gibson: 'dislike',
 		});
 
-		await expect(getRow(page, 'Dry Vermouth')).toContainText(/Martini, Gibson\s*Disliked/);
+		await expect(getRow(page, 'Dry Vermouth')).toContainText(/Gibson\s*Disliked,\s*Martini/);
 	});
 
 	test('puts a bottle that makes only cocktails you dislike ready after the rest', async ({
@@ -394,8 +396,8 @@ test.describe('Buy next', () => {
 });
 
 test.describe('Similar cocktails', () => {
-	test('keeps five you do not dislike, then one you dislike as alike as them', async ({ page }) => {
-		// Batanga is the third most like a Margarita.
+	test('lists a cocktail you dislike in its place among the similar ones', async ({ page }) => {
+		// Batanga is the third most like a Margarita, so Tequila Matador, the sixth, makes five not disliked.
 		await open(page, '/cocktail/margarita', [], {
 			batanga: 'dislike',
 		});
@@ -403,10 +405,10 @@ test.describe('Similar cocktails', () => {
 		await expect(getSimilar(page).getByRole('link')).toHaveText([
 			'Pinky Gonzales',
 			'Frozen Margarita',
+			'Batanga',
 			'Matador',
 			'Mezcal Margarita',
 			'Tequila Matador',
-			'Batanga',
 		]);
 	});
 
@@ -429,7 +431,9 @@ test.describe('Similar cocktails', () => {
 });
 
 test.describe('on an ingredient’s page', () => {
-	test('lists a cocktail you dislike last among the cocktails with it', async ({ page }) => {
+	test('lists a cocktail you dislike in its place among the cocktails with it', async ({
+		page,
+	}) => {
 		// Four to a row: all three cocktails with Cachaça fit.
 		await page.setViewportSize(WIDE);
 
@@ -437,25 +441,28 @@ test.describe('on an ingredient’s page', () => {
 			caipirinha: 'dislike',
 		});
 
+		// Caipirinha and Rabo de Galo each miss three, Kiwito six.
 		await expect(getCardNames(getList(page, /^Cocktails with Cachaça$/))).toHaveText([
+			'Caipirinha',
 			'Rabo de Galo',
 			'Kiwito',
-			'Caipirinha',
 		]);
 	});
 
-	test('lists a cocktail you dislike last among what buying it makes ready', async ({ page }) => {
+	test('lists a cocktail you dislike in its place among what buying it makes ready', async ({
+		page,
+	}) => {
 		await open(page, '/ingredient/club-soda', WELL_STOCKED, {
 			americano: 'dislike',
 		});
 
 		await expect(getList(page, /^Buying it$/).getByRole('link')).toHaveText([
+			/^Americano\b/,
 			'Gin Fizz',
 			'John Collins',
 			'Rome With a View',
 			'Tonic Rickey',
 			'Whisky Highball',
-			/^Americano\b/,
 		]);
 	});
 

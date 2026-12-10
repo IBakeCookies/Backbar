@@ -214,7 +214,7 @@
 								</div>
 							</div>
 							<p class="line-clamp-2 text-sm text-ty-secondary">
-								{#each [...row.readyIds, ...row.dislikedReadyIds] as cocktailId, nameIndex (cocktailId)}
+								{#each row.allReadyIds as cocktailId, nameIndex (cocktailId)}
 									{@const name = shelfStore.getCocktail(cocktailId).name}
 									<!-- The comma joins the name, not the markup's whitespace, which would sit before it. -->
 									{nameIndex > 0

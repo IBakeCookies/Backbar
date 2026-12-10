@@ -97,9 +97,9 @@ the wrong file.
 - **The last list holds every cocktail 4+ away, fewest missing first**, so a
   filter reaches every one. Pinned by `cocktail-list.test.ts`, "lists the last
   bucket fewest missing first".
-- **A dislike never hides a cocktail**: it is badged, listed last, and counted
-  everywhere but Buy next's rank. Pinned by `cocktail-list.test.ts`, "comes
-  last in the last bucket, however little it is missing".
+- **A dislike never hides a cocktail**: it is badged, keeps its place, and is
+  counted everywhere but Buy next's rank. Pinned by `disliked-cocktail.e2e.ts`,
+  "on /cocktails › lists a cocktail you dislike in its place in Ready now".
 - **`suggestion-picker.svelte` is buttons under an input, not an ARIA
   combobox**, which would promise arrow keys the design lacks; Enter adds the
   first. `/cocktails`' offers every ingredient, kinds included, so "Without
