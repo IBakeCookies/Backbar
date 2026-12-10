@@ -16,6 +16,7 @@
 	import ThumbsDown from '@lucide/svelte/icons/thumbs-down';
 	import ThumbsUp from '@lucide/svelte/icons/thumbs-up';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import X from '@lucide/svelte/icons/x';
 	import * as m from '#lib/paraglide/messages.js';
 	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import { splitSteps } from '#lib/business/utils/step.ts';
@@ -358,12 +359,22 @@
 					{m.cocktail_made()}
 				</Button>
 				{#if made}
-					<p class="text-sm text-ty-silent">
-						{m.cocktail_made_count({
-							count: made.count,
-							date: formatDate(made.lastMadeAt),
-						})}
-					</p>
+					<div class="flex items-center gap-text-xs">
+						<p class="text-sm text-ty-silent">
+							{m.cocktail_made_count({
+								count: made.count,
+								date: formatDate(made.lastMadeAt),
+							})}
+						</p>
+						<button
+							type="button"
+							aria-label={m.cocktail_made_remove_last()}
+							onclick={() => shelfStore.unmarkLastMade(cocktail.id)}
+							class="flex size-11 shrink-0 items-center justify-center rounded-md text-ty-secondary hover:text-ty-primary sm:size-8"
+						>
+							<X class="size-3.5" aria-hidden="true" />
+						</button>
+					</div>
 				{/if}
 			</div>
 

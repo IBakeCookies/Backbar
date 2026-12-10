@@ -691,6 +691,16 @@ export class ShelfStore {
 		this.#runWrite('Failed to save the made log', () => madeRepository.$deleteMadeEntry(entryId));
 	}
 
+	/** Takes back the cocktail's latest press, if it has one. */
+	unmarkLastMade(cocktailId: string): void {
+		const last = this.#madeLog
+			.filter((entry) => entry.cocktailId === cocktailId)
+			.toSorted((first, second) => first.madeAt - second.madeAt)
+			.at(-1);
+
+		if (last) this.unmarkMade(last.id);
+	}
+
 	/** The five made most, ready or not; a disliked cocktail stays out. */
 	get mostMade() {
 		return rankMostMade(

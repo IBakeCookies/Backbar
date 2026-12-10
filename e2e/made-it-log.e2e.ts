@@ -1,6 +1,7 @@
 /* A user who has just mixed a cocktail presses "I made it" on its page, and
    the page says how many times they have made it and when they last did. A
-   wrong press is taken back with Undo. Home lists the cocktails they can mix
+   wrong press is taken back with Undo, or later with the X beside that line,
+   which takes back the last press. Home lists the cocktails they can mix
    now but have not made in 30 days or more, in one row right after Ready now,
    and Your bar in numbers counts the five they made most. The log is saved in
    their browser and travels in the bar backup file; in a browser that cannot
@@ -65,6 +66,14 @@ async function pressMade(page: Page, name?: string) {
 /** The line under the button; there is none for a cocktail never made. */
 function getMadeLine(page: Page) {
 	return page.getByText(/^Made (once|\d+ times), last on /);
+}
+
+/** The X beside the line. */
+function getRemoveLast(page: Page, name = 'Remove the last time you made it') {
+	return page.getByRole('button', {
+		name,
+		exact: true,
+	});
 }
 
 function getUndo(page: Page) {
@@ -189,6 +198,34 @@ test.describe('on a cocktail’s page', () => {
 		await expect(getMadeButton(page)).toBeVisible();
 
 		await expect(getMadeLine(page)).toHaveCount(0);
+	});
+
+	test('the X takes back the last time you made it', async ({ page }) => {
+		await makeOn(page, 'margarita', NOV_10);
+		await makeOn(page, 'margarita', NOV_12);
+
+		await getRemoveLast(page).click();
+
+		await expect(getMadeLine(page)).toHaveText('Made once, last on Nov 10, 2026');
+	});
+
+	test('the X on the only time leaves nothing, after a reload too', async ({ page }) => {
+		await makeOn(page, 'margarita', NOV_10);
+		await getRemoveLast(page).click();
+		await expect.poll(() => readSavedMadeLog(page)).toEqual([]);
+
+		await page.reload();
+		await expect(getMadeButton(page)).toBeVisible();
+
+		await expect(getMadeLine(page)).toHaveCount(0);
+	});
+
+	test('in German, the X says “Das letzte Mal entfernen”', async ({ page }) => {
+		await page.goto('/de/cocktail/margarita');
+
+		await pressMade(page, 'Hab ich gemixt');
+
+		await expect(getRemoveLast(page, 'Das letzte Mal entfernen')).toBeVisible();
 	});
 
 	test('in German, the button says “Hab ich gemixt”', async ({ page }) => {

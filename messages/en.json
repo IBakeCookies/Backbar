@@ -231,6 +231,7 @@
 		}
 	],
 	"cocktail_made_toast": "Marked {name} as made",
+	"cocktail_made_remove_last": "Remove the last time you made it",
 	"cocktail_ready": "You have everything for this one.",
 	"cocktail_missing_summary": [
 		{
