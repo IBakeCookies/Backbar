@@ -1,6 +1,6 @@
-/* An imported bar replaces the saved shelf, ratings, own cocktails and notes
-   in one go: a write that fails partway keeps the whole old bar, never half of
-   each. */
+/* An imported bar replaces the saved shelf, ratings, own cocktails, notes
+   and party list in one go: a write that fails partway keeps the whole old
+   bar, never half of each. */
 
 import type { Rating } from '#lib/data/type/rating.ts';
 import { IDBFactory } from 'fake-indexeddb';
@@ -32,7 +32,13 @@ describe('bar-repository', () => {
 	it('replaces the saved shelf with the imported one', async () => {
 		const { shelf, bar } = await openBrowserWithABar();
 
-		await bar.$importBar(['gin'], new Map<string, Rating>([['gimlet', 'like']]), [], new Map());
+		await bar.$importBar(
+			['gin'],
+			new Map<string, Rating>([['gimlet', 'like']]),
+			[],
+			new Map(),
+			new Map(),
+		);
 
 		expect(await shelf.$readShelf()).toEqual(['gin']);
 	});
@@ -40,7 +46,13 @@ describe('bar-repository', () => {
 	it('replaces the saved ratings with the imported ones', async () => {
 		const { ratings, bar } = await openBrowserWithABar();
 
-		await bar.$importBar(['gin'], new Map<string, Rating>([['gimlet', 'like']]), [], new Map());
+		await bar.$importBar(
+			['gin'],
+			new Map<string, Rating>([['gimlet', 'like']]),
+			[],
+			new Map(),
+			new Map(),
+		);
 
 		expect(await ratings.$readRatings()).toEqual([
 			{
@@ -62,6 +74,7 @@ describe('bar-repository', () => {
 				]),
 				[],
 				new Map(),
+				new Map(),
 			),
 		).rejects.toThrow();
 
@@ -76,6 +89,7 @@ describe('bar-repository', () => {
 				['gin', INVALID_KEY],
 				new Map<string, Rating>([['gimlet', 'like']]),
 				[],
+				new Map(),
 				new Map(),
 			),
 		).rejects.toThrow();
@@ -135,7 +149,13 @@ describe('bar-repository', () => {
 		it('replaces the saved own cocktails with the imported ones', async () => {
 			const { ownCocktails, bar } = await openBrowserWithAnOwnCocktail();
 
-			await bar.$importBar(['gin'], new Map<string, Rating>(), [BACKBAR_SOUR], new Map());
+			await bar.$importBar(
+				['gin'],
+				new Map<string, Rating>(),
+				[BACKBAR_SOUR],
+				new Map(),
+				new Map(),
+			);
 
 			expect(await ownCocktails.$readOwnCocktails()).toEqual([BACKBAR_SOUR]);
 		});
@@ -148,6 +168,7 @@ describe('bar-repository', () => {
 					['gin'],
 					new Map<string, Rating>([[INVALID_KEY, 'like']]),
 					[BACKBAR_SOUR],
+					new Map(),
 					new Map(),
 				),
 			).rejects.toThrow();
@@ -179,6 +200,7 @@ describe('bar-repository', () => {
 				new Map<string, Rating>(),
 				[],
 				new Map([['gimlet', 'Less sugar.']]),
+				new Map(),
 			);
 
 			expect(await notes.$readNotes()).toEqual([
@@ -198,6 +220,7 @@ describe('bar-repository', () => {
 					new Map<string, Rating>([[INVALID_KEY, 'like']]),
 					[],
 					new Map([['gimlet', 'Less sugar.']]),
+					new Map(),
 				),
 			).rejects.toThrow();
 
@@ -205,6 +228,62 @@ describe('bar-repository', () => {
 				{
 					cocktailId: 'negroni',
 					note: 'Too bitter.',
+				},
+			]);
+		});
+	});
+
+	// The bar file carries the party list, and an import replaces it with the rest. Brief: e2e/party-list.e2e.ts.
+	describe('party list', () => {
+		/** The browser with a bar, plus Negroni on the party list for two. */
+		async function openBrowserWithAParty() {
+			const browser = await openBrowserWithABar();
+			const party = await import('#lib/data/repository/party-repository.ts');
+
+			await party.$updatePartyPick('negroni', 2);
+
+			return {
+				...browser,
+				party,
+			};
+		}
+
+		it('replaces the saved party list with the imported one', async () => {
+			const { party, bar } = await openBrowserWithAParty();
+
+			await bar.$importBar(
+				['gin'],
+				new Map<string, Rating>(),
+				[],
+				new Map(),
+				new Map([['gimlet', 3]]),
+			);
+
+			expect(await party.$readParty()).toEqual([
+				{
+					cocktailId: 'gimlet',
+					servings: 3,
+				},
+			]);
+		});
+
+		it('keeps the old party list when a rating fails to write', async () => {
+			const { party, bar } = await openBrowserWithAParty();
+
+			await expect(
+				bar.$importBar(
+					['gin'],
+					new Map<string, Rating>([[INVALID_KEY, 'like']]),
+					[],
+					new Map(),
+					new Map([['gimlet', 3]]),
+				),
+			).rejects.toThrow();
+
+			expect(await party.$readParty()).toEqual([
+				{
+					cocktailId: 'negroni',
+					servings: 2,
 				},
 			]);
 		});

@@ -9,6 +9,7 @@ import * as barRepository from '#lib/data/repository/bar-repository.ts';
 import * as catalogueRepository from '#lib/data/repository/catalogue-repository.ts';
 import * as noteRepository from '#lib/data/repository/note-repository.ts';
 import * as ownCocktailRepository from '#lib/data/repository/own-cocktail-repository.ts';
+import * as partyRepository from '#lib/data/repository/party-repository.ts';
 import * as ratingRepository from '#lib/data/repository/rating-repository.ts';
 import * as shelfRepository from '#lib/data/repository/shelf-repository.ts';
 import { createId } from '#lib/business/utils/id.ts';
@@ -38,6 +39,7 @@ import {
 	pickOwnCocktail,
 	resolveOwnCocktails,
 } from '#lib/business/model/own-cocktail.ts';
+import { resolveParty } from '#lib/business/model/party.ts';
 import { resolveRatings } from '#lib/business/model/rating.ts';
 import { resolveShelf } from '#lib/business/model/shelf.ts';
 import { listSimilarCocktails } from '#lib/business/model/similar-cocktail.ts';
@@ -62,8 +64,8 @@ type ReportStorageError = () => void;
 
 /**
  * The catalogue with the cocktails the user added, the bottles ticked on it, the
- * cocktails rated and the notes on them. Reads in the browser only: there is no IndexedDB during
- * SSR, so the server paints the loading state.
+ * cocktails rated, the notes on them and the party list. Reads in the browser only: there is no
+ * IndexedDB during SSR, so the server paints the loading state.
  */
 export class ShelfStore {
 	#reportStorageError: ReportStorageError;
@@ -76,6 +78,8 @@ export class ShelfStore {
 	readonly #shelf = new SvelteSet<string>();
 	readonly #ratings = new SvelteMap<string, Rating>();
 	readonly #notes = new SvelteMap<string, string>();
+	// Servings by cocktail id.
+	readonly #party = new SvelteMap<string, number>();
 	#isLoaded = $state(false);
 
 	// Own cocktails join the catalogue, so every list, Buy next, Similar and the stats see them.
@@ -143,8 +147,8 @@ export class ShelfStore {
 	}
 
 	async #load() {
-		// Storage refused: the visit starts with no ticks, ratings, own cocktails or notes, and all still work.
-		const [catalogue, storedShelf, storedRatings, storedOwnCocktails, storedNotes] =
+		// Storage refused: the visit starts with no ticks, ratings, own cocktails, notes or picks, and all still work.
+		const [catalogue, storedShelf, storedRatings, storedOwnCocktails, storedNotes, storedParty] =
 			await Promise.all([
 				catalogueRepository.$readCatalogue(),
 				shelfRepository
@@ -159,10 +163,13 @@ export class ShelfStore {
 				noteRepository
 					.$readNotes()
 					.catch((error: unknown) => this.#onReadError('Failed to read the notes', error)),
+				partyRepository
+					.$readParty()
+					.catch((error: unknown) => this.#onReadError('Failed to read the party list', error)),
 			]);
 
 		this.#loadedCatalogue = catalogue;
-		this.#replaceBar(storedShelf, storedRatings, storedOwnCocktails, storedNotes);
+		this.#replaceBar(storedShelf, storedRatings, storedOwnCocktails, storedNotes, storedParty);
 		this.#isLoaded = true;
 	}
 
@@ -172,8 +179,9 @@ export class ShelfStore {
 		givenRatings: unknown,
 		givenOwnCocktails: unknown,
 		givenNotes: unknown,
+		givenParty: unknown,
 	) {
-		// First, so the ratings and notes resolve against a catalogue that has them.
+		// First, so the ratings, notes and picks resolve against a catalogue that has them.
 		this.#ownCocktails = resolveOwnCocktails(
 			givenOwnCocktails,
 			this.#ingredientById,
@@ -186,6 +194,7 @@ export class ShelfStore {
 		const cocktailIds = new SvelteSet(cocktails.map((cocktail) => cocktail.id));
 		const ratings = resolveRatings(givenRatings, cocktailIds);
 		const notes = resolveNotes(givenNotes, cocktailIds);
+		const party = resolveParty(givenParty, cocktailIds);
 
 		this.#shelf.clear();
 
@@ -199,11 +208,16 @@ export class ShelfStore {
 
 		for (const [cocktailId, note] of notes) this.#notes.set(cocktailId, note);
 
+		this.#party.clear();
+
+		for (const [cocktailId, servings] of party) this.#party.set(cocktailId, servings);
+
 		return {
 			shelf,
 			ratings,
 			ownCocktails: this.#ownCocktails,
 			notes,
+			party,
 		};
 	}
 
@@ -259,6 +273,17 @@ export class ShelfStore {
 			return note === undefined
 				? noteRepository.$deleteNote(cocktailId)
 				: noteRepository.$updateNote(cocktailId, note);
+		});
+	}
+
+	/** Writes only this cocktail's pick, so another tab's picks stay as it left them. */
+	#savePartyPick(cocktailId: string) {
+		this.#runWrite('Failed to save the party list', () => {
+			const servings = this.#party.get(cocktailId);
+
+			return servings === undefined
+				? partyRepository.$deletePartyPick(cocktailId)
+				: partyRepository.$updatePartyPick(cocktailId, servings);
 		});
 	}
 
@@ -474,13 +499,15 @@ export class ShelfStore {
 		);
 	}
 
-	/** Deletes an own cocktail and its rating and note with it. */
+	/** Deletes an own cocktail and its rating, note and pick with it. */
 	deleteOwnCocktail(cocktailId: string): void {
 		this.#ownCocktails = this.#ownCocktails.filter((cocktail) => cocktail.id !== cocktailId);
 		this.#ratings.delete(cocktailId);
 		this.#saveRating(cocktailId);
 		this.#notes.delete(cocktailId);
 		this.#saveNote(cocktailId);
+		this.#party.delete(cocktailId);
+		this.#savePartyPick(cocktailId);
 
 		this.#runWrite('Failed to delete the cocktail', () =>
 			ownCocktailRepository.$deleteOwnCocktail(cocktailId),
@@ -565,6 +592,41 @@ export class ShelfStore {
 		this.#saveNote(cocktailId);
 	}
 
+	hasPartyPick(cocktailId: string): boolean {
+		return this.#party.has(cocktailId);
+	}
+
+	/** The party list in name order, each pick with its servings; a disliked cocktail stays on it. */
+	get partyPicks() {
+		return [...this.#party]
+			.map(([cocktailId, servings]) => ({
+				cocktail: this.getCocktail(cocktailId),
+				servings,
+			}))
+			.toSorted((first, second) => compareCocktailsByName(first.cocktail, second.cocktail));
+	}
+
+	/** Puts the cocktail on the party list at one serving. */
+	addPartyPick(cocktailId: string): void {
+		this.#party.set(cocktailId, 1);
+		this.#savePartyPick(cocktailId);
+	}
+
+	togglePartyPick(cocktailId: string): void {
+		if (this.#party.has(cocktailId)) this.removePartyPick(cocktailId);
+		else this.addPartyPick(cocktailId);
+	}
+
+	removePartyPick(cocktailId: string): void {
+		this.#party.delete(cocktailId);
+		this.#savePartyPick(cocktailId);
+	}
+
+	setPartyServings(cocktailId: string, servings: number): void {
+		this.#party.set(cocktailId, servings);
+		this.#savePartyPick(cocktailId);
+	}
+
 	/** A heading row is never owned: it has no tick. */
 	#isOwned(row: { id: string; isHeading: boolean }) {
 		return !row.isHeading && this.#shelf.has(row.id);
@@ -629,6 +691,7 @@ export class ShelfStore {
 			this.#ratings,
 			this.#ownCocktails.map(pickOwnCocktail),
 			this.#notes,
+			this.#party,
 			Date.now(),
 		);
 	}
@@ -646,15 +709,16 @@ export class ShelfStore {
 
 		if (bar === undefined) return false;
 
-		const { shelf, ratings, ownCocktails, notes } = this.#replaceBar(
+		const { shelf, ratings, ownCocktails, notes, party } = this.#replaceBar(
 			bar.shelf,
 			bar.ratings,
 			bar.cocktails,
 			bar.notes,
+			bar.party,
 		);
 
 		this.#runWrite('Failed to save the imported bar', () =>
-			barRepository.$importBar(shelf, ratings, ownCocktails.map(pickOwnCocktail), notes),
+			barRepository.$importBar(shelf, ratings, ownCocktails.map(pickOwnCocktail), notes, party),
 		);
 
 		return true;

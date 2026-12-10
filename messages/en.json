@@ -75,6 +75,7 @@
 	"nav_home": "Home",
 	"nav_cocktails": "Cocktails",
 	"nav_shelf": "Shelf",
+	"nav_party": "Party",
 	"footer_credit": "Cocktail data from Bar Assistant (MIT licence)",
 	"shelf_empty_headline": "What's in your bar?",
 	"shelf_empty_subline": "Tick what you have. Backbar shows what you can mix, and what is one to four ingredients away.",
@@ -212,6 +213,8 @@
 	"cocktail_rate": "Rate this cocktail",
 	"cocktail_disliked_note": "You disliked this cocktail, so it stays out of your results and Buy next.",
 	"cocktail_note": "Your note",
+	"cocktail_party_add": "Add to party",
+	"cocktail_party_remove": "Remove from party",
 	"cocktail_ready": "You have everything for this one.",
 	"cocktail_missing_summary": [
 		{
@@ -276,5 +279,10 @@
 	"ingredient_buying": "Buying it",
 	"ingredient_buying_none": "Makes no cocktail ready yet.",
 	"ingredient_counts_as": "Also counts as",
-	"ingredient_replaced_by": "Can be replaced by"
+	"ingredient_replaced_by": "Can be replaced by",
+	"party_title": "Party list",
+	"party_empty": "Nothing on your party list yet.",
+	"party_browse": "Browse cocktails",
+	"party_servings": "Servings of {name}",
+	"party_remove": "Remove {name}"
 }

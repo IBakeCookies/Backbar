@@ -18,7 +18,8 @@ Undo, and which bottle to buy next for the most new cocktails. Like or dislike a
 a disliked one leaves your lists until you tick Show disliked on `/cocktails`, where cards say Liked or Disliked, and Home shows your likes, the tags and strength they share, and how
 much of every cocktail your shelf mixes, with the bottles your ready cocktails use most. New cocktail on `/cocktails`
 adds a recipe of your own (its method, bottles with amounts, and steps), which then counts wherever the catalogue's
-do; its page can edit or delete it. The Bar backup menu exports your bottles, ratings, own cocktails and notes as
+do; its page can edit or delete it. Add to party on a cocktail's page puts it on `/party`, where each pick
+has its own servings. The Bar backup menu exports your bottles, ratings, own cocktails, notes and party list as
 a file, and imports one into any browser. Cocktail data comes from [Bar Assistant](https://github.com/bar-assistant/data)
 (MIT), plus a few advocaat drinks of our own.
 

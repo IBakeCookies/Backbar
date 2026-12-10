@@ -75,6 +75,7 @@
 	"nav_home": "Start",
 	"nav_cocktails": "Cocktails",
 	"nav_shelf": "Bar",
+	"nav_party": "Party",
 	"footer_credit": "Cocktail-Daten von Bar Assistant (MIT-Lizenz)",
 	"shelf_empty_headline": "Was steht in deiner Bar?",
 	"shelf_empty_subline": "Hak an, was du hast. Backbar zeigt, was du mixen kannst und was ein bis vier Zutaten entfernt ist.",
@@ -212,6 +213,8 @@
 	"cocktail_rate": "Cocktail bewerten",
 	"cocktail_disliked_note": "Du magst diesen Cocktail nicht, darum bleibt er aus Ergebnissen und „Als Nächstes kaufen“ raus.",
 	"cocktail_note": "Deine Notiz",
+	"cocktail_party_add": "Zur Party hinzufügen",
+	"cocktail_party_remove": "Von der Party entfernen",
 	"cocktail_ready": "Du hast alles dafür da.",
 	"cocktail_missing_summary": [
 		{
@@ -276,5 +279,10 @@
 	"ingredient_buying": "Wenn du sie kaufst",
 	"ingredient_buying_none": "Macht noch keinen Cocktail mixbar.",
 	"ingredient_counts_as": "Zählt auch als",
-	"ingredient_replaced_by": "Ersetzbar durch"
+	"ingredient_replaced_by": "Ersetzbar durch",
+	"party_title": "Partyliste",
+	"party_empty": "Noch nichts auf deiner Partyliste.",
+	"party_browse": "Cocktails ansehen",
+	"party_servings": "Portionen von {name}",
+	"party_remove": "{name} entfernen"
 }

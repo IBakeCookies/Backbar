@@ -301,3 +301,85 @@ describe('a write that fails', () => {
 		expect(store.has('gin')).toBe(true);
 	});
 });
+
+// Brief: e2e/party-list.e2e.ts.
+describe('party list', () => {
+	it('deletes an own cocktail and its pick with it', async () => {
+		const { store } = await mount();
+		const id = store.addOwnCocktail(enterOwnCocktail(store, 'Spec Sour'));
+
+		store.addPartyPick(id);
+		await expectSaved('own-cocktail', 'getAllKeys').toEqual([id]);
+		await expectSaved('party', 'getAllKeys').toEqual([id]);
+
+		store.deleteOwnCocktail(id);
+
+		expect(store.hasPartyPick(id)).toBe(false);
+		await expectSaved('party', 'getAllKeys').toEqual([]);
+	});
+
+	it('imports a pick of an own cocktail from the same file', async () => {
+		const { store } = await mount();
+		const id = '0b5a4c1e-6f0e-4f43-9a52-2f1d8c7e3b10';
+
+		const file = new File(
+			[
+				JSON.stringify({
+					app: 'backbar',
+					version: 4,
+					shelf: [],
+					ratings: [],
+					cocktails: [
+						{
+							id,
+							...enterOwnCocktail(store, 'Backbar Sour'),
+						},
+					],
+					notes: [],
+					party: [
+						{
+							cocktailId: id,
+							servings: 2,
+						},
+					],
+				}),
+			],
+			'bar.json',
+		);
+
+		expect(await store.importBar(file)).toBe(true);
+
+		expect(store.partyPicks.map(({ cocktail, servings }) => [cocktail.name, servings])).toEqual([
+			['Backbar Sour', 2],
+		]);
+	});
+
+	it('leaves the saved party list untouched after a failed read', async () => {
+		const { store: earlier } = await mount();
+
+		earlier.addPartyPick('gimlet');
+		await expectSaved('party', 'getAllKeys').toEqual(['gimlet']);
+
+		IDBDatabase.prototype.transaction = function (
+			this: IDBDatabase,
+			...args: Parameters<IDBDatabase['transaction']>
+		) {
+			if (args[1] === 'readonly') throw new DOMException('Storage is blocked', 'SecurityError');
+
+			return originalTransaction.apply(this, args);
+		};
+
+		const { store } = await mount();
+
+		IDBDatabase.prototype.transaction = originalTransaction;
+		store.addPartyPick('negroni');
+		await settle();
+
+		expect(await readSaved('party', 'getAll')).toEqual([
+			{
+				cocktailId: 'gimlet',
+				servings: 1,
+			},
+		]);
+	});
+});

@@ -3,7 +3,9 @@ import type { Rating } from '#lib/data/type/rating.ts';
 import { formatLocalDay } from '#lib/business/utils/day.ts';
 
 const APP = 'backbar';
-const VERSION = 3;
+const VERSION = 4;
+// From before the party list: still imported, and empties it, as an import replaces the whole bar.
+const PARTYLESS_VERSION = 3;
 
 /** The bar as a file another browser imports, named for the day it was exported. */
 export function writeBarFile(
@@ -11,6 +13,7 @@ export function writeBarFile(
 	ratings: ReadonlyMap<string, Rating>,
 	ownCocktails: OwnCocktail[],
 	notes: ReadonlyMap<string, string>,
+	party: ReadonlyMap<string, number>,
 	now: number,
 ): File {
 	const content = JSON.stringify(
@@ -26,6 +29,10 @@ export function writeBarFile(
 			notes: [...notes].map(([cocktailId, note]) => ({
 				cocktailId,
 				note,
+			})),
+			party: [...party].map(([cocktailId, servings]) => ({
+				cocktailId,
+				servings,
 			})),
 		},
 		null,
@@ -49,17 +56,20 @@ export function readBarFile(text: string) {
 
 	if (typeof file !== 'object' || file === null) return undefined;
 
-	const { app, version, shelf, ratings, cocktails, notes } = file as Record<string, unknown>;
+	const { app, version, shelf, ratings, cocktails, notes, party } = file as Record<string, unknown>;
 
 	// A newer version may hold what this build cannot read; version 1 has no cocktails, version 2 no notes.
-	if (app !== APP || version !== VERSION) return undefined;
+	if (app !== APP || (version !== VERSION && version !== PARTYLESS_VERSION)) return undefined;
+
+	const givenParty = version === PARTYLESS_VERSION ? [] : party;
 
 	// Refused, not read as empty: an import replaces the bar, so it would empty it.
 	if (
 		!Array.isArray(shelf) ||
 		!Array.isArray(ratings) ||
 		!Array.isArray(cocktails) ||
-		!Array.isArray(notes)
+		!Array.isArray(notes) ||
+		!Array.isArray(givenParty)
 	) {
 		return undefined;
 	}
@@ -69,5 +79,6 @@ export function readBarFile(text: string) {
 		ratings,
 		cocktails,
 		notes,
+		party: givenParty,
 	};
 }

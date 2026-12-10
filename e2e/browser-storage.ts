@@ -68,6 +68,11 @@ export function readSavedNotes(page: Page) {
 	return readSaved(page, 'note', 'getAll');
 }
 
+/** The saved party picks with their servings: a poll on the key alone passes before a servings change lands. */
+export function readSavedParty(page: Page) {
+	return readSaved(page, 'party', 'getAll');
+}
+
 /** Saves these ratings, as pressing Like or Dislike would; run after `stockShelf`, which creates the database. */
 export async function stockRatings(page: Page, ratings: Record<string, 'like' | 'dislike'>) {
 	await page.evaluate(

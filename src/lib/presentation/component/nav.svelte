@@ -24,7 +24,7 @@
 	let { actions, bottleCount, class: className }: Props = $props();
 </script>
 
-{#snippet link(path: '' | 'cocktails' | 'shelf', label: string, count = 0)}
+{#snippet link(path: '' | 'cocktails' | 'shelf' | 'party', label: string, count = 0)}
 	{@const pathname = deLocalizeUrl(page.url).pathname}
 	<!-- A cocktail's own page sits under Cocktails. -->
 	{@const isCurrent =
@@ -34,7 +34,7 @@
 		href={localizeHref(resolve(path))}
 		aria-current={isCurrent ? 'page' : undefined}
 		class={cn(
-			'inline-flex min-h-11 flex-1 items-center justify-center gap-text-xs rounded-lg px-box-sm text-sm font-semibold transition-colors md:min-h-10 md:flex-none',
+			'inline-flex min-h-11 flex-1 items-center justify-center gap-text-xs rounded-lg px-text-2xs text-sm font-semibold transition-colors md:min-h-10 md:flex-none md:px-box-sm',
 			isCurrent ? 'bg-control text-ty-primary' : 'hover:bg-surface-hover hover:text-ty-primary',
 		)}
 	>
@@ -68,6 +68,7 @@
 			{@render link('', m.nav_home())}
 			{@render link('cocktails', m.nav_cocktails())}
 			{@render link('shelf', m.nav_shelf(), bottleCount)}
+			{@render link('party', m.nav_party())}
 		</nav>
 
 		<div class="ml-auto flex items-center gap-grid-xs">

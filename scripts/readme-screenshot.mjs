@@ -39,7 +39,7 @@ const shelf = [
 	'cranberry-juice',
 ];
 
-const bar = writeBarFile(shelf, new Map(), [], new Map(), Date.now());
+const bar = writeBarFile(shelf, new Map(), [], new Map(), new Map(), Date.now());
 
 /** @param {string} url */
 const isServing = (url) =>

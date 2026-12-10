@@ -9,6 +9,7 @@
 	import Check from '@lucide/svelte/icons/check';
 	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
 	import Minus from '@lucide/svelte/icons/minus';
+	import PartyPopper from '@lucide/svelte/icons/party-popper';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Plus from '@lucide/svelte/icons/plus';
 	import ThumbsDown from '@lucide/svelte/icons/thumbs-down';
@@ -172,6 +173,7 @@
 					<span class="skeleton-block aspect-16/10 rounded-xl sm:aspect-4/5"></span>
 					<span class="skeleton-block h-11 w-full"></span>
 					<span class="skeleton-block h-28 w-full"></span>
+					<span class="skeleton-block h-11 w-full"></span>
 				</div>
 				<div
 					class="flex min-w-0 flex-[999_1_30rem] card-shell flex-col gap-text-md rounded-xl p-box-md"
@@ -195,6 +197,7 @@
 		{@const { cocktail, missing, rows } = match}
 		{@const isReady = missing.length === 0}
 		{@const rating = shelfStore.getRating(cocktail.id)}
+		{@const isOnParty = shelfStore.hasPartyPick(cocktail.id)}
 		{@const isOwn = shelfStore.isOwnCocktail(cocktail.id)}
 		{@const steps = splitSteps(cocktail.instructions)}
 		<div class="flex flex-wrap items-start justify-between gap-x-grid-lg gap-y-grid-md">
@@ -334,6 +337,14 @@
 						}
 						class="field-input leading-relaxed backdrop-blur"></textarea>
 				</div>
+				<Button
+					variant="outline"
+					class="h-11 px-box-sm"
+					onclick={() => shelfStore.togglePartyPick(cocktail.id)}
+				>
+					<PartyPopper aria-hidden="true" />
+					{isOnParty ? m.cocktail_party_remove() : m.cocktail_party_add()}
+				</Button>
 			</div>
 
 			<div class="flex min-w-0 flex-[999_1_30rem] flex-col gap-grid-md">
