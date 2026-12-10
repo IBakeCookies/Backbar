@@ -221,18 +221,6 @@ export function bucketMatches<Match extends CocktailMatch>(matches: readonly Mat
 	};
 }
 
-/** The lines a bottle other than the one asked for fills, each ingredient and bottle pair once. */
-export function listStandIns(lines: readonly FilledLine[]): StandIn[] {
-	const standIns = lines.filter(isStandIn);
-
-	return standIns.filter(
-		(line, index) =>
-			standIns.findIndex(
-				(other) => other.ingredientId === line.ingredientId && other.filledBy === line.filledBy,
-			) === index,
-	);
-}
-
 /** One cocktail's match, each line as its row reads: optional and water lines say so whatever fills them. */
 export function matchRecipe<Line extends MatchingLine>(
 	ingredients: MatchingCatalogue['ingredients'],

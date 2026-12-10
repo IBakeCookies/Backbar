@@ -1,6 +1,6 @@
 /* On /cocktails a user sees what their shelf mixes: the cocktails ready now
    and those 1, 2, 3, or 4 or more ingredients away, each card with its
-   photo, what is missing and what stands in. One click puts a missing
+   photo and what is missing. One click puts a missing
    ingredient on the shelf, and Undo takes it back. Search finds any
    cocktail by name, however far away it is. In German at /de/cocktails. */
 
@@ -205,16 +205,12 @@ test.describe('a card', () => {
 		).toBeVisible();
 	});
 
-	test('says what is made from a bottle on the shelf', async ({ page }) => {
-		await openCocktails(page, ['gin', 'lime', 'sugar']);
+	test('leaves which bottle stands in to the cocktail’s page', async ({ page }) => {
+		await openCocktails(page, ['old-tom-gin', 'lime', 'simple-syrup']);
+		await expect(getCard(page, 'Gimlet')).toBeVisible();
 
-		await expect(getCard(page, 'Gimlet')).toContainText('Lime juice from Lime');
-	});
-
-	test('says which bottle stands in for another', async ({ page }) => {
-		await openCocktails(page, ['old-tom-gin', 'lime-juice', 'simple-syrup']);
-
-		await expect(getCard(page, 'Gimlet')).toContainText('Old Tom Gin instead of Gin');
+		await expect(getCard(page, 'Gimlet')).not.toContainText('instead of');
+		await expect(getCard(page, 'Gimlet')).not.toContainText('from Lime');
 	});
 
 	test('shows the glass and the strength', async ({ page }) => {

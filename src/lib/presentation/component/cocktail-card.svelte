@@ -4,7 +4,6 @@
 	import type { Cocktail, TranslatableName } from '#lib/business/type/catalogue.ts';
 	import type { Rating } from '#lib/business/type/rating.ts';
 	import { resolve } from '$app/paths';
-	import ArrowRightLeft from '@lucide/svelte/icons/arrow-right-left';
 	import Plus from '@lucide/svelte/icons/plus';
 	import * as m from '#lib/paraglide/messages.js';
 	import { localizeHref } from '#lib/paraglide/runtime.js';
@@ -118,28 +117,6 @@
 					</button>
 				{/each}
 			</div>
-		{/if}
-		{#if match.standIns.length > 0}
-			<ul class="flex flex-col gap-text-3xs">
-				{#each match.standIns as standIn (`${standIn.ingredientId} ${standIn.filledBy}`)}
-					{@const ingredient = localizeName(getName(standIn.ingredientId))}
-					{@const bottle = localizeName(getName(standIn.filledBy))}
-					<li class="flex items-center gap-text-xs text-xs text-ty-silent">
-						<ArrowRightLeft class="size-3 shrink-0" aria-hidden="true" />
-						<span>
-							{standIn.via === 'make'
-								? m.cocktails_from({
-										ingredient,
-										bottle,
-									})
-								: m.cocktails_instead({
-										bottle,
-										ingredient,
-									})}
-						</span>
-					</li>
-				{/each}
-			</ul>
 		{/if}
 	</div>
 </article>

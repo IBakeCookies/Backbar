@@ -3,7 +3,6 @@ import type { MatchingCatalogue } from '#lib/business/model/matching.ts';
 import { filterCocktails } from '#lib/business/model/cocktail-filter.ts';
 import {
 	bucketMatches,
-	listStandIns,
 	matchCocktails,
 	OPEN_ENDED_MISSING_COUNT,
 } from '#lib/business/model/matching.ts';
@@ -32,18 +31,11 @@ function matchInNameOrder(
 		matchCocktails(catalogue, shelf).map((match) => [match.cocktailId, match]),
 	);
 
+	// filterCocktails returns catalogue cocktails, and every one of them was matched.
 	return filterCocktails(catalogue, {
 		query,
 		...filter,
-	}).map((cocktail) => {
-		// filterCocktails returns catalogue cocktails, and every one of them was matched.
-		const match = matchById.get(cocktail.id)!;
-
-		return {
-			...match,
-			standIns: listStandIns(match.lines),
-		};
-	});
+	}).map((cocktail) => matchById.get(cocktail.id)!);
 }
 
 export function listCocktailBuckets(

@@ -109,9 +109,7 @@ the wrong file.
   `ShelfStore` (`presentation-not-to-business-model`). The draft's checks
   already live in `isOwnCocktailRecord`.
 - **`CocktailCard`'s wiring repeats per route rather than wrapping**: a wrapper
-  would read the store, which a component does not. The card reads a substitute
-  stand-in as "instead" where the cocktail page names it; sharing their wording
-  is a copy change, so it goes through `/plan`.
+  would read the store, which a component does not.
 - **Every card shows the same thing on every page**: required ingredients,
   tastes, rating. Home's Not made in a while is at most five links at every
   width, not a row of cards. On a phone, On my shelf starts folded on every

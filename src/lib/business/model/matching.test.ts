@@ -7,12 +7,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { catalogueFixture } from '#lib/business/model/catalogue.fixture.ts';
-import {
-	bucketMatches,
-	expandShelf,
-	listStandIns,
-	matchCocktails,
-} from '#lib/business/model/matching.ts';
+import { bucketMatches, expandShelf, matchCocktails } from '#lib/business/model/matching.ts';
 
 function match(shelf: string[], cocktailId: string) {
 	const found = matchCocktails(catalogueFixture, new Set(shelf)).find(
@@ -198,34 +193,6 @@ describe('bucketMatches', () => {
 
 	it('puts a cocktail missing more than 4 in the last bucket', () => {
 		expect(bucketOf('five-away')).toBe(4);
-	});
-});
-
-// A card says what stands in: "Lime juice from Lime", "Old Tom Gin instead of Gin".
-describe('listStandIns', () => {
-	it('lists the lines a stand-in fills, not those a bottle fills itself', () => {
-		expect(listStandIns(match(['light-rum', 'lime', 'sugar'], 'daiquiri').lines)).toEqual([
-			{
-				ingredientId: 'lime-juice',
-				filledBy: 'lime',
-				via: 'make',
-			},
-			{
-				ingredientId: 'simple-syrup',
-				filledBy: 'sugar',
-				via: 'make',
-			},
-		]);
-	});
-
-	it('names a stand-in once however many lines it fills', () => {
-		expect(listStandIns(match(['lime'], 'double-lime').lines)).toEqual([
-			{
-				ingredientId: 'lime-juice',
-				filledBy: 'lime',
-				via: 'make',
-			},
-		]);
 	});
 });
 
