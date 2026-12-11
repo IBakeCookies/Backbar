@@ -27,6 +27,10 @@ ready cocktails you have not made in 30 days and your five most made. The Bar ba
 ratings, own cocktails, notes, party list and what you made as a file, and imports one into any browser. Cocktail data comes from [Bar Assistant](https://github.com/bar-assistant/data)
 (MIT), plus a few advocaat drinks of our own.
 
+The public site runs on Vercel, which deploys every push to `main` (its Git integration); it shows
+each cocktail's glass instead of the Bar Assistant photos, whose credits are not licences. The dev
+server keeps them, and so does a build with `WITH_PHOTOS=1`.
+
 ## Run it
 
 Everything runs in Docker — no node or npm needed on the host.
@@ -36,7 +40,6 @@ Everything runs in Docker — no node or npm needed on the host.
 | `make dev`   | dev server with HMR on http://localhost:5173                        |
 | `make test`  | `check` + `lint` + `depcheck` + server unit tests                   |
 | `make e2e`   | browser unit projects + Playwright e2e; reports land in test-result |
-| `make prod`  | production build (adapter-node) on http://localhost:3000            |
 | `make deps`  | after a `package.json` change: rebuild and renew `node_modules`     |
 | `make shell` | a shell in the dev image, source mounted                            |
 | `make down`  | stop everything and drop the `node_modules` volume                  |

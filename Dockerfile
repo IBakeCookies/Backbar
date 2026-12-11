@@ -1,11 +1,10 @@
 # syntax=docker/dockerfile:1
 # One image, every stage but the browser one (that is Dockerfile.e2e — Playwright's
 # Chromium has no musl build, so the browser-mode unit projects and e2e cannot
-# run on Alpine). Stages: base → deps → dev → test | build → prod.
-# Both ARGs take any node image. The hardened pair needs `docker login dhi.io`:
-# DEV_IMAGE=dhi.io/node:24-alpine3.23-dev RUN_IMAGE=dhi.io/node:24-alpine3.23
+# run on Alpine). Stages: base → deps → dev → test.
+# DEV_IMAGE takes any node image. The hardened one needs `docker login dhi.io`:
+# DEV_IMAGE=dhi.io/node:24-alpine3.23-dev
 ARG DEV_IMAGE=node:24-alpine
-ARG RUN_IMAGE=node:24-alpine
 
 FROM ${DEV_IMAGE} AS base
 WORKDIR /app
@@ -34,18 +33,3 @@ CMD ["npm", "run", "dev", "--", "--host"]
 # Run it with the source mounted (compose `test`): lint needs the .git dir.
 FROM dev AS test
 CMD ["sh", "-c", "npm run check && npm run lint && npm run depcheck && npm run test:unit -- --run --project server"]
-
-FROM dev AS build
-RUN npm run build
-
-# No runtime node_modules: package.json has no `dependencies`, so adapter-node
-# bundles everything into build/. Add a prod-deps stage back with the first one.
-FROM ${RUN_IMAGE} AS prod
-WORKDIR /app
-ENV NODE_ENV=production PORT=3000
-COPY --from=build --chown=node:node /app/build ./build
-# `"type": "module"` — adapter-node's output is ESM.
-COPY --from=build --chown=node:node /app/package.json ./
-USER node
-EXPOSE 3000
-CMD ["node", "build"]

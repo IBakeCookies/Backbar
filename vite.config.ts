@@ -2,13 +2,17 @@ import { paraglideVitePlugin } from '@inlang/paraglide-js';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vitest/config';
 import { playwright } from '@vitest/browser-playwright';
-import node from '@sveltejs/adapter-node';
+import vercel from '@sveltejs/adapter-vercel';
 import { sveltekit } from '@sveltejs/kit/vite';
 import path from 'node:path';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+	define: {
+		// A build has no Bar Assistant photos unless asked (docs/deployment.md).
+		__WITH_PHOTOS__: command === 'serve' || Boolean(process.env.WITH_PHOTOS),
+	},
 	plugins: [
 		tailwindcss(),
 		sveltekit({
@@ -17,7 +21,7 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true,
 			},
-			adapter: node(),
+			adapter: vercel(),
 			paths: {
 				// `resolve()` returns a ROOT-relative path, not SvelteKit's default
 				// page-relative one: on `./`, paraglide's `localizeHref('./')`
@@ -131,4 +135,4 @@ export default defineConfig({
 			},
 		],
 	},
-});
+}));

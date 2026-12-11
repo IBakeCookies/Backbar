@@ -171,7 +171,9 @@ export class ShelfStore {
 			storedParty,
 			storedMadeLog,
 		] = await Promise.all([
-			catalogueRepository.$readCatalogue(),
+			catalogueRepository.$readCatalogue({
+				withPhotos: __WITH_PHOTOS__,
+			}),
 			shelfRepository
 				.$readShelf()
 				.catch((error: unknown) => this.#onReadError('Failed to read the shelf', error)),

@@ -12,6 +12,10 @@ const outputDir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'test-
 export default defineConfig({
 	webServer: {
 		command: 'npm run build && npm run preview',
+		// The photo tests need them; a build has none unless asked (docs/deployment.md).
+		env: {
+			WITH_PHOTOS: '1',
+		},
 		port: 4173,
 		timeout: serverTimeout,
 	},

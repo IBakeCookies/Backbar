@@ -4,7 +4,10 @@
 import { describe, expect, it } from 'vitest';
 import { $readCatalogue } from '#lib/data/repository/catalogue-repository.ts';
 
-const catalogue = await $readCatalogue();
+const catalogue = await $readCatalogue({
+	withPhotos: true,
+});
+
 const ingredientIds = new Set(catalogue.ingredients.map((ingredient) => ingredient.id));
 
 describe('$readCatalogue', () => {
@@ -57,5 +60,25 @@ describe('$readCatalogue', () => {
 		const parentIds = catalogue.ingredients.flatMap((ingredient) => ingredient.parentId ?? []);
 
 		expect(parentIds.filter((id) => !ingredientIds.has(id))).toEqual([]);
+	});
+});
+
+/* A build shows no Bar Assistant photos, so the public site shows the glass
+   instead: their credits are not licences. The dev server keeps them. */
+describe('photos', () => {
+	it('a public build reads every cocktail with no photo', async () => {
+		const { cocktails } = await $readCatalogue({
+			withPhotos: false,
+		});
+
+		expect(cocktails.filter((cocktail) => cocktail.photo !== null).length).toBe(0);
+	});
+
+	it('a local build keeps Margarita’s photo, with its credit', async () => {
+		const { cocktails } = await $readCatalogue({
+			withPhotos: true,
+		});
+
+		expect(cocktails.find((cocktail) => cocktail.id === 'margarita')?.photo?.credit).toBe('Punch');
 	});
 });

@@ -79,14 +79,14 @@ and SvelteKit's `cookies.set`.
 
 ### The catalogue is upstream at one commit plus our additions, merged on read
 
-`npm run data:update` writes `catalogue/catalogue.json` from Bar Assistant with
-`catalogue/override.json` applied, so each ingredient has one `parentId` that matching and
-the filters both read. Only oz converts (30 ml); every other unit keeps upstream's word,
-spellings merged. A cocktail with an earlier one's name and lines is dropped. Photos stay
-upstream at that commit. `$readCatalogue` appends `addition.json` (our drinks, `photo: null`)
-and reads a word that is no unit as ours (`unit-rename.json`: "strong" is a shot), not the
-import, which pulls upstream's latest; an id clash fails `catalogue-repository.test.ts`. Own cocktails live in IndexedDB, not a server file (prod has no
-volume, Vercel no writable disk); `ShelfStore` joins them via `resolveOwnCocktails`, ids random.
+`npm run data:update` writes `catalogue/catalogue.json` from Bar Assistant with `catalogue/override.json`
+applied, so each ingredient has one `parentId` that matching and the filters both read. Only oz converts
+(30 ml); every other unit keeps upstream's word, spellings merged. A cocktail with an earlier one's name
+and lines is dropped. Photos stay upstream at that commit (a build has none unless asked: `docs/deployment.md`).
+`$readCatalogue` appends `addition.json` (our drinks, `photo: null`) and reads a word that is no unit as
+ours (`unit-rename.json`: "strong" is a shot), not the import, which pulls upstream's latest; an id clash
+fails `catalogue-repository.test.ts`. Own cocktails live in IndexedDB, not a server file (Vercel has no
+writable disk); `ShelfStore` joins them via `resolveOwnCocktails`, ids random.
 
 ### Each persisted shape keeps its own repository
 

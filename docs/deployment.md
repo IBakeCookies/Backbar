@@ -45,13 +45,13 @@ unprefixed. Consequences that are easy to get wrong:
   default, `localizeHref('./')` resolves against the current URL and SSR emits
   an href with no `/de` prefix on the German page.
 
-## The adapter is `@sveltejs/adapter-node`, served from Docker
+## Vercel serves the public site (`@sveltejs/adapter-vercel`), photo-free
 
-The `prod` stage of the `Dockerfile` builds once and runs `node build` on port
-3000 as the `node` user. Self-hosting is the deployment; there is no
-platform-specific adapter to keep in step.
+Free Hobby plan, over a Docker host. Photo credits are not licences: a build
+reads photos as null unless `WITH_PHOTOS` is set (dev server, e2e build), so no
+Vercel setting ships them. Pinned in `catalogue-repository.test.ts` ("photos").
 
-## Docker owns `node_modules`
+## Docker is dev and tests only, and owns `node_modules`
 
 - The dev and test services bind-mount the source but shadow `node_modules`
   with an anonymous volume, so the container's install (Alpine, musl) never

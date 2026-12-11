@@ -17,5 +17,3 @@ Ideas, not yet picked:
 
 - UI for everything above, built with the design skill, not before.
 - Prune the Fallow-only style tokens listed in `STYLE.md`.
-- Later: a public Vercel deploy. It is blocked on photos: Bar Assistant's carry
-  credits but no licence. Find a licence-clear source or drop photos there.

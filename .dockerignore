@@ -2,6 +2,7 @@ node_modules
 .git
 .svelte-kit
 build
+.vercel
 .output
 test-result
 storybook-static

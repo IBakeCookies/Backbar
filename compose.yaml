@@ -1,11 +1,10 @@
 # `make <target>` wraps these; every service is behind a profile so a bare
 # `docker compose up` starts nothing by accident — name the service.
-# DEV_IMAGE / RUN_IMAGE swap the base images, e.g. for the hardened pair after
+# DEV_IMAGE swaps the base image, e.g. for the hardened one after
 # `docker login dhi.io` (see Dockerfile).
 x-build: &build
   args:
     DEV_IMAGE: ${DEV_IMAGE:-node:24-alpine}
-    RUN_IMAGE: ${RUN_IMAGE:-node:24-alpine}
 
 services:
   dev:
@@ -42,11 +41,3 @@ services:
     volumes:
       - ./test-result:/app/test-result
     profiles: [test]
-
-  prod:
-    build:
-      <<: *build
-      target: prod
-    ports:
-      - '3000:3000'
-    profiles: [prod]

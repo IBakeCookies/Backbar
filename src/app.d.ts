@@ -8,6 +8,9 @@ declare global {
 		// interface PageState {}
 		// interface Platform {}
 	}
+
+	/** Vite `define` in vite.config.ts: true on the dev server or with `WITH_PHOTOS` set. */
+	const __WITH_PHOTOS__: boolean;
 }
 
 export {};

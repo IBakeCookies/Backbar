@@ -1,7 +1,7 @@
 # Everything runs in Docker — no node or npm on the host.
 COMPOSE := docker compose
 
-.PHONY: dev deps shell test e2e prod down
+.PHONY: dev deps shell test e2e down
 
 dev:   ## dev server with HMR on http://localhost:5173
 	$(COMPOSE) up --build dev
@@ -17,9 +17,6 @@ test:  ## check + lint + depcheck + server unit tests
 
 e2e:   ## browser unit projects + Playwright e2e; reports land in test-result/
 	$(COMPOSE) run --build --rm e2e
-
-prod:  ## production build (adapter-node) on http://localhost:3000
-	$(COMPOSE) up --build prod
 
 down:  ## stop everything and drop the node_modules volume
 	$(COMPOSE) --profile '*' down --remove-orphans --volumes
