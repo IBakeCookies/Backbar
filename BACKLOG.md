@@ -12,8 +12,3 @@ Ideas, not yet picked:
 
 - PWA: install on a phone and run offline (cache the catalogue; photos already
   fall back to a drawing of the glass).
-
-## Platform
-
-- UI for everything above, built with the design skill, not before.
-- Prune the Fallow-only style tokens listed in `STYLE.md`.

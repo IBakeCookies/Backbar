@@ -35,7 +35,7 @@ if (themes.length === 0) throw new Error('no themes parsed from business/model/t
 
 // Literal names: the utility classes below must exist in the built CSS, and
 // Tailwind's scanner is textual — theme.stories.svelte is what emits them.
-const STATES = ['danger', 'warning', 'success', 'info', 'mind', 'body', 'flow', 'mixed', 'brand'];
+const STATES = ['danger', 'warning', 'success', 'info', 'brand'];
 const browser = await chromium.launch();
 const page = await browser.newPage();
 

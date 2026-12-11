@@ -117,8 +117,8 @@
 				max={16}
 				step={0.5}
 				unit="hrs"
-				ariaLabel="Cognitive pool"
-				accent="focus-within:border-mind-line"
+				ariaLabel="Info accent"
+				accent="focus-within:border-info-line"
 			/>
 		</div>
 		<div class="max-w-40">
@@ -129,8 +129,8 @@
 				max={16}
 				step={0.5}
 				unit="hrs"
-				ariaLabel="Physical pool"
-				accent="focus-within:border-body-line"
+				ariaLabel="Success accent"
+				accent="focus-within:border-success-line"
 			/>
 		</div>
 	</div>

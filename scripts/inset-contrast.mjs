@@ -275,7 +275,7 @@ for (const theme of THEMES) {
 	if (step < MIN_STEP)
 		fails.push(`${theme}: inset invisible against its card (step ${step.toFixed(3)})`);
 
-	if (cr < MIN_CR) fails.push(`${theme}: log-row label ${cr.toFixed(2)}:1 on the inset`);
+	if (cr < MIN_CR) fails.push(`${theme}: inset label ${cr.toFixed(2)}:1 on the inset`);
 
 	if (secCardCr < MIN_CR) fails.push(`${theme}: secondary ${secCardCr.toFixed(2)}:1 on the card`);
 

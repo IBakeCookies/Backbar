@@ -180,28 +180,6 @@
 	--color-info-tint: var(--info-tint);
 	--color-info-line: var(--info-line);
 
-	/* domain: Zenith concepts */
-	--color-mind: var(--mind);
-	--color-mind-strong: var(--mind-strong);
-	--color-mind-ink: var(--mind-ink);
-	--color-mind-wash: var(--mind-wash);
-	--color-mind-tint: var(--mind-tint);
-	--color-mind-line: var(--mind-line);
-	--color-body: var(--body);
-	--color-body-ink: var(--body-ink);
-	--color-body-wash: var(--body-wash);
-	--color-body-tint: var(--body-tint);
-	--color-body-line: var(--body-line);
-	--color-flow: var(--flow);
-	--color-flow-ink: var(--flow-ink);
-	--color-flow-wash: var(--flow-wash);
-	--color-flow-tint: var(--flow-tint);
-	--color-flow-line: var(--flow-line);
-	--color-mixed: var(--mixed);
-	--color-mixed-ink: var(--mixed-ink);
-	--color-mixed-wash: var(--mixed-wash);
-	--color-mixed-tint: var(--mixed-tint);
-	--color-mixed-line: var(--mixed-line);
 	--color-brand: var(--brand);
 	--color-brand-strong: var(--brand-strong);
 	--color-brand-ink: var(--brand-ink);
@@ -217,22 +195,6 @@
 	--color-liquid-orange-tint: var(--liquid-orange-tint);
 	--color-liquid-yellow-tint: var(--liquid-yellow-tint);
 	--color-liquid-cream-tint: var(--liquid-cream-tint);
-
-	/* categorical scale — one hue per task in the energy plan, where the series
-	   must stay mutually distinguishable rather than carry domain meaning. Two
-	   values, light and dark, and no per-theme swap: `series-ink` is the paired
-	   foreground and only stays legible because each side's fills are fixed. */
-	--color-series-1: var(--series-1);
-	--color-series-2: var(--series-2);
-	--color-series-3: var(--series-3);
-	--color-series-4: var(--series-4);
-	--color-series-5: var(--series-5);
-	--color-series-6: var(--series-6);
-	--color-series-7: var(--series-7);
-	--color-series-8: var(--series-8);
-	--color-series-rest: var(--series-rest);
-	--color-series-ink: var(--series-ink);
-	--color-series-divider: var(--series-divider);
 
 	/* shadcn start */
 	--color-background: var(--surface-page);
@@ -271,7 +233,7 @@
 	   this `--radius-*` namespace, so the four square themes (`--radius: 0` —
 	   terminal, vectorframe, brutalist, riso) drew pill-shaped bars inside
 	   hard-cornered cards. Keep it where the box is already square and a circle
-	   is the intent (a status dot, `figure-dot`); anything meant to follow the
+	   is the intent (a status dot); anything meant to follow the
 	   theme — bars, tracks, chart legend swatches, tag chips — takes
 	   `rounded-lg`, which is `var(--radius)` itself and so can never round
 	   harder than the card holding it. No pill is lost: every bar here is `h-3`
@@ -305,24 +267,6 @@
 	&:not(:any-link, button, [role='button']) {
 		cursor: help;
 	}
-}
-
-/* The run order's badge, both on a task row: `#N` (the whole-day plan's position)
-   and "Next" (position 1 of the mid-day re-plan). Both are
-   their own tooltip trigger, and the filled pill is the affordance — which is
-   why `cursor-help` is in here and `hint-underline` is not: a dotted underline
-   under a pill reads as damage. The worded one adds its own
-   `uppercase tracking-wide`; `#1` would be nothing but noise in caps. */
-@utility order-badge {
-	@apply cursor-help rounded-sm bg-flow-tint px-box-3xs py-text-3xs text-xs font-semibold text-flow;
-}
-
-/* The rail's warm-up segment and the legend's swatch for it. The hatch separates
-   warm-up from in-flow without colour (WCAG 1.4.1), and no Tailwind class expresses a
-   repeating gradient. It stripes in `currentColor`, so the ink is a `text-*` class at
-   the call site (`BAND_HATCH_CLASS`) and one utility serves every band. */
-@utility hatch {
-	background-image: repeating-linear-gradient(-45deg, currentColor 0 2px, transparent 2px 5px);
 }
 
 /* The app's horizontal frame: centred, capped at the layout width, and inset by
@@ -386,26 +330,6 @@
 	@apply rounded-md border px-text-xs py-text-3xs text-xs font-semibold;
 }
 
-/* One logged measurement in a list of them: the day and what it was measured on to
-   the left, the reading to the right. One list prints them now (the analytics range
-   history, all three kinds at once) — the three calibration cards each printed their
-   own kind until 2026-08-10. Kept a utility rather than folded back into that one
-   component because the shape is what made those three readable as one thing, and it
-   is what a fourth list would have to match (AGENTS.md R3).
-
-   `surface-inset` and not `surface-card`, because a row always sits INSIDE a
-   card and carries no border of its own: on a translucent theme a card on a
-   card separated by compositing its alpha twice, but on the opaque ones
-   (base.css `.solid-light`/`.solid-dark`, themes.css "the set-square themes"
-   and "the rounded opaque themes", plus blueprint and parchment) it is the same
-   flat ink and the rows vanished. The recessed rung is what a well cut into a
-   card is for, and deriving `--surface-inset` per side rather than hand-setting
-   it (STYLE.md) is what made the rung distinct on the dark themes, where it
-   used to measure 1.013-1.079 against its own card and this row was the
-   invisible thing this comment once claimed it was not. It is measured now
-   rather than asserted — scripts/inset-contrast.mjs — and
-   the step is 0.1 per side with `ukiyo` overriding it at 0.14, that being the
-   one card 0.1 leaves this row invisible on (base.css). */
 /* The app's text field, and the recipe a new one has to match (STYLE.md, "A
    repeated cluster becomes an `@utility`"): the add and ✎ titles, the tag field
    they share, the analytics tag rename, and the day menu's date and routine-name
@@ -432,23 +356,9 @@
 }
 
 /* The bare track every `type="range"` in the app is. The thumb's colour is NOT in
-   here: the three task sliders each carry the capacity they set (`accent-mind`,
-   `accent-body`, `accent-brand`) and the budget slider carries `accent-brand`, so
-   the accent is the one thing a call site decides. */
+   here: the accent is the one thing a call site decides. */
 @utility range-track {
 	@apply h-1 w-full cursor-pointer appearance-none rounded-lg bg-surface-inset;
-}
-
-/* The read-only twin of `range-track`: a reading's own scale, under the number.
-   The fill's band is the one thing a call site decides (`BAND_BAR_CLASS`), and
-   its width the one thing a call site computes — the track clips, so a fill that
-   overruns cannot draw past the scale it is measured on. */
-@utility band-track {
-	@apply h-1 w-full overflow-hidden rounded-lg bg-surface-inset;
-}
-
-@utility band-fill {
-	@apply h-full rounded-lg;
 }
 
 /* A real checkbox or radio stretched invisibly over the label that paints it —
@@ -493,34 +403,6 @@
    the call site's. */
 @utility number-step {
 	@apply text-ty-silent transition select-none hover:bg-surface-hover hover:text-ty-primary disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-ty-silent;
-}
-
-@utility log-row {
-	@apply flex items-center justify-between gap-text-xs rounded-sm bg-surface-inset px-box-2xs py-text-2xs text-xs text-ty-secondary;
-}
-
-/* One reading on one line — a quiet label at the left edge, the figure at the right —
-   in both add-task forms' reading panels. The ink is the call site's on both halves:
-   a banded row paints its figure from `BAND_TEXT_CLASS`, a plain one from
-   `text-ty-primary`. */
-@utility stat-line {
-	@apply flex items-baseline justify-between gap-grid-xs text-xs;
-}
-
-/* One figure with its unit and label — the Day Setup header's four cells. The
-   figure is the loud half, the rest is silent; a `figure-dot` before mind/body
-   carries the domain hue, filled at the call site (`bg-mind`, `bg-body`). */
-@utility figure-cell {
-	@apply flex items-baseline gap-text-xs text-xs whitespace-nowrap text-ty-silent;
-}
-@utility figure {
-	@apply text-sm font-medium text-ty-primary tabular-nums;
-}
-@utility figure-unit {
-	@apply ml-px text-xs font-normal text-ty-silent;
-}
-@utility figure-dot {
-	@apply inline-block size-2 shrink-0 self-center rounded-full;
 }
 
 /* One bar standing in for a reading that has not been read yet, so a page whose

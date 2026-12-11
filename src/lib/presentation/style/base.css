@@ -298,7 +298,7 @@
 	--destructive-soft: color-mix(in oklab, var(--destructive) 12%, var(--surface-page));
 	--destructive-soft-hover: color-mix(in oklab, var(--destructive) 18%, var(--surface-page));
 
-	/* states + domain accents (light shades; .dark swaps them) */
+	/* states + brand (light shades; .dark swaps them) */
 
 	/* red-600 (L 0.577) is the shade the scale asks for here and it caps at
 	   4.30:1 against its best ink — under AA, on every light theme at once,
@@ -315,11 +315,6 @@
 	--info: var(--color-sky-600);
 	--info-strong: var(--color-sky-700);
 
-	--mind: var(--color-blue-600);
-	--mind-strong: var(--color-blue-700);
-	--body: var(--color-emerald-600);
-	--flow: var(--color-amber-600);
-	--mixed: var(--color-violet-600);
 	--brand: var(--color-indigo-600);
 	--brand-strong: var(--color-indigo-700);
 
@@ -338,25 +333,21 @@
 	   enough to catch emerald-600 (l 0.596) and hand it a mid-grey ink, the worst
 	   of both.
 
-	   0.58 is measured, not chosen: sweeping the threshold over every theme ×
-	   9 fills, it is the only value that picks the better of the two poles for
-	   every pair in the catalogue. Worst case is then solarized-light's published
+	   0.58 is measured, not chosen: sweeping the threshold over every theme's
+	   fills (`--sweep`), it picks the better of the two poles for every pair in
+	   the catalogue. Worst case is then solarized-light's published
 	   red at 4.21:1, and a small share of pairs cannot beat 4.5:1 with ANY ink —
 	   mid-luminance chromatic fills are simply capped, which is most of what
 	   Solarized's published accents are. So this is sound for a short bold label on a solid chip; body copy
 	   wants the soft pattern instead (`bg-danger-wash` + `text-danger-strong`).
-	   Re-run scripts/ink-contrast.mjs after changing a state or domain fill. */
+	   Re-run scripts/ink-contrast.mjs after changing a state or brand fill. */
 	--danger-ink: oklch(from var(--danger) clamp(0.16, (0.58 - l) * 10000, 0.97) 0.02 h / 1);
 	--warning-ink: oklch(from var(--warning) clamp(0.16, (0.58 - l) * 10000, 0.97) 0.02 h / 1);
 	--success-ink: oklch(from var(--success) clamp(0.16, (0.58 - l) * 10000, 0.97) 0.02 h / 1);
 	--info-ink: oklch(from var(--info) clamp(0.16, (0.58 - l) * 10000, 0.97) 0.02 h / 1);
-	--mind-ink: oklch(from var(--mind) clamp(0.16, (0.58 - l) * 10000, 0.97) 0.02 h / 1);
-	--body-ink: oklch(from var(--body) clamp(0.16, (0.58 - l) * 10000, 0.97) 0.02 h / 1);
-	--flow-ink: oklch(from var(--flow) clamp(0.16, (0.58 - l) * 10000, 0.97) 0.02 h / 1);
-	--mixed-ink: oklch(from var(--mixed) clamp(0.16, (0.58 - l) * 10000, 0.97) 0.02 h / 1);
 	--brand-ink: oklch(from var(--brand) clamp(0.16, (0.58 - l) * 10000, 0.97) 0.02 h / 1);
 
-	/* The three translucent rungs of every state and domain colour (STYLE.md, the
+	/* The three translucent rungs of every state and brand colour (STYLE.md, the
 	   colour-roles rule), derived so a theme swapping a fill carries its rungs. The
 	   full grid is declared, so no rung is ever a missing token. */
 	--danger-wash: color-mix(in oklch, var(--danger) 5%, transparent);
@@ -371,18 +362,6 @@
 	--info-wash: color-mix(in oklch, var(--info) 5%, transparent);
 	--info-tint: color-mix(in oklch, var(--info) 20%, transparent);
 	--info-line: color-mix(in oklch, var(--info) 50%, transparent);
-	--mind-wash: color-mix(in oklch, var(--mind) 5%, transparent);
-	--mind-tint: color-mix(in oklch, var(--mind) 20%, transparent);
-	--mind-line: color-mix(in oklch, var(--mind) 50%, transparent);
-	--body-wash: color-mix(in oklch, var(--body) 5%, transparent);
-	--body-tint: color-mix(in oklch, var(--body) 20%, transparent);
-	--body-line: color-mix(in oklch, var(--body) 50%, transparent);
-	--flow-wash: color-mix(in oklch, var(--flow) 5%, transparent);
-	--flow-tint: color-mix(in oklch, var(--flow) 20%, transparent);
-	--flow-line: color-mix(in oklch, var(--flow) 50%, transparent);
-	--mixed-wash: color-mix(in oklch, var(--mixed) 5%, transparent);
-	--mixed-tint: color-mix(in oklch, var(--mixed) 20%, transparent);
-	--mixed-line: color-mix(in oklch, var(--mixed) 50%, transparent);
 	--brand-wash: color-mix(in oklch, var(--brand) 5%, transparent);
 	--brand-tint: color-mix(in oklch, var(--brand) 20%, transparent);
 	--brand-line: color-mix(in oklch, var(--brand) 50%, transparent);
@@ -407,26 +386,6 @@
 	   carry c≈0.05), where a hue nothing is saturated enough to show is no gap at
 	   all. A theme with no hue to rotate overrides it — see `eink`. */
 	--brand-counter: oklch(from var(--brand) l max(c, 0.09) calc(h + 150));
-
-	/* Categorical scale for the energy plan's per-task series, in two values and
-	   only two: no THEME re-declares these, only `.dark` does (below). The eight
-	   hues stay mutually distinguishable only while they keep their spacing, and
-	   `series-ink` (the label drawn on them) is fixed per side, legible only while
-	   the fills are fixed too — which is why alpha on a labelled fill is the same
-	   bug as a new hue. See STYLE.md, "a series fill under a label is opaque". */
-	--series-1: var(--color-indigo-300);
-	--series-2: var(--color-emerald-300);
-	--series-3: var(--color-amber-300);
-	--series-4: var(--color-rose-300);
-	--series-5: var(--color-sky-300);
-	--series-6: var(--color-fuchsia-300);
-	--series-7: var(--color-lime-300);
-	--series-8: var(--color-orange-300);
-	--series-rest: var(--color-zinc-300);
-	--series-ink: oklch(0.22 0.01 260);
-	/* The divider between two series blocks: the ink at 40%, fixed per side like
-	   the ink itself (STYLE.md, "A series fill under a label is opaque"). */
-	--series-divider: color-mix(in oklch, var(--series-ink) 40%, transparent);
 }
 
 /* ============================================================
@@ -445,8 +404,7 @@
      separated by compositing the same fill twice. Here page/card/inset are
      three DISTINCT inks, so the rungs read by value, and that panel also
      carries a border. A nested card WITHOUT one has nothing left to separate
-     it and must use the inset rung instead —
-     that is why `log-row` does (tokens.css).
+     it and must use the inset rung instead.
    - `--control-hover` used to be set here, because scaling alpha is a no-op on
      an opaque fill and these two blocks are the opaque ones. It now carries a
      lightness channel as well (see `:root`), which an opaque fill can always
@@ -598,27 +556,8 @@
 	--info: var(--color-sky-400);
 	--info-strong: var(--color-sky-300);
 
-	--mind: var(--color-blue-400);
-	--mind-strong: var(--color-blue-300);
-	--body: var(--color-emerald-400);
-	--flow: var(--color-amber-400);
-	--mixed: var(--color-violet-400);
 	--brand: var(--color-indigo-400);
 	--brand-strong: var(--color-indigo-300);
-
-	/* The categorical scale's dark half — a pale pastel is a plate of light on
-	   a dark page. The same eight hues at 900, ink to white, and `rest` tracking
-	   the middle of the band as it does above. What the tier costs: STYLE.md. */
-	--series-1: var(--color-indigo-900);
-	--series-2: var(--color-emerald-900);
-	--series-3: var(--color-amber-900);
-	--series-4: var(--color-rose-900);
-	--series-5: var(--color-sky-900);
-	--series-6: var(--color-fuchsia-900);
-	--series-7: var(--color-lime-900);
-	--series-8: var(--color-orange-900);
-	--series-rest: var(--color-zinc-700);
-	--series-ink: oklch(0.98 0 0);
 }
 
 /* Classic dark — see `.solid-light` for the bargain. The three rungs climb

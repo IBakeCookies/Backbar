@@ -15,15 +15,8 @@ Read this before touching markup, classes, or anything under
   | `base.css`      | `:root` defaults, `@layer base`, `.dark`                   |
   | `themes.css`    | one palette class per theme, overriding `base.css`         |
 
-- **The theme system came from Fallow, and so did some of its tokens.** The
-  palettes still declare Fallow-only colour families (`mind`, `body`, `flow`,
-  `mixed`, `series`) and `tokens.css` still carries Fallow-only `@utility`
-  composites (`order-badge`, `hatch`, `log-row`, `stat-line`, `figure`,
-  `figure-cell`, `band-track`/`band-fill`). They are slated for pruning: do not
-  build on them. When a feature needs a domain colour, add it under its own
-  name; when the pruning lands, it removes them from every theme block, the
-  `.dark` seed and `tokens.css` in one change — and from
-  `theme.stories.svelte`, whose inset story renders a `log-row`.
+- **The theme system came from Fallow.** A feature that needs a domain colour
+  adds it under its own name, as the glass drawing's `liquid-*` tints do.
 - Semantic Tailwind tokens from `tokens.css` only — no raw palette classes
   (`text-zinc-400`) in components, including class strings built in `.ts`
   helpers.

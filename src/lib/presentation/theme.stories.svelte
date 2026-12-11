@@ -46,30 +46,15 @@
 		['bg-warning', 'text-warning-ink'],
 		['bg-danger', 'text-danger-ink'],
 		['bg-info', 'text-info-ink'],
-		['bg-mind', 'text-mind-ink'],
-		['bg-body', 'text-body-ink'],
-		['bg-flow', 'text-flow-ink'],
-		['bg-mixed', 'text-mixed-ink'],
 	];
 	const textTones = ['text-ty-primary', 'text-ty-secondary', 'text-ty-silent', 'text-ty-ghost'];
-	const series = [
-		'bg-series-1',
-		'bg-series-2',
-		'bg-series-3',
-		'bg-series-4',
-		'bg-series-5',
-		'bg-series-6',
-		'bg-series-7',
-		'bg-series-8',
-		'bg-series-rest',
-	];
 
 	/* The "Inset on card" story below exists for scripts/inset-contrast.mjs and
 	   not for the eye: `--surface-inset` is derived from the card it sits in
 	   (base.css), so the only pair that answers "is the well visible" is the
 	   inset AGAINST ITS OWN CARD. The Swatches story cannot answer it — every
-	   swatch there composites over the PAGE. It renders the real consumer,
-	   `log-row` inside `card-shell`, wide enough that the strip between the two
+	   swatch there composites over the PAGE. It renders an inset row inside
+	   `card-shell`, wide enough that the strip between the two
 	   labels is clear of glyphs for the script to sample. A note here rather
 	   than above the markup: Svelte CSF would take a markup comment as
 	   the next story's description (docs/testing.md). */
@@ -104,7 +89,7 @@
 		</section>
 
 		<section class="space-y-text-sm">
-			<h2 class="text-lg font-bold text-ty-primary">States and domain tones</h2>
+			<h2 class="text-lg font-bold text-ty-primary">States and brand</h2>
 			<div class="flex flex-wrap gap-grid-sm">
 				{#each states as [fill, ink] (fill)}
 					<div class="w-28 space-y-text-2xs">
@@ -112,20 +97,6 @@
 							<span class="text-xs font-semibold {ink}">Aa</span>
 						</div>
 						<p class="text-xs text-ty-secondary">{fill}</p>
-					</div>
-				{/each}
-			</div>
-		</section>
-
-		<section class="space-y-text-sm">
-			<h2 class="text-lg font-bold text-ty-primary">Categorical series</h2>
-			<div class="flex flex-wrap gap-grid-sm">
-				{#each series as swatch (swatch)}
-					<div class="w-24 space-y-text-2xs">
-						<div class="flex h-10 items-center justify-center rounded-lg {swatch}">
-							<span class="text-xs text-series-ink">Aa</span>
-						</div>
-						<p class="text-xs text-ty-secondary">{swatch}</p>
 					</div>
 				{/each}
 			</div>
@@ -153,7 +124,10 @@
 <Story name="Inset on card" asChild>
 	<div class="p-page">
 		<div class="card-shell w-96 p-box-xl" data-testid="inset-card">
-			<div class="log-row h-8" data-testid="inset-well">
+			<div
+				class="flex h-8 items-center justify-between gap-text-xs rounded-sm bg-surface-inset px-box-2xs py-text-2xs text-xs text-ty-secondary"
+				data-testid="inset-well"
+			>
 				<span>Break</span>
 				<span>45 min</span>
 			</div>
