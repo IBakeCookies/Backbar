@@ -40,6 +40,8 @@ export default defineConfig({
 		],
 	],
 	use: {
+		// No suite but offline-app.e2e.ts pays for a worker install, and `page.route` mocks keep seeing requests.
+		serviceWorkers: 'block',
 		// Recording for every test costs wall clock under parallel workers. On a
 		// retry the artefacts are still there, which covers CI (`retries: 2`);
 		// locally, re-run the failing file with `--trace on`.

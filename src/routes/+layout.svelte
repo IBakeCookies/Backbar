@@ -4,6 +4,7 @@
 	import { browser } from '$app/env';
 	import { onMount } from 'svelte';
 	import * as m from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import { readClientAppearance } from '#lib/business/appearance.ts';
 	import { setShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
 	import { setThemeStore } from '#lib/business/store/theme-store.svelte.ts';
@@ -44,6 +45,16 @@
 		if (browser) document.documentElement.lang = activeLocale.value;
 	});
 </script>
+
+<!-- The active locale, not the load-time one: an install after a language switch opens in the new language -->
+<svelte:head>
+	<link
+		rel="manifest"
+		href={localizeHref('/manifest.webmanifest', {
+			locale: activeLocale.value,
+		})}
+	/>
+</svelte:head>
 
 <!-- Empty by design: display:none until a theme styles these helpers in
      style/scenery/. -->

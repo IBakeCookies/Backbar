@@ -21,7 +21,7 @@ const BUDGETS = {
 	'src/lib/presentation/style/STYLE.md': 235,
 	'docs/testing.md': 240,
 	'docs/design.md': 155,
-	'docs/deployment.md': 79,
+	'docs/deployment.md': 89,
 };
 
 const CHECK = process.argv.includes('--check');

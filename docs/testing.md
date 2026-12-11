@@ -30,9 +30,10 @@ Pick the level:
 | A user-visible flow               | `e2e/*.e2e.ts`                                         |
 
 An e2e file is named for a **feature**, not a route: a feature's tests live in
-exactly one file, whichever routes exercise them. A helper two e2e files share
-lives in `e2e/<name>.ts` and is imported as `#e2e/<name>.ts`, since relative
-imports are banned.
+exactly one file, whichever routes exercise them. Every suite but
+`offline-app.e2e.ts` runs with the service worker blocked (`playwright.config.ts`).
+A helper two e2e files share lives in `e2e/<name>.ts` and is imported as
+`#e2e/<name>.ts`, since relative imports are banned.
 
 **Check for existing coverage first; when there is none, adding it is part of
 the change, not a follow-up:**
@@ -100,7 +101,7 @@ themes and the hover states are the contrast scripts' job (STYLE.md).
 These define green, and CI (`.github/workflows/ci.yml`) runs all of them:
 
 ```sh
-npm run check      # paraglide + svelte-check + tsc over scripts/ and e2e/ — 0 errors
+npm run check      # paraglide + svelte-check + tsc over scripts/, e2e/ and the worker — 0 errors
 npm run lint       # prettier --check, eslint, brief-size, comment-density, file-names
 npm run depcheck   # dependency-cruiser: layer direction, no cycles, no orphans
 npm run test:unit -- --run
@@ -139,6 +140,8 @@ Notes on `check`:
 
 - `tsconfig.tooling.json` type-checks `scripts/` and `e2e/`, which
   `tsconfig.json`'s `include` leaves out.
+- `tsconfig.worker.json` type-checks `src/service-worker.ts` with worker
+  globals; `tsconfig.json` excludes it, as Kit 3 requires.
 - There is no `svelte.config.js`: Kit 3 refuses to build with one. svelte-check
   and eslint read the compiler options from `vite.config.ts`.
 - **A message value in `messages/*.json` must not end with `@`.** Paraglide

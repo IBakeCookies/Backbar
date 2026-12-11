@@ -1,0 +1,11 @@
+{
+	// tsconfig.json excludes the service worker (Kit 3 requires it): it runs with
+	// worker globals, not the DOM, so it is checked as its own program.
+	"extends": "$app/tsconfig/service-worker",
+	"compilerOptions": {
+		// paraglide's generated runtime reads `window` and `document`, which a worker lacks.
+		"checkJs": false,
+		"strict": true
+	},
+	"include": ["src/service-worker.ts"]
+}

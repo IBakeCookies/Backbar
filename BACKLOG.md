@@ -9,6 +9,3 @@ until `/plan` turns them into failing tests.
 Picked, waiting for `/plan`:
 
 Ideas, not yet picked:
-
-- PWA: install on a phone and run offline (cache the catalogue; photos already
-  fall back to a drawing of the glass).
