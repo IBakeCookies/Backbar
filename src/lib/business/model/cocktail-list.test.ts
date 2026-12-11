@@ -1,5 +1,6 @@
 /* The two lists /cocktails shows: the buckets, in name order but the last
-   fewest missing first, and a search over every cocktail, fewest missing first. */
+   fewest missing first, and a search over every cocktail, fewest missing first.
+   And what the party page's Add a cocktail field suggests from that search. */
 
 import { describe, expect, it } from 'vitest';
 import { catalogueFixture } from '#lib/business/model/catalogue.fixture.ts';
@@ -7,6 +8,7 @@ import {
 	listCocktailBuckets,
 	listFilteredBuckets,
 	searchCocktails,
+	suggestCocktails,
 } from '#lib/business/model/cocktail-list.ts';
 
 function searchIds(shelf: string[], query: string) {
@@ -85,5 +87,33 @@ describe('listFilteredBuckets', () => {
 		expect(
 			listFilteredBuckets(catalogueFixture, new Set(), filter).away.map((list) => list.isOpenEnded),
 		).toEqual([false, false, false, true]);
+	});
+});
+
+describe('suggestCocktails', () => {
+	// Tommy's Margarita is ready, Margarita still lacks Triple Sec.
+	const shelf = ['tequila-blanco', 'lime-juice', 'agave-syrup'];
+
+	function suggestIds(query: string, excludedIds: string[] = []) {
+		return suggestCocktails(catalogueFixture, new Set(shelf), query, new Set(excludedIds)).map(
+			({ id }) => id,
+		);
+	}
+
+	it('suggests nothing for a blank query', () => {
+		expect(suggestIds('  ')).toEqual([]);
+	});
+
+	it('puts a name that starts with the query before the search order', () => {
+		expect(suggestIds('margarita')).toEqual(['margarita', 'tommys-margarita']);
+	});
+
+	it('leaves out an excluded cocktail', () => {
+		expect(suggestIds('margarita', ['margarita'])).toEqual(['tommys-margarita']);
+	});
+
+	it("fills an excluded cocktail's place from past the sixth", () => {
+		// More than six names hold an "a".
+		expect(suggestIds('a', [suggestIds('a')[0]])).toHaveLength(6);
 	});
 });
