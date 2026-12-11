@@ -3,7 +3,7 @@
 Tell it which spirits and mixers you have; it lists the cocktails you can make
 right now, and the ones you are 1, 2, 3, or 4 or more ingredients away from.
 
-![Backbar home: the cocktails a 25-bottle shelf mixes now, and the bottles to buy next](docs/readme-screenshot.png)
+![Backbar home: the cocktails a 25-bottle shelf mixes now, the bottles to buy next, and your likes and taste](docs/readme-screenshot.png)
 
 **Status:** in progress. You can tick your bottles on `/shelf` (saved in the
 browser) and see on `/cocktails` what they mix: ready now, or 1, 2, 3 or 4+

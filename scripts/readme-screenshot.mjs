@@ -75,8 +75,8 @@ try {
 
 	const context = await browser.newContext({
 		viewport: {
-			width: 1200,
-			height: 900,
+			width: 1440,
+			height: 1200,
 		},
 		deviceScaleFactor: 2,
 	});
@@ -124,7 +124,7 @@ try {
 			.every((image) => image.complete && image.naturalWidth > 0),
 	);
 
-	// The viewport: the headline, Ready now and Buy next. The full page is too tall for a README.
+	// The viewport: the headline, Ready now, Buy next and the top of the stats cards. The full page is too tall for a README.
 	await page.screenshot({
 		path: out,
 	});
