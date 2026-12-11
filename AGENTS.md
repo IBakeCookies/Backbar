@@ -200,7 +200,7 @@ is the only type check the repo has. **`lint` and `test:e2e` are the user's and
 CI's**: they re-prove the whole tree to check one diff.
 
 Everything runs in Docker (`make test`, `make e2e`); when Docker is not
-available, the same npm scripts run on the host with node ≥ 22.17.
+available, the same npm scripts run on the host with node 26.
 
 A `Stop` hook blocks finishing while `prettier --check` or `eslint` (on the
 files you changed), `check`, or the three doc scripts fail. `depcheck` and the

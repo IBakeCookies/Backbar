@@ -21,7 +21,7 @@ jobs:
       # The import needs no dependencies, so no `npm ci`.
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 26
       - run: npm run --silent data:update > "$RUNNER_TEMP/report.json"
       - name: Open or update the pull request
         env:

@@ -3,8 +3,8 @@
 # Chromium has no musl build, so the browser-mode unit projects and e2e cannot
 # run on Alpine). Stages: base → deps → dev → test.
 # DEV_IMAGE takes any node image. The hardened one needs `docker login dhi.io`:
-# DEV_IMAGE=dhi.io/node:24-alpine3.23-dev
-ARG DEV_IMAGE=node:24-alpine
+# DEV_IMAGE=dhi.io/node:26-alpine3.23-dev
+ARG DEV_IMAGE=node:26-alpine
 
 FROM ${DEV_IMAGE} AS base
 WORKDIR /app

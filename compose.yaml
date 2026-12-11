@@ -4,7 +4,7 @@
 # `docker login dhi.io` (see Dockerfile).
 x-build: &build
   args:
-    DEV_IMAGE: ${DEV_IMAGE:-node:24-alpine}
+    DEV_IMAGE: ${DEV_IMAGE:-node:26-alpine}
 
 services:
   dev:

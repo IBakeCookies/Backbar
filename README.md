@@ -44,7 +44,7 @@ Everything runs in Docker — no node or npm needed on the host.
 | `make shell` | a shell in the dev image, source mounted                            |
 | `make down`  | stop everything and drop the `node_modules` volume                  |
 
-Without Docker, the npm scripts work directly on the host (node ≥ 22.17):
+Without Docker, the npm scripts work directly on the host (node 26):
 
 ```sh
 npm ci
