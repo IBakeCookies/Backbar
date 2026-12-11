@@ -27,7 +27,7 @@
 	"home_liked": "Gemocht",
 	"home_liked_empty": "Markiere einen Cocktail auf seiner Seite mit „Mag ich“, um ihn hier zu behalten.",
 	"home_disliked": "Nicht gemocht",
-	"home_disliked_empty": "Markiere einen Cocktail auf seiner Seite mit „Mag ich nicht“, um ihn überall als „Nicht gemocht“ zu kennzeichnen.",
+	"home_disliked_empty": "Markiere einen Cocktail auf seiner Seite mit „Mag ich nicht“, um ihn überall mit Daumen runter zu kennzeichnen.",
 	"home_disliked_note": "Nicht gemochte Cocktails bleiben in deinen Listen an ihrem Platz, und „Als Nächstes kaufen“ wertet Flaschen ohne sie.",
 	"home_taste": "Dein Geschmack",
 	"home_liked_tags": "Magst du",
@@ -209,7 +209,7 @@
 	"cocktail_like": "Mag ich",
 	"cocktail_dislike": "Mag ich nicht",
 	"cocktail_rate": "Cocktail bewerten",
-	"cocktail_disliked_note": "Du magst diesen Cocktail nicht. Er bleibt in deinen Listen an seinem Platz, als „Nicht gemocht“ markiert, und „Als Nächstes kaufen“ wertet Flaschen ohne ihn.",
+	"cocktail_disliked_note": "Du magst diesen Cocktail nicht. Er bleibt in deinen Listen an seinem Platz, mit Daumen runter markiert, und „Als Nächstes kaufen“ wertet Flaschen ohne ihn.",
 	"cocktail_note": "Deine Notiz",
 	"cocktail_party_add": "Zur Party hinzufügen",
 	"cocktail_party_remove": "Von der Party entfernen",
@@ -335,5 +335,5 @@
 	"party_add_placeholder": "Cocktail hinzufügen",
 	"party_add_cocktail": "Zur Party hinzufügen: {name}",
 	"party_remove_cocktail": "Von der Party entfernen: {name}",
-	"party_ready_hint": "Für diese hast du alle Flaschen. Füge einen hinzu, um die Party zu starten."
+	"party_ready_hint": "Für diese hast du alle Flaschen."
 }

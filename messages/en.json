@@ -27,7 +27,7 @@
 	"home_liked": "Liked",
 	"home_liked_empty": "Like a cocktail on its page to keep it here.",
 	"home_disliked": "Disliked",
-	"home_disliked_empty": "Dislike a cocktail on its page to mark it Disliked wherever it shows.",
+	"home_disliked_empty": "Dislike a cocktail on its page to mark it with a thumbs down wherever it shows.",
 	"home_disliked_note": "Disliked cocktails keep their place in your lists, and Buy next ranks bottles without them.",
 	"home_taste": "Your taste",
 	"home_liked_tags": "You like",
@@ -209,7 +209,7 @@
 	"cocktail_like": "Like",
 	"cocktail_dislike": "Dislike",
 	"cocktail_rate": "Rate this cocktail",
-	"cocktail_disliked_note": "You disliked this cocktail. It keeps its place in your lists, marked Disliked, and Buy next ranks bottles without it.",
+	"cocktail_disliked_note": "You disliked this cocktail. It keeps its place in your lists, marked with a thumbs down, and Buy next ranks bottles without it.",
 	"cocktail_note": "Your note",
 	"cocktail_party_add": "Add to party",
 	"cocktail_party_remove": "Remove from party",
@@ -335,5 +335,5 @@
 	"party_add_placeholder": "Add a cocktail",
 	"party_add_cocktail": "Add to party: {name}",
 	"party_remove_cocktail": "Remove from party: {name}",
-	"party_ready_hint": "You have every bottle for these. Add one to start the party."
+	"party_ready_hint": "You have every bottle for these."
 }

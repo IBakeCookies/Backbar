@@ -8,6 +8,7 @@ import { readSavedParty, stockRatings, stockShelf } from '#e2e/browser-storage.t
 import {
 	getCard,
 	getList,
+	getRatingMark,
 	getSearchBox,
 	openCocktails,
 	PHOTO_HOST,
@@ -109,6 +110,16 @@ test.describe('a cocktail card', () => {
 		await expect.poll(() => readSavedPartyIds(page)).toEqual(['daiquiri']);
 	});
 
+	test('a double-click on Add to party still leaves it on your party list', async ({ page }) => {
+		await openCocktails(page, WELL_STOCKED);
+		await expect(getPartyToggle(page, 'Daiquiri', 'Add to party')).toBeVisible();
+
+		await getPartyToggle(page, 'Daiquiri', 'Add to party').dblclick();
+
+		await expect(getPartyToggle(page, 'Daiquiri', 'Remove from party')).toBeVisible();
+		await expect.poll(() => readSavedPartyIds(page)).toEqual(['daiquiri']);
+	});
+
 	test('Remove from party takes it off your party list', async ({ page }) => {
 		await openCocktails(page, WELL_STOCKED);
 		await pressPartyToggle(page, 'Daiquiri', 'Add to party');
@@ -167,9 +178,9 @@ test.describe('on Home', () => {
 			boulevardier: 'like',
 		});
 
-		await expect(getCard(page, 'Boulevardier', getList(page, /^Ready now\b/))).toContainText(
-			'Liked',
-		);
+		await expect(
+			getRatingMark(getCard(page, 'Boulevardier', getList(page, /^Ready now\b/)), 'Liked'),
+		).toBeVisible();
 	});
 
 	test('a card has Add to party', async ({ page }) => {
@@ -201,7 +212,7 @@ test.describe("on an ingredient's page", () => {
 			daiquiri: 'like',
 		});
 
-		await expect(getCard(page, 'Daiquiri')).toContainText('Liked');
+		await expect(getRatingMark(getCard(page, 'Daiquiri'), 'Liked')).toBeVisible();
 	});
 
 	test('a card has Add to party', async ({ page }) => {

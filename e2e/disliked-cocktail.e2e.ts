@@ -1,8 +1,8 @@
 /* A user who dislikes a cocktail still sees it everywhere it belongs, marked
-   Disliked and in the place it would have unrated, so a friend at their bar
-   sees the closest match first: in /cocktails' lists and search, Home's Ready
-   now and Not made in a while, Buy next's names, Similar and an ingredient's
-   page. Similar lists cocktails until five they do not dislike are shown,
+   with a thumbs down and in the place it would have unrated, so a friend at
+   their bar sees the closest match first: in /cocktails' lists and search,
+   Home's Ready now and Not made in a while, Buy next's names, Similar and an
+   ingredient's page. Similar lists cocktails until five they do not dislike are shown,
    each with how alike it is. Buy next still ranks a bottle by the cocktails it
    makes ready that they do not dislike; Surprise me still passes over one they
    dislike. In German at /de. */
@@ -11,6 +11,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
 	getCard,
 	getList,
+	getRatingMark,
 	getSearchBox,
 	getSimilar,
 	PHOTO_HOST,
@@ -135,64 +136,52 @@ test.describe('on /cocktails', () => {
 		).toHaveCount(0);
 	});
 
-	test('a card of a cocktail you dislike says Disliked', async ({ page }) => {
+	test('a card of a cocktail you dislike marks it Disliked', async ({ page }) => {
 		await open(page, '/cocktails', READY_GIMLET, {
 			gimlet: 'dislike',
 		});
 
 		await expect(
-			getCard(page, 'Gimlet', getList(page, READY_NOW)).getByText('Disliked', {
-				exact: true,
-			}),
+			getRatingMark(getCard(page, 'Gimlet', getList(page, READY_NOW)), 'Disliked'),
 		).toBeVisible();
 	});
 
-	test('a card of a cocktail you dislike, found by name, says Disliked', async ({ page }) => {
+	test('a card of a cocktail you dislike, found by name, marks it Disliked', async ({ page }) => {
 		await open(page, '/cocktails', READY_GIMLET, {
 			gimlet: 'dislike',
 		});
 
 		await getSearchBox(page).fill('Gimlet');
 
-		await expect(
-			getCard(page, 'Gimlet').getByText('Disliked', {
-				exact: true,
-			}),
-		).toBeVisible();
+		await expect(getRatingMark(getCard(page, 'Gimlet'), 'Disliked')).toBeVisible();
 	});
 
-	test('a card of a cocktail you like says Liked', async ({ page }) => {
+	test('a card of a cocktail you like marks it Liked', async ({ page }) => {
 		await open(page, '/cocktails', READY_GIMLET, {
 			gimlet: 'like',
 		});
 
-		await expect(
-			getCard(page, 'Gimlet').getByText('Liked', {
-				exact: true,
-			}),
-		).toBeVisible();
+		await expect(getRatingMark(getCard(page, 'Gimlet'), 'Liked')).toBeVisible();
 	});
 
-	test('a card of a cocktail you have not rated says neither', async ({ page }) => {
+	test('a card of a cocktail you have not rated marks neither', async ({ page }) => {
 		await open(page, '/cocktails', READY_GIMLET, {
 			gimlet: 'like',
 		});
 
 		await expect(getCard(page, 'Tom Macy’s Gimlet')).toBeVisible();
 
-		await expect(getCard(page, 'Tom Macy’s Gimlet').getByText(/^(Liked|Disliked)$/)).toHaveCount(0);
+		await expect(
+			getRatingMark(getCard(page, 'Tom Macy’s Gimlet'), /^(Liked|Disliked)$/),
+		).toHaveCount(0);
 	});
 
-	test('says Disliked in German at /de/cocktails', async ({ page }) => {
+	test('marks it Disliked in German at /de/cocktails', async ({ page }) => {
 		await open(page, '/de/cocktails', READY_GIMLET, {
 			gimlet: 'dislike',
 		});
 
-		await expect(
-			getCard(page, 'Gimlet').getByText('Nicht gemocht', {
-				exact: true,
-			}),
-		).toBeVisible();
+		await expect(getRatingMark(getCard(page, 'Gimlet'), 'Nicht gemocht')).toBeVisible();
 	});
 });
 
@@ -331,7 +320,12 @@ test.describe('Buy next', () => {
 			gibson: 'dislike',
 		});
 
-		await expect(getRow(page, 'Dry Vermouth')).toContainText(/Gibson\s*Disliked,\s*Martini/);
+		await expect(getRow(page, 'Dry Vermouth').getByRole('paragraph')).toMatchAriaSnapshot(`
+			- paragraph:
+			  - text: Gibson
+			  - img "Disliked"
+			  - text: ", Martini"
+		`);
 	});
 
 	test('puts a bottle that makes only cocktails you dislike ready after the rest', async ({
@@ -418,15 +412,18 @@ test.describe('Similar cocktails', () => {
 		});
 
 		await expect(
-			getSimilar(page)
-				.getByRole('listitem')
-				.filter({
-					has: page.getByRole('link', {
-						name: 'Batanga',
-						exact: true,
+			getRatingMark(
+				getSimilar(page)
+					.getByRole('listitem')
+					.filter({
+						has: page.getByRole('link', {
+							name: 'Batanga',
+							exact: true,
+						}),
 					}),
-				}),
-		).toContainText('Disliked');
+				'Disliked',
+			),
+		).toBeVisible();
 	});
 });
 
@@ -474,11 +471,14 @@ test.describe('on an ingredient’s page', () => {
 		});
 
 		await expect(
-			getList(page, /^Buying it$/)
-				.getByRole('listitem')
-				.filter({
-					hasText: 'Americano',
-				}),
-		).toContainText('Disliked');
+			getRatingMark(
+				getList(page, /^Buying it$/)
+					.getByRole('listitem')
+					.filter({
+						hasText: 'Americano',
+					}),
+				'Disliked',
+			),
+		).toBeVisible();
 	});
 });

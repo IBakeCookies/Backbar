@@ -22,7 +22,9 @@ import {
 	REFUSED,
 } from '#e2e/bar-backup.ts';
 import {
+	getCard,
 	getList,
+	getRatingMark,
 	PHONE,
 	PHOTO_HOST,
 	READY_GIMLET,
@@ -116,7 +118,12 @@ function getServingsButton(page: Page, cocktail: string, name: 'Fewer servings' 
 	});
 }
 
-function getEmptyHint(page: Page) {
+/** Shown once the bar has loaded and the list is empty, in either language. */
+function getEmptyNote(page: Page) {
+	return page.getByText(/^(Nothing on your party list yet\.|Noch nichts auf deiner Partyliste\.)$/);
+}
+
+function getBrowseLink(page: Page) {
 	return page.getByRole('link', {
 		name: 'Browse cocktails',
 		exact: true,
@@ -204,7 +211,7 @@ test.describe('on a cocktail’s page', () => {
 
 		await openPartyFromNav(page);
 
-		await expect(getEmptyHint(page)).toBeVisible();
+		await expect(getEmptyNote(page)).toBeVisible();
 	});
 
 	test('in German, the button reads “Zur Party hinzufügen”', async ({ page }) => {
@@ -340,7 +347,7 @@ test.describe('your party list', () => {
 	test('with nothing on it, it links you to Cocktails', async ({ page }) => {
 		await page.goto('/party');
 
-		await expect(getEmptyHint(page)).toHaveAttribute('href', '/cocktails');
+		await expect(getBrowseLink(page)).toHaveAttribute('href', '/cocktails');
 	});
 
 	test.describe('before your bar has loaded', () => {
@@ -353,7 +360,7 @@ test.describe('your party list', () => {
 			await page.goto('/party');
 			await expect(getHeading(page, 'Party list')).toBeVisible();
 
-			await expect(getEmptyHint(page)).toHaveCount(0);
+			await expect(getEmptyNote(page)).toHaveCount(0);
 		});
 	});
 });
@@ -384,7 +391,7 @@ test.describe('your bar file', () => {
 		await importBar(other, file);
 		await openPartyFromNav(other);
 
-		await expect(getEmptyHint(other)).toBeVisible();
+		await expect(getEmptyNote(other)).toBeVisible();
 	});
 
 	const VERSION_3_FILE = jsonFile({
@@ -410,7 +417,7 @@ test.describe('your bar file', () => {
 		await importBar(page, VERSION_3_FILE);
 		await openPartyFromNav(page);
 
-		await expect(getEmptyHint(page)).toBeVisible();
+		await expect(getEmptyNote(page)).toBeVisible();
 	});
 
 	test('a file without its party list is refused', async ({ page }) => {
@@ -907,7 +914,7 @@ test.describe('each pick', () => {
 		).toBeVisible();
 	});
 
-	test('says Liked after Ready when you like it', async ({ page }) => {
+	test('marks it Liked when you like it', async ({ page }) => {
 		// stockShelf creates the database the ratings go in.
 		await stockShelf(page, ['light-rum', 'lime-juice', 'simple-syrup']);
 
@@ -918,13 +925,10 @@ test.describe('each pick', () => {
 		await pick(page, 'daiquiri');
 		await page.goto('/party');
 
-		await expect(getPick(page, 'Daiquiri').getByText(/^(Ready|Liked)$/)).toHaveText([
-			'Ready',
-			'Liked',
-		]);
+		await expect(getRatingMark(getPick(page, 'Daiquiri'), 'Liked')).toBeVisible();
 	});
 
-	test('says Disliked when you dislike it', async ({ page }) => {
+	test('marks it Disliked when you dislike it', async ({ page }) => {
 		// stockShelf creates the database the ratings go in.
 		await stockShelf(page, []);
 
@@ -935,11 +939,7 @@ test.describe('each pick', () => {
 		await pick(page, 'daiquiri');
 		await page.goto('/party');
 
-		await expect(
-			getPick(page, 'Daiquiri').getByText('Disliked', {
-				exact: true,
-			}),
-		).toBeVisible();
+		await expect(getRatingMark(getPick(page, 'Daiquiri'), 'Disliked')).toBeVisible();
 	});
 
 	test('names the bottles it needs, in recipe order', async ({ page }) => {
@@ -1225,7 +1225,7 @@ test.describe('printing', () => {
    cocktails whose name holds it, past those already on the list, as buttons
    under the field, and a press (Enter, for the first) puts one on at one
    serving. An empty party list also shows one row of the cocktails they can
-   make now, each with Add to party, and See all N. */
+   make now, each card with its own party button, and See all N. */
 
 function getAddField(page: Page, label = 'Add a cocktail to the party') {
 	return page.getByLabel(label, {
@@ -1252,11 +1252,7 @@ async function openEmptyParty(page: Page, shelf: string[] = [], path = '/party')
 	await stockShelf(page, shelf);
 	await page.goto(path);
 
-	await expect(
-		page.getByRole('link', {
-			name: /^(Browse cocktails|Cocktails ansehen)$/,
-		}),
-	).toBeVisible();
+	await expect(getEmptyNote(page)).toBeVisible();
 }
 
 function getReadyNow(page: Page, title = /^Ready now\b/) {
@@ -1269,8 +1265,9 @@ function getReadyNames(page: Page) {
 	});
 }
 
+/** The party button on the cocktail's Ready now card. */
 function getAddToParty(page: Page, cocktail: string) {
-	return getReadyNow(page).getByRole('button', {
+	return getCard(page, cocktail, getReadyNow(page)).getByRole('button', {
 		name: `Add to party: ${cocktail}`,
 		exact: true,
 	});
@@ -1468,19 +1465,22 @@ test.describe('an empty party list', () => {
 		await expect(getPicks(page)).toHaveText([/Boulevardier/]);
 	});
 
-	test('once a cocktail is on it, Ready now makes way for your list', async ({ page }) => {
+	test('a card has no Add to party button under it', async ({ page }) => {
+		await openEmptyParty(page, WELL_STOCKED);
+		await expect(getReadyNames(page).first()).toBeVisible();
+
+		await expect(
+			getReadyNow(page).getByText('Add to party', {
+				exact: true,
+			}),
+		).toHaveCount(0);
+	});
+
+	test('beside Ready now, has no Browse cocktails', async ({ page }) => {
 		await openEmptyParty(page, WELL_STOCKED);
 		await expect(getReadyNow(page)).toBeVisible();
 
-		await getAddToParty(page, 'Boulevardier').click();
-
-		await expect(getReadyNow(page)).toHaveCount(0);
-	});
-
-	test('beside Ready now, still links you to Cocktails', async ({ page }) => {
-		await openEmptyParty(page, WELL_STOCKED);
-
-		await expect(getEmptyHint(page)).toHaveAttribute('href', '/cocktails');
+		await expect(getBrowseLink(page)).toHaveCount(0);
 	});
 
 	test('with nothing ready, shows no Ready now', async ({ page }) => {
@@ -1496,7 +1496,7 @@ test.describe('an empty party list', () => {
 		await openEmptyParty(page, WELL_STOCKED, '/de/party');
 
 		await expect(
-			getReadyNow(page, /^Jetzt mixbar\b/).getByRole('button', {
+			getCard(page, 'Boulevardier', getReadyNow(page, /^Jetzt mixbar\b/)).getByRole('button', {
 				name: 'Zur Party hinzufügen: Boulevardier',
 				exact: true,
 			}),
@@ -1521,5 +1521,83 @@ test.describe('an empty party list', () => {
 				),
 			).toBe(true);
 		});
+	});
+});
+
+/* Once a party list has a cocktail on it, Ready now stays below the plan and
+   leaves out the cocktails already on the list, so adding one brings the next
+   into the row; each card's own party button adds it. Browse cocktails shows
+   only while nothing is ready. */
+
+async function openStartedParty(page: Page, shelf: string[], cocktailId = 'boulevardier') {
+	await stockShelf(page, shelf);
+	await pick(page, cocktailId);
+	await page.goto('/party');
+
+	await expect(getPicks(page).first()).toBeVisible();
+}
+
+test.describe('a started party list', () => {
+	test('still shows Ready now, without the cocktail you added', async ({ page }) => {
+		await page.setViewportSize(PHONE);
+
+		await openStartedParty(page, WELL_STOCKED);
+
+		await expect(getReadyNames(page)).toHaveText(['Cardinale']);
+	});
+
+	test('still counts every cocktail you can make', async ({ page }) => {
+		await openStartedParty(page, WELL_STOCKED);
+
+		await expect(
+			getReadyNow(page).getByRole('heading', {
+				level: 2,
+			}),
+		).toHaveText(/^Ready now\s*14$/);
+	});
+
+	test('a card’s Add to party adds it and brings in the next', async ({ page }) => {
+		await page.setViewportSize(PHONE);
+		await openStartedParty(page, WELL_STOCKED);
+		await expect(getAddToParty(page, 'Cardinale')).toBeVisible();
+
+		await getAddToParty(page, 'Cardinale').click();
+
+		await expect(getReadyNames(page)).toHaveText(['Daiquiri']);
+	});
+
+	test('shows Ready now below your plan', async ({ page }) => {
+		await page.setViewportSize(WIDE);
+		await openStartedParty(page, WELL_STOCKED);
+		await expect(getReadyNow(page)).toBeVisible();
+
+		const readyTop = (await getReadyNow(page).boundingBox())!.y;
+
+		for (const region of [getAmounts(page), getPrep(page)]) {
+			const box = (await region.boundingBox())!;
+
+			expect(readyTop).toBeGreaterThanOrEqual(box.y + box.height);
+		}
+	});
+
+	test('with every cocktail you can make on it, shows no Ready now', async ({ page }) => {
+		// Makes Gimlet and Tom Macy's Gimlet, nothing else.
+		await openStartedParty(page, READY_GIMLET, 'gimlet');
+		await expect(getAddToParty(page, 'Tom Macy’s Gimlet')).toBeVisible();
+
+		await getAddToParty(page, 'Tom Macy’s Gimlet').click();
+
+		await expect(getReadyNow(page)).toHaveCount(0);
+	});
+
+	test('prints without Ready now', async ({ page }) => {
+		await openStartedParty(page, WELL_STOCKED);
+		await expect(getReadyNow(page)).toBeVisible();
+
+		await page.emulateMedia({
+			media: 'print',
+		});
+
+		await expect(getReadyNow(page)).toBeHidden();
 	});
 });

@@ -673,6 +673,11 @@ export class ShelfStore {
 			.toSorted((first, second) => compareCocktailsByName(first.cocktail, second.cocktail));
 	}
 
+	/** Ready now without the cocktails on the party list, in its order. */
+	get partySuggestions() {
+		return this.readyMatches.filter((match) => !this.#party.has(match.cocktailId));
+	}
+
 	/** The catalogue's ingredients with the picks' cocktails. Needs the catalogue loaded. */
 	get #partyCatalogue() {
 		return {

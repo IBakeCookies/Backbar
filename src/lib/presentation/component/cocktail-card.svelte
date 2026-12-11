@@ -49,6 +49,11 @@
 	function onCardLinkClick(event: MouseEvent) {
 		if (event.detail > 1) event.preventDefault();
 	}
+
+	// A double-click's second click would take the cocktail straight back off the party list.
+	function onPartyClick(event: MouseEvent) {
+		if (event.detail <= 1) onPartyToggle?.();
+	}
 </script>
 
 <!-- The name's link stretches over the whole card; the buttons sit above it. -->
@@ -93,7 +98,7 @@
 								: m.party_add_cocktail({
 										name: cocktail.name,
 									})}
-							onclick={onPartyToggle}
+							onclick={onPartyClick}
 							class={cn(
 								'relative flex size-11 items-center justify-center rounded-lg border sm:size-8',
 								isOnParty

@@ -113,7 +113,7 @@ the wrong file.
 - **`CocktailCard`'s wiring repeats per route rather than wrapping**: a wrapper
   would read the store, which a component does not.
 - **Every card shows the same thing on every page**: required ingredients,
-  tastes, rating, a party toggle (/party's Ready now has its own). Not made in a
-  while is five links at most at any width; on a phone, On my shelf starts
-  folded each visit. Pinned by `cocktail-card.e2e.ts`, `made-it-log.e2e.ts`
-  "lists five at most", `home.e2e.ts` "On my shelf on a phone".
+  tastes, rating, a party toggle. Not made in a while is five links at most at
+  any width; on a phone, On my shelf starts folded each visit. Pinned by
+  `cocktail-card.e2e.ts`, `made-it-log.e2e.ts` "lists five at most",
+  `home.e2e.ts` "On my shelf on a phone".

@@ -60,6 +60,14 @@ export async function openSimilar(page: Page, name: string, title?: RegExp) {
 		.click();
 }
 
+/** A rating's thumbs-up or thumbs-down icon, named Liked or Disliked (Gemocht, Nicht gemocht). */
+export function getRatingMark(scope: Locator, name: string | RegExp) {
+	return scope.getByRole('img', {
+		name,
+		exact: true,
+	});
+}
+
 export function getCard(page: Page, name: string, scope: Locator | Page = page) {
 	return scope.getByRole('article').filter({
 		has: page.getByRole('heading', {

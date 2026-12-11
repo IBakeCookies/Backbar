@@ -373,7 +373,7 @@
 	@apply border-t border-line-soft py-box-xs first:border-t-0;
 }
 
-/* A small bordered label: readiness, Buy next's "+N ready", a rating. The colours are the caller's. */
+/* A small bordered label: readiness, Buy next's "+N ready". The colours are the caller's. */
 @utility label-badge {
 	@apply rounded-md border px-text-xs py-text-3xs text-xs font-semibold;
 }

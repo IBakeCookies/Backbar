@@ -19,7 +19,7 @@ import { readSavedRatings, refuseStorage, STORAGE_NOTICE } from '#e2e/browser-st
 const READY_GIMLET = ['gin', 'lime-juice', 'simple-syrup'];
 
 const DISLIKED_NOTE =
-	'You disliked this cocktail. It keeps its place in your lists, marked Disliked, and Buy next ranks bottles without it.';
+	'You disliked this cocktail. It keeps its place in your lists, marked with a thumbs down, and Buy next ranks bottles without it.';
 
 // Photos come from GitHub; blocked, no test needs the network.
 test.beforeEach(async ({ page }) => {

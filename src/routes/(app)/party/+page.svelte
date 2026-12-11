@@ -47,6 +47,7 @@
 	const amounts = $derived(shelfStore.partyAmounts);
 	const unfilledOptionalIds = $derived(shelfStore.partyUnfilledOptionalIds);
 	const garnishes = $derived(shelfStore.partyGarnishes);
+	const suggestions = $derived(shelfStore.partySuggestions);
 
 	const summary = $derived(
 		[
@@ -140,66 +141,12 @@
 			class="flex card-shell flex-wrap items-center justify-between gap-x-box-xl gap-y-text-sm rounded-xl p-box-md"
 		>
 			<p class="leading-relaxed">{m.party_empty()}</p>
-			<Button href={localizeHref(resolve('cocktails'))} class="h-11 px-box-md">
-				{m.party_browse()}
-			</Button>
+			{#if shelfStore.readyCount === 0}
+				<Button href={localizeHref(resolve('cocktails'))} class="h-11 px-box-md">
+					{m.party_browse()}
+				</Button>
+			{/if}
 		</div>
-		{#if shelfStore.readyCount > 0}
-			<section aria-labelledby="party-ready" class="flex flex-col gap-grid-sm">
-				<div class="flex min-h-11 flex-wrap items-center justify-between gap-grid-sm">
-					<div>
-						<h2 id="party-ready" class="list-heading">
-							<span>{m.cocktails_ready()}</span>
-							<span class="count-badge">{shelfStore.readyCount}</span>
-						</h2>
-						<p class="mt-text-3xs text-sm text-ty-silent">{m.party_ready_hint()}</p>
-					</div>
-					{#if shelfStore.readyCount > readyColumnCount}
-						<Button
-							variant="outline"
-							href={localizeHref(resolve('cocktails'))}
-							class="h-11 px-box-sm"
-						>
-							{m.home_see_all({
-								count: shelfStore.readyCount,
-							})}
-						</Button>
-					{/if}
-				</div>
-				<div
-					class="card-grid"
-					{@attach watchGridColumns((count) => {
-						readyColumnCount = count;
-					})}
-				>
-					{#each shelfStore.readyMatches.slice(0, readyColumnCount) as match (match.cocktailId)}
-						{@const cocktail = shelfStore.getCocktail(match.cocktailId)}
-						<div class="flex min-w-0 flex-col gap-text-xs">
-							<CocktailCard
-								{cocktail}
-								{match}
-								summary={shelfStore.summarizeCocktail(match.cocktailId)}
-								rating={shelfStore.getRating(match.cocktailId)}
-								{getName}
-								onAdd={(ingredientId) => addIngredientToShelf(shelfStore, ingredientId)}
-								class="flex-1"
-							/>
-							<Button
-								variant="outline"
-								size="sm"
-								aria-label={m.party_add_cocktail({
-									name: cocktail.name,
-								})}
-								onclick={() => shelfStore.addPartyPick(match.cocktailId)}
-								class="h-11 self-start sm:h-8"
-							>
-								<Plus aria-hidden="true" />{m.cocktail_party_add()}
-							</Button>
-						</div>
-					{/each}
-				</div>
-			</section>
-		{/if}
 	{:else}
 		<!-- On a desktop, picks then Prep on the left, Missing bottles and Amounts spanning both rows on the right. -->
 		<div
@@ -412,5 +359,48 @@
 				{/if}
 			</section>
 		</div>
+	{/if}
+	{#if suggestions.length > 0}
+		<section aria-labelledby="party-ready" class="flex flex-col gap-grid-sm print:hidden">
+			<div class="flex min-h-11 flex-wrap items-center justify-between gap-grid-sm">
+				<div>
+					<h2 id="party-ready" class="list-heading">
+						<span>{m.cocktails_ready()}</span>
+						<span class="count-badge">{shelfStore.readyCount}</span>
+					</h2>
+					<p class="mt-text-3xs text-sm text-ty-silent">{m.party_ready_hint()}</p>
+				</div>
+				{#if shelfStore.readyCount > readyColumnCount}
+					<Button
+						variant="outline"
+						href={localizeHref(resolve('cocktails'))}
+						class="h-11 px-box-sm"
+					>
+						{m.home_see_all({
+							count: shelfStore.readyCount,
+						})}
+					</Button>
+				{/if}
+			</div>
+			<div
+				class="card-grid"
+				{@attach watchGridColumns((count) => {
+					readyColumnCount = count;
+				})}
+			>
+				{#each suggestions.slice(0, readyColumnCount) as match (match.cocktailId)}
+					<CocktailCard
+						cocktail={shelfStore.getCocktail(match.cocktailId)}
+						{match}
+						summary={shelfStore.summarizeCocktail(match.cocktailId)}
+						rating={shelfStore.getRating(match.cocktailId)}
+						{getName}
+						onAdd={(ingredientId) => addIngredientToShelf(shelfStore, ingredientId)}
+						isOnParty={shelfStore.hasPartyPick(match.cocktailId)}
+						onPartyToggle={() => shelfStore.togglePartyPick(match.cocktailId)}
+					/>
+				{/each}
+			</div>
+		</section>
 	{/if}
 </div>

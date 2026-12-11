@@ -315,7 +315,7 @@ test.describe('with nothing rated', () => {
 		await openHome(page, WELL_STOCKED, {});
 
 		await expect(getPart(page, 'Disliked')).toContainText(
-			'Dislike a cocktail on its page to mark it Disliked wherever it shows.',
+			'Dislike a cocktail on its page to mark it with a thumbs down wherever it shows.',
 		);
 	});
 
