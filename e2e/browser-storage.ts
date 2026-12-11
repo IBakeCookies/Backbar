@@ -70,7 +70,12 @@ export function readSavedNotes(page: Page) {
 
 /** The saved party picks with their servings: a poll on the key alone passes before a servings change lands. */
 export function readSavedParty(page: Page) {
-	return readSaved(page, 'party', 'getAll');
+	return readSaved(page, 'party', 'getAll') as Promise<
+		{
+			cocktailId: string;
+			servings: number;
+		}[]
+	>;
 }
 
 /** The saved "I made it" entries, one per press. */

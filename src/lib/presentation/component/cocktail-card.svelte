@@ -4,6 +4,7 @@
 	import type { Cocktail, TranslatableName } from '#lib/business/type/catalogue.ts';
 	import type { Rating } from '#lib/business/type/rating.ts';
 	import { resolve } from '$app/paths';
+	import PartyPopper from '@lucide/svelte/icons/party-popper';
 	import Plus from '@lucide/svelte/icons/plus';
 	import * as m from '#lib/paraglide/messages.js';
 	import { localizeHref } from '#lib/paraglide/runtime.js';
@@ -24,6 +25,8 @@
 		summary: ReturnType<ShelfStore['summarizeCocktail']>;
 		getName: (ingredientId: string) => TranslatableName;
 		onAdd: (ingredientId: string) => void;
+		isOnParty?: boolean;
+		onPartyToggle?: () => void;
 		rating?: Rating;
 		withBadge?: boolean;
 		class?: string;
@@ -35,6 +38,8 @@
 		summary,
 		getName,
 		onAdd,
+		isOnParty,
+		onPartyToggle,
 		rating,
 		withBadge = false,
 		class: className,
@@ -46,7 +51,7 @@
 	}
 </script>
 
-<!-- The name's link stretches over the whole card; the chips sit above it. -->
+<!-- The name's link stretches over the whole card; the buttons sit above it. -->
 <article
 	class={cn(
 		'relative flex min-w-0 card-shell gap-box-sm rounded-xl p-box-sm transition-colors hover:bg-surface-card-hover',
@@ -73,8 +78,33 @@
 					{formatIngredientNames(summary.ingredientIds, getName)}
 				</p>
 			</div>
-			{#if withBadge}
-				<ReadinessBadge missingCount={match.missing.length} />
+			{#if withBadge || onPartyToggle}
+				<div class="flex shrink-0 flex-col items-end gap-text-xs">
+					{#if withBadge}
+						<ReadinessBadge missingCount={match.missing.length} />
+					{/if}
+					{#if onPartyToggle}
+						<button
+							type="button"
+							title={isOnParty
+								? m.party_remove_cocktail({
+										name: cocktail.name,
+									})
+								: m.party_add_cocktail({
+										name: cocktail.name,
+									})}
+							onclick={onPartyToggle}
+							class={cn(
+								'relative flex size-11 items-center justify-center rounded-lg border sm:size-8',
+								isOnParty
+									? 'border-brand-tint bg-brand-wash text-brand-strong'
+									: 'text-ty-secondary hover:bg-surface-hover hover:text-ty-primary',
+							)}
+						>
+							<PartyPopper class="size-4" aria-hidden="true" />
+						</button>
+					{/if}
+				</div>
 			{/if}
 		</div>
 		{#if summary.tastes.length > 0 || rating}

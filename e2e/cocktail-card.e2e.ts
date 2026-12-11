@@ -1,9 +1,10 @@
 /* Every cocktail card, on Home, /cocktails and an ingredient's page, says what
-   goes in the drink and how it tastes, and marks one the user likes, so they
-   can pick a drink without opening it. In German at /de. */
+   goes in the drink and how it tastes, marks one the user likes, and puts it on
+   the party list, so they can pick a drink without opening it. In German at
+   /de. */
 
 import { expect, test, type Page } from '@playwright/test';
-import { stockRatings, stockShelf } from '#e2e/browser-storage.ts';
+import { readSavedParty, stockRatings, stockShelf } from '#e2e/browser-storage.ts';
 import {
 	getCard,
 	getList,
@@ -28,6 +29,27 @@ function getTastes(page: Page, cocktail: string, name = 'Taste') {
 		name,
 		exact: true,
 	});
+}
+
+function getPartyToggle(page: Page, cocktail: string, label: 'Add to party' | 'Remove from party') {
+	return getCard(page, cocktail).getByRole('button', {
+		name: `${label}: ${cocktail}`,
+		exact: true,
+	});
+}
+
+async function pressPartyToggle(
+	page: Page,
+	cocktail: string,
+	label: 'Add to party' | 'Remove from party',
+) {
+	// Fails in seconds, not on the click's 60 s timeout, while the button is absent.
+	await expect(getPartyToggle(page, cocktail, label)).toBeVisible();
+	await getPartyToggle(page, cocktail, label).click();
+}
+
+async function readSavedPartyIds(page: Page) {
+	return (await readSavedParty(page)).map((pick) => pick.cocktailId);
 }
 
 async function openHome(page: Page, ratings: Record<string, 'like' | 'dislike'> = {}) {
@@ -76,6 +98,26 @@ test.describe('a cocktail card', () => {
 		await expect(getCard(page, 'Gimlet')).toBeVisible();
 
 		await expect(getTastes(page, 'Gimlet')).toHaveCount(0);
+	});
+
+	test('Add to party puts the cocktail on your party list', async ({ page }) => {
+		await openCocktails(page, WELL_STOCKED);
+
+		await pressPartyToggle(page, 'Daiquiri', 'Add to party');
+
+		await expect(getPartyToggle(page, 'Daiquiri', 'Remove from party')).toBeVisible();
+		await expect.poll(() => readSavedPartyIds(page)).toEqual(['daiquiri']);
+	});
+
+	test('Remove from party takes it off your party list', async ({ page }) => {
+		await openCocktails(page, WELL_STOCKED);
+		await pressPartyToggle(page, 'Daiquiri', 'Add to party');
+		await expect.poll(() => readSavedPartyIds(page)).toEqual(['daiquiri']);
+
+		await pressPartyToggle(page, 'Daiquiri', 'Remove from party');
+
+		await expect(getPartyToggle(page, 'Daiquiri', 'Add to party')).toBeVisible();
+		await expect.poll(() => readSavedPartyIds(page)).toEqual([]);
 	});
 
 	test('names the ingredients in German at /de', async ({ page }) => {
@@ -129,6 +171,12 @@ test.describe('on Home', () => {
 			'Liked',
 		);
 	});
+
+	test('a card has Add to party', async ({ page }) => {
+		await openHome(page);
+
+		await expect(getPartyToggle(page, 'Boulevardier', 'Add to party')).toBeVisible();
+	});
 });
 
 test.describe("on an ingredient's page", () => {
@@ -154,5 +202,11 @@ test.describe("on an ingredient's page", () => {
 		});
 
 		await expect(getCard(page, 'Daiquiri')).toContainText('Liked');
+	});
+
+	test('a card has Add to party', async ({ page }) => {
+		await openLightRum(page);
+
+		await expect(getPartyToggle(page, 'Daiquiri', 'Add to party')).toBeVisible();
 	});
 });

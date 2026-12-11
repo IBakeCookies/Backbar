@@ -134,6 +134,8 @@
 		{withBadge}
 		getName={(ingredientId) => shelfStore.getName(ingredientId)}
 		onAdd={(ingredientId) => addIngredientToShelf(shelfStore, ingredientId)}
+		isOnParty={shelfStore.hasPartyPick(match.cocktailId)}
+		onPartyToggle={() => shelfStore.togglePartyPick(match.cocktailId)}
 	/>
 {/snippet}
 

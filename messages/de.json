@@ -334,5 +334,6 @@
 	"party_add_label": "Cocktail zur Party hinzufügen",
 	"party_add_placeholder": "Cocktail hinzufügen",
 	"party_add_cocktail": "Zur Party hinzufügen: {name}",
+	"party_remove_cocktail": "Von der Party entfernen: {name}",
 	"party_ready_hint": "Für diese hast du alle Flaschen. Füge einen hinzu, um die Party zu starten."
 }
