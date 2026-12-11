@@ -22,7 +22,7 @@
 	aria-label={isLiked ? m.cocktails_liked() : m.cocktails_disliked()}
 	class={cn(
 		'inline-block size-4 shrink-0 self-center',
-		isLiked ? 'text-brand' : 'text-danger',
+		isLiked ? 'text-info' : 'text-danger',
 		className,
 	)}
 />
