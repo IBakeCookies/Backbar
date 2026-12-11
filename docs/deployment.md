@@ -81,8 +81,8 @@ address says the ingredient is not found" (`ingredient-page.e2e.ts`).
 
 The worker precaches the build, `static/` and a shell of every page route in
 each locale (`$app/manifest`'s `routes`, each param as `_`). Kit hydrates the
-nodes the HTML names, so only a route's own shell can stand in for it; that
-holds while no page renders its data on the server. Pages are network-first,
-never cached per address: a copy keeps the theme stamped when stored. One
-manifest endpoint starts at the page locale's Home, so the app opens in the
-language it was installed in. Pinned by `offline-app.e2e.ts`.
+nodes the HTML names, so a route's own shell paints it with no re-route on
+mount; it fits any address while no page renders its data on the server.
+Pages are network-first, never cached per address (a copy keeps a stale
+theme). One manifest endpoint starts at the page locale's Home, so the app
+opens in the language it was installed in. Pinned by `offline-app.e2e.ts`.
