@@ -6,10 +6,10 @@ cookies (`repository/appearance-repository.ts`), and the IndexedDB connection
 (`storage/indexed-db.ts`) with one repository per store (`repository/shelf-`, `rating-`,
 `own-cocktail-`, `note-`, `party-` and `made-repository.ts`) and the import that replaces all
 six in one transaction (`repository/bar-repository.ts`).
-It also owns the catalogue: the import from Bar Assistant behind `npm run data:update`, the
-files it commits (`catalogue/`, with upstream's `LICENSE`), the read the browser loads them
-by (`repository/catalogue-repository.ts`), its types (`type/`) and general helpers
-(`utils/`). Read with the root [AGENTS.md](../../../AGENTS.md).
+It also owns the catalogue: the import from Bar Assistant behind `npm run data:update` (a weekly
+PR: `.github/workflows/data-update.yml`), the files it commits (`catalogue/`, with upstream's
+`LICENSE`), the read the browser loads them by (`repository/catalogue-repository.ts`), its types
+(`type/`) and general helpers (`utils/`). Read with the root [AGENTS.md](../../../AGENTS.md).
 
 ## R1 — this layer never imports upward
 

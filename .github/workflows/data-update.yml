@@ -1,0 +1,41 @@
+name: Data update
+
+# Weekly `npm run data:update`, offered as a pull request when Bar Assistant
+# changed. CI runs on that PR only once someone approves it: a PR the
+# GITHUB_TOKEN opens starts its runs in the approval-required state.
+on:
+  schedule:
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  data-update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      # The import needs no dependencies, so no `npm ci`.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm run --silent data:update > "$RUNNER_TEMP/report.json"
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: Update the catalogue from Bar Assistant
+        run: |
+          git diff --quiet -- src/lib/data/catalogue && exit 0
+          git switch --create data-update
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit --all --message "$TITLE"
+          git push --force origin data-update
+          printf 'What `npm run data:update` reports:\n\n```json\n%s\n```\n' \
+            "$(cat "$RUNNER_TEMP/report.json")" > "$RUNNER_TEMP/body.md"
+          # Fails while last week's PR is still open; that one gets the new body.
+          gh pr create --head data-update --title "$TITLE" --body-file "$RUNNER_TEMP/body.md" \
+            || gh pr edit data-update --body-file "$RUNNER_TEMP/body.md"

@@ -17,10 +17,5 @@ Ideas, not yet picked:
 
 - UI for everything above, built with the design skill, not before.
 - Prune the Fallow-only style tokens listed in `STYLE.md`.
-- Unit tests for `suggestCocktails` (`cocktail-list.test.ts`), `pickSuggestions` and
-  `createStartMatcher` (the Add a cocktail field's order, limit and left-out picks); only
-  `e2e/party-list.e2e.ts` covers them.
-- A weekly GitHub job that runs `data:update` and opens a PR, once the repo is
-  on GitHub.
 - Later: a public Vercel deploy. It is blocked on photos: Bar Assistant's carry
   credits but no licence. Find a licence-clear source or drop photos there.
