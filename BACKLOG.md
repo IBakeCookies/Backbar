@@ -17,9 +17,6 @@ Ideas, not yet picked:
 
 - UI for everything above, built with the design skill, not before.
 - Prune the Fallow-only style tokens listed in `STYLE.md`.
-- Unit tests in `party.test.ts` for `findUnfilledOptionalIds`, `countPartyServings` and
-  `listPartyGarnishes` (the Shelf column's optional check and the Prep counts); only
-  `e2e/party-list.e2e.ts` covers them.
 - Unit tests for `suggestCocktails` (`cocktail-list.test.ts`), `pickSuggestions` and
   `createStartMatcher` (the Add a cocktail field's order, limit and left-out picks); only
   `e2e/party-list.e2e.ts` covers them.
