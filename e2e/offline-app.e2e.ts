@@ -18,19 +18,21 @@ test.beforeEach(async ({ page }) => {
 	await page.route(PHOTO_HOST, (route) => route.abort());
 });
 
-/** Resolves once a worker has activated and controls this page; fails in seconds while there is none. */
+/** Loads the page through an activated worker, as every launch after the first; fails in seconds while there is none. */
 async function waitForServiceWorker(page: Page) {
-	await page.waitForFunction(
-		async () => {
-			await navigator.serviceWorker.ready;
+	// Polled, not `waitForFunction`: that resolves on an async predicate's promise, which is truthy.
+	await expect
+		.poll(
+			() =>
+				page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.active?.state),
+			{
+				timeout: 10_000,
+			},
+		)
+		.toBe('activated');
 
-			return navigator.serviceWorker.controller !== null;
-		},
-		null,
-		{
-			timeout: 10_000,
-		},
-	);
+	// A page loaded while the worker installed can stay outside it; a reload goes through it.
+	await page.reload();
 }
 
 /** The manifest this page links, fetched the way a browser installing it would. */
@@ -80,6 +82,26 @@ test.describe('installing', () => {
 
 	test('installed from German pages, it opens on the German Home', async ({ page }) => {
 		await page.goto('/de/cocktails');
+
+		expect(await readStartPath(page)).toBe('/de');
+	});
+
+	test('after switching to German, it installs in German', async ({ page }) => {
+		await page.goto('/cocktails');
+
+		await page
+			.getByRole('button', {
+				name: 'Switch language',
+			})
+			.click();
+
+		await page
+			.getByRole('menuitemradio', {
+				name: 'Deutsch',
+			})
+			.click();
+
+		await expect(page).toHaveURL(/\/de\/cocktails$/);
 
 		expect(await readStartPath(page)).toBe('/de');
 	});
