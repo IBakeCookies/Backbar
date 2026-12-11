@@ -39,7 +39,17 @@ const shelf = [
 	'cranberry-juice',
 ];
 
-const bar = writeBarFile(shelf, new Map(), [], new Map(), new Map(), [], Date.now());
+/** @type {Map<string, import('#lib/data/type/rating.ts').Rating>} */
+const ratings = new Map([
+	['aperol-spritz', 'like'],
+	['daiquiri', 'like'],
+	['margarita', 'like'],
+	['moscow-mule', 'like'],
+	['cosmopolitan', 'dislike'],
+	['americano', 'dislike'],
+]);
+
+const bar = writeBarFile(shelf, ratings, [], new Map(), new Map(), [], Date.now());
 
 /** @param {string} url */
 const isServing = (url) =>
