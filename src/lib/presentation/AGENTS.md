@@ -61,9 +61,6 @@ the wrong file.
 - **Every internal link goes through `localizeHref`**, and every comparison
   against the current path through `deLocalizeUrl` — on `/de/*` an unprefixed
   href drops the visitor back to English ([docs/deployment.md](../../../docs/deployment.md)).
-- **A shell renders tooltips but never owns the `Tooltip.Provider`** when its
-  callers' snippets carry tooltips too; the provider sits above it. A component
-  that owns every tooltip it renders carries its own — nesting is harmless.
 - **An inline editor focuses with `{@attach (node) => node.focus()}`, never
   `autofocus`.** The attribute is inert on any node inserted after load.
 - **A `DropdownMenu.Item` never contains a focusable child, and an input inside

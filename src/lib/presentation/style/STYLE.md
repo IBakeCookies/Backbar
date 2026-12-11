@@ -109,9 +109,6 @@ Read this before touching markup, classes, or anything under
   dropped: its `icons/loader-2` import is unresolvable for `npm run depcheck`.
   A floating overlay must not sit on `--surface-card`; `--color-popover` maps
   to `--surface-page` for that reason.
-- **`component/ui/tooltip/tooltip-provider.svelte` defaults `delayDuration` to
-  150 where the registry defaults it to 0, and `shadcn add tooltip` undoes
-  that.** Pass the prop only to deviate from the app's delay.
 - **Every form control carries an `id` or a `name`** — a browser warns on one
   with neither. `$props.id()` wherever the component can mount twice.
 - Checkboxes use `appearance-auto accent-brand`, not the `@tailwindcss/forms`
@@ -129,7 +126,7 @@ Read this before touching markup, classes, or anything under
 - **A general-purpose class cluster becomes an `@utility` at its first use
   (AGENTS.md §0), not a wrapper component** —
   `page-column`, `card-shell`, `card-grid` (`card-grid-3`), `list-heading`,
-  `count-badge`, `field-input`, `hint-underline`. A wrapper
+  `count-badge`, `field-input`. A wrapper
   would cost each caller a level it cannot always afford (a heading level, a
   label association).
 - **The hand cursor marks anything clickable** — `base.css` puts
