@@ -50,6 +50,10 @@ unprefixed. Consequences that are easy to get wrong:
 Free Hobby plan, over a Docker host. Photo credits are not licences: a build
 reads photos as null unless `WITH_PHOTOS` is set (dev server, e2e build), so no
 Vercel setting ships them. Pinned in `catalogue-repository.test.ts` ("photos").
+In their place each cocktail shows a drawing of its glass
+(`business/model/glass-shape.ts`); a catalogue glass with no drawing fails
+`glass-shape.test.ts`, so the weekly data pull request goes red until one is
+drawn.
 
 ## Docker is dev and tests only, and owns `node_modules`
 
