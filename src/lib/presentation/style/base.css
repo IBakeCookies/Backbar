@@ -387,6 +387,17 @@
 	--brand-tint: color-mix(in oklch, var(--brand) 20%, transparent);
 	--brand-line: color-mix(in oklch, var(--brand) 50%, transparent);
 
+	/* A glass drawing's liquid, by the drink's colour: one fixed hue each at the
+	   -tint rung, no theme swap, lit mid-way so the wash reads on light and dark. */
+	--liquid-brown-tint: color-mix(in oklch, oklch(0.55 0.1 45) 20%, transparent);
+	--liquid-blue-tint: color-mix(in oklch, oklch(0.62 0.17 245) 20%, transparent);
+	--liquid-green-tint: color-mix(in oklch, oklch(0.66 0.18 145) 20%, transparent);
+	--liquid-purple-tint: color-mix(in oklch, oklch(0.58 0.2 305) 20%, transparent);
+	--liquid-red-tint: color-mix(in oklch, oklch(0.6 0.21 25) 20%, transparent);
+	--liquid-orange-tint: color-mix(in oklch, oklch(0.72 0.17 60) 20%, transparent);
+	--liquid-yellow-tint: color-mix(in oklch, oklch(0.82 0.16 95) 20%, transparent);
+	--liquid-cream-tint: color-mix(in oklch, oklch(0.68 0.06 80) 20%, transparent);
+
 	/* The second line of a two-line chart, derived from `--brand` for the reason
 	   the ink above is: a theme swaps the accents, so any pairing of two DECLARED
 	   tokens is one colour on some theme (STYLE.md, the categorical-scale rule).

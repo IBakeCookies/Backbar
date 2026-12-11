@@ -215,6 +215,7 @@
 		{@const made = shelfStore.getMade(cocktail.id)}
 		{@const isOwn = shelfStore.isOwnCocktail(cocktail.id)}
 		{@const steps = splitSteps(cocktail.instructions)}
+		{@const { glassShape, liquidColor } = shelfStore.summarizeCocktail(cocktail.id)}
 		<div class="flex flex-wrap items-start justify-between gap-x-grid-lg gap-y-grid-md">
 			<div class="flex min-w-0 flex-[1_1_22.5rem] flex-col gap-text-lg">
 				<h1 class="text-3xl leading-tight font-bold tracking-tight text-ty-primary sm:text-5xl">
@@ -298,7 +299,8 @@
 				<figure class="relative">
 					<CocktailPhoto
 						photo={cocktail.photo}
-						glassShape={shelfStore.summarizeCocktail(cocktail.id).glassShape}
+						{glassShape}
+						{liquidColor}
 						iconClass="size-24"
 						glassClass="aspect-3/4 h-4/5 stroke-3"
 						class="aspect-16/10 rounded-xl backdrop-blur sm:aspect-4/5"

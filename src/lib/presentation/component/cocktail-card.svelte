@@ -66,6 +66,7 @@
 	<CocktailPhoto
 		photo={cocktail.photo}
 		glassShape={summary.glassShape}
+		liquidColor={summary.liquidColor}
 		iconClass="size-8"
 		glassClass="h-20 w-15 stroke-[1.75]"
 		class="h-24 w-18 shrink-0 rounded-lg"

@@ -22,6 +22,7 @@ import {
 } from '#lib/business/model/cocktail-filter.ts';
 import { getTastes, isTasteTag } from '#lib/business/model/cocktail-taste.ts';
 import { getGlassShape } from '#lib/business/model/glass-shape.ts';
+import { getLiquidColor } from '#lib/business/model/liquid-color.ts';
 import {
 	listCocktailBuckets,
 	listFilteredBuckets,
@@ -422,7 +423,7 @@ export class ShelfStore {
 		};
 	}
 
-	/** What a cocktail's card says of it: the ingredients of its required lines, in recipe order, its tastes, and the glass drawn in place of its photo. */
+	/** What a cocktail's card says of it: the ingredients of its required lines, in recipe order, its tastes, and the glass drawn in place of its photo with its liquid's colour. */
 	summarizeCocktail(cocktailId: string) {
 		const { lines, glass } = this.getCocktail(cocktailId);
 
@@ -430,6 +431,7 @@ export class ShelfStore {
 			ingredientIds: listRequiredIngredientIds(lines),
 			tastes: getTastes(lines, this.#ingredientById),
 			glassShape: getGlassShape(glass),
+			liquidColor: getLiquidColor(lines),
 		};
 	}
 

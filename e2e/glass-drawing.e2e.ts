@@ -61,9 +61,8 @@ test('a cocktail’s page shows its glass when the photo cannot load', async ({ 
 	await expect(page.getByRole('figure').locator(getGlass('coupe'))).toBeVisible();
 });
 
-test('a party pick shows its glass', async ({ page }) => {
-	await page.route(PHOTO_HOST, (route) => route.abort());
-	await page.goto('/cocktail/negroni');
+async function openPartyPick(page: Page, cocktailId: string, name: string) {
+	await page.goto(`/cocktail/${cocktailId}`);
 
 	await page
 		.getByRole('button', {
@@ -82,17 +81,67 @@ test('a party pick shows its glass', async ({ page }) => {
 		})
 		.click();
 
-	const negroni = page
+	return page
 		.getByRole('list', {
 			name: 'Party list',
 		})
 		.getByRole('listitem')
 		.filter({
 			has: page.getByRole('link', {
-				name: 'Negroni',
+				name,
 				exact: true,
 			}),
 		});
+}
+
+test('a party pick shows its glass', async ({ page }) => {
+	await page.route(PHOTO_HOST, (route) => route.abort());
+	const negroni = await openPartyPick(page, 'negroni', 'Negroni');
 
 	await expect(negroni.locator(getGlass('lowball'))).toBeVisible();
+});
+
+/* The liquid in a glass drawing takes the drink's colour: a Negroni's is red,
+   a White Russian's brown. A drink with no coloured ingredient keeps the
+   theme's tint. */
+test.describe('the liquid in a glass drawing', () => {
+	function getLiquid(color: string) {
+		return `[data-glass] [data-liquid="${color}"]`;
+	}
+
+	test.beforeEach(async ({ page }) => {
+		await page.route(PHOTO_HOST, (route) => route.abort());
+	});
+
+	test('takes the drink’s colour on its card', async ({ page }) => {
+		await searchCocktails(page, 'negroni');
+
+		await expect(getCard(page, 'Negroni').locator(getLiquid('red'))).toBeVisible();
+	});
+
+	test('takes the stronger colour of a drink with two', async ({ page }) => {
+		await searchCocktails(page, 'white russian');
+
+		await expect(getCard(page, 'White Russian').locator(getLiquid('brown'))).toBeVisible();
+	});
+
+	test('a drink with no coloured ingredient keeps the theme’s tint', async ({ page }) => {
+		await searchCocktails(page, 'gimlet');
+		const gimlet = getCard(page, 'Gimlet');
+		await expect(gimlet.locator(getGlass('coupe'))).toBeVisible();
+
+		await expect(gimlet.locator('[data-liquid]')).toHaveCount(0);
+	});
+
+	test('takes the drink’s colour on its page', async ({ page }) => {
+		await page.goto('/cocktail/negroni');
+
+		await expect(page.getByRole('figure').locator(getLiquid('red'))).toBeVisible();
+	});
+
+	test('takes the drink’s colour on its party row', async ({ page }) => {
+		const negroni = await openPartyPick(page, 'negroni', 'Negroni');
+
+		await expect(negroni.locator(getLiquid('red'))).toBeVisible();
+	});
 });

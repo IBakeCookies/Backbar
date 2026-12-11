@@ -209,6 +209,14 @@
 	--color-brand-tint: var(--brand-tint);
 	--color-brand-line: var(--brand-line);
 	--color-brand-counter: var(--brand-counter);
+	--color-liquid-brown-tint: var(--liquid-brown-tint);
+	--color-liquid-blue-tint: var(--liquid-blue-tint);
+	--color-liquid-green-tint: var(--liquid-green-tint);
+	--color-liquid-purple-tint: var(--liquid-purple-tint);
+	--color-liquid-red-tint: var(--liquid-red-tint);
+	--color-liquid-orange-tint: var(--liquid-orange-tint);
+	--color-liquid-yellow-tint: var(--liquid-yellow-tint);
+	--color-liquid-cream-tint: var(--liquid-cream-tint);
 
 	/* categorical scale — one hue per task in the energy plan, where the series
 	   must stay mutually distinguishable rather than carry domain meaning. Two

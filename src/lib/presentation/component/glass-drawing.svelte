@@ -1,12 +1,25 @@
 <script lang="ts">
 	import type { GlassShape } from '#lib/business/model/glass-shape.ts';
+	import type { LiquidColor } from '#lib/business/model/liquid-color.ts';
 
 	interface Props {
 		shape: GlassShape;
+		liquidColor: LiquidColor | null;
 		class?: string;
 	}
 
-	let { shape, class: className }: Props = $props();
+	let { shape, liquidColor, class: className }: Props = $props();
+
+	const LIQUID_CLASS: Record<LiquidColor, string> = {
+		brown: 'fill-liquid-brown-tint',
+		blue: 'fill-liquid-blue-tint',
+		green: 'fill-liquid-green-tint',
+		purple: 'fill-liquid-purple-tint',
+		red: 'fill-liquid-red-tint',
+		orange: 'fill-liquid-orange-tint',
+		yellow: 'fill-liquid-yellow-tint',
+		cream: 'fill-liquid-cream-tint',
+	};
 
 	// [body, liquid], every shape in the same 48×64 box, so a shot glass draws small and a hurricane tall.
 	const PATHS: Record<GlassShape, [string, string?]> = {
@@ -51,7 +64,11 @@
 
 <svg viewBox="0 0 48 64" data-glass={shape} class={className}>
 	{#if liquid}
-		<path d={liquid} class="fill-brand-tint" />
+		<path
+			d={liquid}
+			data-liquid={liquidColor}
+			class={liquidColor === null ? 'fill-brand-tint' : LIQUID_CLASS[liquidColor]}
+		/>
 	{/if}
 	<path
 		d={body}
