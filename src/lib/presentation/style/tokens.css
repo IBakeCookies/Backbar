@@ -83,13 +83,6 @@
 	/* vertical padding of empty-state placeholder blocks */
 	--spacing-empty-state: var(--spacer-empty-state);
 
-	/* The width at which the task form's fields sit in two columns — the work,
-	   then its place in the day — instead of one stack. A literal, for the same
-	   reason as above. Measured on the fields' own content box: the ledger's
-	   inline editor is past it on any desktop, the add-task dialog's field
-	   column never is. */
-	--container-task-fields: 42rem;
-
 	/* for cards, boxes paddings (-3xs/-2xs are the chip/pill insets below
 	   -xs, where the ladder used to run out and callers fell back to raw
 	   numbers like px-1.5) */
@@ -141,7 +134,6 @@
 	--color-surface-card: var(--surface-card);
 	--color-surface-inset: var(--surface-inset);
 	--color-surface-float: var(--surface-float);
-	--color-surface-wash: var(--surface-wash);
 	--color-surface-hover: var(--surface-hover);
 	--color-surface-card-hover: var(--surface-card-hover);
 	--color-scrim: var(--scrim);
@@ -331,20 +323,11 @@
 }
 
 /* The app's text field, and the recipe a new one has to match (STYLE.md, "A
-   repeated cluster becomes an `@utility`"): the add and ✎ titles, the tag field
-   they share, the analytics tag rename, and the day menu's date and routine-name
-   fields.
-
-   An `@utility` and not a component for the reason `hint-underline` is one: the
-   inputs sit INSIDE the `<label>` that names them, and an element between the two
-   is either the label's own content or the association is gone. The top margin
-   belongs in here because the label's text is above the field, which is the
-   layout and not a call-site choice — a field sharing a row with a button aligns
-   with `items-end` on the row, never by dropping the margin.
-
-   The narrow instrument inputs (`utils/measurement-prompt.ts`) are NOT this: each
-   carries the accent border of the quantity it reads and sits inline in a row of
-   text, so they share only `bg-input` and the focus recipe (STYLE.md). */
+   general-purpose class cluster becomes an `@utility`"): the search boxes, the
+   shelf filter, the suggestion pickers, the own-cocktail form and the cocktail
+   note. The top margin is in here because
+   a field's label sits above it; a field with no label above it drops it
+   (`mt-0`). */
 @utility field-input {
 	@apply mt-text-xs w-full rounded-lg border border-line-strong bg-input px-box-md py-box-xs text-sm text-ty-primary transition outline-none placeholder:text-ty-silent focus:border-brand-line focus:ring-1 focus:ring-brand-line;
 }
@@ -353,43 +336,6 @@
    AFTER the input in the markup: the input's `backdrop-blur` paints over one before it. */
 @utility field-icon {
 	@apply pointer-events-none absolute top-1/2 left-box-sm size-4 -translate-y-1/2 text-ty-silent;
-}
-
-/* The bare track every `type="range"` in the app is. The thumb's colour is NOT in
-   here: the accent is the one thing a call site decides. */
-@utility range-track {
-	@apply h-1 w-full cursor-pointer appearance-none rounded-lg bg-surface-inset;
-}
-
-/* A real checkbox or radio stretched invisibly over the label that paints it —
-   STYLE.md's `appearance-auto accent-brand` carve-out, where the native control
-   keeps its accessible name, its keys and its `.check()` while the label carries
-   the button recipe. Transparent rather than `sr-only`: Playwright clicks the box
-   the element reports, and a control shrunk into a corner lets the label swallow
-   the click. */
-@utility input-overlay {
-	@apply absolute inset-0 cursor-pointer appearance-none opacity-0;
-}
-
-/* The controls a row carries at its right edge — ⚡ 🪫 to log, ✎ to correct, ✕ to drop,
-   and the same pair on the analytics log rows and the tag rows; the ✕ on a tag chip in
-   the task form takes it too, for the tap target below. The hover is in the
-   COLOUR only, which the call site owns (`hover:text-danger` on a drop): `ghost`'s
-   `hover:bg-surface-hover` puts a second plate under the mark, inside a row that
-   already lifts on hover, and the two surfaces read as a button landing on the row
-   rather than belonging to it. The 24px box stays either way — it is the tap target a
-   bare glyph does not give, and it is invisible until focused. `h-6 min-w-6` and not
-   `size-6`: the armed confirm's two WORDS sit in the same 24px band, so the row keeps
-   its height when it arms and every control centres against the same box —
-   `items-center` concentres boxes, it does not align text, and a 12px word centred in
-   a 16px line box read as misaligned beside a 14px reading. `size-3` on the icon
-   because the group's other two marks are text at the row's inherited 14px, and a
-   16px pencil beside them reads as two sizes of control. A control that is already
-   an accent colour takes NO hover: grey lighting up is the cue, and an accent has
-   nothing to become — the armed confirm's `hover:text-danger-strong` is the one
-   exception, where deepening IS the warning. */
-@utility row-action {
-	@apply inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-md transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring [&_svg]:size-3 [&_svg]:shrink-0;
 }
 
 /* A row's icon button: 44 px, 36 px on a desktop pointer; grey until hovered, faded and still
@@ -408,8 +354,8 @@
 /* One bar standing in for a reading that has not been read yet, so a page whose
    data comes from IndexedDB can paint its frame server-side without claiming a
    number it does not have. Size it at the call site (`skeleton-block h-3 w-20`).
-   Still on purpose: this is a focus app, and a pulse on every card would be the
-   busiest thing on the screen for the one second it exists. */
+   Still on purpose: a pulse on every card would be the busiest thing on the
+   screen for the one second it exists. */
 @utility skeleton-block {
 	@apply rounded-md bg-surface-inset;
 }

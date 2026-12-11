@@ -10,7 +10,7 @@ import { extendTailwindMerge } from 'tailwind-merge';
    (presentation/AGENTS.md), and overriding the spacing is the first thing a
    caller reaches for, so the prop is only honest with these registered.
 
-   The `@utility` composites (`card-shell`, `field-input`, `row-action`, …) are
+   The `@utility` composites (`card-shell`, `field-input`, `icon-action`, …) are
    deliberately NOT enumerated here. Listing what each one contains would be a
    second copy of `tokens.css`, free to drift from it, and it buys nothing: a
    composite is multi-property, so a single-property utility beside it already

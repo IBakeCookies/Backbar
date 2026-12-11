@@ -760,6 +760,11 @@
 	/* shadow-side glass, warmed a breath by corona light */
 	--surface-card: oklch(0.98 0.02 85 / 0.055);
 	--ty-primary: oklch(0.97 0.008 85);
+	/* The dark side's 70/65 put silent text at 4.13:1 on this theme's inset;
+	   75/70 is the smallest pair that clears 4.5 (4.56:1,
+	   `node scripts/inset-contrast.mjs eclipse`). */
+	--ty-secondary: color-mix(in oklch, var(--ty-primary) 75%, transparent);
+	--ty-silent: color-mix(in oklch, var(--ty-primary) 70%, transparent);
 
 	--input: oklch(1 0 0 / 0.09);
 	--border: oklch(0.9 0.05 85 / 0.2);
@@ -774,7 +779,7 @@
 
 .cathedral {
 	/* gothic nave at vespers: a stained-glass rose window burning above the
-	   frame. Drawn at top-centre it sat behind the day-setup card and put ten
+	   frame. Drawn at top-centre it sat behind the first card and put ten
 	   labels under 4.5:1 through the card glass, and in the gutter it was one
 	   theme with two light sources; what is drawn is its light — a band of the
 	   four floor-pool colours along the underside of the bar, god rays, and the
@@ -1300,8 +1305,8 @@
    Two consequences of going opaque, both paid for below rather than argued
    away:
 
-   - Alpha is what separates a `bg-surface-card` nested on another one (the
-     task-definition panel) everywhere else. Here the three surface rungs are
+   - Alpha is what separates a `bg-surface-card` nested on another one
+     everywhere else. Here the three surface rungs are
      three DISTINCT inks — page, card, inset — and the border does the rest,
      which with `--radius: 0` and a heavy `--border` is the whole visual
      language anyway. A nested card with no border of its own has to take the
@@ -1418,8 +1423,7 @@
 .eink {
 	/* Electrophoretic paper: the pigment sits IN the sheet. Nothing floats,
 	   nothing shows through, and there is no hue anywhere — one pigment and one
-	   lightness ramp. The closest this catalogue comes to no theme at all, which
-	   for a focus app is the whole idea. */
+	   lightness ramp. The closest this catalogue comes to no theme at all. */
 	--radius: 0.25rem;
 	--blur: 0;
 	/* e-paper has no backlight and no depth; a shadow would be a lie */
@@ -1576,8 +1580,7 @@
 	/* The same rested field as `.fallow`, after dark: a near-black green ground
 	   with one mint regrowth accent. Deliberately a small palette — neutral ink
 	   carries the ordinary, and colour is spent only where a reading is out of
-	   the ordinary. Drawn as
-	   the root-page redesign, docs/redesign/Main.dc.html. */
+	   the ordinary. */
 	--radius: 0.3rem;
 	--blur: 0;
 	/* a field is flat; nothing lies on it, so nothing casts */

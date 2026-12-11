@@ -29,11 +29,10 @@
 		},
 	});
 
-	// <Story name="Momentum tones"> — How the metrics dashboard tints momentum: variant for the
-	// shape, tokens for the tone
+	// <Story name="Tones"> — A tinted badge: variant for the shape, tokens for the tone
 </script>
 
-<Story name="Default">Upward</Story>
+<Story name="Default">Ready</Story>
 
 <Story name="Variants" asChild>
 	<div class="flex flex-wrap items-center gap-grid-sm">
@@ -43,18 +42,18 @@
 	</div>
 </Story>
 
-<Story name="Momentum tones" asChild>
+<Story name="Tones" asChild>
 	<div class="flex flex-wrap items-center gap-grid-sm">
-		<Badge class="bg-success-tint text-success-strong">Upward</Badge>
-		<Badge variant="destructive" class="bg-warning-tint text-warning-strong">Reset Reqd</Badge>
-		<Badge variant="secondary">Stable</Badge>
+		<Badge class="bg-success-tint text-success-strong">Ready</Badge>
+		<Badge variant="destructive" class="bg-warning-tint text-warning-strong">2 missing</Badge>
+		<Badge variant="secondary">Liked</Badge>
 	</div>
 </Story>
 
 <Story
 	name="As link"
 	args={{
-		href: '/analytics',
+		href: '/shelf',
 		variant: 'outline',
-	}}>Analytics</Story
+	}}>Shelf</Story
 >

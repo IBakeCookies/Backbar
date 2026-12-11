@@ -80,7 +80,7 @@
 	/* seeds */
 	--surface-page: oklch(0.96 0.005 260);
 	/* Translucent, like most themes': separation for a nested
-	   `bg-surface-card` — the task-definition panel — IS the alpha compositing
+	   `bg-surface-card` IS the alpha compositing
 	   a second time. The themes that are opaque instead pay for it another way:
 	   three distinct surface inks and a
 	   heavier border (see `.solid-light` below and, in themes.css, "the
@@ -89,7 +89,7 @@
 
 	/* DERIVED — hand-set, this was black at alpha on most dark themes, which on
 	   a page already at L 0.09-0.16 is a well cut into a floor that is already
-	   the bottom: the range track measured 1.013-1.079 against its own card,
+	   the bottom: an inset well measured 1.013-1.079 against its own card,
 	   i.e. invisible. Direction is the whole point and it flips with the page,
 	   exactly as `.solid-dark` says of its three rungs — an inset RECEDES on a
 	   light theme and CLIMBS on a dark one. The step is 0.1 on both sides and
@@ -120,12 +120,7 @@
 	   scanlines showing THROUGH a card is the theme. */
 	--surface-float: var(--surface-card);
 
-	/* A bordered panel nested in a card: the page showing through at 40%, the rung
-	   between card and inset that presentation/AGENTS.md (`task-edit-form`) settled
-	   after both of those read as one flat plane. */
-	--surface-wash: color-mix(in oklch, var(--surface-page) 40%, transparent);
-
-	/* The modal scrim. One value for all 31 themes and no per-theme override: a
+	/* The modal scrim. One value for every theme and no per-theme override: a
 	   scrim dims toward black on light and dark alike, so unlike every other
 	   surface here it is NOT derived from `--ty-primary` — an ink-derived wash
 	   would brighten the dark themes instead of dimming them. */
@@ -144,8 +139,8 @@
 
 	/* The smallest alphas at which `--ty-secondary` and `--ty-silent` clear
 	   4.5:1 on every theme's card and inset with adjacent rungs still ≥ 1.03
-	   apart, per side, read by `scripts/inset-contrast.mjs`. `blueprint` alone
-	   sets its own pair (themes.css). */
+	   apart, per side, read by `scripts/inset-contrast.mjs`. `blueprint` and
+	   `eclipse` set their own pair (themes.css). */
 	--ty-secondary: color-mix(in oklch, var(--ty-primary) 80%, transparent);
 	--ty-silent: color-mix(in oklch, var(--ty-primary) 75%, transparent);
 	--ty-ghost: color-mix(in oklch, var(--ty-primary) 40%, transparent);
@@ -167,7 +162,7 @@
 
 	   - `surface-hover` (a fixed 6% ty-primary on transparent) is right only
 	     where the rest state IS transparent (ghost, list rows) or where it
-	     composites over a parent's fill (the number-input steppers). On an
+	     composites over a parent's fill (the recipe stepper's − and +). On an
 	     element that already has a fill, a hover background REPLACES that fill,
 	     and most themes re-tint `--input` — often to a light value (glass-light →
 	     55% white) — so hover dropped to a 6% dark tint and the control receded.
@@ -400,11 +395,11 @@
    rather than argued away (same bargain as themes.css, "the square-cornered
    three"):
 
-   - A `bg-surface-card` nested on another one — the task-definition panel —
-     separated by compositing the same fill twice. Here page/card/inset are
-     three DISTINCT inks, so the rungs read by value, and that panel also
-     carries a border. A nested card WITHOUT one has nothing left to separate
-     it and must use the inset rung instead.
+   - A `bg-surface-card` nested on another one separated by compositing the
+     same fill twice. Here page/card/inset are three DISTINCT inks, so the
+     rungs read by value; a nested card needs a border of its own, and one
+     WITHOUT has nothing left to separate it and must use the inset rung
+     instead.
    - `--control-hover` used to be set here, because scaling alpha is a no-op on
      an opaque fill and these two blocks are the opaque ones. It now carries a
      lightness channel as well (see `:root`), which an opaque fill can always
@@ -460,8 +455,8 @@
 		cursor: pointer;
 	}
 
-	/* Number inputs: hide the native spinner arrows everywhere — stepping is
-	   provided by the NumberInput component's custom −/+ buttons instead. */
+	/* Number inputs: no native spinner arrows — no palette reaches a UA
+	   control. */
 	input[type='number']::-webkit-outer-spin-button,
 	input[type='number']::-webkit-inner-spin-button {
 		appearance: none;
@@ -472,8 +467,8 @@
 		appearance: textfield;
 	}
 
-	/* Slim, theme-aware scrollbar for any scrollable panel — the theme dropdown, the
-	   analytics log history. Thumb uses the semantic line color and only appears on
+	/* Slim, theme-aware scrollbar for any scrollable panel — the theme dropdown, a
+	   dialog, the shelf's group chips. Thumb uses the semantic line color and only appears on
 	   hover. Raw `var()` names the UNPREFIXED token: `--color-line-strong` is a
 	   `@theme` alias, emitted only while some utility still references it, and this
 	   file is the one place the class scanner never reads. */

@@ -117,14 +117,11 @@ Read this before touching markup, classes, or anything under
 - Checkboxes use `appearance-auto accent-brand`, not the `@tailwindcss/forms`
   look: the plugin paints a hardcoded white checkmark over `currentColor`,
   which needs a dark fill — impossible on dark themes, where every accent is
-  light. `accent-color` hands checkmark contrast to the browser. A checkbox or
-  radio styled as a button is a real input stretched invisibly over its label
-  (`input-overlay`), with its focus ring on the label via
-  `has-focus-visible:`.
-- **A composite field rings on its wrapper, not on the input.**
-  `number-input.svelte` rings its row with `has-focus-visible:ring-2
-has-focus-visible:ring-ring`; the field keeps `outline-none focus:ring-0`
-  to drop the UA outline and the forms plugin's non-token ring.
+  light. `accent-color` hands checkmark contrast to the browser.
+- **A composite field rings on its wrapper, not on the input**
+  (`has-focus-visible:ring-2 has-focus-visible:ring-ring`); the field keeps
+  `outline-none focus:ring-0` to drop the UA outline and the forms plugin's
+  non-token ring.
 - **An overflowing panel scrolls with `nice-scrollbar` (`base.css`), never the
   native bar** — no palette reaches a UA scrollbar. A region that only scrolls
   also needs `tabindex="0"` (axe `scrollable-region-focusable`), with a scoped
@@ -132,8 +129,7 @@ has-focus-visible:ring-ring`; the field keeps `outline-none focus:ring-0`
 - **A general-purpose class cluster becomes an `@utility` at its first use
   (AGENTS.md §0), not a wrapper component** —
   `page-column`, `card-shell`, `card-grid` (`card-grid-3`), `list-heading`,
-  `count-badge`, `field-input`, `range-track`,
-  `hint-underline`. A wrapper
+  `count-badge`, `field-input`, `hint-underline`. A wrapper
   would cost each caller a level it cannot always afford (a heading level, a
   label association).
 - **The hand cursor marks anything clickable** — `base.css` puts

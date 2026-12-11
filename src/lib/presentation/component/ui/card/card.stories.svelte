@@ -25,17 +25,17 @@
 <Story name="Full" asChild>
 	<Card.Root class="max-w-sm">
 		<Card.Header class="border-b">
-			<Card.Title>Time budget</Card.Title>
-			<Card.Description>What the allocator has to spend today.</Card.Description>
+			<Card.Title>Party list</Card.Title>
+			<Card.Description>What tonight needs.</Card.Description>
 			<Card.Action>
 				<Button variant="ghost" size="icon-sm" aria-label="Edit">✎</Button>
 			</Card.Action>
 		</Card.Header>
 		<Card.Content>
-			<p class="text-ty-secondary">6.00 h available · 5.25 h planned · 0.75 h unplanned.</p>
+			<p class="text-ty-secondary">4 cocktails · 12 servings · 2 bottles missing.</p>
 		</Card.Content>
 		<Card.Footer class="border-t pt-(--card-spacing)">
-			<Button size="sm">Re-plan</Button>
+			<Button size="sm">Print list</Button>
 		</Card.Footer>
 	</Card.Root>
 </Story>
@@ -43,10 +43,10 @@
 <Story name="Compact" asChild>
 	<Card.Root size="sm" class="max-w-sm">
 		<Card.Header>
-			<Card.Title>Flow log</Card.Title>
+			<Card.Title>Your taste</Card.Title>
 		</Card.Header>
 		<Card.Content>
-			<p class="text-ty-secondary">Personalized from 7 flow logs.</p>
+			<p class="text-ty-secondary">From 7 liked cocktails.</p>
 		</Card.Content>
 	</Card.Root>
 </Story>

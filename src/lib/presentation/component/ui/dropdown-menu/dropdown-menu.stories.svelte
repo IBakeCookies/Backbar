@@ -23,16 +23,16 @@
 
 <Story name="Trigger" asChild>
 	<DropdownMenu.Root>
-		<DropdownMenu.Trigger>Load</DropdownMenu.Trigger>
+		<DropdownMenu.Trigger>Bar backup</DropdownMenu.Trigger>
 		<DropdownMenu.Content align="end" class="w-64">
 			<DropdownMenu.Item>
-				Yesterday (3)
-				<DropdownMenu.Shortcut>⌘Y</DropdownMenu.Shortcut>
+				Export bar
+				<DropdownMenu.Shortcut>⌘E</DropdownMenu.Shortcut>
 			</DropdownMenu.Item>
 			<DropdownMenu.Separator />
-			<DropdownMenu.Label>Saved routines</DropdownMenu.Label>
-			<DropdownMenu.Item>Morning (2)</DropdownMenu.Item>
-			<DropdownMenu.Item disabled>Deep work (0)</DropdownMenu.Item>
+			<DropdownMenu.Label>Recent files</DropdownMenu.Label>
+			<DropdownMenu.Item>bar-2026-12-10.json</DropdownMenu.Item>
+			<DropdownMenu.Item disabled>bar-2026-11-30.json</DropdownMenu.Item>
 		</DropdownMenu.Content>
 	</DropdownMenu.Root>
 </Story>
