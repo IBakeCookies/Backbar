@@ -63,7 +63,13 @@
 		className,
 	)}
 >
-	<CocktailPhoto photo={cocktail.photo} iconClass="size-8" class="h-24 w-18 shrink-0 rounded-lg" />
+	<CocktailPhoto
+		photo={cocktail.photo}
+		glassShape={summary.glassShape}
+		iconClass="size-8"
+		glassClass="h-20 w-15 stroke-[1.75]"
+		class="h-24 w-18 shrink-0 rounded-lg"
+	/>
 	<div class="flex min-w-0 flex-1 flex-col gap-text-sm">
 		<div class="flex items-start justify-between gap-text-sm">
 			<div class="min-w-0">

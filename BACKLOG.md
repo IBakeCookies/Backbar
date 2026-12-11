@@ -11,7 +11,7 @@ Picked, waiting for `/plan`:
 Ideas, not yet picked:
 
 - PWA: install on a phone and run offline (cache the catalogue; photos already
-  fall back to the glass icon).
+  fall back to a drawing of the glass).
 
 ## Platform
 

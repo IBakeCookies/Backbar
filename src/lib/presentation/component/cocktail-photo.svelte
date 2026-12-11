@@ -1,15 +1,19 @@
 <script lang="ts">
+	import type { GlassShape } from '#lib/business/model/glass-shape.ts';
 	import type { Cocktail } from '#lib/business/type/catalogue.ts';
 	import GlassWater from '@lucide/svelte/icons/glass-water';
+	import GlassDrawing from '#lib/presentation/component/glass-drawing.svelte';
 	import { cn } from '#lib/presentation/utils/index.ts';
 
 	interface Props {
 		photo: Cocktail['photo'];
+		glassShape: GlassShape | null;
 		iconClass: string;
+		glassClass: string;
 		class?: string;
 	}
 
-	let { photo, iconClass, class: className }: Props = $props();
+	let { photo, glassShape, iconClass, glassClass, class: className }: Props = $props();
 
 	// A photo that cannot load shows the glass instead of a broken image.
 	let failedUrl = $state<string>();
@@ -23,7 +27,11 @@
 	)}
 >
 	{#if photo === null || photo.url === failedUrl}
-		<GlassWater class={iconClass} />
+		{#if glassShape === null}
+			<GlassWater class={iconClass} />
+		{:else}
+			<GlassDrawing shape={glassShape} class={glassClass} />
+		{/if}
 	{:else}
 		<img
 			src={photo.url}

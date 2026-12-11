@@ -298,7 +298,9 @@
 				<figure class="relative">
 					<CocktailPhoto
 						photo={cocktail.photo}
+						glassShape={shelfStore.summarizeCocktail(cocktail.id).glassShape}
 						iconClass="size-24"
+						glassClass="aspect-3/4 h-4/5 stroke-3"
 						class="aspect-16/10 rounded-xl backdrop-blur sm:aspect-4/5"
 					/>
 					<!-- Credited whether or not the photo loads: the glass stands in for it. -->

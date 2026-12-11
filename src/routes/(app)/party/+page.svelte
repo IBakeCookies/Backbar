@@ -160,10 +160,13 @@
 					{@const { cocktail, servings } = pick}
 					{@const { missing } = shelfStore.matchCocktail(cocktail.id)!}
 					{@const rating = shelfStore.getRating(cocktail.id)}
+					{@const summary = shelfStore.summarizeCocktail(cocktail.id)}
 					<li class="flex flex-wrap items-center gap-x-box-sm gap-y-text-xs divided-row">
 						<CocktailPhoto
 							photo={cocktail.photo}
+							glassShape={summary.glassShape}
 							iconClass="size-5"
+							glassClass="h-10 w-7.5 stroke-[1.25]"
 							class="size-12 shrink-0 rounded-lg"
 						/>
 						<div class="flex min-w-0 flex-1 basis-48 flex-col gap-text-3xs">
@@ -191,10 +194,7 @@
 							</div>
 							<p class="text-xs text-ty-silent">{formatCocktailMeta(cocktail, true)}</p>
 							<p class="text-sm text-ty-secondary">
-								{formatIngredientNames(
-									shelfStore.summarizeCocktail(cocktail.id).ingredientIds,
-									getName,
-								)}
+								{formatIngredientNames(summary.ingredientIds, getName)}
 							</p>
 						</div>
 						<div class="ml-auto flex items-center gap-text-xs">
