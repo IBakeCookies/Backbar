@@ -17,10 +17,12 @@
 
 	let { title, description, jsonLd }: Props = $props();
 
-	const OG_LOCALES: Record<Locale, string> = {
-		en: 'en_US',
-		de: 'de_DE',
-	};
+	// en → en_US, de → de_DE: the likeliest region, so a new locale needs no entry here.
+	function getOgLocale(locale: Locale) {
+		const { language, region } = new Intl.Locale(locale).maximize();
+
+		return `${language}_${region}`;
+	}
 
 	const origin = $derived(getSiteOrigin(PUBLIC_SITE_URL, page.url.origin));
 	const basePath = $derived(deLocalizeUrl(page.url).pathname);
@@ -47,9 +49,9 @@
 	<meta property="og:title" content={title} />
 	<meta property="og:description" content={description} />
 	<meta property="og:url" content={canonical} />
-	<meta property="og:locale" content={OG_LOCALES[activeLocale.value]} />
+	<meta property="og:locale" content={getOgLocale(activeLocale.value)} />
 	{#each locales.filter((locale) => locale !== activeLocale.value) as locale (locale)}
-		<meta property="og:locale:alternate" content={OG_LOCALES[locale]} />
+		<meta property="og:locale:alternate" content={getOgLocale(locale)} />
 	{/each}
 	<meta property="og:image" content={ogImage} />
 	<meta property="og:image:width" content={String(LINK_PREVIEW.width)} />

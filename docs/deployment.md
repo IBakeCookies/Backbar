@@ -33,11 +33,11 @@ unprefixed. Consequences that are easy to get wrong:
   `presentation/utils/locale.svelte.ts`), and the root layout keys the app on
   the locale so every `m.*()` re-resolves without a reload. `ThemeStore` is
   created outside that `{#key}`, or a switch would reset it.
-- Adding a locale is four edits and no new component: `messages/<locale>.json`
+- Adding a locale is three edits and no new component: `messages/<locale>.json`
   (key-for-key with `en.json`), `locales` in `project.inlang/settings.json`,
-  `LOCALE_LABEL` in `presentation/utils/locale.svelte.ts` and `OG_LOCALES` in
-  `seo-head.svelte` — total records keyed by `Locale`, so both fail to compile
-  until filled in. The language menu and the sitemap derive from `locales`.
+  and `LOCALE_LABEL` in `presentation/utils/locale.svelte.ts` — a total
+  record keyed by `Locale`, so it fails to compile until filled in. The
+  language menu, the sitemap and the SEO tags derive from `locales`.
 - The strategy is declared **twice** — in `vite.config.ts` for
   build/dev/vitest, and in the `paraglide` npm script for `check`/`prepare`.
   paraglide 2.x has no config file for it, so this is a deliberate exception to
