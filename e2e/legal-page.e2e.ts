@@ -1,7 +1,8 @@
-/* Every page links to an imprint and a privacy policy, as German law asks of
-   a public site: who runs Backbar and how to reach them, and what happens to
-   a visitor's data — the bar stays in their browser; Vercel hosts the site
-   and counts visits without cookies. In German at /de. */
+/* Every page links to a contact page and a privacy policy: who makes Backbar
+   and how to reach them, and what happens to a visitor's data — the bar stays
+   in their browser; Vercel hosts the site and counts visits without cookies.
+   Backbar is a free, non-commercial hobby project, so the contact page names
+   no postal address and claims no § 5 DDG imprint. In German at /de. */
 
 import { expect, test } from '@playwright/test';
 import { PHOTO_HOST } from '#e2e/cocktail-page.ts';
@@ -12,15 +13,15 @@ test.beforeEach(async ({ page }) => {
 });
 
 for (const path of ['/', '/cocktails', '/shelf', '/party']) {
-	test(`${path} links to the imprint and the privacy policy`, async ({ page }) => {
+	test(`${path} links to the contact page and the privacy policy`, async ({ page }) => {
 		await page.goto(path);
 		const footer = page.getByRole('contentinfo');
 
 		await expect(
 			footer.getByRole('link', {
-				name: 'Imprint',
+				name: 'Contact',
 			}),
-		).toHaveAttribute('href', '/imprint');
+		).toHaveAttribute('href', '/contact');
 
 		await expect(
 			footer.getByRole('link', {
@@ -30,31 +31,31 @@ for (const path of ['/', '/cocktails', '/shelf', '/party']) {
 	});
 }
 
-test('the German footer links to the German imprint', async ({ page }) => {
+test('the German footer links to the German contact page', async ({ page }) => {
 	await page.goto('/de');
 
 	await expect(
 		page.getByRole('contentinfo').getByRole('link', {
-			name: 'Impressum',
+			name: 'Kontakt',
 		}),
-	).toHaveAttribute('href', '/de/imprint');
+	).toHaveAttribute('href', '/de/contact');
 });
 
-test('the imprint names who runs Backbar', async ({ page }) => {
-	await page.goto('/imprint');
+test('the contact page names who makes Backbar', async ({ page }) => {
+	await page.goto('/contact');
 
 	await expect(
 		page.getByRole('heading', {
 			level: 1,
-			name: 'Imprint',
+			name: 'Contact',
 		}),
 	).toBeVisible();
 
 	await expect(page.getByText('Shadi Muma')).toBeVisible();
 });
 
-test('the imprint gives an address to write to', async ({ page }) => {
-	await page.goto('/imprint');
+test('the contact page gives an address to write to', async ({ page }) => {
+	await page.goto('/contact');
 
 	await expect(
 		page.getByRole('link', {

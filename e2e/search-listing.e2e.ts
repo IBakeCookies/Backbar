@@ -11,7 +11,7 @@ test.use({
 	javaScriptEnabled: false,
 });
 
-const APP_PATHS = ['/', '/cocktails', '/shelf', '/party', '/imprint', '/privacy'];
+const APP_PATHS = ['/', '/cocktails', '/shelf', '/party', '/contact', '/privacy'];
 const getGermanPath = (path: string) => (path === '/' ? '/de' : `/de${path}`);
 const getMeta = (page: Page, selector: string) => page.locator(`head meta[${selector}]`);
 const getLink = (page: Page, selector: string) => page.locator(`head link[${selector}]`);

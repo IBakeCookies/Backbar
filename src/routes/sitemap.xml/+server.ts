@@ -4,7 +4,7 @@ import { buildSitemap } from '#lib/presentation/utils/sitemap.ts';
 import { getSiteOrigin } from '#lib/presentation/utils/site-origin.ts';
 
 // Which pages are indexable: docs/deployment.md.
-const PATHS = ['/', '/cocktails', '/shelf', '/party', '/imprint', '/privacy'];
+const PATHS = ['/', '/cocktails', '/shelf', '/party', '/contact', '/privacy'];
 
 export const GET: RequestHandler = ({ url }) =>
 	new Response(buildSitemap(getSiteOrigin(PUBLIC_SITE_URL, url.origin), PATHS), {

@@ -139,8 +139,8 @@
 		<a href={CATALOGUE_SOURCE_URL} class="hover:text-ty-primary hover:underline">
 			{m.footer_credit()}
 		</a>
-		<a href={localizeHref(resolve('imprint'))} class="hover:text-ty-primary hover:underline">
-			{m.footer_imprint()}
+		<a href={localizeHref(resolve('contact'))} class="hover:text-ty-primary hover:underline">
+			{m.footer_contact()}
 		</a>
 		<a href={localizeHref(resolve('privacy'))} class="hover:text-ty-primary hover:underline">
 			{m.footer_privacy()}

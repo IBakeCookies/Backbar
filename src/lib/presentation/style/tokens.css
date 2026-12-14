@@ -285,7 +285,7 @@
 	);
 }
 
-/* After `card-shell`: a page of running text — the imprint, the privacy policy. */
+/* After `card-shell`: a page of running text — the contact page, the privacy policy. */
 @utility prose-card {
 	@apply max-w-2xl p-box-md text-sm leading-relaxed text-ty-secondary sm:p-box-xl;
 }
