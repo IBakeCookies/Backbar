@@ -3,9 +3,9 @@
 Owns storage primitives (`storage/`) and repositories with `$`-prefixed controllers
 (`repository/`). Today that is the cookie backend (`storage/cookie.ts`) with the appearance
 cookies (`repository/appearance-repository.ts`), and the IndexedDB connection
-(`storage/indexed-db.ts`) with one repository per store (`repository/shelf-`, `rating-`,
-`own-cocktail-`, `note-`, `party-` and `made-repository.ts`) and the import that replaces all
-six in one transaction (`repository/bar-repository.ts`).
+(`storage/indexed-db.ts`) with one repository per store (`repository/shelf-`, `rating-`, `own-cocktail-`,
+`note-`, `party-`, `made-` and `exported-bar-repository.ts`, the last export) and the import that
+replaces the first six and records them as that export, in one transaction (`repository/bar-repository.ts`).
 It also owns the catalogue: the import from Bar Assistant behind `npm run data:update` (a weekly
 PR: `.github/workflows/data-update.yml`), the files it commits (`catalogue/`, with upstream's
 `LICENSE`), the read the browser loads them by (`repository/catalogue-repository.ts`), its types
@@ -35,7 +35,7 @@ Anything a calculation reads is persisted through a repository here, in
 storage that survives a reload.
 
 - **IndexedDB** (via a repository over `storage/indexed-db.ts`): everything a
-  calculation reads — the `shelf`, `rating`, `own-cocktail`, `note`, `party` and `made` stores.
+  calculation reads — the `shelf`, `rating`, `own-cocktail`, `note`, `party`, `made` and `exported-bar` stores.
 - **Cookies** (via `repository/appearance-repository.ts`): only what SSR must
   know before hydration — `hooks.server.ts` stamps the theme and scenery
   classes so the first paint is already correct. Nothing else.
@@ -90,6 +90,6 @@ writable disk); `ShelfStore` joins them via `resolveOwnCocktails`, ids random.
 
 ### Each persisted shape keeps its own repository
 
-Merging `shelf-`, `rating-`, `own-cocktail-`, `note-`, `party-` and `made-repository.ts` into
-`bar-repository.ts` does not pay: the nineteen `$` functions stay nineteen, only
+Merging `shelf-`, `rating-`, `own-cocktail-`, `note-`, `party-`, `made-` and `exported-bar-repository.ts`
+into `bar-repository.ts` does not pay: the twenty-one `$` functions stay twenty-one, only
 `storage/indexed-db.ts`'s `put*` helpers go private, and seven repository tests move.

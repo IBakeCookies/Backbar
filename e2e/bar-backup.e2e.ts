@@ -14,6 +14,7 @@ import {
 import {
 	bottle,
 	exportBar,
+	getBarBackupButton,
 	getMenuItem,
 	IMPORTED,
 	importBar,
@@ -258,5 +259,115 @@ test.describe('in a browser that cannot save', () => {
 		await importBar(other, file);
 
 		await expect(bottle(other, /^Gin\b/)).toBeChecked();
+	});
+});
+
+/* Once at least three things in your bar differ from your last export, the Bar
+   backup button in the nav carries a dot, and its menu says how many changes
+   are not exported yet. Nothing pops up, and nothing is timed: exporting clears
+   it. The app also asks the browser to keep the bar when it frees up space. */
+test.describe('Export reminder', () => {
+	const unexported = (count: number) => `${count} changes not exported yet`;
+
+	test('is not on the Bar backup button while fewer than three things changed', async ({
+		page,
+	}) => {
+		await stockShelf(page, ['vodka', 'campari']);
+		await openShelf(page);
+
+		await expect(getBarBackupButton(page)).toHaveAccessibleDescription('');
+	});
+
+	test('shows on the Bar backup button once three things changed', async ({ page }) => {
+		await stockShelf(page, ['vodka', 'campari', 'lemon-juice']);
+		await openShelf(page);
+
+		await expect(getBarBackupButton(page)).toHaveAccessibleDescription(unexported(3));
+	});
+
+	test('says in the backup menu how many changes are not exported', async ({ page }) => {
+		await stockShelf(page, ['vodka', 'campari', 'lemon-juice', 'gin']);
+		await openShelf(page);
+
+		await openBarMenu(page);
+
+		await expect(page.getByRole('menu').getByText(unexported(4))).toBeVisible();
+	});
+
+	test('counts a rating as a change', async ({ page }) => {
+		await stockShelf(page, ['vodka', 'campari']);
+
+		await stockRatings(page, {
+			gimlet: 'like',
+		});
+
+		await openShelf(page);
+
+		await expect(getBarBackupButton(page)).toHaveAccessibleDescription(unexported(3));
+	});
+
+	test('goes away when you export', async ({ page }) => {
+		await stockShelf(page, ['vodka', 'campari', 'lemon-juice']);
+		await openShelf(page);
+		await expect(getBarBackupButton(page)).toHaveAccessibleDescription(unexported(3));
+
+		await exportBar(page);
+
+		await expect(getBarBackupButton(page)).toHaveAccessibleDescription('');
+	});
+
+	test('counts from your last export', async ({ page }) => {
+		await stockShelf(page, ['vodka', 'campari', 'lemon-juice']);
+		await openShelf(page);
+		await exportBar(page);
+
+		for (const name of [/^Gin\b/, /^Lime juice\b/, /^Simple Syrup\b/]) {
+			await bottle(page, name).check();
+		}
+
+		await expect(getBarBackupButton(page)).toHaveAccessibleDescription(unexported(3));
+	});
+
+	test('does not count a bottle ticked and unticked again', async ({ page }) => {
+		await stockShelf(page, ['vodka', 'campari', 'lemon-juice']);
+		await openShelf(page);
+		await exportBar(page);
+		await bottle(page, /^Gin\b/).check();
+		await bottle(page, /^Gin\b/).uncheck();
+
+		for (const name of [/^Lime juice\b/, /^Simple Syrup\b/, /^Triple Sec\b/]) {
+			await bottle(page, name).check();
+		}
+
+		await expect(getBarBackupButton(page)).toHaveAccessibleDescription(unexported(3));
+	});
+
+	test('still counts from your last export after a reload', async ({ page }) => {
+		await stockShelf(page, ['vodka', 'campari', 'lemon-juice']);
+		await openShelf(page);
+		await exportBar(page);
+
+		for (const name of [/^Gin\b/, /^Lime juice\b/, /^Simple Syrup\b/]) {
+			await bottle(page, name).check();
+		}
+
+		await expect.poll(() => readSavedShelf(page)).toHaveLength(6);
+		await page.reload();
+
+		await expect(getBarBackupButton(page)).toHaveAccessibleDescription(unexported(3));
+	});
+
+	test('counts from a bar you imported', async ({ page, browser }) => {
+		const file = await exportFrom(page, ['vodka', 'campari', 'lemon-juice']);
+		const other = await openOtherBrowser(browser);
+		await openShelf(other);
+		await importBar(other, file);
+		await expect(other.getByText(IMPORTED)).toBeVisible();
+
+		for (const name of [/^Gin\b/, /^Lime juice\b/, /^Simple Syrup\b/]) {
+			await bottle(other, name).check();
+		}
+
+		await expect(getBarBackupButton(other)).toHaveAccessibleDescription(unexported(3));
 	});
 });

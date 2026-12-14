@@ -98,10 +98,27 @@
 				</DropdownMenu.Content>
 			</DropdownMenu.Root>
 			<DropdownMenu.Root>
-				<DropdownMenu.Trigger size="icon-sm" aria-label={m.nav_bar_backup()}>
+				<DropdownMenu.Trigger
+					size="icon-sm"
+					class="relative"
+					aria-label={m.nav_bar_backup()}
+					aria-describedby={shelfStore.exportReminderCount ? 'unexported-changes' : undefined}
+				>
 					<DatabaseBackup class="h-4 w-4 shrink-0" />
+					{#if shelfStore.exportReminderCount}
+						<span class="absolute top-1 right-1 size-2 rounded-full bg-brand" aria-hidden="true"
+						></span>
+					{/if}
 				</DropdownMenu.Trigger>
 				<DropdownMenu.Content align="end" class="w-max min-w-40">
+					{#if shelfStore.exportReminderCount}
+						<DropdownMenu.Label>
+							{m.nav_unexported_changes({
+								count: shelfStore.exportReminderCount,
+							})}
+						</DropdownMenu.Label>
+						<DropdownMenu.Separator />
+					{/if}
 					<DropdownMenu.Item
 						class="cursor-pointer"
 						disabled={!shelfStore.isLoaded}
@@ -118,6 +135,13 @@
 					</DropdownMenu.Item>
 				</DropdownMenu.Content>
 			</DropdownMenu.Root>
+			{#if shelfStore.exportReminderCount}
+				<span id="unexported-changes" hidden>
+					{m.nav_unexported_changes({
+						count: shelfStore.exportReminderCount,
+					})}
+				</span>
+			{/if}
 			<!-- Outside the menu's content, which unmounts on select and would take the change with it. -->
 			<input
 				bind:this={barFileInput}

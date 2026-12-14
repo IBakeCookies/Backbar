@@ -2,6 +2,7 @@ import type { Catalogue, Cocktail } from '#lib/data/type/catalogue.ts';
 import type { MadeEntry } from '#lib/data/type/made-entry.ts';
 import type { OwnCocktail } from '#lib/data/type/own-cocktail.ts';
 import type { Rating } from '#lib/data/type/rating.ts';
+import type { ComparedBar } from '#lib/business/model/bar-change.ts';
 import type { AddressParams } from '#lib/business/model/cocktail-address.ts';
 import type { CocktailListMatch } from '#lib/business/model/cocktail-list.ts';
 import { getContext, onMount, setContext } from 'svelte';
@@ -9,6 +10,7 @@ import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 import { logError, logWarning } from '#lib/logger.ts';
 import * as barRepository from '#lib/data/repository/bar-repository.ts';
 import * as catalogueRepository from '#lib/data/repository/catalogue-repository.ts';
+import * as exportedBarRepository from '#lib/data/repository/exported-bar-repository.ts';
 import * as madeRepository from '#lib/data/repository/made-repository.ts';
 import * as noteRepository from '#lib/data/repository/note-repository.ts';
 import * as ownCocktailRepository from '#lib/data/repository/own-cocktail-repository.ts';
@@ -31,6 +33,7 @@ import {
 	suggestCocktails,
 	type ListFilter,
 } from '#lib/business/model/cocktail-list.ts';
+import { countBarChanges } from '#lib/business/model/bar-change.ts';
 import { readBarFile, writeBarFile } from '#lib/business/model/bar-file.ts';
 import { readCocktailAddress, writeCocktailAddress } from '#lib/business/model/cocktail-address.ts';
 import { rankBusiestBottles } from '#lib/business/model/busiest-bottle.ts';
@@ -82,12 +85,15 @@ const EMPTY_CATALOGUE = {
 	cocktails: [],
 };
 
+// Changes it takes before the nav reminds the user to export the bar.
+const EXPORT_REMINDER_MINIMUM = 3;
+
 /** Raises the notice that the shelf and ratings are not being saved. */
 type ReportStorageError = () => void;
 
 /**
  * The catalogue with the cocktails the user added, the bottles ticked on it, the
- * cocktails rated, the notes on them, the party list and the made log. Reads in the browser only:
+ * cocktails rated, the notes on them, the party list, the made log and the bar last exported. Reads in the browser only:
  * there is no IndexedDB during SSR, so the server paints the loading state.
  */
 export class ShelfStore {
@@ -104,6 +110,8 @@ export class ShelfStore {
 	// Servings by cocktail id.
 	readonly #party = new SvelteMap<string, number>();
 	#madeLog = $state.raw<MadeEntry[]>([]);
+	// What the bar's changes are counted from: the bar last exported or imported, read on load.
+	#exportedBar = $state.raw<ComparedBar>(this.#copyBar());
 	#isLoaded = $state(false);
 
 	// Own cocktails join the catalogue, so every list, Buy next, Similar and the stats see them.
@@ -154,6 +162,8 @@ export class ShelfStore {
 
 	#madeTally = $derived(tallyMadeLog(this.#madeLog));
 
+	#changeCount = $derived(countBarChanges(this.#exportedBar, this.#copyBar()));
+
 	constructor(reportStorageError: ReportStorageError) {
 		this.#reportStorageError = reportStorageError;
 
@@ -172,6 +182,7 @@ export class ShelfStore {
 			storedNotes,
 			storedParty,
 			storedMadeLog,
+			storedExportedBar,
 		] = await Promise.all([
 			catalogueRepository.$readCatalogue({
 				withPhotos: __WITH_PHOTOS__,
@@ -194,6 +205,9 @@ export class ShelfStore {
 			madeRepository
 				.$readMadeLog()
 				.catch((error: unknown) => this.#onReadError('Failed to read the made log', error)),
+			exportedBarRepository
+				.$readExportedBar()
+				.catch((error: unknown) => this.#onReadError('Failed to read the last export', error)),
 		]);
 
 		this.#loadedCatalogue = catalogue;
@@ -207,10 +221,62 @@ export class ShelfStore {
 			storedMadeLog,
 		);
 
+		// Never exported (no record) or unreadable: resolves to an empty bar.
+		const exported = (storedExportedBar ?? {}) as Record<string, unknown>;
+
+		const exportedBar = this.#resolveBar(
+			exported.shelf,
+			exported.ratings,
+			exported.ownCocktails,
+			exported.notes,
+			exported.party,
+			exported.madeLog,
+		);
+
+		this.#exportedBar = {
+			...exportedBar,
+			ownCocktails: exportedBar.ownCocktails.map(pickOwnCocktail),
+		};
+
 		this.#isLoaded = true;
 	}
 
-	/** Holds the given bar, stored or imported, kept to what the loaded catalogue has; hands back what it now holds. */
+	/** The given bar, stored, imported or last exported, kept to what the loaded catalogue has. */
+	#resolveBar(
+		givenShelf: unknown,
+		givenRatings: unknown,
+		givenOwnCocktails: unknown,
+		givenNotes: unknown,
+		givenParty: unknown,
+		givenMadeLog: unknown,
+	) {
+		const { ingredients, cocktails } = this.#loadedCatalogue!;
+
+		// First, so the ratings, notes, picks and log resolve against a catalogue that has them.
+		const ownCocktails = resolveOwnCocktails(
+			givenOwnCocktails,
+			this.#ingredientById,
+			new SvelteSet(cocktails.map((cocktail) => cocktail.id)),
+		);
+
+		const cocktailIds = new SvelteSet(
+			[...cocktails, ...ownCocktails].map((cocktail) => cocktail.id),
+		);
+
+		return {
+			shelf: resolveShelf(
+				givenShelf,
+				new SvelteSet(ingredients.map((ingredient) => ingredient.id)),
+			),
+			ratings: resolveRatings(givenRatings, cocktailIds),
+			ownCocktails,
+			notes: resolveNotes(givenNotes, cocktailIds),
+			party: resolveParty(givenParty, cocktailIds),
+			madeLog: resolveMadeLog(givenMadeLog, cocktailIds),
+		};
+	}
+
+	/** Holds the given bar, stored or imported, kept to what the loaded catalogue has; hands back a copy of what it now holds. */
 	#replaceBar(
 		givenShelf: unknown,
 		givenRatings: unknown,
@@ -219,23 +285,17 @@ export class ShelfStore {
 		givenParty: unknown,
 		givenMadeLog: unknown,
 	) {
-		// First, so the ratings, notes, picks and log resolve against a catalogue that has them.
-		this.#ownCocktails = resolveOwnCocktails(
+		const { shelf, ratings, ownCocktails, notes, party, madeLog } = this.#resolveBar(
+			givenShelf,
+			givenRatings,
 			givenOwnCocktails,
-			this.#ingredientById,
-			new SvelteSet(this.#loadedCatalogue!.cocktails.map((cocktail) => cocktail.id)),
+			givenNotes,
+			givenParty,
+			givenMadeLog,
 		);
 
-		const { ingredients, cocktails } = this.#catalogue!;
-		const ingredientIds = new SvelteSet(ingredients.map((ingredient) => ingredient.id));
-		const shelf = resolveShelf(givenShelf, ingredientIds);
-		const cocktailIds = new SvelteSet(cocktails.map((cocktail) => cocktail.id));
-		const ratings = resolveRatings(givenRatings, cocktailIds);
-		const notes = resolveNotes(givenNotes, cocktailIds);
-		const party = resolveParty(givenParty, cocktailIds);
-
-		this.#madeLog = resolveMadeLog(givenMadeLog, cocktailIds);
-
+		this.#ownCocktails = ownCocktails;
+		this.#madeLog = madeLog;
 		this.#shelf.clear();
 
 		for (const ingredientId of shelf) this.#shelf.add(ingredientId);
@@ -252,12 +312,17 @@ export class ShelfStore {
 
 		for (const [cocktailId, servings] of party) this.#party.set(cocktailId, servings);
 
+		return this.#copyBar();
+	}
+
+	/** The bar as a file holds it, kept apart from the changes that follow. */
+	#copyBar() {
 		return {
-			shelf,
-			ratings,
-			ownCocktails: this.#ownCocktails,
-			notes,
-			party,
+			shelf: [...this.#shelf],
+			ratings: new SvelteMap(this.#ratings),
+			ownCocktails: this.#ownCocktails.map(pickOwnCocktail),
+			notes: new SvelteMap(this.#notes),
+			party: new SvelteMap(this.#party),
 			madeLog: this.#madeLog,
 		};
 	}
@@ -330,6 +395,11 @@ export class ShelfStore {
 
 	get isLoaded() {
 		return this.#isLoaded;
+	}
+
+	/** The things in the bar that differ from the bar last exported or imported, once there are enough to remind of; 0 before. */
+	get exportReminderCount() {
+		return this.#changeCount >= EXPORT_REMINDER_MINIMUM ? this.#changeCount : 0;
 	}
 
 	get bottleCount() {
@@ -860,22 +930,38 @@ export class ShelfStore {
 		return true;
 	}
 
-	/** The bar held this visit, saved or not, as a file. */
+	/** The bar held this visit, saved or not, as a file; from now on its changes are counted from it. */
 	exportBar(): File {
+		const bar = this.#copyBar();
+
+		this.#exportedBar = bar;
+
+		this.#runWrite('Failed to save the last export', () =>
+			exportedBarRepository.$updateExportedBar(
+				bar.shelf,
+				bar.ratings,
+				bar.ownCocktails,
+				bar.notes,
+				bar.party,
+				bar.madeLog,
+			),
+		);
+
 		return writeBarFile(
-			this.#shelf,
-			this.#ratings,
-			this.#ownCocktails.map(pickOwnCocktail),
-			this.#notes,
-			this.#party,
-			this.#madeLog,
+			bar.shelf,
+			bar.ratings,
+			bar.ownCocktails,
+			bar.notes,
+			bar.party,
+			bar.madeLog,
 			Date.now(),
 		);
 	}
 
 	/**
-	 * Replaces the bar with the file's and saves it as a tick does; false, the bar
-	 * left as it was, for a file that is not a Backbar bar. Needs the catalogue loaded.
+	 * Replaces the bar with the file's and saves it as a tick does, counting its
+	 * changes from it as from an export; false, the bar left as it was, for a file
+	 * that is not a Backbar bar. Needs the catalogue loaded.
 	 */
 	async importBar(file: Blob): Promise<boolean> {
 		const bar = await file.text().then(readBarFile, (error: unknown) => {
@@ -886,7 +972,7 @@ export class ShelfStore {
 
 		if (bar === undefined) return false;
 
-		const { shelf, ratings, ownCocktails, notes, party, madeLog } = this.#replaceBar(
+		const imported = this.#replaceBar(
 			bar.shelf,
 			bar.ratings,
 			bar.cocktails,
@@ -895,14 +981,16 @@ export class ShelfStore {
 			bar.made,
 		);
 
+		this.#exportedBar = imported;
+
 		this.#runWrite('Failed to save the imported bar', () =>
 			barRepository.$importBar(
-				shelf,
-				ratings,
-				ownCocktails.map(pickOwnCocktail),
-				notes,
-				party,
-				madeLog,
+				imported.shelf,
+				imported.ratings,
+				imported.ownCocktails,
+				imported.notes,
+				imported.party,
+				imported.madeLog,
 			),
 		);
 

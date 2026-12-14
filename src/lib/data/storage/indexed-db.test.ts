@@ -147,3 +147,49 @@ describe('indexed-db, when another tab has upgraded the database past this build
 		await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(2));
 	});
 });
+
+/* The browser is asked to keep the bar when it frees up space, at each save
+   (the flow: e2e/bar-backup.e2e.ts, "Export reminder"). */
+describe('indexed-db, keeping the bar', () => {
+	let persist: ReturnType<typeof vi.fn>;
+
+	beforeEach(() => {
+		globalThis.indexedDB = new IDBFactory();
+		persist = vi.fn(() => Promise.resolve(true));
+
+		vi.stubGlobal('navigator', {
+			storage: {
+				persist,
+			},
+		});
+	});
+
+	afterEach(() => {
+		vi.unstubAllGlobals();
+	});
+
+	function saveGin(page: Awaited<ReturnType<typeof loadPage>>) {
+		return page.withStore(page.SHELF_STORE, 'readwrite', (store) => store.put('gin', 'gin'));
+	}
+
+	it('asks the browser to keep the database when it saves', async () => {
+		await saveGin(await loadPage());
+
+		expect(persist).toHaveBeenCalled();
+	});
+
+	// Firefox asks the user, and a visitor who only browses has nothing to keep.
+	it('does not ask when it only reads', async () => {
+		await readShelf(await loadPage());
+
+		expect(persist).not.toHaveBeenCalled();
+	});
+
+	it('still saves when the browser refuses to keep it', async () => {
+		persist.mockRejectedValue(new DOMException('Refused', 'NotAllowedError'));
+		const page = await loadPage();
+		await saveGin(page);
+
+		await expect(readShelf(page)).resolves.toEqual(['gin']);
+	});
+});

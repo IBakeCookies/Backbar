@@ -2,10 +2,12 @@ import type { MadeEntry } from '#lib/data/type/made-entry.ts';
 import type { OwnCocktail } from '#lib/data/type/own-cocktail.ts';
 import type { Rating } from '#lib/data/type/rating.ts';
 import {
+	EXPORTED_BAR_STORE,
 	MADE_STORE,
 	NOTE_STORE,
 	OWN_COCKTAIL_STORE,
 	PARTY_STORE,
+	putExportedBar,
 	putMadeEntry,
 	putNote,
 	putOwnCocktail,
@@ -17,7 +19,7 @@ import {
 	withTransaction,
 } from '#lib/data/storage/indexed-db.ts';
 
-/** Replaces the saved shelf, ratings, own cocktails, notes, party list and made log in one transaction, so a write that fails partway keeps the whole old bar. */
+/** Replaces the saved shelf, ratings, own cocktails, notes, party list and made log, and records them as the bar last exported, in one transaction, so a write that fails partway keeps the whole old bar. */
 export async function $importBar(
 	shelf: string[],
 	ratings: ReadonlyMap<string, Rating>,
@@ -27,7 +29,15 @@ export async function $importBar(
 	madeLog: readonly MadeEntry[],
 ): Promise<void> {
 	await withTransaction(
-		[SHELF_STORE, RATING_STORE, OWN_COCKTAIL_STORE, NOTE_STORE, PARTY_STORE, MADE_STORE],
+		[
+			SHELF_STORE,
+			RATING_STORE,
+			OWN_COCKTAIL_STORE,
+			NOTE_STORE,
+			PARTY_STORE,
+			MADE_STORE,
+			EXPORTED_BAR_STORE,
+		],
 		'readwrite',
 		(transaction) => {
 			const shelfStore = transaction.objectStore(SHELF_STORE);
@@ -55,6 +65,16 @@ export async function $importBar(
 			for (const [cocktailId, servings] of party) putPartyPick(partyStore, cocktailId, servings);
 
 			for (const entry of madeLog) putMadeEntry(madeStore, entry);
+
+			putExportedBar(
+				transaction.objectStore(EXPORTED_BAR_STORE),
+				shelf,
+				ratings,
+				ownCocktails,
+				notes,
+				party,
+				madeLog,
+			);
 		},
 	);
 }

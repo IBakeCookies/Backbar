@@ -25,14 +25,15 @@ export function getMenuItem(page: Page, name: 'Export bar' | 'Import bar') {
 }
 
 /** In the nav, on every page. */
+export function getBarBackupButton(page: Page) {
+	return page.getByRole('banner').getByRole('button', {
+		name: 'Bar backup',
+		exact: true,
+	});
+}
+
 export async function openBarMenu(page: Page) {
-	await page
-		.getByRole('banner')
-		.getByRole('button', {
-			name: 'Bar backup',
-			exact: true,
-		})
-		.click();
+	await getBarBackupButton(page).click();
 }
 
 /** /shelf once its list has loaded, so the bar is read and the menu is live. */

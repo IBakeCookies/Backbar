@@ -24,7 +24,7 @@ has its own servings and says Ready or what it needs, and shows a thumbs up or d
 Amounts each ingredient's total for those servings and whether to buy it, and Prep the glasses, methods and garnishes. Print list prints what to buy. I made it on a cocktail's page counts each time you mix it, with Undo, and the X beside
 the count takes back the last one; Home then lists the
 ready cocktails you have not made in 30 days and your five most made. The Bar backup menu exports your bottles,
-ratings, own cocktails, notes, party list and what you made as a file, and imports one into any browser. Install it from the browser's menu and it runs as an app on your phone, in the language you installed it in, and opens with no connection. Cocktail data comes from [Bar Assistant](https://github.com/bar-assistant/data)
+ratings, own cocktails, notes, party list and what you made as a file, and imports one into any browser; a dot on it means three or more changes are not exported yet. Install it from the browser's menu and it runs as an app on your phone, in the language you installed it in, and opens with no connection. Cocktail data comes from [Bar Assistant](https://github.com/bar-assistant/data)
 (MIT), plus a few advocaat drinks of our own.
 
 The public site runs on Vercel, which deploys every push to `main` (its Git integration); it shows

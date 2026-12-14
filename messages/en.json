@@ -65,6 +65,7 @@
 	"nav_bar_backup": "Bar backup",
 	"nav_export_bar": "Export bar",
 	"nav_import_bar": "Import bar",
+	"nav_unexported_changes": "{count} changes not exported yet",
 	"theme_reroll_scenery": "Reroll scenery",
 	"theme_pause_animations": "Pause animations",
 	"theme_resume_animations": "Resume animations",

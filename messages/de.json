@@ -65,6 +65,7 @@
 	"nav_bar_backup": "Bar-Sicherung",
 	"nav_export_bar": "Bar exportieren",
 	"nav_import_bar": "Bar importieren",
+	"nav_unexported_changes": "{count} Änderungen noch nicht exportiert",
 	"theme_reroll_scenery": "Szenerie neu würfeln",
 	"theme_pause_animations": "Animationen pausieren",
 	"theme_resume_animations": "Animationen fortsetzen",

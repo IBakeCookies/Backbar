@@ -8,6 +8,7 @@
  * - note: one { cocktailId, note } record per cocktail with a note, keyed by cocktailId
  * - party: one { cocktailId, servings } record per cocktail on the party list, keyed by cocktailId
  * - made: one { id, cocktailId, madeAt } record per press of I made it, keyed by id
+ * - exported-bar: the bar as last exported or imported, one record holding the six stores' records
  */
 
 import type { MadeEntry } from '#lib/data/type/made-entry.ts';
@@ -16,7 +17,7 @@ import type { Rating } from '#lib/data/type/rating.ts';
 import { logWarning } from '#lib/logger.ts';
 
 const DATABASE_NAME = 'backbar';
-const DATABASE_VERSION = 6;
+const DATABASE_VERSION = 7;
 // Both keyed by the on-disk version: this tab has spent its stale-build reload
 // (sessionStorage), and a reload is known to change nothing (localStorage).
 const RELOAD_SPENT_KEY = 'backbar:schema-reload-spent';
@@ -34,15 +35,39 @@ export const PARTY_STORE = 'party';
 
 export const MADE_STORE = 'made';
 
+export const EXPORTED_BAR_STORE = 'exported-bar';
+
+// The key of the exported-bar store's one record.
+export const EXPORTED_BAR_KEY = 'bar';
+
 export function putShelfIngredient(store: IDBObjectStore, ingredientId: string) {
 	return store.put(ingredientId, ingredientId);
 }
 
-export function putRating(store: IDBObjectStore, cocktailId: string, rating: Rating) {
-	return store.put({
+// One record shape per store, which the exported-bar record's lists hold too.
+function createRatingRecord(cocktailId: string, rating: Rating) {
+	return {
 		cocktailId,
 		rating,
-	});
+	};
+}
+
+function createNoteRecord(cocktailId: string, note: string) {
+	return {
+		cocktailId,
+		note,
+	};
+}
+
+function createPartyRecord(cocktailId: string, servings: number) {
+	return {
+		cocktailId,
+		servings,
+	};
+}
+
+export function putRating(store: IDBObjectStore, cocktailId: string, rating: Rating) {
+	return store.put(createRatingRecord(cocktailId, rating));
 }
 
 export function putOwnCocktail(store: IDBObjectStore, ownCocktail: OwnCocktail) {
@@ -50,21 +75,37 @@ export function putOwnCocktail(store: IDBObjectStore, ownCocktail: OwnCocktail) 
 }
 
 export function putNote(store: IDBObjectStore, cocktailId: string, note: string) {
-	return store.put({
-		cocktailId,
-		note,
-	});
+	return store.put(createNoteRecord(cocktailId, note));
 }
 
 export function putPartyPick(store: IDBObjectStore, cocktailId: string, servings: number) {
-	return store.put({
-		cocktailId,
-		servings,
-	});
+	return store.put(createPartyRecord(cocktailId, servings));
 }
 
 export function putMadeEntry(store: IDBObjectStore, entry: MadeEntry) {
 	return store.put(entry);
+}
+
+export function putExportedBar(
+	store: IDBObjectStore,
+	shelf: readonly string[],
+	ratings: ReadonlyMap<string, Rating>,
+	ownCocktails: readonly OwnCocktail[],
+	notes: ReadonlyMap<string, string>,
+	party: ReadonlyMap<string, number>,
+	madeLog: readonly MadeEntry[],
+) {
+	return store.put(
+		{
+			shelf,
+			ratings: [...ratings].map(([cocktailId, rating]) => createRatingRecord(cocktailId, rating)),
+			ownCocktails,
+			notes: [...notes].map(([cocktailId, note]) => createNoteRecord(cocktailId, note)),
+			party: [...party].map(([cocktailId, servings]) => createPartyRecord(cocktailId, servings)),
+			madeLog,
+		},
+		EXPORTED_BAR_KEY,
+	);
 }
 
 let databasePromise: Promise<IDBDatabase> | null = null;
@@ -245,7 +286,22 @@ function open(version?: number): Promise<IDBDatabase> {
 					keyPath: 'id',
 				});
 			}
+
+			if (!database.objectStoreNames.contains(EXPORTED_BAR_STORE)) {
+				database.createObjectStore(EXPORTED_BAR_STORE);
+			}
 		};
+	});
+}
+
+/**
+ * Asks the browser not to evict the database when it frees up space. Not awaited:
+ * the save goes ahead whatever the answer, and Firefox waits on the user.
+ */
+function requestPersistence() {
+	// `storage` is missing outside a secure context.
+	navigator.storage?.persist().catch((error: unknown) => {
+		logWarning('Failed to ask the browser to keep the database', error);
 	});
 }
 
@@ -274,6 +330,8 @@ export async function withTransaction<T>(
 
 		transaction = (await openDatabase()).transaction(storeNames, mode);
 	}
+
+	if (mode === 'readwrite') requestPersistence();
 
 	return new Promise<T>((resolve, reject) => {
 		let request: IDBRequest<T> | void;
