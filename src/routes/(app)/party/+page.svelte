@@ -13,6 +13,7 @@
 	import CocktailPhoto from '#lib/presentation/component/cocktail-photo.svelte';
 	import RatingBadge from '#lib/presentation/component/rating-badge.svelte';
 	import ReadinessBadge from '#lib/presentation/component/readiness-badge.svelte';
+	import SeoHead from '#lib/presentation/component/seo-head.svelte';
 	import Stepper from '#lib/presentation/component/stepper.svelte';
 	import SuggestionPicker from '#lib/presentation/component/suggestion-picker.svelte';
 	import { Button } from '#lib/presentation/component/ui/button/index.ts';
@@ -68,7 +69,7 @@
 	);
 </script>
 
-<svelte:head><title>{m.party_title()} — {m.app_name()}</title></svelte:head>
+<SeoHead title="{m.party_title()} — {m.app_name()}" description={m.party_description()} />
 
 {#snippet prepHeading(id: string, title: string)}
 	<h3 {id} class="text-sm font-semibold text-ty-primary">{title}</h3>

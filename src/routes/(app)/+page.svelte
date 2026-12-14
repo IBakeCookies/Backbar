@@ -5,7 +5,7 @@
 	import TrendingUp from '@lucide/svelte/icons/trending-up';
 	import X from '@lucide/svelte/icons/x';
 	import * as m from '#lib/paraglide/messages.js';
-	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { locales, localizeHref } from '#lib/paraglide/runtime.js';
 	import { getShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
 	import BarStats from '#lib/presentation/component/bar-stats.svelte';
 	import CocktailCard from '#lib/presentation/component/cocktail-card.svelte';
@@ -14,6 +14,7 @@
 	import RatingBadge from '#lib/presentation/component/rating-badge.svelte';
 	import SearchBox from '#lib/presentation/component/search-box.svelte';
 	import SearchResult from '#lib/presentation/component/search-result.svelte';
+	import SeoHead from '#lib/presentation/component/seo-head.svelte';
 	import ShelfHeader from '#lib/presentation/component/shelf-header.svelte';
 	import { Button } from '#lib/presentation/component/ui/button/index.ts';
 	import { formatDate } from '#lib/presentation/utils/date.ts';
@@ -36,7 +37,25 @@
 	const notMadeInAWhile = $derived(shelfStore.notMadeInAWhile);
 </script>
 
-<svelte:head><title>{m.app_name()}</title></svelte:head>
+<SeoHead
+	title="{m.app_name()} — {m.home_title()}"
+	description={m.home_description()}
+	jsonLd={{
+		'@context': 'https://schema.org',
+		'@type': 'WebApplication',
+		name: m.app_name(),
+		description: m.home_description(),
+		applicationCategory: 'LifestyleApplication',
+		operatingSystem: 'Any',
+		browserRequirements: 'Requires JavaScript',
+		inLanguage: [...locales],
+		offers: {
+			'@type': 'Offer',
+			price: '0',
+			priceCurrency: 'EUR',
+		},
+	}}
+/>
 
 {#snippet cocktailCard(match: CocktailListMatch, withBadge = false)}
 	<CocktailCard

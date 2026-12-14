@@ -1,11 +1,13 @@
 <script lang="ts">
 	import type { LayoutProps } from './$types';
+	import { resolve } from '$app/paths';
 	import DatabaseBackup from '@lucide/svelte/icons/database-backup';
 	import Palette from '@lucide/svelte/icons/palette';
 	import Dices from '@lucide/svelte/icons/dices';
 	import Pause from '@lucide/svelte/icons/pause';
 	import Play from '@lucide/svelte/icons/play';
 	import * as m from '#lib/paraglide/messages.js';
+	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import { CATALOGUE_SOURCE_URL } from '#lib/business/catalogue-source.ts';
 	import type { ThemeName } from '#lib/business/model/theme.ts';
 	import { getShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
@@ -131,9 +133,17 @@
 		{@render children()}
 	</main>
 	<!-- Outside <main>, so it is the page's contentinfo. -->
-	<footer class="page-column pb-page text-xs text-ty-silent print:hidden">
+	<footer
+		class="page-column flex flex-wrap gap-x-grid-md gap-y-text-xs pb-page text-xs text-ty-silent print:hidden"
+	>
 		<a href={CATALOGUE_SOURCE_URL} class="hover:text-ty-primary hover:underline">
 			{m.footer_credit()}
+		</a>
+		<a href={localizeHref(resolve('imprint'))} class="hover:text-ty-primary hover:underline">
+			{m.footer_imprint()}
+		</a>
+		<a href={localizeHref(resolve('privacy'))} class="hover:text-ty-primary hover:underline">
+			{m.footer_privacy()}
 		</a>
 	</footer>
 </div>

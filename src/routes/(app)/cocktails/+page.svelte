@@ -18,6 +18,7 @@
 	import SuggestionPicker from '#lib/presentation/component/suggestion-picker.svelte';
 	import SearchBox from '#lib/presentation/component/search-box.svelte';
 	import SearchResult from '#lib/presentation/component/search-result.svelte';
+	import SeoHead from '#lib/presentation/component/seo-head.svelte';
 	import ShelfHeader from '#lib/presentation/component/shelf-header.svelte';
 	import { Button } from '#lib/presentation/component/ui/button/index.ts';
 	import { cn } from '#lib/presentation/utils/index.ts';
@@ -123,7 +124,7 @@
 	}
 </script>
 
-<svelte:head><title>{m.nav_cocktails()} — {m.app_name()}</title></svelte:head>
+<SeoHead title="{m.nav_cocktails()} — {m.app_name()}" description={m.cocktails_description()} />
 
 {#snippet cocktailCard(match: CocktailListMatch, withBadge = false)}
 	<CocktailCard

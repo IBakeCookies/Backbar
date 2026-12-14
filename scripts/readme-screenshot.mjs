@@ -1,5 +1,6 @@
-// Regenerate the README shot: `npm run screenshot:readme` (builds, previews,
-// shoots). If chromium fails with `libnspr4.so`, see .claude/skills/verify/SKILL.md.
+// Regenerate the README shot and the link preview (og:image): `npm run
+// screenshot:readme` (builds, previews, shoots). If chromium fails with
+// `libnspr4.so`, see .claude/skills/verify/SKILL.md.
 //
 // Seeds a bar through the app's own import, so every count in the image is
 // what the shipped matching computes for this shelf, not a mock-up.
@@ -7,8 +8,10 @@ import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { join } from 'node:path';
 import { writeBarFile } from '#lib/business/model/bar-file.ts';
+import { LINK_PREVIEW } from '#lib/presentation/utils/link-preview.ts';
 
 const out = 'docs/readme-screenshot.png';
+const previewOut = `static${LINK_PREVIEW.path}`;
 const baseUrl = 'http://localhost:4173';
 
 const shelf = [
@@ -129,8 +132,19 @@ try {
 		path: out,
 	});
 
+	// At CSS pixels, not the context's 2×: the service worker precaches static/.
+	await page.setViewportSize({
+		width: LINK_PREVIEW.width,
+		height: LINK_PREVIEW.height,
+	});
+
+	await page.screenshot({
+		path: previewOut,
+		scale: 'css',
+	});
+
 	await browser.close();
-	console.log(`wrote ${out}`);
+	console.log(`wrote ${out} and ${previewOut}`);
 } finally {
 	server.kill();
 }

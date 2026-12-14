@@ -53,7 +53,7 @@ npm run check && npm run lint && npm run depcheck
 npm run test:unit -- --run
 npx playwright install chromium && npm run test:e2e
 npm run storybook  # http://localhost:6006
-npm run screenshot:readme  # rebuilds and re-shoots the image above
+npm run screenshot:readme  # rebuilds and re-shoots the image above and the link preview
 ```
 
 ## Stack

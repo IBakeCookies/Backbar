@@ -1,4 +1,5 @@
 import type { LayoutServerLoad } from './$types';
+import { VERCEL } from '$app/env/private';
 import {
 	readOrMintScenerySeed,
 	readRequestAppearance,
@@ -20,5 +21,6 @@ export const load: LayoutServerLoad = async (event) => {
 			// minted once per visitor, then stable (the reroll button rewrites it)
 			scenerySeed: readOrMintScenerySeed(event.cookies),
 		} satisfies AppearanceSnapshot,
+		isVercel: Boolean(VERCEL),
 	};
 };

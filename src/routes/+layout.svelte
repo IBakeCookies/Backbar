@@ -1,8 +1,9 @@
 <script lang="ts">
 	import type { LayoutProps } from './$types';
 	import '#lib/presentation/style/app.css';
-	import { browser } from '$app/env';
+	import { browser, dev } from '$app/env';
 	import { onMount } from 'svelte';
+	import { injectSpeedInsights } from '@vercel/speed-insights/sveltekit-next';
 	import * as m from '#lib/paraglide/messages.js';
 	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import { readClientAppearance } from '#lib/business/appearance.ts';
@@ -12,6 +13,7 @@
 	import { sceneryStyle } from '#lib/presentation/utils/scenery-seed.ts';
 	import { dataSceneryStyle, nowInTimeZone } from '#lib/presentation/utils/scenery-time.ts';
 	import { showToast } from '#lib/presentation/utils/toast.ts';
+	import { injectVercelAnalytics } from '#lib/presentation/utils/vercel-analytics.ts';
 
 	let { children, data }: LayoutProps = $props();
 
@@ -22,6 +24,14 @@
 
 	// Outside the {#key} too, so a language switch does not re-read storage.
 	setShelfStore(() => showToast.warning(m.toast_storage_error()));
+
+	// The /_vercel/* scripts 404 anywhere but Vercel (e2e preview), and in dev
+	// both inject a remote `script.debug.js` that measures nothing locally.
+	// svelte-ignore state_referenced_locally
+	if (!dev && data.isVercel) {
+		$effect(injectVercelAnalytics());
+		injectSpeedInsights();
+	}
 
 	// Hydration never re-patches the SSR'd style attribute, so the mount below
 	// re-derives from the client's real clock; a change after that does update it.

@@ -9,7 +9,8 @@ Every page goes through a root layout that personalises the response per
 cookie — the theme class, the scenery seed and motion are stamped into the HTML
 by `hooks.server.ts`, so the first paint is already right. A build-time render
 would bake the defaults in, and hydration would repair them with exactly the
-flash of the wrong theme that server stamping exists to avoid.
+flash of the wrong theme that server stamping exists to avoid. The crawler
+files are endpoints, not pages (below).
 
 ## `app.html`'s pre-paint script names no theme
 
@@ -32,11 +33,11 @@ unprefixed. Consequences that are easy to get wrong:
   `presentation/utils/locale.svelte.ts`), and the root layout keys the app on
   the locale so every `m.*()` re-resolves without a reload. `ThemeStore` is
   created outside that `{#key}`, or a switch would reset it.
-- Adding a locale is three edits and no new component: `messages/<locale>.json`
+- Adding a locale is four edits and no new component: `messages/<locale>.json`
   (key-for-key with `en.json`), `locales` in `project.inlang/settings.json`,
-  and `LOCALE_LABEL` in `presentation/utils/locale.svelte.ts` — a total
-  record keyed by `Locale`, so it fails to compile until filled in. The
-  language menu is derived from the runtime's `locales`.
+  `LOCALE_LABEL` in `presentation/utils/locale.svelte.ts` and `OG_LOCALES` in
+  `seo-head.svelte` — total records keyed by `Locale`, so both fail to compile
+  until filled in. The language menu and the sitemap derive from `locales`.
 - The strategy is declared **twice** — in `vite.config.ts` for
   build/dev/vitest, and in the `paraglide` npm script for `check`/`prepare`.
   paraglide 2.x has no config file for it, so this is a deliberate exception to
@@ -54,6 +55,21 @@ In their place each cocktail shows a drawing of its glass
 (`business/model/glass-shape.ts`); a catalogue glass with no drawing fails
 `glass-shape.test.ts`, so the weekly data pull request goes red until one is
 drawn.
+
+## `robots.txt` and `sitemap.xml` prerender only when `PUBLIC_SITE_URL` is set
+
+Both emit absolute URLs (`getSiteOrigin`); an unconditional prerender bakes in
+`http://sveltekit-prerender`. `PUBLIC_SITE_URL` is set on Vercel in Production
+only, so a preview uses its own origin. The sitemap lists the static pages in
+every locale, not `/cocktail/[id]` or `/ingredient/[id]`, whose content the
+server never renders. Pinned by "a crawler › finds every app page in English
+and German in the sitemap" (`search-listing.e2e.ts`).
+
+## Web Analytics and Speed Insights load only on Vercel
+
+Gated on `VERCEL` (`isVercel` in the root layout's load), never in dev; both
+are enabled in the Vercel dashboard. An env var undeclared in `src/env.ts`
+reads as `undefined`, silently.
 
 ## Docker is dev and tests only, and owns `node_modules`
 

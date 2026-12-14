@@ -80,5 +80,14 @@
 	"imports": {
 		"#lib/*": "./src/lib/*",
 		"#e2e/*": "./e2e/*"
+	},
+	"dependencies": {
+		"@vercel/analytics": "^2.0.1",
+		"@vercel/speed-insights": "^2.0.0"
+	},
+	"overrides": {
+		"@vercel/analytics": {
+			"@sveltejs/kit": "$@sveltejs/kit"
+		}
 	}
 }

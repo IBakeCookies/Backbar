@@ -285,6 +285,16 @@
 	);
 }
 
+/* After `card-shell`: a page of running text — the imprint, the privacy policy. */
+@utility prose-card {
+	@apply max-w-2xl p-box-md text-sm leading-relaxed text-ty-secondary sm:p-box-xl;
+}
+
+/* A section's h2 inside a `prose-card`. */
+@utility prose-heading {
+	@apply mb-text-xs text-base font-semibold text-ty-primary;
+}
+
 /* A list's h2: its title, then a `count-badge`. */
 @utility list-heading {
 	@apply flex items-center gap-text-sm text-lg font-semibold tracking-tight text-ty-primary;

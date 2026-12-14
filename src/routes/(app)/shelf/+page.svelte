@@ -5,6 +5,7 @@
 	import * as m from '#lib/paraglide/messages.js';
 	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import { getShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
+	import SeoHead from '#lib/presentation/component/seo-head.svelte';
 	import ShelfHeader from '#lib/presentation/component/shelf-header.svelte';
 	import { cn } from '#lib/presentation/utils/index.ts';
 	import { localizeName } from '#lib/presentation/utils/locale.svelte.ts';
@@ -25,7 +26,7 @@
 	}
 </script>
 
-<svelte:head><title>{m.nav_shelf()} — {m.app_name()}</title></svelte:head>
+<SeoHead title="{m.nav_shelf()} — {m.app_name()}" description={m.shelf_description()} />
 
 <div class="flex flex-col gap-grid-lg">
 	<div>
