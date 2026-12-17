@@ -31,7 +31,9 @@ Pick the level:
 
 An e2e file is named for a **feature**, not a route: a feature's tests live in
 exactly one file, whichever routes exercise them. Every suite but
-`offline-app.e2e.ts` runs with the service worker blocked (`playwright.config.ts`).
+`offline-app.e2e.ts` runs with the service worker blocked, and all of them with
+reduced motion, so the scenery is paused (`playwright.config.ts`): a test of
+moving scenery has to turn motion back on.
 A helper two e2e files share lives in `e2e/<name>.ts` and is imported as
 `#e2e/<name>.ts`, since relative imports are banned.
 

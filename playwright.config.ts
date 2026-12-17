@@ -42,6 +42,10 @@ export default defineConfig({
 	use: {
 		// No suite but offline-app.e2e.ts pays for a worker install, and `page.route` mocks keep seeing requests.
 		serviceWorkers: 'block',
+		// Without a GPU the animated scenery drops a page to ~10 fps, and every click waits on frames.
+		contextOptions: {
+			reducedMotion: 'reduce',
+		},
 		// Recording for every test costs wall clock under parallel workers. On a
 		// retry the artefacts are still there, which covers CI (`retries: 2`);
 		// locally, re-run the failing file with `--trace on`.
