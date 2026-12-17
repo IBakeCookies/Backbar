@@ -19,7 +19,8 @@ here; route to it.
 - **feature** — the user can see or do something they cannot now. One
   `e2e/<name>.e2e.ts`, named for the feature (testing.md), test titles in the
   user's words. **If it cannot be said in their words, it is not a feature** —
-  a repair dressed as a feature invents a user the change does not have.
+  a repair dressed as a feature invents a user the change does not have. What
+  it calculates is a **model** test as well.
 - **model** — the app computes something else; the outcome reaches the user
   with no click. A `*.test.ts` beside the module, asserting the identity or
   bound that must hold.
@@ -40,14 +41,15 @@ for things that change what gets built — routine calls are yours.
 - the boundary — the nearby thing this is _not_
 - empty, failed and first-run cases, which is where tests go missing
 
-A known bug is one test: the reproduction is already arrange, act, assert.
+A known bug is one reproduction, and it is already arrange, act, assert.
 Interview for the exact state it needs and write that. Restructuring with no
 behaviour change is `/refactor`, not a plan.
 
 ## Writing the tests
 
-- One behaviour per test, one observable per assertion. A test with an `and`
-  in it can come back half-true.
+- One flow per e2e test, one behaviour per unit test, one observable per
+  assertion: testing.md's **An e2e test is a flow** decides whether a fact is a
+  new test or one more assertion.
 - Every arrange is constructible against today's tree — a fresh profile, a
   fixture. A component that does not exist yet has no story to play against:
   its acceptance test is the e2e that drives the page, and the story arrives

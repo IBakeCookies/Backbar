@@ -42,8 +42,7 @@ the change, not a follow-up:**
 
 - **Fixing a bug** — write the reproduction first and let it dictate the test.
 - **Adding a feature** — it ships with tests for its own behaviour, including
-  the empty, failed and boundary cases. One test per behaviour, not per branch:
-  every test is code that has to be maintained too.
+  the empty, failed and boundary cases, each at its level below.
 - **Refactoring** — pin the behaviour _before_ moving it: add the test against
   the OLD code, confirm it passes, then refactor.
 - **Moving logic between layers** — coverage moves with it. Re-assert wherever
@@ -51,6 +50,22 @@ the change, not a follow-up:**
 
 If a change genuinely cannot be tested, say so explicitly and why — usually a
 sign it is in the wrong file (R2).
+
+### An e2e test is a flow, a unit test is a behaviour
+
+Every e2e test pays for a browser and several page loads; an assertion on a
+page that is already open is close to free.
+
+- **A new e2e test needs a new starting state or a new user action.** One more
+  fact about the same state is one more `expect.soft` in the test that already
+  opens it — soft, so a failure still names every fact that broke. The copy,
+  the number formats and the German page are facts like any other.
+- **The cases of a calculation — ties, caps, bounds, empty input — are unit
+  tests beside the model.** The e2e asserts one result, to prove it reaches the
+  page.
+- **Before deleting an e2e assertion, name the test that still covers it.**
+
+`e2e/bar-stats.e2e.ts` is the shape to copy.
 
 ### A test that is hard to arrange is a design report
 
