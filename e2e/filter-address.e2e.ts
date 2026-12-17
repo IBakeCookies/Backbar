@@ -9,6 +9,8 @@ import {
 	getCard,
 	getFilters,
 	getList,
+	getReadyHeading,
+	getRemoveFilter,
 	getSearchBox,
 	getTastes,
 	openCocktails,
@@ -25,19 +27,6 @@ test.beforeEach(async ({ page }) => {
 });
 
 const READY_NOW = /^Ready now\b/;
-
-function getReadyHeading(page: Page) {
-	return getList(page, READY_NOW).getByRole('heading', {
-		level: 2,
-	});
-}
-
-function getRemoveFilter(page: Page, name: string) {
-	return getFilters(page).getByRole('button', {
-		name: `Remove filter ${name}`,
-		exact: true,
-	});
-}
 
 async function openCard(page: Page, name: string) {
 	await getCard(page, name)

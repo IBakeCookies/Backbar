@@ -25,6 +25,7 @@ import {
 	getCard,
 	getList,
 	getRatingMark,
+	getReadyNames,
 	PHONE,
 	PHOTO_HOST,
 	READY_GIMLET,
@@ -1257,12 +1258,6 @@ async function openEmptyParty(page: Page, shelf: string[] = [], path = '/party')
 
 function getReadyNow(page: Page, title = /^Ready now\b/) {
 	return getList(page, title);
-}
-
-function getReadyNames(page: Page) {
-	return getReadyNow(page).getByRole('heading', {
-		level: 3,
-	});
 }
 
 /** The party button on the cocktail's Ready now card. */

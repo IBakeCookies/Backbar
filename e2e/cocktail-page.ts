@@ -45,6 +45,20 @@ export function getList(page: Page, title: RegExp) {
 	});
 }
 
+/** Ready now and its count. */
+export function getReadyHeading(page: Page) {
+	return getList(page, /^Ready now\b/).getByRole('heading', {
+		level: 2,
+	});
+}
+
+/** The cocktails under Ready now, six at most. */
+export function getReadyNames(page: Page) {
+	return getList(page, /^Ready now\b/).getByRole('heading', {
+		level: 3,
+	});
+}
+
 /** The Similar cocktails list on a cocktail's page; German pages pass their own title. */
 export function getSimilar(page: Page, title = /^Similar cocktails$/) {
 	return getList(page, title);
@@ -141,6 +155,14 @@ export async function unfoldFilters(page: Page) {
 	await getFilterToggle(page).click();
 }
 
+/** The × on a filter that is set. */
+export function getRemoveFilter(page: Page, name: string) {
+	return getFilters(page).getByRole('button', {
+		name: `Remove filter ${name}`,
+		exact: true,
+	});
+}
+
 /** Types into With or Without and picks the suggestion whose name starts with `name`. */
 export async function addFilter(
 	page: Page,
@@ -161,12 +183,7 @@ export async function addFilter(
 		})
 		.click();
 
-	await expect(
-		filters.getByRole('button', {
-			name: `Remove filter ${name}`,
-			exact: true,
-		}),
-	).toBeVisible();
+	await expect(getRemoveFilter(page, name)).toBeVisible();
 }
 
 export async function pickStrength(page: Page, strength: string) {

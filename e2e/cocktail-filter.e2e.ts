@@ -5,15 +5,19 @@
    behind a Filters button, and the ones set stay in view. In German at
    /de/cocktails. */
 
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import {
 	addFilter,
 	getCard,
 	getFilters,
 	getFilterToggle,
 	getList,
+	getReadyHeading,
+	getReadyNames,
+	getRemoveFilter,
 	getSearchBox,
 	openCocktails,
+	PHONE,
 	PHOTO_HOST,
 	pickStrength,
 	unfoldFilters,
@@ -25,306 +29,189 @@ test.beforeEach(async ({ page }) => {
 	await page.route(PHOTO_HOST, (route) => route.abort());
 });
 
-test.describe('With', () => {
-	test('keeps the cocktails that use the ingredient', async ({ page }) => {
-		await openCocktails(page, WELL_STOCKED);
-		await addFilter(page, 'With', 'camp', 'Campari');
+test('With a kind keeps the cocktails that use a variant of it, until its × takes it off', async ({
+	page,
+}) => {
+	await openCocktails(page, WELL_STOCKED);
+	await addFilter(page, 'With', 'whiskey', 'Whiskey');
 
-		// Unfiltered, Negroni is tenth by name, past the six Ready now shows.
-		await expect(getCard(page, 'Negroni', getList(page, /^Ready now\b/))).toBeVisible();
-	});
+	// All three ask for Bourbon Whiskey.
+	await expect
+		.soft(getReadyNames(page))
+		.toHaveText(['Boulevardier', 'Old Fashioned', 'Whiskey Sour']);
 
-	test('drops the cocktails that do not use it', async ({ page }) => {
-		await openCocktails(page, WELL_STOCKED);
-		await addFilter(page, 'With', 'camp', 'Campari');
+	await getRemoveFilter(page, 'Whiskey').click();
 
-		await expect(getCard(page, 'Gimlet')).toHaveCount(0);
-	});
-
-	test('keeps a cocktail more than 4 ingredients away', async ({ page }) => {
-		await openCocktails(page, WELL_STOCKED);
-		await addFilter(page, 'With', 'kiwi', 'Kiwi');
-
-		// Kiwito is 5 away: cachaça, rhum agricole, kiwi, mint and sugar.
-		await expect(
-			getCard(page, 'Kiwito', getList(page, /^4\+ ingredients away\b/)).first(),
-		).toBeVisible();
-	});
-
-	test('also keeps the cocktails that use a variant of it', async ({ page }) => {
-		await openCocktails(page, WELL_STOCKED);
-		await addFilter(page, 'With', 'whiskey', 'Whiskey');
-
-		// Old Fashioned asks for Bourbon Whiskey; unfiltered, it is eleventh by name.
-		await expect(getCard(page, 'Old Fashioned', getList(page, /^Ready now\b/))).toBeVisible();
-	});
-
-	test('keeps only the cocktails that use every ingredient you add', async ({ page }) => {
-		await openCocktails(page, WELL_STOCKED);
-		await addFilter(page, 'With', 'camp', 'Campari');
-		await addFilter(page, 'With', 'gin', 'Gin');
-
-		// Boulevardier has Campari and no gin.
-		await expect(getCard(page, 'Boulevardier')).toHaveCount(0);
-	});
+	await expect(getReadyHeading(page)).toHaveText(/^Ready now\s*14$/);
 });
 
-test.describe('Without', () => {
-	test('drops the cocktails that use the ingredient', async ({ page }) => {
-		await openCocktails(page, WELL_STOCKED);
-		await addFilter(page, 'Without', 'gin', 'Gin');
+test('With keeps the cocktails that use every ingredient you add, until Clear filters', async ({
+	page,
+}) => {
+	await openCocktails(page, WELL_STOCKED);
+	await addFilter(page, 'With', 'camp', 'Campari');
 
-		await expect(getCard(page, 'Gimlet')).toHaveCount(0);
-	});
+	await expect
+		.soft(getReadyNames(page))
+		.toHaveText(['Boulevardier', 'Cardinale', 'Negroni', 'Whitechapel G&T']);
 
-	test('keeps the cocktails that do not use it', async ({ page }) => {
-		await openCocktails(page, WELL_STOCKED);
-		await addFilter(page, 'Without', 'gin', 'Gin');
-
-		// Unfiltered, Old Fashioned is eleventh by name, past the six Ready now shows.
-		await expect(getCard(page, 'Old Fashioned', getList(page, /^Ready now\b/))).toBeVisible();
-	});
-});
-
-test.describe('Strength', () => {
-	test('keeps the cocktails of that strength', async ({ page }) => {
-		await openCocktails(page, WELL_STOCKED);
-		await pickStrength(page, 'Weak');
-
-		// Unfiltered, Gin & Tonic is seventh by name, past the six Ready now shows.
-		await expect(getCard(page, 'Gin & Tonic', getList(page, /^Ready now\b/))).toBeVisible();
-	});
-
-	test('drops the cocktails of another strength', async ({ page }) => {
-		await openCocktails(page, WELL_STOCKED);
-		await pickStrength(page, 'Weak');
-
-		await expect(getCard(page, 'Gimlet')).toHaveCount(0);
-	});
-
-	test('Any shows every strength again', async ({ page }) => {
-		await openCocktails(page, WELL_STOCKED);
-		await pickStrength(page, 'Weak');
-		await expect(getCard(page, 'Gimlet')).toHaveCount(0);
-
-		await pickStrength(page, 'Any');
-
-		await expect(getCard(page, 'Gimlet', getList(page, /^Ready now\b/))).toBeVisible();
-	});
-});
-
-test.describe('a filtered list', () => {
-	test('counts what passes out of all it holds', async ({ page }) => {
-		await openCocktails(page, WELL_STOCKED);
-		await addFilter(page, 'With', 'camp', 'Campari');
-
-		await expect(
-			getList(page, /^Ready now\b/).getByRole('heading', {
+	await expect
+		.soft(
+			page.getByRole('region').getByRole('heading', {
 				level: 2,
 			}),
-		).toHaveText(/^Ready now\s*4 of 14$/);
-	});
+		)
+		.toHaveText([
+			/^Ready now\s*4 of 14$/,
+			/^1 ingredient away\s*22 of 79$/,
+			/^2 ingredients away\s*25 of 201$/,
+			/^3 ingredients away\s*12 of 198$/,
+			/^4\+ ingredients away\s*9 of 201$/,
+		]);
 
-	test('with nothing left says so', async ({ page }) => {
-		// Nothing this shelf mixes is non-alcoholic.
-		await openCocktails(page, WELL_STOCKED);
-		await pickStrength(page, 'Non-alcoholic');
-
-		await expect(getList(page, /^Ready now\b/)).toContainText('None with these filters.');
-	});
-
-	test('leaves the header counting every cocktail the shelf mixes', async ({ page }) => {
-		await openCocktails(page, WELL_STOCKED);
-		await addFilter(page, 'With', 'camp', 'Campari');
-
-		await expect(
+	// The header counts what the shelf mixes, filtered or not.
+	await expect
+		.soft(
 			page.getByRole('heading', {
 				level: 1,
 			}),
-		).toHaveText('You can mix 14 cocktails');
-	});
+		)
+		.toHaveText('You can mix 14 cocktails');
 
-	test('leaves the shelf as it was', async ({ page }) => {
-		await openCocktails(page, WELL_STOCKED);
-		await addFilter(page, 'Without', 'gin', 'Gin');
+	await addFilter(page, 'With', 'gin', 'Gin');
 
-		await page
-			.getByRole('navigation')
-			.getByRole('link', {
-				name: /^Shelf\b/,
-			})
-			.click();
+	await expect.soft(getReadyNames(page)).toHaveText(['Cardinale', 'Negroni', 'Whitechapel G&T']);
 
-		await expect(
-			page.getByRole('checkbox', {
-				name: /^Gin\b/,
-			}),
-		).toBeChecked();
-	});
+	await pickStrength(page, 'Weak');
+
+	await getFilters(page)
+		.getByRole('button', {
+			name: 'Clear filters',
+		})
+		.click();
+
+	await expect(getReadyHeading(page)).toHaveText(/^Ready now\s*14$/);
 });
 
-test.describe('search', () => {
-	test('the filters narrow the results, even with an empty shelf', async ({ page }) => {
-		await page.goto('/cocktails');
-		await getSearchBox(page).fill('gimlet');
-		await pickStrength(page, 'Medium');
+test('Without drops the cocktails that use the ingredient, and leaves it on the shelf', async ({
+	page,
+}) => {
+	await openCocktails(page, WELL_STOCKED);
+	await addFilter(page, 'Without', 'gin', 'Gin');
 
-		await expect(
+	await expect
+		.soft(getReadyNames(page))
+		.toHaveText(['Boulevardier', 'Daiquiri', 'Old Fashioned', 'Whiskey Sour']);
+
+	await page
+		.getByRole('navigation')
+		.getByRole('link', {
+			name: /^Shelf\b/,
+		})
+		.click();
+
+	await expect(
+		page.getByRole('checkbox', {
+			name: /^Gin\b/,
+		}),
+	).toBeChecked();
+});
+
+test('a strength keeps its cocktails, says when there are none, and Any shows all', async ({
+	page,
+}) => {
+	await openCocktails(page, WELL_STOCKED);
+	await pickStrength(page, 'Weak');
+
+	await expect.soft(getReadyNames(page)).toHaveText(['Gin & Tonic']);
+
+	await pickStrength(page, 'Non-alcoholic');
+
+	await expect
+		.soft(getList(page, /^Ready now\b/))
+		.toContainText(/0 of 14.*None with these filters\./);
+
+	await pickStrength(page, 'Any');
+
+	await expect(getReadyHeading(page)).toHaveText(/^Ready now\s*14$/);
+});
+
+test('the filters narrow the search results, even with an empty shelf', async ({ page }) => {
+	await page.goto('/cocktails');
+	await getSearchBox(page).fill('gimlet');
+	await pickStrength(page, 'Medium');
+
+	await expect
+		.soft(
 			page.getByRole('heading', {
 				name: /for “gimlet”$/,
 			}),
-		).toHaveText('1 result for “gimlet”');
-	});
+		)
+		.toHaveText('1 result for “gimlet”');
 
-	test('says so when the filters leave no result', async ({ page }) => {
-		await page.goto('/cocktails');
-		await getSearchBox(page).fill('gimlet');
-		await pickStrength(page, 'Weak');
+	await pickStrength(page, 'Weak');
 
-		await expect(page.getByText('None with these filters.')).toBeVisible();
-	});
+	await expect.soft(page.getByText('None with these filters.')).toBeVisible();
 
-	test('under a filter still finds a cocktail far from your shelf', async ({ page }) => {
-		await page.goto('/cocktails');
-		await getSearchBox(page).fill('zombie');
-		await pickStrength(page, 'Strong');
+	await getSearchBox(page).fill('zombie');
+	await pickStrength(page, 'Strong');
 
-		// Zombie is 9 missing.
-		await expect(getCard(page, 'Zombie')).toBeVisible();
-	});
+	// Zombie is 9 missing.
+	await expect(getCard(page, 'Zombie')).toBeVisible();
 });
 
-test.describe('the ingredient picker', () => {
-	async function typeIntoWith(page: Page, text: string) {
-		const input = getFilters(page).getByLabel('Add an ingredient to “With”');
+test('the picker suggests six ingredients at most, and Enter adds the first', async ({ page }) => {
+	await page.goto('/cocktails');
+	const input = getFilters(page).getByLabel('Add an ingredient to “With”');
 
-		await expect(input).toBeVisible();
-		await input.fill(text);
+	await expect(input).toBeVisible();
+	await input.fill('spirit');
 
-		return input;
-	}
-
-	test('suggests ingredients as you type', async ({ page }) => {
-		await page.goto('/cocktails');
-		await typeIntoWith(page, 'camp');
-
-		await expect(
-			getFilters(page).getByRole('button', {
-				name: /^Campari\b/,
-			}),
-		).toBeVisible();
-	});
-
-	test('Enter adds the top suggestion', async ({ page }) => {
-		await page.goto('/cocktails');
-		const input = await typeIntoWith(page, 'camp');
-		await input.press('Enter');
-
-		await expect(
-			getFilters(page).getByRole('button', {
-				name: 'Remove filter Campari',
-				exact: true,
-			}),
-		).toBeVisible();
-	});
-
-	test('puts a name that starts with what you typed first', async ({ page }) => {
-		await page.goto('/cocktails');
-		const input = await typeIntoWith(page, 'rum');
-		await input.press('Enter');
-
-		// By recipe count alone, Rum comes last of the 10 names holding "rum".
-		await expect(
-			getFilters(page).getByRole('button', {
-				name: 'Remove filter Rum',
-				exact: true,
-			}),
-		).toBeVisible();
-	});
-
-	test('suggests six ingredients at most', async ({ page }) => {
-		await page.goto('/cocktails');
-		await typeIntoWith(page, 'rum');
-
-		// 10 names hold "rum".
-		await expect(
-			getFilters(page).getByRole('button', {
-				name: /rum/i,
-			}),
-		).toHaveCount(6);
-	});
-
-	test('offers a whole kind, such as Spirits', async ({ page }) => {
-		await page.goto('/cocktails');
-		await typeIntoWith(page, 'spirit');
-
-		await expect(
+	// A whole kind.
+	await expect
+		.soft(
 			getFilters(page).getByRole('button', {
 				name: /^Spirits\b/,
 			}),
-		).toBeVisible();
-	});
+		)
+		.toBeVisible();
 
-	test('says when an ingredient has variants', async ({ page }) => {
-		await page.goto('/cocktails');
-		await typeIntoWith(page, 'whiskey');
+	await input.fill('rum');
 
-		await expect(
+	// 10 names hold "rum". By recipe count alone, Rum comes last of them.
+	await expect
+		.soft(
 			getFilters(page).getByRole('button', {
-				name: /^Whiskey\b/,
+				name: /rum/i,
 			}),
-		).toContainText('incl. variants');
-	});
+		)
+		.toHaveText([
+			'Rum incl. variants',
+			'Light Rum',
+			'Dark Rum incl. variants',
+			'Jamaican Rum',
+			'Brown Rum',
+			'Overproof Rum',
+		]);
 
-	test('speaks German at /de/cocktails', async ({ page }) => {
-		await page.goto('/de/cocktails');
+	await input.press('Enter');
 
-		const input = page.getByLabel('Zutat zu „Mit“ hinzufügen');
-
-		await expect(input).toBeVisible();
-		await input.fill('zitron');
-
-		await expect(
-			page.getByRole('button', {
-				name: /^Zitronensaft\b/,
-			}),
-		).toBeVisible();
-	});
+	await expect(getRemoveFilter(page, 'Rum')).toBeVisible();
 });
 
-test.describe('taking filters off', () => {
-	test('a filter’s × takes it off', async ({ page }) => {
-		await openCocktails(page, WELL_STOCKED);
-		await addFilter(page, 'With', 'camp', 'Campari');
-		await expect(getCard(page, 'Gimlet')).toHaveCount(0);
+test('the picker speaks German at /de/cocktails', async ({ page }) => {
+	await page.goto('/de/cocktails');
 
-		await getFilters(page)
-			.getByRole('button', {
-				name: 'Remove filter Campari',
-				exact: true,
-			})
-			.click();
+	const input = page.getByLabel('Zutat zu „Mit“ hinzufügen');
 
-		await expect(getCard(page, 'Gimlet', getList(page, /^Ready now\b/))).toBeVisible();
-	});
+	await expect(input).toBeVisible();
+	await input.fill('zitron');
 
-	test('Clear filters takes them all off', async ({ page }) => {
-		await openCocktails(page, WELL_STOCKED);
-		await addFilter(page, 'With', 'camp', 'Campari');
-		await pickStrength(page, 'Weak');
-
-		await getFilters(page)
-			.getByRole('button', {
-				name: 'Clear filters',
-			})
-			.click();
-
-		await expect(
-			getList(page, /^Ready now\b/).getByRole('heading', {
-				level: 2,
-			}),
-		).toHaveText(/^Ready now\s*14$/);
-	});
+	await expect(
+		page.getByRole('button', {
+			name: /^Zitronensaft\b/,
+		}),
+	).toBeVisible();
 });
 
 test('on desktop the filters stay in view while the lists scroll', async ({ page }) => {
@@ -345,63 +232,38 @@ test('on desktop the filters stay in view while the lists scroll', async ({ page
 	).toBeInViewport();
 });
 
-test.describe('on a phone', () => {
-	test.use({
-		viewport: {
-			width: 390,
-			height: 844,
-		},
-	});
+test('on a phone the filters fold behind a button that counts them, the ones set in view', async ({
+	page,
+}) => {
+	await page.setViewportSize(PHONE);
+	await openCocktails(page, WELL_STOCKED);
+	const input = getFilters(page).getByLabel('Add an ingredient to “With”');
 
-	test('the filters start folded', async ({ page }) => {
-		await page.goto('/cocktails');
-		await expect(getFilterToggle(page)).toBeVisible();
+	await expect(getFilterToggle(page)).toBeVisible();
+	await expect.soft(input).toBeHidden();
 
-		await expect(getFilters(page).getByLabel('Add an ingredient to “With”')).toBeHidden();
-	});
+	await unfoldFilters(page);
 
-	test('the Filters button unfolds them', async ({ page }) => {
-		await page.goto('/cocktails');
-		await unfoldFilters(page);
+	await expect.soft(input).toBeVisible();
 
-		await expect(getFilters(page).getByLabel('Add an ingredient to “With”')).toBeVisible();
-	});
+	await pickStrength(page, 'Strong');
+	await addFilter(page, 'With', 'camp', 'Campari');
 
-	test('the Filters button counts the filters you set', async ({ page }) => {
-		await page.goto('/cocktails');
-		await unfoldFilters(page);
-		await pickStrength(page, 'Weak');
+	await expect.soft(getFilterToggle(page)).toHaveText(/^Filters\s*2$/);
 
-		await expect(getFilterToggle(page)).toHaveText(/^Filters\s*1$/);
-	});
+	await getFilterToggle(page).click();
 
-	test('folded, the filters you set stay in view', async ({ page }) => {
-		await page.goto('/cocktails');
-		await unfoldFilters(page);
-		await addFilter(page, 'With', 'camp', 'Campari');
-		await getFilterToggle(page).click();
-
-		await expect(
+	await expect
+		.soft(
 			getFilters(page).getByText('With Campari', {
 				exact: true,
 			}),
-		).toBeVisible();
-	});
+		)
+		.toBeVisible();
 
-	test('folded, a filter’s × takes it off', async ({ page }) => {
-		await openCocktails(page, WELL_STOCKED);
-		await unfoldFilters(page);
-		await addFilter(page, 'With', 'camp', 'Campari');
-		await getFilterToggle(page).click();
-		await expect(getCard(page, 'Gimlet')).toHaveCount(0);
+	await expect.soft(getReadyHeading(page)).toHaveText(/^Ready now\s*3 of 14$/);
 
-		await getFilters(page)
-			.getByRole('button', {
-				name: 'Remove filter Campari',
-				exact: true,
-			})
-			.click();
+	await getRemoveFilter(page, 'Campari').click();
 
-		await expect(getCard(page, 'Gimlet', getList(page, /^Ready now\b/))).toBeVisible();
-	});
+	await expect(getReadyHeading(page)).toHaveText(/^Ready now\s*9 of 14$/);
 });

@@ -9,6 +9,7 @@ import { expect, test, type Page } from '@playwright/test';
 import {
 	getCard,
 	getList,
+	getReadyNames,
 	getSearchBox,
 	PHONE,
 	PHOTO_HOST,
@@ -29,12 +30,6 @@ test.beforeEach(async ({ page }) => {
 async function openHome(page: Page, shelf: string[]) {
 	await stockShelf(page, shelf);
 	await page.goto('/');
-}
-
-function getReadyNames(page: Page) {
-	return getList(page, /^Ready now\b/).getByRole('heading', {
-		level: 3,
-	});
 }
 
 function getOwnedCard(page: Page) {
