@@ -35,6 +35,9 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ steps.playwright.outputs.version }}
+      # Nothing here installs from Microsoft's apt repo, but an outage there
+      # fails the `apt-get update` that --with-deps runs.
+      - run: grep -rl packages.microsoft.com /etc/apt/sources.list.d | xargs -r sudo rm
       - run: npx playwright install --with-deps chromium
       - run: npm run test:unit -- --run
       - run: npm run test:e2e
