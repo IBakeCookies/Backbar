@@ -8,6 +8,7 @@
 	import Play from '@lucide/svelte/icons/play';
 	import * as m from '#lib/paraglide/messages.js';
 	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import { logError } from '#lib/logger.ts';
 	import { CATALOGUE_SOURCE_URL } from '#lib/business/catalogue-source.ts';
 	import type { ThemeName } from '#lib/business/model/theme.ts';
 	import { getShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
@@ -16,6 +17,7 @@
 	import * as DropdownMenu from '#lib/presentation/component/ui/dropdown-menu/index.ts';
 	import { Toaster } from '#lib/presentation/component/ui/sonner/index.ts';
 	import { downloadFile } from '#lib/presentation/utils/download.ts';
+	import { shareLink } from '#lib/presentation/utils/share-link.ts';
 	import { showToast } from '#lib/presentation/utils/toast.ts';
 
 	let { children }: LayoutProps = $props();
@@ -34,6 +36,15 @@
 
 		if (await shelfStore.importBar(file)) showToast.success(m.toast_bar_imported());
 		else showToast.danger(m.toast_bar_refused());
+	}
+
+	function onShareBarClick() {
+		const url = location.origin + localizeHref(resolve('')) + shelfStore.writeSharedShelf();
+
+		shareLink(url, () => showToast.success(m.toast_bar_link_copied())).catch((error: unknown) => {
+			logError('Failed to share the bar', error);
+			showToast.danger(m.toast_bar_link_failed());
+		});
 	}
 </script>
 
@@ -133,6 +144,13 @@
 					>
 						{m.nav_import_bar()}
 					</DropdownMenu.Item>
+					<DropdownMenu.Item
+						class="cursor-pointer"
+						disabled={!shelfStore.isLoaded}
+						onclick={onShareBarClick}
+					>
+						{m.nav_share_bar()}
+					</DropdownMenu.Item>
 				</DropdownMenu.Content>
 			</DropdownMenu.Root>
 			{#if shelfStore.exportReminderCount}
@@ -154,6 +172,21 @@
 		{/snippet}
 	</Nav>
 	<main class="page-column flex flex-1 flex-col py-page">
+		{#if shelfStore.isSharedBar}
+			<p
+				class="mb-grid-md flex flex-wrap gap-x-text-xs rounded-lg border border-info-tint bg-info-wash px-box-sm py-text-xs text-sm text-info-strong backdrop-blur print:hidden"
+			>
+				{m.nav_shared_bar()}
+				<!-- A full load, so the store reads the friend's own bar again. -->
+				<a
+					href={localizeHref(resolve(''))}
+					data-sveltekit-reload
+					class="font-semibold underline hover:text-ty-primary"
+				>
+					{m.nav_back_to_my_bar()}
+				</a>
+			</p>
+		{/if}
 		{@render children()}
 	</main>
 	<!-- Outside <main>, so it is the page's contentinfo. -->

@@ -1,5 +1,14 @@
 import { page } from '$app/state';
 import { inject, pageview } from '@vercel/analytics';
+import { withoutHash } from '#lib/presentation/utils/url.ts';
+
+/** Both Vercel scripts' `beforeSend`: they report the whole address, and a shared bar's hash carries its bottles. */
+export function removeHashFromEvent<T extends { url: string }>(event: T): T {
+	return {
+		...event,
+		url: withoutHash(event.url),
+	};
+}
 
 /**
  * Vercel Web Analytics, wired the way its `/sveltekit` entry wires it — that
@@ -11,6 +20,7 @@ export function injectVercelAnalytics() {
 	inject(
 		{
 			basePath: import.meta.env.VITE_VERCEL_OBSERVABILITY_BASEPATH,
+			beforeSend: removeHashFromEvent,
 			disableAutoTrack: true,
 			framework: 'sveltekit',
 		},

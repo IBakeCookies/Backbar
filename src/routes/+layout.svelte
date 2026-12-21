@@ -13,7 +13,10 @@
 	import { sceneryStyle } from '#lib/presentation/utils/scenery-seed.ts';
 	import { dataSceneryStyle, nowInTimeZone } from '#lib/presentation/utils/scenery-time.ts';
 	import { showToast } from '#lib/presentation/utils/toast.ts';
-	import { injectVercelAnalytics } from '#lib/presentation/utils/vercel-analytics.ts';
+	import {
+		injectVercelAnalytics,
+		removeHashFromEvent,
+	} from '#lib/presentation/utils/vercel-analytics.ts';
 
 	let { children, data }: LayoutProps = $props();
 
@@ -22,15 +25,19 @@
 	// svelte-ignore state_referenced_locally
 	const themeStore = setThemeStore(data.appearance, readClientAppearance());
 
-	// Outside the {#key} too, so a language switch does not re-read storage.
-	setShelfStore(() => showToast.warning(m.toast_storage_error()));
+	// Outside the {#key} too, so a language switch does not re-read storage. The
+	// hash is read once, so a shared bar's visit outlives client navigation; SSR has none.
+	setShelfStore(() => showToast.warning(m.toast_storage_error()), browser ? location.hash : '');
 
 	// The /_vercel/* scripts 404 anywhere but Vercel (e2e preview), and in dev
 	// both inject a remote `script.debug.js` that measures nothing locally.
 	// svelte-ignore state_referenced_locally
 	if (!dev && data.isVercel) {
 		$effect(injectVercelAnalytics());
-		injectSpeedInsights();
+
+		injectSpeedInsights({
+			beforeSend: removeHashFromEvent,
+		});
 	}
 
 	// Hydration never re-patches the SSR'd style attribute, so the mount below

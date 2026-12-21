@@ -48,7 +48,7 @@ no store may hold, and injection keeps the store testable without module mocks.
 ## R5 — Business code does not import SvelteKit routing
 
 Stores take what they need as arguments: a value the URL owns arrives as a
-thunk from the layout, never through `$app/state`.
+thunk from the layout (a snapshot if read once), never through `$app/state`.
 
 The **environment** is an argument too. `ThemeStore` takes both appearance
 snapshots — the SSR payload (`data.appearance`) and `appearance.ts`'s

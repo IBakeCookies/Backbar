@@ -18,7 +18,7 @@ export function bottle(page: Page, name: RegExp) {
 	});
 }
 
-export function getMenuItem(page: Page, name: 'Export bar' | 'Import bar') {
+export function getMenuItem(page: Page, name: 'Export bar' | 'Import bar' | 'Share bar') {
 	return page.getByRole('menuitem', {
 		name,
 	});

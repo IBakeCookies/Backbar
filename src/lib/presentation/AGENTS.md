@@ -114,3 +114,6 @@ the wrong file.
   any width; on a phone, On my shelf starts folded each visit. Pinned by
   `cocktail-card.e2e.ts`, `made-it-log.e2e.ts` "lists five at most",
   `home.e2e.ts` "On my shelf on a phone".
+- **A shared bar's link keeps its bottles in the hash, which no server sees**
+  (`#shelf=…`, the user); both Vercel scripts' `beforeSend` drop it. Pinned by
+  `shared-bar.e2e.ts` "copies a link to your bar" and `url.test.ts`.

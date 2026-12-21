@@ -67,6 +67,7 @@ import {
 	sumPartyAmounts,
 } from '#lib/business/model/party.ts';
 import { resolveRatings } from '#lib/business/model/rating.ts';
+import { readSharedShelf, writeSharedShelf } from '#lib/business/model/shared-bar.ts';
 import { resolveShelf } from '#lib/business/model/shelf.ts';
 import { listSimilarCocktails } from '#lib/business/model/similar-cocktail.ts';
 import {
@@ -94,13 +95,15 @@ type ReportStorageError = () => void;
 /**
  * The catalogue with the cocktails the user added, the bottles ticked on it, the
  * cocktails rated, the notes on them, the party list, the made log and the bar last exported. Reads in the browser only:
- * there is no IndexedDB during SSR, so the server paints the loading state.
+ * there is no IndexedDB during SSR, so the server paints the loading state. On a shared bar's link it holds that link's bottles instead, and reads none of the stored bar.
  */
 export class ShelfStore {
 	#reportStorageError: ReportStorageError;
+	readonly #sharedHash: string;
 	#hasReportedStorageError = false;
 	// After a failed read nothing is saved, as the notice tells the user: changes are lost on reload.
 	#canSave = true;
+	#isSharedBar = $state(false);
 
 	#loadedCatalogue = $state.raw<Catalogue>();
 	#ownCocktails = $state.raw<Cocktail[]>([]);
@@ -164,8 +167,10 @@ export class ShelfStore {
 
 	#changeCount = $derived(countBarChanges(this.#exportedBar, this.#copyBar()));
 
-	constructor(reportStorageError: ReportStorageError) {
+	/** `sharedHash` is the page's address hash: one that names a shelf makes the page a visit to that shared bar. */
+	constructor(reportStorageError: ReportStorageError, sharedHash = '') {
 		this.#reportStorageError = reportStorageError;
+		this.#sharedHash = sharedHash;
 
 		onMount(() => {
 			this.#load().catch((error: unknown) => logError('Failed to load the catalogue', error));
@@ -173,9 +178,30 @@ export class ShelfStore {
 	}
 
 	async #load() {
+		const catalogue = await catalogueRepository.$readCatalogue({
+			withPhotos: __WITH_PHOTOS__,
+		});
+
+		const sharedShelf = readSharedShelf(
+			this.#sharedHash,
+			new SvelteSet(catalogue.ingredients.map((ingredient) => ingredient.id)),
+		);
+
+		// A visit holds the link's bottles alone, reads and saves nothing, and so has nothing to warn of.
+		if (sharedShelf !== undefined) {
+			this.#canSave = false;
+			this.#isSharedBar = true;
+			this.#loadedCatalogue = catalogue;
+
+			for (const ingredientId of sharedShelf) this.#shelf.add(ingredientId);
+
+			this.#isLoaded = true;
+
+			return;
+		}
+
 		// Storage refused: the visit starts with no ticks, ratings, own cocktails, notes, picks or log, and all still work.
 		const [
-			catalogue,
 			storedShelf,
 			storedRatings,
 			storedOwnCocktails,
@@ -184,9 +210,6 @@ export class ShelfStore {
 			storedMadeLog,
 			storedExportedBar,
 		] = await Promise.all([
-			catalogueRepository.$readCatalogue({
-				withPhotos: __WITH_PHOTOS__,
-			}),
 			shelfRepository
 				.$readShelf()
 				.catch((error: unknown) => this.#onReadError('Failed to read the shelf', error)),
@@ -397,9 +420,21 @@ export class ShelfStore {
 		return this.#isLoaded;
 	}
 
-	/** The things in the bar that differ from the bar last exported or imported, once there are enough to remind of; 0 before. */
+	/** A visit to a shared bar's link, which saves nothing. */
+	get isSharedBar() {
+		return this.#isSharedBar;
+	}
+
+	/** The things in the bar that differ from the bar last exported or imported, once there are enough to remind of; 0 before, and on a shared bar. */
 	get exportReminderCount() {
-		return this.#changeCount >= EXPORT_REMINDER_MINIMUM ? this.#changeCount : 0;
+		return !this.#isSharedBar && this.#changeCount >= EXPORT_REMINDER_MINIMUM
+			? this.#changeCount
+			: 0;
+	}
+
+	/** The hash of a link that shares the bar's bottles. */
+	writeSharedShelf() {
+		return writeSharedShelf(this.#shelf);
 	}
 
 	get bottleCount() {
@@ -998,8 +1033,11 @@ export class ShelfStore {
 	}
 }
 
-export function setShelfStore(reportStorageError: ReportStorageError): ShelfStore {
-	return setContext<ShelfStore>(CONTEXT_KEY, new ShelfStore(reportStorageError));
+export function setShelfStore(
+	reportStorageError: ReportStorageError,
+	sharedHash: string,
+): ShelfStore {
+	return setContext<ShelfStore>(CONTEXT_KEY, new ShelfStore(reportStorageError, sharedHash));
 }
 
 export function getShelfStore(): ShelfStore {
