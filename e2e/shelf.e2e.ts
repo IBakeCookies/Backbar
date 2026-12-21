@@ -102,13 +102,12 @@ test('an ingredient no recipe can use is listed without a checkbox', async ({ pa
 	await expect(bottle(page, /^Saline solution\b/)).toBeVisible();
 
 	await expect(
-		page.getByText('Fish sauce', {
+		page.getByText('Ouzo', {
 			exact: true,
 		}),
 	).toBeVisible();
 
-	// Not Fish sauce syrup, a tickable sweetener.
-	await expect(bottle(page, /^Fish sauce(?! syrup)/)).toHaveCount(0);
+	await expect(bottle(page, /^Ouzo\b/)).toHaveCount(0);
 });
 
 test('a group header counts the ticked bottles of those it can tick', async ({ page }) => {

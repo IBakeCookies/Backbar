@@ -42,7 +42,7 @@ test('With a kind keeps the cocktails that use a variant of it, until its × tak
 
 	await getRemoveFilter(page, 'Whiskey').click();
 
-	await expect(getReadyHeading(page)).toHaveText(/^Ready now\s*14$/);
+	await expect(getReadyHeading(page)).toHaveText(/^Ready now\s*15$/);
 });
 
 test('With keeps the cocktails that use every ingredient you add, until Clear filters', async ({
@@ -62,11 +62,11 @@ test('With keeps the cocktails that use every ingredient you add, until Clear fi
 			}),
 		)
 		.toHaveText([
-			/^Ready now\s*4 of 14$/,
-			/^1 ingredient away\s*22 of 79$/,
-			/^2 ingredients away\s*25 of 201$/,
-			/^3 ingredients away\s*12 of 198$/,
-			/^4\+ ingredients away\s*9 of 201$/,
+			/^Ready now\s*4 of 15$/,
+			/^1 ingredient away\s*22 of 82$/,
+			/^2 ingredients away\s*28 of 218$/,
+			/^3 ingredients away\s*14 of 231$/,
+			/^4\+ ingredients away\s*11 of 254$/,
 		]);
 
 	// The header counts what the shelf mixes, filtered or not.
@@ -76,7 +76,7 @@ test('With keeps the cocktails that use every ingredient you add, until Clear fi
 				level: 1,
 			}),
 		)
-		.toHaveText('You can mix 14 cocktails');
+		.toHaveText('You can mix 15 cocktails');
 
 	await addFilter(page, 'With', 'gin', 'Gin');
 
@@ -90,7 +90,7 @@ test('With keeps the cocktails that use every ingredient you add, until Clear fi
 		})
 		.click();
 
-	await expect(getReadyHeading(page)).toHaveText(/^Ready now\s*14$/);
+	await expect(getReadyHeading(page)).toHaveText(/^Ready now\s*15$/);
 });
 
 test('Without drops the cocktails that use the ingredient, and leaves it on the shelf', async ({
@@ -129,11 +129,11 @@ test('a strength keeps its cocktails, says when there are none, and Any shows al
 
 	await expect
 		.soft(getList(page, /^Ready now\b/))
-		.toContainText(/0 of 14.*None with these filters\./);
+		.toContainText(/0 of 15.*None with these filters\./);
 
 	await pickStrength(page, 'Any');
 
-	await expect(getReadyHeading(page)).toHaveText(/^Ready now\s*14$/);
+	await expect(getReadyHeading(page)).toHaveText(/^Ready now\s*15$/);
 });
 
 test('the filters narrow the search results, even with an empty shelf', async ({ page }) => {
@@ -219,7 +219,7 @@ test('on desktop the filters stay in view while the lists scroll', async ({ page
 
 	await getList(page, /^1 ingredient away\b/)
 		.getByRole('button', {
-			name: 'Show all 79',
+			name: 'Show all 82',
 		})
 		.click();
 
@@ -261,9 +261,9 @@ test('on a phone the filters fold behind a button that counts them, the ones set
 		)
 		.toBeVisible();
 
-	await expect.soft(getReadyHeading(page)).toHaveText(/^Ready now\s*3 of 14$/);
+	await expect.soft(getReadyHeading(page)).toHaveText(/^Ready now\s*3 of 15$/);
 
 	await getRemoveFilter(page, 'Campari').click();
 
-	await expect(getReadyHeading(page)).toHaveText(/^Ready now\s*9 of 14$/);
+	await expect(getReadyHeading(page)).toHaveText(/^Ready now\s*9 of 15$/);
 });

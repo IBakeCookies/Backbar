@@ -16,14 +16,15 @@ import {
 } from '#e2e/cocktail-page.ts';
 import { readSavedShelf, stockShelf } from '#e2e/browser-storage.ts';
 
-// Lime or Lime juice makes Gimlet and Tom Macy's Gimlet ready; then Club soda,
-// Dry Vermouth and Raspberry Syrup make two each, Angostura one, then
-// Cask-Proof Whiskey or Bourbon Whiskey one. 17 rows in all.
+// Lime or Lime juice makes Gimlet and Tom Macy's Gimlet ready; then Angostura,
+// Club soda, Dry Vermouth and Raspberry Syrup make two each, then Cointreau,
+// Dry Curaçao, Orange Curaçao or Triple Sec one. 17 rows in all.
 const GIN_LEMON_SUGAR = ['gin', 'lemon-juice', 'simple-syrup'];
-// Navy Strength Gin, Old Tom Gin or Gin makes 8 ready, Honey Syrup 3, then rows of 2.
+// Navy Strength Gin, Old Tom Gin or Gin makes 9 ready, the orange liqueurs 3, Honey Syrup 3,
+// then rows of 2.
 const NO_GIN_NO_LIME = WELL_STOCKED.filter((id) => id !== 'gin' && id !== 'lime-juice');
-// Orange, Blood Orange Juice or Orange juice makes Screwdriver ready, bringing 38, 35
-// and 35 more closer; Coffee liqueur makes Black Russian. Two rows.
+// Orange, Blood Orange Juice or Orange juice makes Screwdriver ready, bringing 44, 41
+// and 41 more closer; Coffee liqueur makes Black Russian. Two rows.
 const VODKA = ['vodka'];
 // Becherovka makes Beton ready and brings no other cocktail closer.
 const TONIC = ['tonic'];
@@ -79,9 +80,9 @@ test.describe('Buy next', () => {
 		await openHome(page, NO_GIN_NO_LIME);
 
 		await expect(getBuyNext(page).getByText(/^\+\d+ ready$/)).toHaveText([
-			'+8 ready',
+			'+9 ready',
 			'+3 ready',
-			'+2 ready',
+			'+3 ready',
 			'+2 ready',
 			'+2 ready',
 			'+2 ready',
@@ -104,16 +105,18 @@ test.describe('Buy next', () => {
 	}) => {
 		await openHome(page, GIN_LEMON_SUGAR);
 
-		// By id, Club soda would lead the four that make two ready.
+		// By id, Angostura would lead the five that make two ready.
 		await expect(getBuyNext(page).getByRole('button')).toHaveText([
 			'Lime',
 			'Lime juice',
+			'Angostura aromatic bitters',
 			'Club soda',
 			'Dry Vermouth',
 			'Raspberry Syrup',
-			'Angostura aromatic bitters',
-			'Cask-Proof Whiskey',
-			'Bourbon Whiskey',
+			'Cointreau',
+			'Dry Curaçao',
+			'Orange Curaçao',
+			'Triple Sec',
 		]);
 	});
 

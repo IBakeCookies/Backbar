@@ -251,6 +251,20 @@ describe('importCatalogue', () => {
 			});
 		});
 
+		it('lowercases the taste words, which upstream writes either way', () => {
+			const capitalised = {
+				...upstream,
+				ingredients: upstream.ingredients.map((ingredient) => ({
+					...ingredient,
+					taste_descriptors: ingredient.taste_descriptors.map((word) => word.toUpperCase()),
+				})),
+			};
+
+			expect(
+				findById(importPlain(capitalised).ingredients, 'vodka-citron').tasteDescriptors,
+			).toEqual(['citrusy', 'fruity', 'refreshing']);
+		});
+
 		it('normalises a cocktail', () => {
 			expect(findById(importPlain().cocktails, 'margarita')).toMatchObject({
 				id: 'margarita',

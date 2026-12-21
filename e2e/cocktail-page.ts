@@ -20,7 +20,7 @@ export const PIXEL = Buffer.from(
 	'base64',
 );
 
-// Makes 14 cocktails.
+// Makes 15 cocktails.
 export const WELL_STOCKED = [
 	'gin',
 	'lime-juice',

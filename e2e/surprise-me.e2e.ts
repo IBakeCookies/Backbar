@@ -38,7 +38,7 @@ async function surprise(page: Page, name?: string) {
 
 test('opens the one ready cocktail your filters leave', async ({ page }) => {
 	await openCocktails(page, WELL_STOCKED);
-	// Of the 14 this shelf mixes, only Daiquiri has Light Rum.
+	// Of the 15 this shelf mixes, only Daiquiri has Light Rum.
 	await addFilter(page, 'With', 'light rum', 'Light Rum');
 
 	await surprise(page);

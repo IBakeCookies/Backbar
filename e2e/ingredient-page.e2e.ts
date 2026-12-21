@@ -133,10 +133,10 @@ test.describe('the cocktails with it', () => {
 	});
 
 	test('count the cocktails that ask for a kind of it', async ({ page }) => {
-		// Only one recipe names Tequila itself; 65 more ask for Blanco, Reposado and the rest.
+		// Two recipes name Tequila itself; 72 more ask for Blanco, Reposado and the rest.
 		await openIngredient(page, 'tequila');
 
-		await expect(getSeeAll(page, 'See all 66')).toBeVisible();
+		await expect(getSeeAll(page, 'See all 74')).toBeVisible();
 	});
 
 	test('need no See all when one row holds them all', async ({ page }) => {
@@ -236,9 +236,9 @@ test.describe('buying it', () => {
 	});
 
 	test('what /shelf cannot tick has no buying part', async ({ page }) => {
-		// Fish sauce fills no recipe line, so /shelf lists it without a checkbox.
-		await openIngredient(page, 'fish-sauce');
-		await expect(getName(page, 'Fish sauce')).toBeVisible();
+		// Ouzo fills no recipe line, so /shelf lists it without a checkbox.
+		await openIngredient(page, 'ouzo');
+		await expect(getName(page, 'Ouzo')).toBeVisible();
 
 		await expect(getBuying(page)).toHaveCount(0);
 	});

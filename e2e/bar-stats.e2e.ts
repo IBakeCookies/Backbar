@@ -8,7 +8,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { getList, openCocktail, PHOTO_HOST, rate, WELL_STOCKED, WIDE } from '#e2e/cocktail-page.ts';
 import { stockRatings, stockShelf } from '#e2e/browser-storage.ts';
 
-// WELL_STOCKED makes 14, Gin & Tonic, the one disliked cocktail among them,
+// WELL_STOCKED makes 15, Gin & Tonic, the one disliked cocktail among them,
 // counted. Tags past the six list tags, and strength:
 const RATINGS = {
 	americano: 'like', // Bitter; 9.77 %, weak; 1 missing
@@ -108,25 +108,27 @@ test('shows your likes, your taste and your bar in numbers', async ({ page }) =>
 		.soft(strength.getByRole('listitem'))
 		.toHaveText([/^Weak\s*28\.6%$/, /^Medium\s*14\.3%$/, /^Strong\s*57\.1%$/]);
 
-	await expect.soft(getPart(page, 'Availability')).toHaveText(/14 of 693 cocktails ready now.*2%/);
+	await expect
+		.soft(getPart(page, 'Availability'))
+		.toHaveText(/15 of 800 cocktails ready now.*1\.9%/);
 
 	await expect
 		.soft(getPart(page, 'Your bar in numbers'))
-		.toContainText(/Cocktails\s*693\s*Bottles\s*11\s*Liked\s*7\s*Disliked\s*3/);
+		.toContainText(/Cocktails\s*800\s*Bottles\s*11\s*Liked\s*7\s*Disliked\s*3/);
 
 	await expect
 		.soft(getBusiestBottles(page))
-		.toContainText('How many of your 14 ready cocktails each one goes into.');
+		.toContainText('How many of your 15 ready cocktails each one goes into.');
 
-	// Gin & Tonic is ready and disliked: left out, Gin would read 9.
+	// Gin & Tonic is ready and disliked: left out, Gin would read 10.
 	await expect
 		.soft(getBusiestBottles(page).getByRole('listitem'))
 		.toHaveText([
-			/^Gin\s*10$/,
+			/^Gin\s*11$/,
 			/^Simple Syrup\s*\d+$/,
+			/^Angostura aromatic bitters\s*\d+$/,
 			/^Campari\s*\d+$/,
 			/^Sweet Vermouth\s*\d+$/,
-			/^Angostura aromatic bitters\s*\d+$/,
 		]);
 });
 
@@ -196,7 +198,7 @@ test('in German, names the tags in the same order, the bottles and the share', a
 		.soft(getPart(page, 'Magst du').getByRole('listitem'))
 		.toHaveText([/^Bitter\b/, /^Trocken\b/, /^Negroni\b/, /^Old Fashioned\b/, /^Sauer\b/]);
 
-	await expect.soft(getPart(page, 'Verfügbarkeit')).toContainText('2 %');
+	await expect.soft(getPart(page, 'Verfügbarkeit')).toContainText('1,9 %');
 
 	await expect
 		.soft(
@@ -207,9 +209,9 @@ test('in German, names the tags in the same order, the bottles and the share', a
 		.toHaveText([
 			/^Gin\s*\d+$/,
 			/^Zuckersirup\s*\d+$/,
+			/^Angostura Aromatic Bitters\s*\d+$/,
 			/^Campari\s*\d+$/,
 			/^Süßer Wermut\s*\d+$/,
-			/^Angostura Aromatic Bitters\s*\d+$/,
 		]);
 });
 

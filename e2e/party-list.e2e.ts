@@ -1402,7 +1402,7 @@ test.describe('an empty party list', () => {
 			'Boulevardier',
 			'Cardinale',
 			'Daiquiri',
-			'Gibson',
+			'Fitzgerald',
 		]);
 	});
 
@@ -1421,14 +1421,14 @@ test.describe('an empty party list', () => {
 			getReadyNow(page).getByRole('heading', {
 				level: 2,
 			}),
-		).toHaveText(/^Ready now\s*14$/);
+		).toHaveText(/^Ready now\s*15$/);
 	});
 
 	test('See all leads to the cocktails', async ({ page }) => {
 		await openEmptyParty(page, WELL_STOCKED);
 
 		const seeAll = page.getByRole('link', {
-			name: 'See all 14',
+			name: 'See all 15',
 		});
 
 		// Fails in seconds, not on the click's 60 s timeout, while the link is absent.
@@ -1548,7 +1548,7 @@ test.describe('a started party list', () => {
 			getReadyNow(page).getByRole('heading', {
 				level: 2,
 			}),
-		).toHaveText(/^Ready now\s*14$/);
+		).toHaveText(/^Ready now\s*15$/);
 	});
 
 	test('a card’s Add to party adds it and brings in the next', async ({ page }) => {

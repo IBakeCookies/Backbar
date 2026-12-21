@@ -29,6 +29,7 @@ const SHAPE_BY_GLASS = new Map<string, GlassShape>([
 	['Glass mug', 'mug'],
 	['Copper mug', 'mug'],
 	['Tiki', 'tiki'],
+	['Coconut shell', 'tiki'],
 	['Champagne', 'flute'],
 	['Shot', 'shot'],
 ]);

@@ -159,7 +159,7 @@ test.describe('Ready now', () => {
 			getList(page, /^Ready now\b/).getByRole('heading', {
 				level: 2,
 			}),
-		).toHaveText(/^Ready now\s*14$/);
+		).toHaveText(/^Ready now\s*15$/);
 	});
 
 	test('fills one row from the start of the list on /cocktails', async ({ page }) => {
@@ -170,7 +170,7 @@ test.describe('Ready now', () => {
 			'Boulevardier',
 			'Cardinale',
 			'Daiquiri',
-			'Gibson',
+			'Fitzgerald',
 		]);
 	});
 
@@ -189,7 +189,7 @@ test.describe('Ready now', () => {
 
 		await page
 			.getByRole('link', {
-				name: 'See all 14',
+				name: 'See all 15',
 			})
 			.click();
 
@@ -464,7 +464,7 @@ test.describe('in German', () => {
 
 		await page
 			.getByRole('link', {
-				name: 'Alle 14 ansehen',
+				name: 'Alle 15 ansehen',
 			})
 			.click();
 

@@ -109,7 +109,7 @@ export function importCatalogue(
 			strength: ingredient.strength,
 			// Upstream names it per ml, but its values are g/L: simple syrup is 600.
 			sugarGramsPerLitre: ingredient.sugar_g_per_ml,
-			tasteDescriptors: ingredient.taste_descriptors,
+			tasteDescriptors: ingredient.taste_descriptors.map((word) => word.toLowerCase()),
 		})),
 	};
 }

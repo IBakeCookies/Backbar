@@ -102,7 +102,7 @@ test.describe('a taste', () => {
 			getList(page, /^Ready now\b/).getByRole('heading', {
 				level: 2,
 			}),
-		).toHaveText(/^Ready now\s*14$/);
+		).toHaveText(/^Ready now\s*15$/);
 	});
 });
 

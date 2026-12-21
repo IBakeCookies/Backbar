@@ -74,7 +74,7 @@ test.describe('a reload keeps', () => {
 
 		await page.reload();
 
-		await expect(getReadyHeading(page)).toHaveText(/^Ready now\s*4 of 14$/);
+		await expect(getReadyHeading(page)).toHaveText(/^Ready now\s*4 of 15$/);
 	});
 
 	test('the Without filter', async ({ page }) => {
@@ -141,14 +141,14 @@ test.describe('an address you open', () => {
 			getList(page, /^Jetzt mixbar\b/).getByRole('heading', {
 				level: 2,
 			}),
-		).toHaveText(/^Jetzt mixbar\s*4 von 14$/);
+		).toHaveText(/^Jetzt mixbar\s*4 von 15$/);
 	});
 
 	test('leaves out an ingredient Backbar does not know', async ({ page }) => {
 		await stockShelf(page, WELL_STOCKED);
 		await page.goto('/cocktails?with=campari&with=no-such-ingredient');
 
-		await expect(getReadyHeading(page)).toHaveText(/^Ready now\s*4 of 14$/);
+		await expect(getReadyHeading(page)).toHaveText(/^Ready now\s*4 of 15$/);
 	});
 
 	test('shows an ingredient it names twice once', async ({ page }) => {
@@ -169,8 +169,8 @@ test.describe('an address you open', () => {
 		await stockShelf(page, WELL_STOCKED);
 		await page.goto('/cocktails?strength=extreme');
 
-		// The heading renders only after the catalogue loads; a kept "extreme" reads 0 of 14.
-		await expect(getReadyHeading(page)).toHaveText(/^Ready now\s*14$/);
+		// The heading renders only after the catalogue loads; a kept "extreme" reads 0 of 15.
+		await expect(getReadyHeading(page)).toHaveText(/^Ready now\s*15$/);
 	});
 });
 
@@ -230,7 +230,7 @@ test.describe('the address', () => {
 			})
 			.click();
 
-		await expect(getReadyHeading(page)).toHaveText(/^Ready now\s*14$/);
+		await expect(getReadyHeading(page)).toHaveText(/^Ready now\s*15$/);
 	});
 
 	test('a filter taken off stays off after Back', async ({ page }) => {
@@ -241,7 +241,7 @@ test.describe('the address', () => {
 
 		await page.goBack();
 
-		await expect(getReadyHeading(page)).toHaveText(/^Ready now\s*14$/);
+		await expect(getReadyHeading(page)).toHaveText(/^Ready now\s*15$/);
 	});
 
 	test('typing the search keeps every letter', async ({ page }) => {

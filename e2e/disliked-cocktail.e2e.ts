@@ -431,17 +431,18 @@ test.describe('on an ingredient’s page', () => {
 	test('lists a cocktail you dislike in its place among the cocktails with it', async ({
 		page,
 	}) => {
-		// Four to a row: all three cocktails with Cachaça fit.
+		// Four to a row: all four cocktails with Cachaça fit.
 		await page.setViewportSize(WIDE);
 
 		await open(page, '/ingredient/cachaca', [], {
 			caipirinha: 'dislike',
 		});
 
-		// Caipirinha and Rabo de Galo each miss three, Kiwito six.
+		// Caipirinha and Rabo de Galo each miss three, Cameo and Kiwito six.
 		await expect(getCardNames(getList(page, /^Cocktails with Cachaça$/))).toHaveText([
 			'Caipirinha',
 			'Rabo de Galo',
+			'Cameo',
 			'Kiwito',
 		]);
 	});

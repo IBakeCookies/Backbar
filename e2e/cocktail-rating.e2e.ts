@@ -171,7 +171,7 @@ test.describe('a disliked cocktail', () => {
 					name: /^Gin\b/,
 				}),
 			}),
-		).toContainText('139');
+		).toContainText('152');
 	});
 });
 
