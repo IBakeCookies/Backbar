@@ -180,6 +180,8 @@
 	"cocktails_empty_title": "Deine Bar ist leer",
 	"cocktails_empty_body": "Trag ein, welche Flaschen du hast, und Backbar zeigt, was du mixen kannst.",
 	"cocktails_stock": "Bar füllen",
+	"cocktails_starter": "Mit einer Grundausstattung starten",
+	"cocktails_starter_added": "{bottles} sind jetzt in deiner Bar",
 	"cocktails_filters": "Filter",
 	"cocktails_filter_with": "Mit",
 	"cocktails_filter_without": "Ohne",

@@ -91,6 +91,17 @@ export function getCard(page: Page, name: string, scope: Locator | Page = page) 
 	});
 }
 
+/** The nav's link to /shelf; its name carries the bottle count. */
+export function getShelfLink(page: Page) {
+	return page
+		.getByRole('navigation', {
+			name: 'Main',
+		})
+		.getByRole('link', {
+			name: /^Shelf\b/,
+		});
+}
+
 export function getSearchBox(page: Page) {
 	return page.getByRole('searchbox', {
 		name: 'Search all cocktails',

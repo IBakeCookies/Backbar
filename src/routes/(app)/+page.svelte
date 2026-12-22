@@ -22,6 +22,7 @@
 	import { localizeName } from '#lib/presentation/utils/locale.svelte.ts';
 	import {
 		addIngredientToShelf,
+		addStarterBarToShelf,
 		removeIngredientFromShelf,
 	} from '#lib/presentation/utils/quick-add.ts';
 	import { watchGridColumns } from '#lib/presentation/utils/grid-column.ts';
@@ -104,7 +105,10 @@
 			{/snippet}
 		</SearchResult>
 	{:else if shelfStore.bottleCount === 0}
-		<EmptyShelf />
+		<EmptyShelf
+			starterNames={shelfStore.starterBottleIds.map((id) => shelfStore.getName(id))}
+			onStart={() => addStarterBarToShelf(shelfStore)}
+		/>
 	{:else}
 		<section aria-labelledby="home-ready" class="flex flex-col gap-grid-sm">
 			<div class="flex min-h-11 items-center justify-between gap-grid-sm">

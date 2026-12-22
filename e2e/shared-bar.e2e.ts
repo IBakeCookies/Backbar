@@ -19,7 +19,14 @@ import {
 	openOtherBrowser,
 	openShelf,
 } from '#e2e/bar-backup.ts';
-import { getCard, getList, getReadyNames, PHOTO_HOST, READY_GIMLET } from '#e2e/cocktail-page.ts';
+import {
+	getCard,
+	getList,
+	getReadyNames,
+	getShelfLink,
+	PHOTO_HOST,
+	READY_GIMLET,
+} from '#e2e/cocktail-page.ts';
 
 const COPIED = 'Link to your bar copied.';
 const NOT_SHARED = "Couldn't share the link to your bar.";
@@ -35,17 +42,6 @@ test.beforeEach(async ({ page }) => {
 
 function getSharedBanner(page: Page, text = "You're looking at a shared bar.") {
 	return page.getByText(text);
-}
-
-// Its name carries the bottle count.
-function getShelfLink(page: Page) {
-	return page
-		.getByRole('navigation', {
-			name: 'Main',
-		})
-		.getByRole('link', {
-			name: /^Shelf\b/,
-		});
 }
 
 function getLiked(page: Page, name: string) {

@@ -180,6 +180,8 @@
 	"cocktails_empty_title": "Your shelf is empty",
 	"cocktails_empty_body": "Add the bottles you have, and Backbar shows what you can mix.",
 	"cocktails_stock": "Stock your shelf",
+	"cocktails_starter": "Start with a basic bar",
+	"cocktails_starter_added": "{bottles} added to your shelf",
 	"cocktails_filters": "Filters",
 	"cocktails_filter_with": "With",
 	"cocktails_filter_without": "Without",

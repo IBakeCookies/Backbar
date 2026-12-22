@@ -17,6 +17,26 @@ export function addIngredientToShelf(shelfStore: ShelfStore, ingredientId: strin
 	);
 }
 
+/** Puts the starter bar on the shelf and raises one toast whose Undo takes those bottles off again. */
+export function addStarterBarToShelf(shelfStore: ShelfStore) {
+	const { starterBottleIds } = shelfStore;
+
+	for (const ingredientId of starterBottleIds) shelfStore.add(ingredientId);
+
+	showUndoToast(
+		m.cocktails_starter_added({
+			bottles: m.shelf_bottles({
+				count: starterBottleIds.length,
+			}),
+		}),
+		m.common_undo(),
+		// Never clears the shelf: a bottle added since stays.
+		() => {
+			for (const ingredientId of starterBottleIds) shelfStore.remove(ingredientId);
+		},
+	);
+}
+
 /** Takes an ingredient off the shelf and raises a toast whose Undo puts it back. */
 export function removeIngredientFromShelf(shelfStore: ShelfStore, ingredientId: string) {
 	shelfStore.remove(ingredientId);

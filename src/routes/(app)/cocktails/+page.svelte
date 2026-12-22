@@ -23,7 +23,7 @@
 	import { Button } from '#lib/presentation/component/ui/button/index.ts';
 	import { cn } from '#lib/presentation/utils/index.ts';
 	import { localizeName } from '#lib/presentation/utils/locale.svelte.ts';
-	import { addIngredientToShelf } from '#lib/presentation/utils/quick-add.ts';
+	import { addIngredientToShelf, addStarterBarToShelf } from '#lib/presentation/utils/quick-add.ts';
 	import { STRENGTH_LABEL } from '#lib/presentation/utils/strength-label.ts';
 	import { TASTE_LABEL } from '#lib/presentation/utils/taste-label.ts';
 
@@ -443,7 +443,10 @@
 					{/snippet}
 				</SearchResult>
 			{:else if shelfStore.bottleCount === 0 && !isFiltering}
-				<EmptyShelf />
+				<EmptyShelf
+					starterNames={shelfStore.starterBottleIds.map((id) => shelfStore.getName(id))}
+					onStart={() => addStarterBarToShelf(shelfStore)}
+				/>
 			{:else}
 				{@render list(
 					'ready',

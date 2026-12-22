@@ -70,6 +70,7 @@ import { resolveRatings } from '#lib/business/model/rating.ts';
 import { readSharedShelf, writeSharedShelf } from '#lib/business/model/shared-bar.ts';
 import { resolveShelf } from '#lib/business/model/shelf.ts';
 import { listSimilarCocktails } from '#lib/business/model/similar-cocktail.ts';
+import { STARTER_BOTTLE_IDS } from '#lib/business/model/starter-bar.ts';
 import {
 	buildShelfTree,
 	filterShelfGroups,
@@ -439,6 +440,10 @@ export class ShelfStore {
 
 	get bottleCount() {
 		return this.#shelf.size;
+	}
+
+	get starterBottleIds() {
+		return STARTER_BOTTLE_IDS;
 	}
 
 	get readyCount() {
