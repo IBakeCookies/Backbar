@@ -91,6 +91,15 @@ export function getCard(page: Page, name: string, scope: Locator | Page = page) 
 	});
 }
 
+/** An ingredient's row in a recipe. */
+export function getRow(page: Page, ingredient: string, scope: Locator | Page = page) {
+	return scope.getByRole('listitem').filter({
+		has: page.getByText(ingredient, {
+			exact: true,
+		}),
+	});
+}
+
 /** The nav's link to /shelf; its name carries the bottle count. */
 export function getShelfLink(page: Page) {
 	return page

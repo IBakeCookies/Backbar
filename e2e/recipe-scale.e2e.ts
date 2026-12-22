@@ -4,20 +4,12 @@
    Each cocktail's page opens at one serving. In German at /de/cocktail/<id>. */
 
 import { expect, test, type Page } from '@playwright/test';
-import { openCocktail, PHOTO_HOST } from '#e2e/cocktail-page.ts';
+import { getRow, openCocktail, PHOTO_HOST } from '#e2e/cocktail-page.ts';
 
 function getServings(page: Page, name = 'Servings') {
 	return page.getByRole('group', {
 		name,
 		exact: true,
-	});
-}
-
-function getRow(page: Page, ingredient: string) {
-	return page.getByRole('listitem').filter({
-		has: page.getByText(ingredient, {
-			exact: true,
-		}),
 	});
 }
 

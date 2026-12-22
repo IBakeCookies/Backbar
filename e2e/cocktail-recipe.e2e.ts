@@ -9,6 +9,7 @@ import { expect, test, type Page } from '@playwright/test';
 import {
 	getCard,
 	getCocktailHeader,
+	getRow,
 	getSearchBox,
 	openCocktail,
 	openCocktails,
@@ -25,14 +26,6 @@ const READY_MARGARITA = ['tequila-blanco', 'triple-sec', 'lime-juice'];
 const MARGARITA_WITHOUT_LIME = ['tequila-blanco', 'triple-sec'];
 // Every Margarita line filled by something other than the bottle it names.
 const MARGARITA_STAND_INS = ['tequila-reposado', 'cointreau', 'lime'];
-
-function getRow(page: Page, ingredient: string) {
-	return page.getByRole('listitem').filter({
-		has: page.getByText(ingredient, {
-			exact: true,
-		}),
-	});
-}
 
 function getName(page: Page, name: string) {
 	return page.getByRole('heading', {

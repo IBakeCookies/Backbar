@@ -4,6 +4,7 @@
 	import type { RecipeLine } from '#lib/business/type/catalogue.ts';
 	import { goto, onNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import ArrowRightLeft from '@lucide/svelte/icons/arrow-right-left';
 	import Check from '@lucide/svelte/icons/check';
@@ -22,6 +23,7 @@
 	import { splitSteps } from '#lib/business/utils/step.ts';
 	import { getShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
 	import CocktailPhoto from '#lib/presentation/component/cocktail-photo.svelte';
+	import MixingView from '#lib/presentation/component/mixing-view.svelte';
 	import RatingBadge from '#lib/presentation/component/rating-badge.svelte';
 	import ReadinessBadge from '#lib/presentation/component/readiness-badge.svelte';
 	import Stepper from '#lib/presentation/component/stepper.svelte';
@@ -78,13 +80,42 @@
 	let isAboutExpanded = $state(false);
 	let isDeleteOpen = $state(false);
 	let servings = $state(1);
+	// Only in the page load that opened it: a reload closes it, but leaves its history entry.
+	let isMixing = $derived(page.state.mixingLoad === performance.timeOrigin);
 
 	// The page is reused when one cocktail links to another, which starts folded and at one serving.
 	// Folded before it renders, so Back restores its scroll against the folded page.
-	onNavigate(() => {
+	// Start mixing stays on the cocktail. Never told by `shallow`: Back to such an entry has it set too.
+	onNavigate(({ from, to }) => {
+		if (from?.params?.id === to?.params?.id) return;
+
 		isAboutExpanded = false;
 		servings = 1;
 	});
+
+	/** Opens in a history entry of its own, so the browser's Back closes it. */
+	function startMixing() {
+		return goto(page.url.href, {
+			state: {
+				mixingLoad: performance.timeOrigin,
+			},
+			shallow: true,
+		});
+	}
+
+	/** Reads closed at once: the entry pops later, and a second press must not go back twice. */
+	function closeMixing() {
+		isMixing = false;
+		history.back();
+	}
+
+	function finishMixing(cocktailId: string) {
+		// A double tap lands while the view fades out.
+		if (!isMixing) return;
+
+		closeMixing();
+		markCocktailMade(shelfStore, cocktailId);
+	}
 
 	/** Deleted once the page has left, so it never reads "not found"; replaced, so Back skips it. */
 	async function deleteCocktail(cocktailId: string) {
@@ -128,6 +159,16 @@
 					bottle: getName(row.filledBy),
 				});
 		}
+	}
+
+	/** Mid-drink, a bottle you have as named needs no word. */
+	function toMixingRow(row: Row) {
+		return {
+			name: getName(row.line.ingredientId),
+			amount: formatAmount(row.line, servings),
+			detail: row.state === 'owned' || row.state === 'assumed' ? undefined : describeRow(row),
+			isMissing: row.state === 'missing',
+		};
 	}
 </script>
 
@@ -215,6 +256,8 @@
 		{@const made = shelfStore.getMade(cocktail.id)}
 		{@const isOwn = shelfStore.isOwnCocktail(cocktail.id)}
 		{@const steps = splitSteps(cocktail.instructions)}
+		<!-- Upstream's steps are English; the user's own are in whatever they typed. -->
+		{@const stepLanguage = isOwn ? undefined : 'en'}
 		{@const { glassShape, liquidColor } = shelfStore.summarizeCocktail(cocktail.id)}
 		<div class="flex flex-wrap items-start justify-between gap-x-grid-lg gap-y-grid-md">
 			<div class="flex min-w-0 flex-[1_1_22.5rem] flex-col gap-text-lg">
@@ -461,15 +504,34 @@
 
 				{#if steps.length > 0}
 					<section aria-labelledby="cocktail-instructions" class="card-shell rounded-xl p-box-md">
-						<h2
-							id="cocktail-instructions"
-							class="text-lg font-semibold tracking-tight text-ty-primary"
-						>
-							{m.cocktail_instructions()}
-						</h2>
-						<!-- Upstream's steps are English; the user's own are in whatever they typed. -->
+						<div class="flex flex-wrap items-center justify-between gap-text-md">
+							<h2
+								id="cocktail-instructions"
+								class="text-lg font-semibold tracking-tight text-ty-primary"
+							>
+								{m.cocktail_instructions()}
+							</h2>
+							<Button variant="outline" class="h-11 px-box-sm" onclick={startMixing}>
+								{m.cocktail_mixing_start()}
+							</Button>
+						</div>
+						<Dialog.Root bind:open={() => isMixing, closeMixing}>
+							<Dialog.Content
+								class="inset-0 h-dvh max-h-none w-full max-w-none translate-none overflow-hidden rounded-none border-0 p-0"
+							>
+								<MixingView
+									name={cocktail.name}
+									{steps}
+									{stepLanguage}
+									rows={rows.map(toMixingRow)}
+									garnish={cocktail.garnish}
+									{servings}
+									onMade={() => finishMixing(cocktail.id)}
+								/>
+							</Dialog.Content>
+						</Dialog.Root>
 						<ol
-							lang={isOwn ? undefined : 'en'}
+							lang={stepLanguage}
 							class="mt-text-sm flex list-decimal flex-col gap-text-sm pl-box-md leading-relaxed text-ty-primary"
 						>
 							{#each steps as step, index (index)}

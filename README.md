@@ -10,7 +10,8 @@ browser), or start with a basic bar of 13 and take off what you don't have, and 
 ingredients away, searchable by name, narrowed by ingredient, strength and taste, with
 one-click adds; Surprise me opens a random ready one. The search and filters live in the address, so Back, a reload or a
 shared link brings them back. Each cocktail has its own page: the recipe, scaled to any number of servings, what on your shelf
-fills each ingredient, its photo, a note of your own that saves as you type, and the cocktails most like it, each with how alike it is, as a percent. Each bottle
+fills each ingredient, its photo, a note of your own that saves as you type, and the cocktails most like it, each with how alike it is, as a percent. Start mixing there
+shows the recipe full screen, one step at a time with the amounts under each, and keeps the screen on; its last step ends on I made it. Each bottle
 has a page too, a click from its `/shelf` row or a recipe: the cocktails with it, what buying it would
 make ready, and what it counts as or can be replaced by. Home shows how many cocktails your shelf
 mixes, the first few ready, your bottles, each a click from leaving with

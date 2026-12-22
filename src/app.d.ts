@@ -5,7 +5,10 @@ declare global {
 		// interface Error {}
 		// interface Locals {}
 		// interface PageData {}
-		// interface PageState {}
+		interface PageState {
+			/** The page load, by its `performance.timeOrigin`, that opened a cocktail's mixing view here. */
+			mixingLoad?: number;
+		}
 		// interface Platform {}
 	}
 

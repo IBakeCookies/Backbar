@@ -122,6 +122,15 @@ test.describe('where the box sits', () => {
 					exact: true,
 				}),
 		).toBeVisible();
+
+		// Nothing to step through: e2e/mixing-mode.e2e.ts has the rest of Start mixing.
+		await expect
+			.soft(
+				page.getByRole('button', {
+					name: 'Start mixing',
+				}),
+			)
+			.toHaveCount(0);
 	});
 });
 

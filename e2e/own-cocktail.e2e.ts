@@ -30,9 +30,10 @@ import {
 	getCocktailHeader,
 	getList,
 	getRatingButton,
+	getRow,
 	getSearchBox,
-	PHOTO_HOST,
 	rate,
+	PHOTO_HOST,
 } from '#e2e/cocktail-page.ts';
 
 type Line = {
@@ -118,14 +119,6 @@ function getSave(page: Page) {
 	return page.getByRole('button', {
 		name: 'Save cocktail',
 		exact: true,
-	});
-}
-
-function getRow(page: Page, ingredient: string) {
-	return page.getByRole('listitem').filter({
-		has: page.getByText(ingredient, {
-			exact: true,
-		}),
 	});
 }
 
