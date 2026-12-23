@@ -335,7 +335,7 @@
 					aria-labelledby="home-owned"
 					class={cn('flex card-shell flex-col gap-box-md rounded-xl p-box-md', placement)}
 				>
-					<div class="flex min-h-11 items-center justify-between gap-grid-sm">
+					<div class="flex min-h-11 flex-wrap items-center justify-between gap-grid-sm">
 						{@render heading('home-owned', m.home_owned(), shelfStore.bottleCount)}
 						<Button variant="outline" href={localizeHref(resolve('shelf'))} class="h-11 px-box-sm">
 							<Plus aria-hidden="true" />

@@ -5,12 +5,13 @@
    Undo. Search there finds any cocktail by
    name. A first visit is sent to stock the shelf. In German at /de. */
 
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
 	getCard,
 	getList,
 	getReadyNames,
 	getSearchBox,
+	isPageFitting,
 	PHONE,
 	PHOTO_HOST,
 	READY_GIMLET,
@@ -40,6 +41,19 @@ function getOwnedGroup(page: Page, name: RegExp) {
 	return getOwnedCard(page).getByRole('region', {
 		name,
 	});
+}
+
+// How far Add ingredients starts below the title: under 0 while it sits beside it.
+async function getAddBelowTitle(card: Locator) {
+	const add = await card.getByRole('link').boundingBox();
+
+	const title = await card
+		.getByRole('heading', {
+			level: 2,
+		})
+		.boundingBox();
+
+	return (add?.y ?? Number.NaN) - (title?.y ?? Number.NaN) - (title?.height ?? Number.NaN);
 }
 
 async function removeGin(page: Page) {
@@ -327,6 +341,26 @@ test.describe('On my shelf on a phone', () => {
 			}),
 		).toBeVisible();
 	});
+
+	test('puts Add ingredients under the title once one line is too narrow for both', async ({
+		page,
+	}) => {
+		await openHome(page, WELL_STOCKED);
+
+		await page.setViewportSize({
+			width: 430,
+			height: 844,
+		});
+
+		await expect.poll(() => getAddBelowTitle(getOwnedCard(page))).toBeLessThan(0);
+
+		await page.setViewportSize({
+			width: 360,
+			height: 844,
+		});
+
+		await expect.poll(() => getAddBelowTitle(getOwnedCard(page))).toBeGreaterThanOrEqual(0);
+	});
 });
 
 test.describe('removing a bottle', () => {
@@ -456,6 +490,23 @@ test.describe('in German', () => {
 				name: /^Säfte\b/,
 			}),
 		).toContainText('Limettensaft');
+	});
+
+	test('On my shelf fits a 320 px phone', async ({ page }) => {
+		await page.setViewportSize({
+			width: 320,
+			height: 700,
+		});
+
+		// Eleven bottles: with a count of one digit, even a row that cannot wrap fits.
+		await stockShelf(page, WELL_STOCKED);
+		await page.goto('/de');
+
+		const card = getList(page, /^In meiner Bar\b/);
+
+		await expect(card.getByRole('link')).toHaveText('Zutaten hinzufügen');
+		expect.soft(await isPageFitting(page)).toBe(true);
+		expect.soft(await getAddBelowTitle(card)).toBeGreaterThanOrEqual(0);
 	});
 
 	test('See all leads to the German list', async ({ page }) => {
