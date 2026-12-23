@@ -6,7 +6,7 @@
 import type { RecipeLine } from '#lib/data/type/catalogue.ts';
 import { describe, expect, it } from 'vitest';
 import upstream from '#lib/data/catalogue/catalogue.json';
-import override from '#lib/data/catalogue/override.json';
+import { traceAncestors } from '#lib/business/utils/reach.ts';
 import { estimateAbv, resolveOwnCocktails } from '#lib/business/model/own-cocktail.ts';
 
 const INGREDIENT_BY_ID = new Map(
@@ -72,7 +72,30 @@ const READ = {
 	lines: [line('gin', 60), line('lemon-juice', 30)],
 };
 
+const ALCOHOLIC_FAMILY_IDS = new Set([
+	'spirits',
+	'liqueurs',
+	'creme-de',
+	'aperitif',
+	'fortified-wine',
+	'bitters',
+	'wines',
+	'beer',
+]);
+
 describe('estimateAbv', () => {
+	// The weekly data update fails here when upstream adds a bottle without its strength: give it one in override.json.
+	it('has a strength for every bottle of an alcoholic family', () => {
+		const weak = upstream.ingredients.filter(
+			({ id, parentId, strength }) =>
+				strength === 0 &&
+				parentId !== null &&
+				!ALCOHOLIC_FAMILY_IDS.isDisjointFrom(traceAncestors([id], INGREDIENT_BY_ID)),
+		);
+
+		expect(weak.map(({ id }) => id)).toEqual([]);
+	});
+
 	it('matches upstream on every recipe measured in ml', () => {
 		const measured = upstream.cocktails.filter(
 			(cocktail) =>
@@ -80,12 +103,7 @@ describe('estimateAbv', () => {
 				cocktail.id !== 'pistachio-martini' &&
 				cocktail.abv !== null &&
 				cocktail.method !== null &&
-				cocktail.lines.every(
-					(recipeLine) =>
-						recipeLine.unit.en === 'ml' &&
-						// Upstream's `abv` still counts these bottles at 0 %.
-						!Object.hasOwn(override.strength, recipeLine.ingredientId),
-				),
+				cocktail.lines.every((recipeLine) => recipeLine.unit.en === 'ml'),
 		);
 
 		const missed = measured.filter(

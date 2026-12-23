@@ -29,8 +29,13 @@
 	},
 	"strength": {
 		"bacon-fat-infused-bourbon": 40,
+		"bouquet-bitters": 40,
+		"chamomile-liqueur": 30,
 		"creme-de-banane": 25,
+		"fig-infused-mezcal": 40,
 		"fino": 15,
-		"gentian-liqueur": 16
+		"gentian-liqueur": 16,
+		"rum": 40,
+		"sparkling-wine": 12
 	}
 }

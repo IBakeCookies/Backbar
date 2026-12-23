@@ -1,9 +1,11 @@
 import type {
 	Catalogue,
 	Cocktail,
+	Ingredient,
 	RecipeLine,
 	TranslatableName,
 } from '#lib/data/type/catalogue.ts';
+import { reckonAbv } from '#lib/data/utils/abv.ts';
 import { removeDuplicatesByKey } from '#lib/data/utils/duplicate.ts';
 import { listIdsMissingFrom } from '#lib/data/utils/id.ts';
 
@@ -102,22 +104,32 @@ export function importCatalogue(
 		throw new Error(`The overrides name ids upstream does not have: ${unknownIds.join(', ')}`);
 	}
 
+	const ingredients = upstream.ingredients.map((ingredient) => ({
+		id: ingredient._id,
+		parentId: overrides.parentId[ingredient._id] ?? ingredient._parent_id,
+		name: createName(ingredient.name, translations.ingredient[ingredient._id]),
+		strength: overrides.strength[ingredient._id] ?? ingredient.strength,
+		// Upstream names it per ml, but its values are g/L: simple syrup is 600.
+		sugarGramsPerLitre: ingredient.sugar_g_per_ml,
+		tasteDescriptors: ingredient.taste_descriptors.map((word) => word.toLowerCase()),
+	}));
+
+	const ingredientById = new Map(ingredients.map((ingredient) => [ingredient.id, ingredient]));
+
 	return {
 		commit: upstream.commit,
 		// Upstream holds some recipes twice under one name: kiwito and kiwito-2.
 		cocktails: removeDuplicatesByKey(
-			upstream.cocktails.map((cocktail) => importCocktail(cocktail, upstream.commit, translations)),
+			upstream.cocktails.map((cocktail) =>
+				correctAbv(
+					importCocktail(cocktail, upstream.commit, translations),
+					overrides,
+					ingredientById,
+				),
+			),
 			({ name, lines }) => JSON.stringify([name, lines]),
 		),
-		ingredients: upstream.ingredients.map((ingredient) => ({
-			id: ingredient._id,
-			parentId: overrides.parentId[ingredient._id] ?? ingredient._parent_id,
-			name: createName(ingredient.name, translations.ingredient[ingredient._id]),
-			strength: overrides.strength[ingredient._id] ?? ingredient.strength,
-			// Upstream names it per ml, but its values are g/L: simple syrup is 600.
-			sugarGramsPerLitre: ingredient.sugar_g_per_ml,
-			tasteDescriptors: ingredient.taste_descriptors.map((word) => word.toLowerCase()),
-		})),
+		ingredients,
 	};
 }
 
@@ -165,6 +177,25 @@ function importCocktail(
 			credit: image.copyright,
 		},
 		lines: cocktail.ingredients.map((line) => importLine(line, translations.unit)),
+	};
+}
+
+/** Upstream reckoned `abv` with the strengths we correct, so a drink with such a bottle is reckoned again. */
+function correctAbv(
+	cocktail: Cocktail,
+	overrides: Overrides,
+	ingredientById: ReadonlyMap<string, Ingredient>,
+): Cocktail {
+	const isCorrected = cocktail.lines.some((line) =>
+		Object.hasOwn(overrides.strength, line.ingredientId),
+	);
+
+	if (cocktail.abv === null || !isCorrected) return cocktail;
+
+	return {
+		...cocktail,
+		// To two decimals, as upstream's.
+		abv: Math.round(reckonAbv(cocktail, ingredientById) * 100) / 100,
 	};
 }
 

@@ -1,7 +1,7 @@
 /** Upstream's unit for a volume: only lines in it are measured. */
 export const ML_UNIT = 'ml';
 
-/** Upstream's unit for filling the glass to the brim: its amount measures nothing. */
+/** Upstream's unit for filling the glass to the brim: its amount is no volume. */
 export const TOP_UP_UNIT = 'top-up';
 
 /** What one of a unit holds in ml, as upstream's own strengths come out; only the units a batch counts. */

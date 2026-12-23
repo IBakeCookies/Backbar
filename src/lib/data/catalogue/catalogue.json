@@ -450,7 +450,7 @@
 		{
 			"id": "21st-and-14-century",
 			"name": "21st and 1/4 Century",
-			"abv": 16.75,
+			"abv": 18.26,
 			"tags": [
 				{
 					"en": "Citrusy",
@@ -6204,7 +6204,7 @@
 		{
 			"id": "backlash-tonic",
 			"name": "Backlash & Tonic",
-			"abv": 7.24,
+			"abv": 9.71,
 			"tags": [
 				{
 					"en": "Bitter",
@@ -6398,7 +6398,7 @@
 		{
 			"id": "bahama-mama",
 			"name": "Bahama Mama",
-			"abv": 10.56,
+			"abv": 14.56,
 			"tags": [
 				{
 					"en": "Fruity",
@@ -6623,7 +6623,7 @@
 		{
 			"id": "bamboo",
 			"name": "Bamboo",
-			"abv": 7.81,
+			"abv": 13.97,
 			"tags": [
 				{
 					"en": "Citrusy",
@@ -6711,7 +6711,7 @@
 		{
 			"id": "banana-daiquiri",
 			"name": "Banana Daiquiri",
-			"abv": 15.82,
+			"abv": 20.77,
 			"tags": [
 				{
 					"en": "Tiki",
@@ -8015,7 +8015,7 @@
 		{
 			"id": "bentons-old-fashioned",
 			"name": "Benton’s Old-Fashioned",
-			"abv": 0.34,
+			"abv": 29.7,
 			"tags": [
 				{
 					"en": "Smokey",
@@ -10536,7 +10536,7 @@
 		{
 			"id": "boothby",
 			"name": "Boothby",
-			"abv": 20.48,
+			"abv": 22.95,
 			"tags": [
 				{
 					"en": "Bitter",
@@ -14582,7 +14582,7 @@
 		{
 			"id": "central-park-to-lumphini",
 			"name": "Central Park to Lumphini",
-			"abv": 1.23,
+			"abv": 13.48,
 			"tags": [
 				{
 					"en": "Spicy",
@@ -18524,7 +18524,7 @@
 		{
 			"id": "day-o-fashioned",
 			"name": "Day-O’ Fashioned",
-			"abv": 28.59,
+			"abv": 31.52,
 			"tags": [],
 			"glass": null,
 			"method": {
@@ -21370,7 +21370,7 @@
 		{
 			"id": "elusive-dreams",
 			"name": "Elusive Dreams",
-			"abv": 12.8,
+			"abv": 14.8,
 			"tags": [
 				{
 					"en": "Tropical",
@@ -22441,7 +22441,7 @@
 		{
 			"id": "femme-fatale",
 			"name": "Femme Fatale",
-			"abv": 9.32,
+			"abv": 11.24,
 			"tags": [],
 			"glass": {
 				"en": "Coupe",
@@ -25415,7 +25415,7 @@
 		{
 			"id": "ghost-coast",
 			"name": "Ghost Coast",
-			"abv": 13.84,
+			"abv": 16.68,
 			"tags": [
 				{
 					"en": "Herbacious",
@@ -31065,7 +31065,7 @@
 		{
 			"id": "house-of-gucci-mane",
 			"name": "House of Gucci Mane",
-			"abv": 7.14,
+			"abv": 8.86,
 			"tags": [
 				{
 					"en": "Sweet",
@@ -31329,7 +31329,7 @@
 		{
 			"id": "humm-martini",
 			"name": "Humm Martini",
-			"abv": 24.12,
+			"abv": 27.08,
 			"tags": [
 				{
 					"en": "Dry",
@@ -32540,7 +32540,7 @@
 		{
 			"id": "island-time",
 			"name": "Island Time",
-			"abv": 19.58,
+			"abv": 23.06,
 			"tags": [
 				{
 					"en": "Bitter",
@@ -36452,7 +36452,7 @@
 		{
 			"id": "lena",
 			"name": "Leña",
-			"abv": 12.44,
+			"abv": 13.87,
 			"tags": [
 				{
 					"en": "Smokey",
@@ -43773,7 +43773,7 @@
 		{
 			"id": "night-nurse",
 			"name": "Night Nurse",
-			"abv": 27.65,
+			"abv": 28.56,
 			"tags": [
 				{
 					"en": "Bitter",
@@ -52702,7 +52702,7 @@
 		{
 			"id": "rocinante",
 			"name": "Rocinante",
-			"abv": 21.88,
+			"abv": 24.38,
 			"tags": [
 				{
 					"en": "Dessert",
@@ -56485,7 +56485,7 @@
 		{
 			"id": "second-serve",
 			"name": "Second Serve",
-			"abv": 3.2,
+			"abv": 5.29,
 			"tags": [
 				{
 					"en": "Savory",
@@ -57099,7 +57099,7 @@
 		{
 			"id": "sex-work-is-real-work",
 			"name": "Sex Work Is Real Work",
-			"abv": 11.75,
+			"abv": 15.24,
 			"tags": [
 				{
 					"en": "Fruity",
@@ -59530,7 +59530,7 @@
 		{
 			"id": "snake-eyes",
 			"name": "Snake Eyes",
-			"abv": 10.87,
+			"abv": 11.62,
 			"tags": [
 				{
 					"en": "Smokey",
@@ -61767,7 +61767,7 @@
 		{
 			"id": "strictly-business",
 			"name": "Strictly Business",
-			"abv": 15.62,
+			"abv": 15.81,
 			"tags": [
 				{
 					"en": "Citrusy",
@@ -63962,7 +63962,7 @@
 		{
 			"id": "the-doctors-orders",
 			"name": "The Doctor’s Orders",
-			"abv": 13.18,
+			"abv": 18.82,
 			"tags": [],
 			"glass": {
 				"en": "Highball",
@@ -64387,7 +64387,7 @@
 		{
 			"id": "the-last-chateau",
 			"name": "The Last Chateau",
-			"abv": 8.17,
+			"abv": 12.14,
 			"tags": [],
 			"glass": {
 				"en": "Wine",
@@ -67601,7 +67601,7 @@
 		{
 			"id": "tobacco-road",
 			"name": "Tobacco Road",
-			"abv": 20.73,
+			"abv": 22.64,
 			"tags": [
 				{
 					"en": "Smokey",
@@ -70122,7 +70122,7 @@
 		{
 			"id": "vento",
 			"name": "VE.N.TO",
-			"abv": 18.46,
+			"abv": 22.15,
 			"tags": [
 				{
 					"en": "IBA Cocktail",
@@ -73845,7 +73845,7 @@
 		{
 			"id": "zombie-spritz",
 			"name": "Zombie Spritz",
-			"abv": 12.8,
+			"abv": 13.38,
 			"tags": [
 				{
 					"en": "Spritz",
@@ -75132,7 +75132,7 @@
 				"en": "Bouquet bitters",
 				"de": "Bouquet Bitters"
 			},
-			"strength": 0,
+			"strength": 40,
 			"sugarGramsPerLitre": 5,
 			"tasteDescriptors": [
 				"complex",
@@ -75372,7 +75372,7 @@
 				"en": "Chamomile Liqueur",
 				"de": "Kamillenlikör"
 			},
-			"strength": 0,
+			"strength": 30,
 			"sugarGramsPerLitre": 220,
 			"tasteDescriptors": [
 				"floral",
@@ -76353,7 +76353,7 @@
 				"en": "Fig-infused mezcal",
 				"de": "Mezcal mit Feigen-Infusion"
 			},
-			"strength": 0,
+			"strength": 40,
 			"sugarGramsPerLitre": 10,
 			"tasteDescriptors": [
 				"fruity",
@@ -78339,7 +78339,7 @@
 				"en": "Rum",
 				"de": "Rum"
 			},
-			"strength": 0,
+			"strength": 40,
 			"sugarGramsPerLitre": 2,
 			"tasteDescriptors": [
 				"complex",
@@ -78615,7 +78615,7 @@
 				"en": "Sparkling wine",
 				"de": "Schaumwein"
 			},
-			"strength": 0,
+			"strength": 12,
 			"sugarGramsPerLitre": 12,
 			"tasteDescriptors": [
 				"complex",

@@ -290,6 +290,27 @@ describe('importCatalogue', () => {
 				),
 			).toThrow(/retired-gin/);
 		});
+
+		// 60 ml rye, 30 ml vermouth, 3 dashes and now 30 ml at 12%, stirred.
+		it.each([
+			['reckons a drink with that bottle again', 'boothby', 22.95],
+			['keeps a drink with that bottle and no abv as having none', 'reno', null],
+			["keeps upstream's abv for every other drink", 'whiskey-sour', 16],
+		])('%s', (_, id, abv) => {
+			const { cocktails } = importCatalogue(
+				upstream,
+				{
+					...NO_OVERRIDES,
+					strength: {
+						'sparkling-wine': 12,
+						'gentian-liqueur': 16,
+					},
+				},
+				NO_TRANSLATIONS,
+			);
+
+			expect(findById(cocktails, id).abv).toBe(abv);
+		});
 	});
 
 	describe('records', () => {
