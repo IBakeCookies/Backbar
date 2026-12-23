@@ -13,6 +13,23 @@ export async function refuseStorage(page: Page) {
 	});
 }
 
+/** What another tab does once Backbar has been updated: its newer build raises the database's version. */
+export function upgradeDatabase(page: Page) {
+	return page.evaluate(
+		() =>
+			new Promise<void>((resolve, reject) => {
+				const request = indexedDB.open('backbar', 99);
+
+				request.onerror = () => reject(request.error);
+
+				request.onsuccess = () => {
+					request.result.close();
+					resolve();
+				};
+			}),
+	);
+}
+
 /** What an object store has saved. A test reloads faster than any person, so it waits on this or races the write. */
 function readSaved(page: Page, storeName: string, read: 'getAll' | 'getAllKeys') {
 	return page.evaluate(

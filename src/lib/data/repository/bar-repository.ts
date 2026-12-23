@@ -1,6 +1,7 @@
 import type { Bar } from '#lib/data/type/bar.ts';
 import {
 	EXPORTED_BAR_STORE,
+	isReloadDue,
 	MADE_STORE,
 	NOTE_STORE,
 	OWN_COCKTAIL_STORE,
@@ -17,6 +18,11 @@ import {
 	SHELF_STORE,
 	withTransaction,
 } from '#lib/data/storage/indexed-db.ts';
+
+/** Whether a save opened a newer build's database, so the page should reload into that build. */
+export function $readIsReloadDue(): boolean {
+	return isReloadDue();
+}
 
 /** Replaces the saved shelf, ratings, own cocktails, notes, party list, made log and running-low marks, and records them as the bar last exported, in one transaction, so a write that fails partway keeps the whole old bar. */
 export async function $importBar(bar: Bar): Promise<void> {

@@ -1,8 +1,10 @@
 /* A tab still running an old build, after another tab's newer build has
    upgraded the database, reloads into that newer build instead of reading
-   and writing a schema it does not know. It reloads once: when the reload
-   brings back the same build, it opens the database as it is, and a later
-   tab is spared the same pointless reload. */
+   a schema it does not know. What it was asked to save lands first, or it
+   would be lost (the flow: e2e/own-cocktail.e2e.ts, "in a tab left open
+   while Backbar was updated"). It reloads once: when the reload brings back
+   the same build, it opens the database as it is, and a later tab is spared
+   the same pointless reload. */
 
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -68,6 +70,12 @@ function readShelf(page: Awaited<ReturnType<typeof loadPage>>) {
 	return page.withStore(page.SHELF_STORE, 'readonly', (store) => store.getAllKeys());
 }
 
+function saveBottle(page: Awaited<ReturnType<typeof loadPage>>, ingredientId: string) {
+	return page.withStore(page.SHELF_STORE, 'readwrite', (store) =>
+		store.put(ingredientId, ingredientId),
+	);
+}
+
 /** Settles to 'pending' when the read has not settled by the next task. */
 function settleOrPending(read: Promise<unknown>) {
 	return Promise.race([read, new Promise((resolve) => setTimeout(() => resolve('pending')))]);
@@ -101,12 +109,31 @@ describe('indexed-db, when another tab has upgraded the database past this build
 		await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
 	});
 
-	// A read handed a connection here is one the tab could write through before the page goes.
+	// Answered, the page would show what this build made of the newer schema before it goes.
 	it('never answers the stale tab’s read', async () => {
 		const read = readShelf(await loadPage());
 		await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
 
 		await expect(settleOrPending(read)).resolves.toBe('pending');
+	});
+
+	it('saves what the stale tab was asked to, and leaves the reload to the page', async () => {
+		const page = await loadPage();
+		await saveBottle(page, 'campari');
+
+		expect(reload).not.toHaveBeenCalled();
+		expect(page.isReloadDue()).toBe(true);
+		// Read by the build the reload brings.
+		await expect(readShelf(await loadPage())).resolves.toEqual(['campari', 'gin']);
+	});
+
+	it('is due no second reload for a save when the first brought back the same build', async () => {
+		await saveBottle(await loadPage(), 'campari');
+		const reloaded = await loadPage();
+		await saveBottle(reloaded, 'aperol');
+
+		expect(reloaded.isReloadDue()).toBe(false);
+		await expect(readShelf(reloaded)).resolves.toEqual(['aperol', 'campari', 'gin']);
 	});
 
 	it('reloads every stale tab, not only the first', async () => {
@@ -168,12 +195,8 @@ describe('indexed-db, keeping the bar', () => {
 		vi.unstubAllGlobals();
 	});
 
-	function saveGin(page: Awaited<ReturnType<typeof loadPage>>) {
-		return page.withStore(page.SHELF_STORE, 'readwrite', (store) => store.put('gin', 'gin'));
-	}
-
 	it('asks the browser to keep the database when it saves', async () => {
-		await saveGin(await loadPage());
+		await saveBottle(await loadPage(), 'gin');
 
 		expect(persist).toHaveBeenCalled();
 	});
@@ -188,7 +211,7 @@ describe('indexed-db, keeping the bar', () => {
 	it('still saves when the browser refuses to keep it', async () => {
 		persist.mockRejectedValue(new DOMException('Refused', 'NotAllowedError'));
 		const page = await loadPage();
-		await saveGin(page);
+		await saveBottle(page, 'gin');
 
 		await expect(readShelf(page)).resolves.toEqual(['gin']);
 	});

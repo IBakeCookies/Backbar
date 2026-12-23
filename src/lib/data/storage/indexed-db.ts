@@ -108,8 +108,14 @@ export function putExportedBar(store: IDBObjectStore, bar: Bar) {
 }
 
 let databasePromise: Promise<IDBDatabase> | null = null;
+let isReloadOwed = false;
 
-function openDatabase(): Promise<IDBDatabase> {
+/** Whether this build opened a newer build's database to save into, and should reload into that build. The page does, once its saves have landed and it has gone where it was going: a reload overtakes both. */
+export function isReloadDue(): boolean {
+	return isReloadOwed;
+}
+
+function openDatabase(mode: IDBTransactionMode): Promise<IDBDatabase> {
 	if (databasePromise) return databasePromise;
 
 	// Guarded on the cache still holding THIS connection: a superseded handle's
@@ -120,7 +126,8 @@ function openDatabase(): Promise<IDBDatabase> {
 
 	const promise: Promise<IDBDatabase> = open(DATABASE_VERSION)
 		.catch((error: unknown) => {
-			if (error instanceof DOMException && error.name === 'VersionError') return reloadStaleBuild();
+			if (error instanceof DOMException && error.name === 'VersionError')
+				return openNewerDatabase(mode);
 
 			throw error;
 		})
@@ -201,13 +208,16 @@ function markTabReloaded(version: number): boolean {
 
 /**
  * The on-disk schema is newer than this build: another tab ran a newer build's
- * upgrade. Reading and writing a schema this build does not know corrupts it
- * silently, so reload into the newer build. Per tab, or a tab that comes back to
- * the same build (a rollback) reloads forever; per browser, or every stale tab
- * repeats a reload already shown to change nothing. Once reloading is shown not
- * to help, open the database as it is.
+ * upgrade. Going on with a schema this build does not know corrupts it silently,
+ * so reload into the newer build. Per tab, or a tab that comes back to the same
+ * build (a rollback) reloads forever; per browser, or every stale tab repeats a
+ * reload already shown to change nothing. Once reloading is shown not to help,
+ * open the database as it is.
+ *
+ * A save goes ahead first, or the reload loses it: upgrades only add, and every
+ * read is validated, so an old build's record is one the newer build can take.
  */
-async function reloadStaleBuild(): Promise<IDBDatabase> {
+async function openNewerDatabase(mode: IDBTransactionMode): Promise<IDBDatabase> {
 	// Unversioned: `VersionError` does not carry the on-disk version, and both markers key on it.
 	const database = await open();
 	const { version } = database;
@@ -227,12 +237,18 @@ async function reloadStaleBuild(): Promise<IDBDatabase> {
 
 	if (!markTabReloaded(version)) return database;
 
+	if (mode === 'readwrite') {
+		isReloadOwed = true;
+
+		return database;
+	}
+
 	// A handle left open blocks the next tab's upgrade for as long as the unload takes.
 	database.close();
 	location.reload();
 
-	// Never settles: `reload()` only schedules the unload, and a connection handed
-	// out now could be written through before the page goes.
+	// Never settles: `reload()` only schedules the unload, and the page would show
+	// what this build made of the newer schema before it goes.
 	return new Promise<never>(() => {});
 }
 
@@ -318,7 +334,7 @@ export async function withTransaction<T>(
 	mode: IDBTransactionMode,
 	work: (transaction: IDBTransaction) => IDBRequest<T> | void,
 ): Promise<T> {
-	const promise = openDatabase();
+	const promise = openDatabase(mode);
 	const database = await promise;
 	let transaction: IDBTransaction;
 
@@ -331,7 +347,7 @@ export async function withTransaction<T>(
 
 		if (databasePromise === promise) databasePromise = null;
 
-		transaction = (await openDatabase()).transaction(storeNames, mode);
+		transaction = (await openDatabase(mode)).transaction(storeNames, mode);
 	}
 
 	if (mode === 'readwrite') requestPersistence();

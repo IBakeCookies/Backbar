@@ -15,6 +15,7 @@ import {
 	refuseStorage,
 	stockRatings,
 	stockShelf,
+	upgradeDatabase,
 } from '#e2e/browser-storage.ts';
 import {
 	exportBar,
@@ -1094,5 +1095,43 @@ test.describe('in a browser that cannot save', () => {
 		await addCocktail(page, BACKBAR_SOUR);
 
 		await expect(getName(page, 'Backbar Sour')).toBeVisible();
+	});
+});
+
+test.describe('in a tab left open while Backbar was updated', () => {
+	test('a cocktail you add is kept, and its page opens', async ({ page }) => {
+		await openNewCocktail(page);
+		await fillDraft(page, BACKBAR_SOUR);
+		await upgradeDatabase(page);
+
+		// Its page opens later than the reload is due, which would come back to the form.
+		await page.route('**/_app/immutable/**', async (route) => {
+			await new Promise((resolve) => setTimeout(resolve, 1500));
+			await route.continue();
+		});
+
+		const reload = page.waitForEvent('load');
+		await getSave(page).click();
+		await expect(getName(page, BACKBAR_SOUR.name)).toBeVisible();
+		await page.unroute('**/_app/immutable/**');
+		await reload;
+
+		await expect(getName(page, BACKBAR_SOUR.name)).toBeVisible();
+	});
+
+	test('the form you are filling in stays open when you export your bar', async ({ page }) => {
+		await openNewCocktail(page);
+		await fillDraft(page, BACKBAR_SOUR);
+		await upgradeDatabase(page);
+		await exportBar(page);
+
+		// Past the second after which any other page reloads.
+		await expect(
+			page.waitForEvent('load', {
+				timeout: 2000,
+			}),
+		).rejects.toThrow();
+
+		await expect(getField(page, 'Name')).toHaveValue(BACKBAR_SOUR.name);
 	});
 });

@@ -6,7 +6,7 @@
    lasts the visit. */
 
 import { expect, test, type Page } from '@playwright/test';
-import { readSavedNotes, refuseStorage } from '#e2e/browser-storage.ts';
+import { readSavedNotes, refuseStorage, upgradeDatabase } from '#e2e/browser-storage.ts';
 import {
 	exportBar,
 	IMPORTED,
@@ -219,6 +219,24 @@ test.describe('in a browser that cannot save', () => {
 		await page.goBack();
 
 		await expect(getTitle(page, 'Margarita')).toBeVisible();
+		await expect(getNoteBox(page)).toHaveValue(NOTE);
+	});
+});
+
+test.describe('in a tab left open while Backbar was updated', () => {
+	test('a note is kept whole, the page reloading only once you pause', async ({ page }) => {
+		await openCocktail(page, 'negroni', []);
+		await expect(getNoteBox(page)).toBeVisible();
+		await upgradeDatabase(page);
+		const reload = page.waitForEvent('load');
+
+		// Two seconds of typing, twice as long as the page waits.
+		await getNoteBox(page).pressSequentially(NOTE, {
+			delay: 60,
+		});
+
+		await reload;
+
 		await expect(getNoteBox(page)).toHaveValue(NOTE);
 	});
 });

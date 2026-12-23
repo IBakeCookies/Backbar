@@ -72,8 +72,8 @@ and SvelteKit's `cookies.set`.
 2. Add the store inside `onupgradeneeded`, guarded by
    `if (!database.objectStoreNames.contains(...))` — upgrades are additive and
    idempotent, never destructive.
-3. A tab still on the old build reloads into the new one (`reloadStaleBuild`
-   in `storage/indexed-db.ts`) instead of getting `VersionError` on every read.
+3. A tab still on the old build reloads into the new one (`openNewerDatabase` in
+   `storage/indexed-db.ts`), its saves first (`$readIsReloadDue`): they must stay valid in the new schema.
 
 ## Settled decisions — do not re-litigate
 
@@ -91,5 +91,5 @@ Own cocktails live in IndexedDB, not a server file (Vercel has no writable disk)
 ### Each persisted shape keeps its own repository
 
 Merging `shelf-`, `rating-`, `own-cocktail-`, `note-`, `party-`, `made-`, `running-low-` and `exported-bar-repository.ts`
-into `bar-repository.ts` does not pay: the twenty-four `$` functions stay twenty-four, only
+into `bar-repository.ts` does not pay: the twenty-five `$` functions stay twenty-five, only
 `storage/indexed-db.ts`'s `put*` helpers go private, and seven repository tests move.

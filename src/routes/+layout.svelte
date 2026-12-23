@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { LayoutProps } from './$types';
+	import type { RouteId } from '$app/types';
 	import '#lib/presentation/style/app.css';
 	import { browser, dev } from '$app/env';
 	import { page } from '$app/state';
@@ -19,6 +20,11 @@
 		removeHashFromEvent,
 	} from '#lib/presentation/utils/vercel-analytics.ts';
 
+	// In milliseconds: longer than between two keystrokes, each of which saves a note.
+	const STALE_BUILD_RELOAD_DELAY = 1000;
+	// Their draft is saved nowhere until Save, which opens another page.
+	const FORM_ROUTE_IDS: (RouteId | null)[] = ['/(app)/cocktail/new', '/(app)/cocktail/[id]/edit'];
+
 	let { children, data }: LayoutProps = $props();
 
 	// Outside the {#key} below: a language switch recreates that subtree, and a
@@ -36,6 +42,16 @@
 	// A shared bar's link opened in a tab already on Home, or gone Back to, loads no page by itself.
 	$effect(() => {
 		if (shelfStore.isOtherSharedBar(page.url.hash)) location.reload();
+	});
+
+	// Each save starts the wait again. On a form it waits for the page Save opens: a reload before
+	// that comes back to the empty form.
+	$effect(() => {
+		if (!shelfStore.isReloadDue || FORM_ROUTE_IDS.includes(page.route.id)) return;
+
+		const id = setTimeout(() => location.reload(), STALE_BUILD_RELOAD_DELAY);
+
+		return () => clearTimeout(id);
 	});
 
 	// The /_vercel/* scripts 404 anywhere but Vercel (e2e preview), and in dev

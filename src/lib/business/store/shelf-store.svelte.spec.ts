@@ -3,7 +3,7 @@
    fails a write. */
 
 import type { ShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import Harness from '#lib/business/store/shelf-store.test-harness.svelte';
 
@@ -342,6 +342,77 @@ describe('a write that fails', () => {
 		expect(reportStorageError).toHaveBeenCalledOnce();
 		// A failed write still leaves the visit's tick.
 		expect(store.has('gin')).toBe(true);
+	});
+});
+
+/** What another tab's newer build does to the database: a version this build does not know. */
+function upgradeDatabase() {
+	return new Promise<IDBDatabase>((resolve, reject) => {
+		const request = indexedDB.open('backbar', 99);
+
+		request.onsuccess = () => resolve(request.result);
+		request.onerror = () => reject(request.error);
+	});
+}
+
+/** Keeps every save to this object store waiting until the returned function is called. */
+function holdStore(database: IDBDatabase, storeName: string) {
+	const store = database.transaction(storeName, 'readwrite').objectStore(storeName);
+	let isHeld = true;
+
+	const keepOpen = () => {
+		if (isHeld) store.count().onsuccess = keepOpen;
+	};
+
+	keepOpen();
+
+	return () => (isHeld = false);
+}
+
+describe('in a tab whose build is older than the database', () => {
+	afterEach(() => {
+		// Where the tab and the browser remember the reload.
+		sessionStorage.clear();
+		localStorage.clear();
+	});
+
+	it('is due a reload once every save of the change has landed', async () => {
+		const { store } = await mount();
+		const database = await upgradeDatabase();
+		const release = holdStore(database, 'running-low');
+
+		// Whatever fails: a held store blocks the next test's fresh database.
+		onTestFinished(() => {
+			release();
+			database.close();
+		});
+
+		store.setBottle('gin', true, true);
+		await expectSaved('shelf', 'getAllKeys').toEqual(['gin']);
+		await settle();
+		expect(store.isReloadDue).toBe(false);
+
+		release();
+		await expect.poll(() => store.isReloadDue).toBe(true);
+		await expect(readSaved('running-low', 'getAllKeys')).resolves.toEqual(['gin']);
+	});
+
+	it('is due none once a save has failed, whose change only the page still holds', async () => {
+		const { store, reportStorageError } = await mount();
+		(await upgradeDatabase()).close();
+
+		IDBDatabase.prototype.transaction = () => {
+			throw new DOMException('Full', 'QuotaExceededError');
+		};
+
+		store.add('gin');
+		await expect.poll(() => reportStorageError.mock.calls.length).toBe(1);
+		IDBDatabase.prototype.transaction = originalTransaction;
+		store.add('campari');
+		await expectSaved('shelf', 'getAllKeys').toEqual(['campari']);
+		await settle();
+
+		expect(store.isReloadDue).toBe(false);
 	});
 });
 

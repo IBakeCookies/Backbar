@@ -96,6 +96,8 @@ export class ShelfStore {
 	// After a failed read nothing is saved, as the notice tells the user: changes are lost on reload.
 	#canSave = true;
 	#isSharedBar = $state(false);
+	#pendingWriteCount = $state(0);
+	#isBuildStale = $state(false);
 
 	#loadedCatalogue = $state.raw<LoadedCatalogue>({
 		ingredients: [],
@@ -368,7 +370,12 @@ export class ShelfStore {
 	#runWrite(failureMessage: string, write: () => Promise<unknown>) {
 		if (!this.#canSave) return;
 
-		write().catch((error: unknown) => this.#onStorageError(failureMessage, error));
+		this.#pendingWriteCount += 1;
+
+		write()
+			.then(() => (this.#isBuildStale = barRepository.$readIsReloadDue()))
+			.catch((error: unknown) => this.#onStorageError(failureMessage, error))
+			.finally(() => (this.#pendingWriteCount -= 1));
 	}
 
 	/** Writes only this ingredient's tick, so another tab's ticks stay as it left them. */
@@ -420,6 +427,11 @@ export class ShelfStore {
 				? partyRepository.$deletePartyPick(cocktailId)
 				: partyRepository.$updatePartyPick(cocktailId, servings);
 		});
+	}
+
+	/** Whether another tab's newer build has taken over the database, and every save this one was asked for has landed in it: a reload now brings the newer build and loses nothing. Never after a save that failed, whose change only this page holds. */
+	get isReloadDue() {
+		return this.#isBuildStale && this.#pendingWriteCount === 0 && !this.#hasReportedStorageError;
 	}
 
 	get isLoaded() {
