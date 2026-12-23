@@ -7,12 +7,14 @@ import { expect, test, type Page } from '@playwright/test';
 import {
 	bottle,
 	exportBar,
+	getBarBackupButton,
 	importBar,
 	IMPORTED,
 	jsonFile,
 	openOtherBrowser,
 	openShelf,
 	REFUSED,
+	unexported,
 } from '#e2e/bar-backup.ts';
 import {
 	readSavedParty,
@@ -76,6 +78,14 @@ function getBought(page: Page, name: string) {
 	});
 }
 
+/** The X on a bottle's row in that list. */
+function getTakeOff(page: Page, name: string) {
+	return getRunningLow(page).getByRole('button', {
+		name: `Take ${name} off the list`,
+		exact: true,
+	});
+}
+
 /** Undo on the toast that says this. */
 async function pressUndo(page: Page, message: string) {
 	await page
@@ -114,6 +124,7 @@ async function openPartyWithNegroni(page: Page) {
 const OUT_OF_CAMPARI = [/^\s*Campari\s*Out\s*Bought\s*$/, /^\s*Gin\s*Bought\s*$/];
 const OUT_OF_GIN = /^\s*Gin\s*Out\s*Bought\s*$/;
 const GIN_IS_LOW = /^\s*Gin\s*Bought\s*$/;
+const SWEET_VERMOUTH_IS_LOW = /^\s*Sweet Vermouth\s*Bought\s*$/;
 
 test('a bottle you mark as running low on Shelf is on Home’s list of what to buy', async ({
 	page,
@@ -204,12 +215,7 @@ test('Bought and the X take a bottle off the list, and Undo puts it back', async
 
 	await expect(getRows(page)).toHaveText(OUT_OF_CAMPARI);
 
-	await getRunningLow(page)
-		.getByRole('button', {
-			name: 'Take Campari off the list',
-			exact: true,
-		})
-		.click();
+	await getTakeOff(page, 'Campari').click();
 
 	await expect(getRows(page)).toHaveText([GIN_IS_LOW]);
 	await expect.poll(() => readSavedRunningLow(page)).toEqual(['gin']);
@@ -219,6 +225,21 @@ test('Bought and the X take a bottle off the list, and Undo puts it back', async
 
 	await expect(getRows(page)).toHaveText(OUT_OF_CAMPARI);
 	await expect.poll(() => readSavedRunningLow(page)).toEqual(['campari', 'gin']);
+});
+
+test('double-clicking Bought or the X takes only that bottle off the list', async ({ page }) => {
+	await stockRunningLow(page, NEGRONI, ['Gin', 'Campari', 'Sweet Vermouth']);
+	await page.goto('/');
+
+	// Each time the next row moves up under the pointer, where the second click lands.
+	await getBought(page, 'Campari').dblclick();
+
+	await expect(getRows(page)).toHaveText([GIN_IS_LOW, SWEET_VERMOUTH_IS_LOW]);
+
+	await getTakeOff(page, 'Gin').dblclick();
+
+	await expect(getRows(page)).toHaveText([SWEET_VERMOUTH_IS_LOW]);
+	await expect.poll(() => readSavedRunningLow(page)).toEqual(['sweet-vermouth']);
 });
 
 test('taking a bottle off your shelf on Home leaves it Out, and Undo keeps its mark', async ({
@@ -391,6 +412,21 @@ test.describe('your bar file', () => {
 		await other.goto('/');
 
 		await expect(getRows(other)).toHaveText(OUT_OF_CAMPARI);
+	});
+
+	test('once exported, has the export reminder count the marks you change after it', async ({
+		page,
+	}) => {
+		await stockRunningLow(page, NEGRONI, ['Gin', 'Campari', 'Sweet Vermouth']);
+		await exportBar(page);
+
+		for (const name of ['Gin', 'Campari', 'Sweet Vermouth']) await pressLow(page, name);
+
+		await expect.poll(() => readSavedRunningLow(page)).toEqual([]);
+		// The last export is read back from storage; one saved without its marks would count no change.
+		await page.reload();
+
+		await expect(getBarBackupButton(page)).toHaveAccessibleDescription(unexported(3));
 	});
 
 	test('from before the list still ticks its bottles, and empties the list', async ({ page }) => {

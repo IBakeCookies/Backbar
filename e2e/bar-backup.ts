@@ -12,6 +12,9 @@ export const IMPORTED = 'Bar imported.';
 
 export const REFUSED = "Couldn't import that file, so your bar is unchanged.";
 
+/** What the Bar backup button and its menu say from three changes on. */
+export const unexported = (count: number) => `${count} changes not exported yet`;
+
 export function bottle(page: Page, name: RegExp) {
 	return page.getByRole('checkbox', {
 		name,

@@ -24,6 +24,7 @@ import {
 	openShelf,
 	REFUSED,
 	startExport,
+	unexported,
 } from '#e2e/bar-backup.ts';
 import { getRatingButton, PHOTO_HOST } from '#e2e/cocktail-page.ts';
 
@@ -267,8 +268,6 @@ test.describe('in a browser that cannot save', () => {
    are not exported yet. Nothing pops up, and nothing is timed: exporting clears
    it. The app also asks the browser to keep the bar when it frees up space. */
 test.describe('Export reminder', () => {
-	const unexported = (count: number) => `${count} changes not exported yet`;
-
 	test('is not on the Bar backup button while fewer than three things changed', async ({
 		page,
 	}) => {
