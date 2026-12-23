@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
 	import type { OwnCocktail } from '#lib/business/type/own-cocktail.ts';
-	import { goto } from '$app/navigation';
+	import { beforeNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import * as m from '#lib/paraglide/messages.js';
@@ -9,6 +9,7 @@
 	import { getShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
 	import OwnCocktailFormSkeleton from '#lib/presentation/component/own-cocktail-form-skeleton.svelte';
 	import OwnCocktailForm from '#lib/presentation/component/own-cocktail-form.svelte';
+	import { leavePage } from '#lib/presentation/utils/history.ts';
 
 	let { params }: PageProps = $props();
 
@@ -23,10 +24,18 @@
 		),
 	);
 
+	// Never left behind the cocktail's page, or Back would open the form of a cocktail deleted since.
 	function save(entered: Omit<OwnCocktail, 'id'>) {
 		shelfStore.updateOwnCocktail(params.id, entered);
-		goto(cocktailHref);
+		leavePage(cocktailHref);
 	}
+
+	beforeNavigate(({ to, type, cancel }) => {
+		if (type !== 'link' || to?.url.pathname !== cocktailHref) return;
+
+		cancel();
+		leavePage(cocktailHref);
+	});
 </script>
 
 <svelte:head><title>{m.edit_cocktail_title()} — {m.app_name()}</title></svelte:head>

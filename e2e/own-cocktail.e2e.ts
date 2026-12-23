@@ -508,6 +508,13 @@ function getEditLink(page: Page) {
 	});
 }
 
+function getBackLink(page: Page) {
+	return page.getByRole('link', {
+		name: 'Back to the cocktail',
+		exact: true,
+	});
+}
+
 /** From the cocktail's page to its filled-in form. */
 async function openEdit(page: Page) {
 	// Fails in seconds, not on the click's 60 s timeout, while the link is absent.
@@ -712,6 +719,59 @@ test.describe('Edit cocktail', () => {
 		await page.goBack();
 
 		await expect(getName(page, BACKBAR_SOUR.name)).toBeVisible();
+	});
+
+	test('Back skips a cocktail you edit, then delete', async ({ page }) => {
+		await addCocktail(page, BACKBAR_SOUR);
+		await rename(page, EDITED_NAME);
+		await startDelete(page);
+		await confirmDelete(page, EDITED_NAME);
+		await expect(page).toHaveURL(/\/cocktails$/);
+		await page.goBack();
+
+		await expect(page).toHaveURL(/\/cocktail\/new$/);
+	});
+
+	test('Back skips it after a reload of the form too', async ({ page }) => {
+		await addCocktail(page, BACKBAR_SOUR);
+		await waitUntilSaved(page, 1);
+		await openEdit(page);
+		await page.reload();
+		await getField(page, 'Name').fill(EDITED_NAME);
+		await saveEdit(page, EDITED_NAME);
+		await startDelete(page);
+		await confirmDelete(page, EDITED_NAME);
+		await expect(page).toHaveURL(/\/cocktails$/);
+		await page.goBack();
+
+		await expect(page).toHaveURL(/\/cocktail\/new$/);
+	});
+
+	test('Back skips it after leaving the form without Save', async ({ page }) => {
+		await addCocktail(page, BACKBAR_SOUR);
+		await openEdit(page);
+		await getBackLink(page).click();
+		await expect(getName(page, BACKBAR_SOUR.name)).toBeVisible();
+		await startDelete(page);
+		await confirmDelete(page, BACKBAR_SOUR.name);
+		await expect(page).toHaveURL(/\/cocktails$/);
+		await page.goBack();
+
+		await expect(page).toHaveURL(/\/cocktail\/new$/);
+	});
+
+	test('Save opens its page when the form was opened by its address', async ({ page }) => {
+		await addCocktail(page, BACKBAR_SOUR);
+		await waitUntilSaved(page, 1);
+		const address = page.url();
+		await page.goto('/cocktails');
+		await page.goto(`${address}/edit`);
+		await getField(page, 'Name').fill(EDITED_NAME);
+		await saveEdit(page, EDITED_NAME);
+		await expect(page).toHaveURL(address);
+		await page.goBack();
+
+		await expect(page).toHaveURL(/\/cocktails$/);
 	});
 
 	test('a catalogue cocktail’s edit address is not found', async ({ page }) => {
