@@ -150,13 +150,12 @@ test.describe('the nav', () => {
 				},
 			]);
 
-			await stockShelf(
-				page,
-				catalogue.ingredients
-					.map((ingredient) => ingredient.id)
-					.filter((id) => id !== 'water')
-					.slice(0, 100),
+			// Bottles a recipe names: /shelf offers no other, and the count leaves them out.
+			const recipeIds = new Set(
+				catalogue.cocktails.flatMap((cocktail) => cocktail.lines.map((line) => line.ingredientId)),
 			);
+
+			await stockShelf(page, [...recipeIds].filter((id) => id !== 'water').slice(0, 100));
 
 			await page.goto('/');
 
