@@ -6,6 +6,7 @@
 	import * as m from '#lib/paraglide/messages.js';
 	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import ReadinessBadge from '#lib/presentation/component/readiness-badge.svelte';
+	import { Button } from '#lib/presentation/component/ui/button/index.ts';
 	import { formatAbv, formatPercent } from '#lib/presentation/utils/amount.ts';
 	import { watchGridColumns } from '#lib/presentation/utils/grid-column.ts';
 	import { cn } from '#lib/presentation/utils/index.ts';
@@ -20,6 +21,7 @@
 		preferredStrength: ShelfStore['preferredStrength'];
 		busiestBottles: ShelfStore['busiestBottles'];
 		mostMade: ShelfStore['mostMade'];
+		ibaCounts: ShelfStore['ibaCounts'];
 		readyCount: number;
 		readyShare: number;
 		cocktailCount: number;
@@ -37,6 +39,7 @@
 		preferredStrength,
 		busiestBottles,
 		mostMade,
+		ibaCounts,
 		readyCount,
 		readyShare,
 		cocktailCount,
@@ -85,6 +88,17 @@
 	<div aria-hidden="true" class={cn('overflow-hidden rounded-lg bg-control', trackClass)}>
 		<div class="h-full rounded-lg bg-brand" style:width="{share * 100}%"></div>
 	</div>
+{/snippet}
+
+{#snippet shareMeter(count: number, label: string, share: number)}
+	<p class="mt-text-xs flex flex-wrap items-baseline gap-x-text-sm">
+		<span class="text-3xl font-bold tracking-tight tabular-nums">{count}</span>
+		<span class="text-sm text-ty-silent">{label}</span>
+		<span class="ml-auto text-sm font-semibold text-ty-silent tabular-nums">
+			{formatPercent(share)}
+		</span>
+	</p>
+	{@render meter(share, 'mt-text-sm h-2')}
 {/snippet}
 
 {#snippet cocktailLink(cocktail: Cocktail, linkClass: string)}
@@ -250,18 +264,13 @@
 		<h2 id="bar-stats-numbers" class="list-heading">{m.home_numbers()}</h2>
 		<section aria-labelledby="bar-stats-availability">
 			{@render partHeading('bar-stats-availability', m.home_availability())}
-			<p class="mt-text-xs flex flex-wrap items-baseline gap-x-text-sm">
-				<span class="text-3xl font-bold tracking-tight tabular-nums">{readyCount}</span>
-				<span class="text-sm text-ty-silent">
-					{m.home_availability_ready({
-						cocktailCount,
-					})}
-				</span>
-				<span class="ml-auto text-sm font-semibold text-ty-silent tabular-nums">
-					{formatPercent(readyShare)}
-				</span>
-			</p>
-			{@render meter(readyShare, 'mt-text-sm h-2')}
+			{@render shareMeter(
+				readyCount,
+				m.home_availability_ready({
+					cocktailCount,
+				}),
+				readyShare,
+			)}
 		</section>
 		<dl class="grid grid-cols-2 gap-text-md">
 			{@render total(m.home_total_cocktails(), cocktailCount)}
@@ -310,6 +319,23 @@
 					{/each}
 				</ol>
 			{/if}
+		</section>
+		<section aria-labelledby="bar-stats-iba">
+			{@render partHeading('bar-stats-iba', m.iba_title())}
+			{@render shareMeter(
+				ibaCounts.madeCount,
+				m.iba_made_count({
+					cocktailCount: ibaCounts.recipeCount,
+				}),
+				ibaCounts.madeCount / ibaCounts.recipeCount,
+			)}
+			<Button
+				variant="outline"
+				href={localizeHref(resolve('iba'))}
+				class="mt-text-md h-11 px-box-sm"
+			>
+				{m.home_iba_see_list()}
+			</Button>
 		</section>
 	</section>
 

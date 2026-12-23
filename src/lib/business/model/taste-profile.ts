@@ -2,13 +2,12 @@ import type { Cocktail } from '#lib/data/type/catalogue.ts';
 import { averageNumbers } from '#lib/business/utils/sum.ts';
 import { tallyTop } from '#lib/business/utils/tally.ts';
 import { getStrength, type Strength } from '#lib/business/model/cocktail-filter.ts';
+import { IBA_GROUPS } from '#lib/business/model/iba-cocktail.ts';
 
 // Upstream tags that name a list a cocktail is on, not how it tastes.
 const LIST_TAGS = new Set([
 	'IBA Cocktail',
-	'The Unforgettables',
-	'Contemporary Classics',
-	'New Era Drinks',
+	...IBA_GROUPS.map((group) => group.tagName),
 	'Classic',
 	'Classics',
 ]);

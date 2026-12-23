@@ -94,24 +94,19 @@ export function readSavedRunningLow(page: Page) {
 	return readSavedKeys(page, 'running-low');
 }
 
-/** Saves these ratings, as pressing Like or Dislike would; run after `stockShelf`, which creates the database. */
-export async function stockRatings(page: Page, ratings: Record<string, 'like' | 'dislike'>) {
+/** Saves these records; run after `stockShelf`, which creates the database. The next page load reads them. */
+async function saveRecords(page: Page, storeName: string, records: unknown[]) {
 	await page.evaluate(
-		(entries) =>
+		([name, saved]) =>
 			new Promise<void>((resolve, reject) => {
 				const request = indexedDB.open('backbar');
 
 				request.onerror = () => reject(request.error);
 
 				request.onsuccess = () => {
-					const transaction = request.result.transaction('rating', 'readwrite');
+					const transaction = request.result.transaction(name, 'readwrite');
 
-					for (const [cocktailId, rating] of entries) {
-						transaction.objectStore('rating').put({
-							cocktailId,
-							rating,
-						});
-					}
+					for (const record of saved) transaction.objectStore(name).put(record);
 
 					transaction.onerror = () => reject(transaction.error);
 
@@ -121,7 +116,32 @@ export async function stockRatings(page: Page, ratings: Record<string, 'like' | 
 					};
 				};
 			}),
-		Object.entries(ratings),
+		[storeName, records] as const,
+	);
+}
+
+/** Saves these ratings, as pressing Like or Dislike would; run after `stockShelf`. */
+export async function stockRatings(page: Page, ratings: Record<string, 'like' | 'dislike'>) {
+	await saveRecords(
+		page,
+		'rating',
+		Object.entries(ratings).map(([cocktailId, rating]) => ({
+			cocktailId,
+			rating,
+		})),
+	);
+}
+
+/** Saves these cocktails as made, each at its time, as pressing I made it then would; run after `stockShelf`. */
+export async function stockMadeLog(page: Page, log: [cocktailId: string, time: string][]) {
+	await saveRecords(
+		page,
+		'made',
+		log.map(([cocktailId, time], index) => ({
+			id: `stocked-${index}`,
+			cocktailId,
+			madeAt: Date.parse(time),
+		})),
 	);
 }
 

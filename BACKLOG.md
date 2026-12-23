@@ -6,9 +6,6 @@ until `/plan` turns them into failing tests.
 
 ## Features
 
-Picked, waiting for `/plan`:
+Picked, waiting for `/plan`: none.
 
-Ideas, not yet picked:
-
-- IBA checklist: how many of the 89 IBA cocktails you have made, from the
-  I made it log.
+Ideas, not yet picked: none.

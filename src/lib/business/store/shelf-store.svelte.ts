@@ -39,6 +39,7 @@ import { countBarChanges } from '#lib/business/model/bar-change.ts';
 import { readBarFile, writeBarFile } from '#lib/business/model/bar-file.ts';
 import { readCocktailAddress, writeCocktailAddress } from '#lib/business/model/cocktail-address.ts';
 import { rankBusiestBottles } from '#lib/business/model/busiest-bottle.ts';
+import { IBA_COCKTAIL_COUNT, IBA_GROUPS } from '#lib/business/model/iba-cocktail.ts';
 import { suggestIngredients } from '#lib/business/model/ingredient-suggestion.ts';
 import {
 	listNotMadeInAWhile,
@@ -616,7 +617,7 @@ export class ShelfStore {
 		};
 	}
 
-	/** Each cocktail's missing count, as its card counts it, in its order. The cocktails come from the loaded catalogue. */
+	/** Each cocktail, in its order, beside its missing count as its card counts it. The cocktails come from the loaded catalogue. */
 	#countMissing(cocktails: Cocktail[]) {
 		return matchCocktails(
 			{
@@ -624,7 +625,10 @@ export class ShelfStore {
 				cocktails,
 			},
 			this.#shelf,
-		).map((match) => match.missing.length);
+		).map((match, index) => ({
+			cocktail: cocktails[index],
+			missingCount: match.missing.length,
+		}));
 	}
 
 	/** The cocktails most like a found one, each beside its missing count. */
@@ -632,13 +636,11 @@ export class ShelfStore {
 		// A cocktail is only found once the catalogue has loaded.
 		const similarCocktails = listSimilarCocktails(this.#catalogue!, cocktailId, this.#dislikedIds);
 		const cocktails = similarCocktails.map((similar) => this.getCocktail(similar.cocktailId));
-		const missingCounts = this.#countMissing(cocktails);
 
-		return similarCocktails.map((similar, index) => ({
-			cocktail: cocktails[index],
-			score: similar.score,
-			sharedIds: similar.sharedIds,
-			missingCount: missingCounts[index],
+		return this.#countMissing(cocktails).map((counted, index) => ({
+			...counted,
+			score: similarCocktails[index].score,
+			sharedIds: similarCocktails[index].sharedIds,
 		}));
 	}
 
@@ -751,12 +753,7 @@ export class ShelfStore {
 
 	/** In name order, each beside its missing count. */
 	get likedCocktails() {
-		const missingCounts = this.#countMissing(this.#likedCocktails);
-
-		return this.#likedCocktails.map((cocktail, index) => ({
-			cocktail,
-			missingCount: missingCounts[index],
-		}));
+		return this.#countMissing(this.#likedCocktails);
 	}
 
 	/** In name order. */
@@ -943,6 +940,41 @@ export class ShelfStore {
 		return rankMostMade(this.#madeLog).map(({ cocktailId, count }) => ({
 			cocktail: this.getCocktail(cocktailId),
 			count,
+		}));
+	}
+
+	#countMade(cocktailIds: readonly string[]) {
+		return cocktailIds.filter((cocktailId) => this.#madeTally.has(cocktailId)).length;
+	}
+
+	/** The cocktails on IBA's official list: those made, those with a recipe, those without one, and all of them. */
+	get ibaCounts() {
+		const cocktailIds = IBA_GROUPS.flatMap((group) => group.cocktailIds);
+
+		return {
+			madeCount: this.#countMade(cocktailIds),
+			recipeCount: cocktailIds.length,
+			missingRecipeCount: IBA_COCKTAIL_COUNT - cocktailIds.length,
+			listCount: IBA_COCKTAIL_COUNT,
+		};
+	}
+
+	/** IBA's groups, each named as its tag, its cocktails in name order with what each lacks and when it was last made. Needs the catalogue loaded. */
+	get ibaGroups() {
+		const tags = this.#catalogue!.cocktails.flatMap((cocktail) => cocktail.tags);
+
+		return IBA_GROUPS.map(({ tagName, cocktailIds }) => ({
+			// iba-cocktail.test.ts fails when upstream drops the tag or a cocktail.
+			name: tags.find((tag) => tag.en === tagName)!,
+			madeCount: this.#countMade(cocktailIds),
+			rows: this.#countMissing(
+				cocktailIds
+					.map((cocktailId) => this.getCocktail(cocktailId))
+					.toSorted(compareCocktailsByName),
+			).map((counted) => ({
+				...counted,
+				lastMadeAt: this.getMade(counted.cocktail.id)?.lastMadeAt,
+			})),
 		}));
 	}
 

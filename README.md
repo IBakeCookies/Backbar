@@ -24,7 +24,7 @@ puts it on the party list; the list offers a row of the cocktails you can make n
 has its own servings and says Ready or what it needs, and shows a thumbs up or down if you rated it; beside the picks, Missing bottles lists what they lack and how much, with Add,
 Amounts each ingredient's total for those servings and whether to buy it or yours is running low, Batch ahead how to bottle a stirred or built drink before the party (the water to add, freezer or fridge, how much to pour a glass), and Prep the glasses, methods and garnishes. Print list prints what to buy. I made it on a cocktail's page counts each time you mix it, with Undo, and the X beside
 the count takes back the last one; Home then lists the
-ready cocktails you have not made in 30 days and your five most made. The Bar backup menu exports your bottles,
+ready cocktails you have not made in 30 days, your five most made, and how many of the official IBA cocktails you have made, with a link to their list, `/iba`: IBA's three groups, the ones you made ticked with the day, the others Ready or with how many ingredients they lack. The Bar backup menu exports your bottles,
 ratings, own cocktails, notes, party list, what you made and what is running low as a file, and imports one into any browser; a dot on it means three or more changes are not exported yet. Its Share bar sends a link to your bottles: a friend who opens it sees what they make, page to page, and their own bar stays as it was. Install it from the browser's menu and it runs as an app on your phone, in the language you installed it in, and opens with no connection. Cocktail data comes from [Bar Assistant](https://github.com/bar-assistant/data)
 (MIT), plus a few advocaat drinks of our own.
 

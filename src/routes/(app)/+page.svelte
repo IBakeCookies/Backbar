@@ -324,6 +324,7 @@
 			preferredStrength={shelfStore.preferredStrength}
 			busiestBottles={shelfStore.busiestBottles}
 			mostMade={shelfStore.mostMade}
+			ibaCounts={shelfStore.ibaCounts}
 			readyCount={shelfStore.readyCount}
 			readyShare={shelfStore.readyShare}
 			cocktailCount={shelfStore.cocktailCount}

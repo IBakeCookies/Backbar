@@ -39,6 +39,13 @@ export const WELL_STOCKED = [
 // Spirits (Gin), Juices (Lime juice) and Sweeteners (Simple Syrup).
 export const READY_GIMLET = ['gin', 'lime-juice', 'simple-syrup'];
 
+/** Whether the page fits its window, with nothing to scroll sideways to. */
+export function isPageFitting(page: Page) {
+	return page.evaluate(
+		() => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+	);
+}
+
 export function getList(page: Page, title: RegExp) {
 	return page.getByRole('region', {
 		name: title,

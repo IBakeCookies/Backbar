@@ -23,7 +23,7 @@ import {
 	refuseStorage,
 	stockShelf,
 } from '#e2e/browser-storage.ts';
-import { getList, PHOTO_HOST } from '#e2e/cocktail-page.ts';
+import { getList, isPageFitting, PHOTO_HOST } from '#e2e/cocktail-page.ts';
 
 const NEGRONI = ['gin', 'campari', 'sweet-vermouth'];
 
@@ -323,12 +323,6 @@ test.describe('on a 320 px phone in German', () => {
 			height: 700,
 		},
 	});
-
-	function isPageFitting(page: Page) {
-		return page.evaluate(
-			() => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
-		);
-	}
 
 	test('it is called “Wird knapp” and fits', async ({ page }) => {
 		// Passionsfruchtsirup is among the longest names a row has to hold.
