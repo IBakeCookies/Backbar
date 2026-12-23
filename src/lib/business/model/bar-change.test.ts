@@ -43,6 +43,7 @@ function bar(
 		notes: Map<string, string>;
 		party: Map<string, number>;
 		madeLog: MadeEntry[];
+		runningLow: string[];
 	}> = {},
 ) {
 	return {
@@ -52,6 +53,7 @@ function bar(
 		notes: new Map<string, string>(),
 		party: new Map<string, number>(),
 		madeLog: [],
+		runningLow: [],
 		...parts,
 	};
 }
@@ -65,6 +67,7 @@ describe('countBarChanges', () => {
 			notes: new Map([['gimlet', 'Less syrup']]),
 			party: new Map([['gimlet', 2]]),
 			madeLog: [MADE],
+			runningLow: ['gin'],
 		});
 
 		expect(countBarChanges(exported, structuredClone(exported))).toBe(0);
@@ -168,6 +171,19 @@ describe('countBarChanges', () => {
 		).toBe(2);
 	});
 
+	it('counts each bottle marked as running low, or no longer, since', () => {
+		expect(
+			countBarChanges(
+				bar({
+					runningLow: ['gin', 'vodka'],
+				}),
+				bar({
+					runningLow: ['gin', 'campari'],
+				}),
+			),
+		).toBe(2);
+	});
+
 	it('adds up changes of every kind', () => {
 		expect(
 			countBarChanges(
@@ -179,8 +195,9 @@ describe('countBarChanges', () => {
 					notes: new Map([['gimlet', 'Less syrup']]),
 					party: new Map([['gimlet', 2]]),
 					madeLog: [MADE],
+					runningLow: ['gin'],
 				}),
 			),
-		).toBe(6);
+		).toBe(7);
 	});
 });

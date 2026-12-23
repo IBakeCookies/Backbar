@@ -116,7 +116,7 @@
 							})}
 						</span>
 					</h2>
-					<!-- Right-aligned over the counts: the label's padding plus the link's width. -->
+					<!-- Right-aligned over an unticked row's count: the label's padding plus the link's width. -->
 					<p class="mt-text-2xs mr-11 px-text-2xs text-right text-2xs text-ty-silent sm:mr-8">
 						{m.shelf_recipes()}
 					</p>
@@ -163,7 +163,30 @@
 											{row.lineCount}
 										</span>
 									</label>
-									<!-- Beside the label, not in it, so the checkbox's name stays the bottle's. -->
+									<!-- The button and the arrow sit beside the label, not in it, so the checkbox's name stays the bottle's. -->
+									{#if isOwned}
+										{@const isRunningLow = shelfStore.isRunningLow(row.id)}
+										<button
+											type="button"
+											aria-pressed={isRunningLow}
+											aria-label={m.shelf_running_low_label({
+												name,
+											})}
+											onclick={() => shelfStore.toggleRunningLow(row.id)}
+											class="flex min-h-11 shrink-0 scroll-mt-68 items-center rounded-md px-text-3xs hover:bg-surface-hover sm:min-h-8"
+										>
+											<span
+												class={cn(
+													'label-badge',
+													isRunningLow
+														? 'border-warning-tint bg-warning-wash text-warning-strong'
+														: 'text-ty-secondary',
+												)}
+											>
+												{m.shelf_running_low()}
+											</span>
+										</button>
+									{/if}
 									<a
 										href={localizeHref(
 											resolve('/(app)/ingredient/[id]', {

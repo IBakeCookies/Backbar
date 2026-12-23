@@ -4,9 +4,10 @@ import type { Rating } from '#lib/data/type/rating.ts';
 import { formatLocalDay } from '#lib/business/utils/day.ts';
 
 const APP = 'backbar';
-const VERSION = 5;
-// From before the made log, and from before the party list too: still imported, and each empties
-// what it lacks, as an import replaces the whole bar.
+const VERSION = 6;
+// From before the running-low marks, then the made log, then the party list: still imported, and
+// each empties what it lacks, as an import replaces the whole bar.
+const MARKLESS_VERSION = 5;
 const MADELESS_VERSION = 4;
 const PARTYLESS_VERSION = 3;
 
@@ -18,6 +19,7 @@ export function writeBarFile(
 	notes: ReadonlyMap<string, string>,
 	party: ReadonlyMap<string, number>,
 	madeLog: readonly MadeEntry[],
+	runningLow: readonly string[],
 	now: number,
 ): File {
 	const content = JSON.stringify(
@@ -39,6 +41,7 @@ export function writeBarFile(
 				servings,
 			})),
 			made: madeLog,
+			runningLow,
 		},
 		null,
 		'\t',
@@ -61,21 +64,23 @@ export function readBarFile(text: string) {
 
 	if (typeof file !== 'object' || file === null) return undefined;
 
-	const { app, version, shelf, ratings, cocktails, notes, party, made } = file as Record<
-		string,
-		unknown
-	>;
+	const { app, version, shelf, ratings, cocktails, notes, party, made, runningLow } =
+		file as Record<string, unknown>;
 
 	// A newer version may hold what this build cannot read; version 1 has no cocktails, version 2 no notes.
 	if (
 		app !== APP ||
-		(version !== VERSION && version !== MADELESS_VERSION && version !== PARTYLESS_VERSION)
+		(version !== VERSION &&
+			version !== MARKLESS_VERSION &&
+			version !== MADELESS_VERSION &&
+			version !== PARTYLESS_VERSION)
 	) {
 		return undefined;
 	}
 
 	const givenParty = version === PARTYLESS_VERSION ? [] : party;
-	const givenMadeLog = version === VERSION ? made : [];
+	const givenMadeLog = version === VERSION || version === MARKLESS_VERSION ? made : [];
+	const givenRunningLow = version === VERSION ? runningLow : [];
 
 	// Refused, not read as empty: an import replaces the bar, so it would empty it.
 	if (
@@ -84,7 +89,8 @@ export function readBarFile(text: string) {
 		!Array.isArray(cocktails) ||
 		!Array.isArray(notes) ||
 		!Array.isArray(givenParty) ||
-		!Array.isArray(givenMadeLog)
+		!Array.isArray(givenMadeLog) ||
+		!Array.isArray(givenRunningLow)
 	) {
 		return undefined;
 	}
@@ -96,5 +102,6 @@ export function readBarFile(text: string) {
 		notes,
 		party: givenParty,
 		made: givenMadeLog,
+		runningLow: givenRunningLow,
 	};
 }

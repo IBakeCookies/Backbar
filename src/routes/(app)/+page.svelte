@@ -19,10 +19,12 @@
 	import { Button } from '#lib/presentation/component/ui/button/index.ts';
 	import { formatDate } from '#lib/presentation/utils/date.ts';
 	import { cn } from '#lib/presentation/utils/index.ts';
-	import { localizeName } from '#lib/presentation/utils/locale.svelte.ts';
+	import { localizeName, sortByLocalizedName } from '#lib/presentation/utils/locale.svelte.ts';
 	import {
 		addIngredientToShelf,
 		addStarterBarToShelf,
+		markIngredientBought,
+		removeIngredientFromRunningLow,
 		removeIngredientFromShelf,
 	} from '#lib/presentation/utils/quick-add.ts';
 	import { watchGridColumns } from '#lib/presentation/utils/grid-column.ts';
@@ -36,6 +38,20 @@
 	let isShelfOpen = $state(false);
 
 	const notMadeInAWhile = $derived(shelfStore.notMadeInAWhile);
+	const runningLow = $derived(
+		sortByLocalizedName(shelfStore.runningLowIds, (ingredientId) =>
+			shelfStore.getName(ingredientId),
+		),
+	);
+
+	// The row leaves on the first click and the next one moves up, so a double-click would take both.
+	function onBoughtClick(event: MouseEvent, ingredientId: string) {
+		if (event.detail <= 1) markIngredientBought(shelfStore, ingredientId);
+	}
+
+	function onRunningLowRemoveClick(event: MouseEvent, ingredientId: string) {
+		if (event.detail <= 1) removeIngredientFromRunningLow(shelfStore, ingredientId);
+	}
 </script>
 
 <SeoHead
@@ -79,6 +95,53 @@
 	</h2>
 {/snippet}
 
+{#snippet runningLowList()}
+	{#if runningLow.length > 0}
+		<section aria-labelledby="home-running-low" class="flex flex-col gap-grid-sm">
+			{@render heading('home-running-low', m.home_running_low(), runningLow.length)}
+			<ul class="card-rows">
+				{#each runningLow as { id, name } (id)}
+					<li class="card-row flex items-center justify-between gap-text-sm">
+						<div class="flex min-w-0 flex-wrap items-center gap-text-xs">
+							<span class="min-w-0 font-medium wrap-break-word hyphens-auto text-ty-primary"
+								>{name}</span
+							>
+							{#if !shelfStore.has(id)}
+								<span class="label-badge border-warning-tint bg-warning-wash text-warning-strong"
+									>{m.home_running_low_out()}</span
+								>
+							{/if}
+						</div>
+						<div class="flex shrink-0 items-center">
+							<Button
+								variant="outline"
+								size="sm"
+								aria-label={m.home_running_low_bought_label({
+									name,
+								})}
+								onclick={(event) => onBoughtClick(event, id)}
+								class="h-11 sm:h-8"
+							>
+								{m.home_running_low_bought()}
+							</Button>
+							<button
+								type="button"
+								aria-label={m.home_running_low_remove({
+									name,
+								})}
+								onclick={(event) => onRunningLowRemoveClick(event, id)}
+								class="icon-action"
+							>
+								<X class="size-4" aria-hidden="true" />
+							</button>
+						</div>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
+{/snippet}
+
 <div class="flex flex-col gap-grid-xl">
 	<div class="flex flex-wrap items-end justify-between gap-x-grid-xl gap-y-grid-md">
 		<ShelfHeader
@@ -109,6 +172,7 @@
 			starterNames={shelfStore.starterBottleIds.map((id) => shelfStore.getName(id))}
 			onStart={() => addStarterBarToShelf(shelfStore)}
 		/>
+		{@render runningLowList()}
 	{:else}
 		<section aria-labelledby="home-ready" class="flex flex-col gap-grid-sm">
 			<div class="flex min-h-11 items-center justify-between gap-grid-sm">
@@ -169,6 +233,8 @@
 			{/if}
 		</section>
 
+		{@render runningLowList()}
+
 		{#if shelfStore.unlockRanking.length > 0}
 			<section aria-labelledby="home-buy-next" class="flex flex-col gap-grid-sm">
 				<div>
@@ -178,14 +244,9 @@
 					</h2>
 					<p class="mt-text-3xs text-sm text-ty-silent">{m.home_buy_next_hint()}</p>
 				</div>
-				<!-- On a phone the rows are one card with dividers; wider, each is its own card. -->
-				<ol
-					class="card-grid card-grid-3 max-sm:grid-cols-1 max-sm:gap-0 max-sm:card-shell max-sm:rounded-xl"
-				>
+				<ol class="card-rows">
 					{#each shelfStore.unlockRanking as row, index (row.ingredientIds[0])}
-						<li
-							class="flex min-w-0 flex-col gap-text-sm p-box-sm max-sm:border-t max-sm:border-line-soft max-sm:first:border-t-0 sm:card-shell sm:rounded-xl"
-						>
+						<li class="flex flex-col gap-text-sm card-row">
 							<!-- The counts sit beside the bottles, or wrap below them when there is no room. -->
 							<div class="flex flex-wrap items-center justify-between gap-text-sm">
 								<div class="flex flex-wrap items-center gap-text-xs">

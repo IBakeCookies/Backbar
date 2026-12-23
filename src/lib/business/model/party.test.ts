@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { catalogueFixture } from '#lib/business/model/catalogue.fixture.ts';
 import {
 	countPartyServings,
+	findRunningLowIds,
 	findUnfilledOptionalIds,
 	listPartyGarnishes,
 	resolveParty,
@@ -78,6 +79,33 @@ describe('resolveParty', () => {
 		},
 	])('reads %o as no picks', (stored) => {
 		expect(resolveParty(stored, CATALOGUE_IDS)).toEqual(new Map());
+	});
+});
+
+// What Amounts' Shelf column calls Running low. Brief: e2e/running-low.e2e.ts.
+describe('findRunningLowIds', () => {
+	it('lists the lines a bottle running low fills, an optional one too', () => {
+		const shelf = new Set(['tequila-blanco', 'triple-sec', 'egg-white']);
+
+		expect(findRunningLowIds(SOURS, shelf, new Set(['tequila-blanco', 'egg-white']))).toEqual(
+			new Set(['tequila-blanco', 'egg-white']),
+		);
+	});
+
+	it('goes by the bottle that fills the line: a low Lemon is what makes Lemon juice', () => {
+		expect(findRunningLowIds(SOURS, new Set(['lemon']), new Set(['lemon']))).toEqual(
+			new Set(['lemon-juice']),
+		);
+	});
+
+	it('leaves out a line its own bottle fills, though a stand-in is running low', () => {
+		expect(findRunningLowIds(SOURS, new Set(['lemon', 'lemon-juice']), new Set(['lemon']))).toEqual(
+			new Set(),
+		);
+	});
+
+	it('leaves out a bottle that is out', () => {
+		expect(findRunningLowIds(SOURS, new Set(), new Set(['tequila-blanco']))).toEqual(new Set());
 	});
 });
 

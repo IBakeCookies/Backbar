@@ -11,6 +11,7 @@ export type ComparedBar = {
 	notes: ReadonlyMap<string, string>;
 	party: ReadonlyMap<string, number>;
 	madeLog: readonly MadeEntry[];
+	runningLow: Iterable<string>;
 };
 
 /** Each own cocktail's content by its id: as JSON, so a copy equals what it was copied from. */
@@ -22,7 +23,7 @@ function listIds(madeLog: readonly MadeEntry[]) {
 	return new Set(madeLog.map((entry) => entry.id));
 }
 
-/** How many bottles, ratings, own cocktails, notes, party picks and made entries differ from the exported bar's: each once, however often it changed. */
+/** How many bottles, ratings, own cocktails, notes, party picks, made entries and running-low marks differ from the exported bar's: each once, however often it changed. */
 export function countBarChanges(exported: ComparedBar, current: ComparedBar): number {
 	return (
 		new Set(exported.shelf).symmetricDifference(new Set(current.shelf)).size +
@@ -30,6 +31,7 @@ export function countBarChanges(exported: ComparedBar, current: ComparedBar): nu
 		countChangedKeys(mapContentById(exported.ownCocktails), mapContentById(current.ownCocktails)) +
 		countChangedKeys(exported.notes, current.notes) +
 		countChangedKeys(exported.party, current.party) +
-		listIds(exported.madeLog).symmetricDifference(listIds(current.madeLog)).size
+		listIds(exported.madeLog).symmetricDifference(listIds(current.madeLog)).size +
+		new Set(exported.runningLow).symmetricDifference(new Set(current.runningLow)).size
 	);
 }

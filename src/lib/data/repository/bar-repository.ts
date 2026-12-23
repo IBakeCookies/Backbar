@@ -8,18 +8,19 @@ import {
 	OWN_COCKTAIL_STORE,
 	PARTY_STORE,
 	putExportedBar,
+	putIngredientId,
 	putMadeEntry,
 	putNote,
 	putOwnCocktail,
 	putPartyPick,
 	putRating,
-	putShelfIngredient,
 	RATING_STORE,
+	RUNNING_LOW_STORE,
 	SHELF_STORE,
 	withTransaction,
 } from '#lib/data/storage/indexed-db.ts';
 
-/** Replaces the saved shelf, ratings, own cocktails, notes, party list and made log, and records them as the bar last exported, in one transaction, so a write that fails partway keeps the whole old bar. */
+/** Replaces the saved shelf, ratings, own cocktails, notes, party list, made log and running-low marks, and records them as the bar last exported, in one transaction, so a write that fails partway keeps the whole old bar. */
 export async function $importBar(
 	shelf: string[],
 	ratings: ReadonlyMap<string, Rating>,
@@ -27,6 +28,7 @@ export async function $importBar(
 	notes: ReadonlyMap<string, string>,
 	party: ReadonlyMap<string, number>,
 	madeLog: readonly MadeEntry[],
+	runningLow: readonly string[],
 ): Promise<void> {
 	await withTransaction(
 		[
@@ -36,6 +38,7 @@ export async function $importBar(
 			NOTE_STORE,
 			PARTY_STORE,
 			MADE_STORE,
+			RUNNING_LOW_STORE,
 			EXPORTED_BAR_STORE,
 		],
 		'readwrite',
@@ -46,6 +49,7 @@ export async function $importBar(
 			const noteStore = transaction.objectStore(NOTE_STORE);
 			const partyStore = transaction.objectStore(PARTY_STORE);
 			const madeStore = transaction.objectStore(MADE_STORE);
+			const runningLowStore = transaction.objectStore(RUNNING_LOW_STORE);
 
 			shelfStore.clear();
 			ratingStore.clear();
@@ -53,8 +57,9 @@ export async function $importBar(
 			noteStore.clear();
 			partyStore.clear();
 			madeStore.clear();
+			runningLowStore.clear();
 
-			for (const ingredientId of shelf) putShelfIngredient(shelfStore, ingredientId);
+			for (const ingredientId of shelf) putIngredientId(shelfStore, ingredientId);
 
 			for (const [cocktailId, rating] of ratings) putRating(ratingStore, cocktailId, rating);
 
@@ -66,6 +71,8 @@ export async function $importBar(
 
 			for (const entry of madeLog) putMadeEntry(madeStore, entry);
 
+			for (const ingredientId of runningLow) putIngredientId(runningLowStore, ingredientId);
+
 			putExportedBar(
 				transaction.objectStore(EXPORTED_BAR_STORE),
 				shelf,
@@ -74,6 +81,7 @@ export async function $importBar(
 				notes,
 				party,
 				madeLog,
+				runningLow,
 			);
 		},
 	);

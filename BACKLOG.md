@@ -10,7 +10,5 @@ Picked, waiting for `/plan`:
 
 Ideas, not yet picked:
 
-- Running low: mark a bottle as nearly empty on `/shelf`. It still counts as
-  owned, and goes on a shopping list.
 - IBA checklist: how many of the 89 IBA cocktails you have made, from the
   I made it log.

@@ -8,7 +8,8 @@
  * - note: one { cocktailId, note } record per cocktail with a note, keyed by cocktailId
  * - party: one { cocktailId, servings } record per cocktail on the party list, keyed by cocktailId
  * - made: one { id, cocktailId, madeAt } record per press of I made it, keyed by id
- * - exported-bar: the bar as last exported or imported, one record holding the six stores' records
+ * - running-low: the ingredient ids the user has marked as running low, each its own key
+ * - exported-bar: the bar as last exported or imported, one record holding the seven stores' records
  */
 
 import type { MadeEntry } from '#lib/data/type/made-entry.ts';
@@ -17,7 +18,7 @@ import type { Rating } from '#lib/data/type/rating.ts';
 import { logWarning } from '#lib/logger.ts';
 
 const DATABASE_NAME = 'backbar';
-const DATABASE_VERSION = 7;
+const DATABASE_VERSION = 8;
 // Both keyed by the on-disk version: this tab has spent its stale-build reload
 // (sessionStorage), and a reload is known to change nothing (localStorage).
 const RELOAD_SPENT_KEY = 'backbar:schema-reload-spent';
@@ -35,12 +36,15 @@ export const PARTY_STORE = 'party';
 
 export const MADE_STORE = 'made';
 
+export const RUNNING_LOW_STORE = 'running-low';
+
 export const EXPORTED_BAR_STORE = 'exported-bar';
 
 // The key of the exported-bar store's one record.
 export const EXPORTED_BAR_KEY = 'bar';
 
-export function putShelfIngredient(store: IDBObjectStore, ingredientId: string) {
+/** For the shelf and the running-low marks, whose records are the ids alone. */
+export function putIngredientId(store: IDBObjectStore, ingredientId: string) {
 	return store.put(ingredientId, ingredientId);
 }
 
@@ -94,6 +98,7 @@ export function putExportedBar(
 	notes: ReadonlyMap<string, string>,
 	party: ReadonlyMap<string, number>,
 	madeLog: readonly MadeEntry[],
+	runningLow: readonly string[],
 ) {
 	return store.put(
 		{
@@ -103,6 +108,7 @@ export function putExportedBar(
 			notes: [...notes].map(([cocktailId, note]) => createNoteRecord(cocktailId, note)),
 			party: [...party].map(([cocktailId, servings]) => createPartyRecord(cocktailId, servings)),
 			madeLog,
+			runningLow,
 		},
 		EXPORTED_BAR_KEY,
 	);
@@ -285,6 +291,10 @@ function open(version?: number): Promise<IDBDatabase> {
 				database.createObjectStore(MADE_STORE, {
 					keyPath: 'id',
 				});
+			}
+
+			if (!database.objectStoreNames.contains(RUNNING_LOW_STORE)) {
+				database.createObjectStore(RUNNING_LOW_STORE);
 			}
 
 			if (!database.objectStoreNames.contains(EXPORTED_BAR_STORE)) {

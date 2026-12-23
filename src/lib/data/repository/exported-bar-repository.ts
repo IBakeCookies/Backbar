@@ -29,8 +29,9 @@ export async function $updateExportedBar(
 	notes: ReadonlyMap<string, string>,
 	party: ReadonlyMap<string, number>,
 	madeLog: readonly MadeEntry[],
+	runningLow: readonly string[],
 ): Promise<void> {
 	await withStore(EXPORTED_BAR_STORE, 'readwrite', (store) =>
-		putExportedBar(store, shelf, ratings, ownCocktails, notes, party, madeLog),
+		putExportedBar(store, shelf, ratings, ownCocktails, notes, party, madeLog, runningLow),
 	);
 }

@@ -68,6 +68,20 @@ export function findUnfilledOptionalIds(catalogue: MatchingCatalogue, shelf: Rea
 	);
 }
 
+/** The ingredients of the cocktails' lines that a bottle running low fills, as itself or as a stand-in. */
+export function findRunningLowIds(
+	catalogue: MatchingCatalogue,
+	shelf: ReadonlySet<string>,
+	runningLowIds: ReadonlySet<string>,
+) {
+	return new Set(
+		matchCocktails(catalogue, shelf)
+			.flatMap((match) => match.lines)
+			.filter(({ filledBy }) => filledBy !== null && runningLowIds.has(filledBy))
+			.map((line) => line.ingredientId),
+	);
+}
+
 /** The picks' servings per glass or per method, keyed by its English word; a pick without one is left out. */
 export function countPartyServings(
 	picks: readonly {

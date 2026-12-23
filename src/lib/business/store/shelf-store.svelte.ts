@@ -16,6 +16,7 @@ import * as noteRepository from '#lib/data/repository/note-repository.ts';
 import * as ownCocktailRepository from '#lib/data/repository/own-cocktail-repository.ts';
 import * as partyRepository from '#lib/data/repository/party-repository.ts';
 import * as ratingRepository from '#lib/data/repository/rating-repository.ts';
+import * as runningLowRepository from '#lib/data/repository/running-low-repository.ts';
 import * as shelfRepository from '#lib/data/repository/shelf-repository.ts';
 import { createId } from '#lib/business/utils/id.ts';
 import {
@@ -62,6 +63,7 @@ import {
 import {
 	countPartyServings,
 	findMissingBottles,
+	findRunningLowIds,
 	findUnfilledOptionalIds,
 	listPartyGarnishes,
 	resolveParty,
@@ -96,7 +98,7 @@ type ReportStorageError = () => void;
 
 /**
  * The catalogue with the cocktails the user added, the bottles ticked on it, the
- * cocktails rated, the notes on them, the party list, the made log and the bar last exported. Reads in the browser only:
+ * cocktails rated, the notes on them, the party list, the made log, the bottles running low and the bar last exported. Reads in the browser only:
  * there is no IndexedDB during SSR, so the server paints the loading state. On a shared bar's link it holds that link's bottles instead, and reads none of the stored bar.
  */
 export class ShelfStore {
@@ -115,6 +117,8 @@ export class ShelfStore {
 	// Servings by cocktail id.
 	readonly #party = new SvelteMap<string, number>();
 	#madeLog = $state.raw<MadeEntry[]>([]);
+	// A bottle marked and since taken off the shelf stays: it is out, and still one to buy.
+	readonly #runningLow = new SvelteSet<string>();
 	// What the bar's changes are counted from: the bar last exported or imported, read on load.
 	#exportedBar = $state.raw<ComparedBar>(this.#copyBar());
 	#isLoaded = $state(false);
@@ -202,7 +206,7 @@ export class ShelfStore {
 			return;
 		}
 
-		// Storage refused: the visit starts with no ticks, ratings, own cocktails, notes, picks or log, and all still work.
+		// Storage refused: the visit starts with no ticks, ratings, own cocktails, notes, picks, log or marks, and all still work.
 		const [
 			storedShelf,
 			storedRatings,
@@ -210,6 +214,7 @@ export class ShelfStore {
 			storedNotes,
 			storedParty,
 			storedMadeLog,
+			storedRunningLow,
 			storedExportedBar,
 		] = await Promise.all([
 			shelfRepository
@@ -230,6 +235,11 @@ export class ShelfStore {
 			madeRepository
 				.$readMadeLog()
 				.catch((error: unknown) => this.#onReadError('Failed to read the made log', error)),
+			runningLowRepository
+				.$readRunningLow()
+				.catch((error: unknown) =>
+					this.#onReadError('Failed to read the running-low marks', error),
+				),
 			exportedBarRepository
 				.$readExportedBar()
 				.catch((error: unknown) => this.#onReadError('Failed to read the last export', error)),
@@ -244,6 +254,7 @@ export class ShelfStore {
 			storedNotes,
 			storedParty,
 			storedMadeLog,
+			storedRunningLow,
 		);
 
 		// Never exported (no record) or unreadable: resolves to an empty bar.
@@ -256,6 +267,7 @@ export class ShelfStore {
 			exported.notes,
 			exported.party,
 			exported.madeLog,
+			exported.runningLow,
 		);
 
 		this.#exportedBar = {
@@ -274,6 +286,7 @@ export class ShelfStore {
 		givenNotes: unknown,
 		givenParty: unknown,
 		givenMadeLog: unknown,
+		givenRunningLow: unknown,
 	) {
 		const { ingredients, cocktails } = this.#loadedCatalogue!;
 
@@ -288,16 +301,16 @@ export class ShelfStore {
 			[...cocktails, ...ownCocktails].map((cocktail) => cocktail.id),
 		);
 
+		const ingredientIds = new SvelteSet(ingredients.map((ingredient) => ingredient.id));
+
 		return {
-			shelf: resolveShelf(
-				givenShelf,
-				new SvelteSet(ingredients.map((ingredient) => ingredient.id)),
-			),
+			shelf: resolveShelf(givenShelf, ingredientIds),
 			ratings: resolveRatings(givenRatings, cocktailIds),
 			ownCocktails,
 			notes: resolveNotes(givenNotes, cocktailIds),
 			party: resolveParty(givenParty, cocktailIds),
 			madeLog: resolveMadeLog(givenMadeLog, cocktailIds),
+			runningLow: resolveShelf(givenRunningLow, ingredientIds),
 		};
 	}
 
@@ -309,14 +322,16 @@ export class ShelfStore {
 		givenNotes: unknown,
 		givenParty: unknown,
 		givenMadeLog: unknown,
+		givenRunningLow: unknown,
 	) {
-		const { shelf, ratings, ownCocktails, notes, party, madeLog } = this.#resolveBar(
+		const { shelf, ratings, ownCocktails, notes, party, madeLog, runningLow } = this.#resolveBar(
 			givenShelf,
 			givenRatings,
 			givenOwnCocktails,
 			givenNotes,
 			givenParty,
 			givenMadeLog,
+			givenRunningLow,
 		);
 
 		this.#ownCocktails = ownCocktails;
@@ -337,6 +352,10 @@ export class ShelfStore {
 
 		for (const [cocktailId, servings] of party) this.#party.set(cocktailId, servings);
 
+		this.#runningLow.clear();
+
+		for (const ingredientId of runningLow) this.#runningLow.add(ingredientId);
+
 		return this.#copyBar();
 	}
 
@@ -349,6 +368,7 @@ export class ShelfStore {
 			notes: new SvelteMap(this.#notes),
 			party: new SvelteMap(this.#party),
 			madeLog: this.#madeLog,
+			runningLow: [...this.#runningLow],
 		};
 	}
 
@@ -382,6 +402,15 @@ export class ShelfStore {
 			this.#shelf.has(ingredientId)
 				? shelfRepository.$updateShelfIngredient(ingredientId)
 				: shelfRepository.$deleteShelfIngredient(ingredientId),
+		);
+	}
+
+	/** Writes only this ingredient's mark, so another tab's marks stay as it left them. */
+	#saveRunningLow(ingredientId: string) {
+		this.#runWrite('Failed to save the running-low mark', () =>
+			this.#runningLow.has(ingredientId)
+				? runningLowRepository.$updateRunningLowIngredient(ingredientId)
+				: runningLowRepository.$deleteRunningLowIngredient(ingredientId),
 		);
 	}
 
@@ -507,6 +536,15 @@ export class ShelfStore {
 
 	has(ingredientId: string): boolean {
 		return this.#shelf.has(ingredientId);
+	}
+
+	isRunningLow(ingredientId: string): boolean {
+		return this.#runningLow.has(ingredientId);
+	}
+
+	/** What to buy: the bottles marked as running low, one that is out (no longer on the shelf) included. */
+	get runningLowIds() {
+		return [...this.#runningLow];
 	}
 
 	/** Ids come from this catalogue, so every one has a name. */
@@ -813,6 +851,11 @@ export class ShelfStore {
 		return findUnfilledOptionalIds(this.#partyCatalogue, this.#shelf);
 	}
 
+	/** The ingredients of the picks' lines that a bottle running low fills. Needs the catalogue loaded. */
+	get partyRunningLowIds() {
+		return findRunningLowIds(this.#partyCatalogue, this.#shelf, this.#runningLow);
+	}
+
 	/** The picks' servings per glass, keyed by its English word. */
 	get partyGlasses() {
 		return countPartyServings(this.partyPicks, 'glass');
@@ -940,20 +983,39 @@ export class ShelfStore {
 			.filter((group) => group.rows.length > 0);
 	}
 
-	add(ingredientId: string): void {
-		this.#shelf.add(ingredientId);
+	/** Puts the bottle's tick and its running-low mark as given: what an Undo needs. */
+	setBottle(ingredientId: string, isOnShelf: boolean, isRunningLow: boolean): void {
+		if (isOnShelf) this.#shelf.add(ingredientId);
+		else this.#shelf.delete(ingredientId);
+
 		this.#saveIngredient(ingredientId);
+
+		if (isRunningLow) this.#runningLow.add(ingredientId);
+		else this.#runningLow.delete(ingredientId);
+
+		this.#saveRunningLow(ingredientId);
 	}
 
+	/** Puts the bottle on the shelf as a new one, so not running low. */
+	add(ingredientId: string): void {
+		this.setBottle(ingredientId, true, false);
+	}
+
+	/** Leaves its running-low mark, which now says the bottle is out. */
 	remove(ingredientId: string): void {
 		this.#shelf.delete(ingredientId);
 		this.#saveIngredient(ingredientId);
 	}
 
 	toggle(ingredientId: string): void {
-		if (!this.#shelf.delete(ingredientId)) this.#shelf.add(ingredientId);
+		if (this.#shelf.has(ingredientId)) this.remove(ingredientId);
+		else this.add(ingredientId);
+	}
 
-		this.#saveIngredient(ingredientId);
+	toggleRunningLow(ingredientId: string): void {
+		if (!this.#runningLow.delete(ingredientId)) this.#runningLow.add(ingredientId);
+
+		this.#saveRunningLow(ingredientId);
 	}
 
 	/** The query's first tickable, unticked row, which Enter ticks; none for a blank query or when none is left. */
@@ -990,6 +1052,7 @@ export class ShelfStore {
 				bar.notes,
 				bar.party,
 				bar.madeLog,
+				bar.runningLow,
 			),
 		);
 
@@ -1000,6 +1063,7 @@ export class ShelfStore {
 			bar.notes,
 			bar.party,
 			bar.madeLog,
+			bar.runningLow,
 			Date.now(),
 		);
 	}
@@ -1025,6 +1089,7 @@ export class ShelfStore {
 			bar.notes,
 			bar.party,
 			bar.made,
+			bar.runningLow,
 		);
 
 		this.#exportedBar = imported;
@@ -1037,6 +1102,7 @@ export class ShelfStore {
 				imported.notes,
 				imported.party,
 				imported.madeLog,
+				imported.runningLow,
 			),
 		);
 

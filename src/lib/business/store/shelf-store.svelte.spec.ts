@@ -467,3 +467,32 @@ describe('made log', () => {
 		).toEqual(['gimlet']);
 	});
 });
+
+// Brief: e2e/running-low.e2e.ts.
+describe('running low', () => {
+	it('leaves the saved marks untouched after a failed read', async () => {
+		const { store: earlier } = await mount();
+
+		earlier.add('gin');
+		earlier.toggleRunningLow('gin');
+		await expectSaved('running-low', 'getAllKeys').toEqual(['gin']);
+
+		IDBDatabase.prototype.transaction = function (
+			this: IDBDatabase,
+			...args: Parameters<IDBDatabase['transaction']>
+		) {
+			if (args[1] === 'readonly') throw new DOMException('Storage is blocked', 'SecurityError');
+
+			return originalTransaction.apply(this, args);
+		};
+
+		const { store } = await mount();
+
+		IDBDatabase.prototype.transaction = originalTransaction;
+		store.add('campari');
+		store.toggleRunningLow('campari');
+		await settle();
+
+		expect(await readSaved('running-low', 'getAllKeys')).toEqual(['gin']);
+	});
+});

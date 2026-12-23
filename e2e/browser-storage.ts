@@ -89,6 +89,11 @@ export function readSavedMadeLog(page: Page) {
 	>;
 }
 
+/** The ids of the bottles saved as running low, those that are out included. */
+export function readSavedRunningLow(page: Page) {
+	return readSavedKeys(page, 'running-low');
+}
+
 /** Saves these ratings, as pressing Like or Dislike would; run after `stockShelf`, which creates the database. */
 export async function stockRatings(page: Page, ratings: Record<string, 'like' | 'dislike'>) {
 	await page.evaluate(

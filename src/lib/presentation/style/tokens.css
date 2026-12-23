@@ -285,6 +285,15 @@
 	);
 }
 
+/* A list of `card-row`s: on a phone one card with dividers; wider, each row is its own card. */
+@utility card-rows {
+	@apply card-grid card-grid-3 max-sm:grid-cols-1 max-sm:gap-0 max-sm:card-shell max-sm:rounded-xl;
+}
+
+@utility card-row {
+	@apply min-w-0 p-box-sm max-sm:border-t max-sm:border-line-soft max-sm:first:border-t-0 sm:card-shell sm:rounded-xl;
+}
+
 /* After `card-shell`: a page of running text — the contact page, the privacy policy. */
 @utility prose-card {
 	@apply max-w-2xl p-box-md text-sm leading-relaxed text-ty-secondary sm:p-box-xl;

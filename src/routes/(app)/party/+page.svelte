@@ -47,6 +47,7 @@
 	);
 	const amounts = $derived(shelfStore.partyAmounts);
 	const unfilledOptionalIds = $derived(shelfStore.partyUnfilledOptionalIds);
+	const runningLowIds = $derived(shelfStore.partyRunningLowIds);
 	const garnishes = $derived(shelfStore.partyGarnishes);
 	const batches = $derived(shelfStore.partyBatches);
 	const suggestions = $derived(shelfStore.partySuggestions);
@@ -313,6 +314,10 @@
 													>
 												{:else if total.isOptional && unfilledOptionalIds.has(id)}
 													<span class="text-ty-silent">{m.party_not_on_shelf()}</span>
+												{:else if runningLowIds.has(id)}
+													<span class="inline-block label-badge text-ty-secondary"
+														>{m.home_running_low()}</span
+													>
 												{:else}
 													<span class="inline-flex items-center gap-text-3xs text-ty-silent"
 														><Check
