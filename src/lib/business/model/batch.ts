@@ -1,8 +1,8 @@
 import type { Cocktail, Ingredient, RecipeLine } from '#lib/data/type/catalogue.ts';
+import { DILUTION_BY_METHOD } from '#lib/data/utils/abv.ts';
 import { traceAncestors } from '#lib/business/utils/reach.ts';
 import { sumNumbers } from '#lib/business/utils/sum.ts';
 import { ML_BY_UNIT, ML_UNIT } from '#lib/business/utils/unit.ts';
-import { DILUTION_BY_METHOD } from '#lib/business/model/dilution.ts';
 import { ASSUMED_INGREDIENT_ID } from '#lib/business/model/matching.ts';
 import { estimateAbv } from '#lib/business/model/own-cocktail.ts';
 

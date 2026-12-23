@@ -1,43 +1,34 @@
-import type {
-	Cocktail,
-	Ingredient,
-	RecipeLine,
-	TranslatableName,
-} from '#lib/data/type/catalogue.ts';
+import type { Cocktail, Ingredient, TranslatableName } from '#lib/data/type/catalogue.ts';
 import type { OwnCocktail } from '#lib/data/type/own-cocktail.ts';
+import type { StrengthRecipe } from '#lib/data/utils/abv.ts';
+import { DILUTION_BY_METHOD, reckonAbv } from '#lib/data/utils/abv.ts';
 import { addUnitPlurals } from '#lib/data/utils/unit-plural.ts';
-import { sumNumbers } from '#lib/business/utils/sum.ts';
 import { tallyTop } from '#lib/business/utils/tally.ts';
 import { ML_UNIT, TOP_UP_UNIT } from '#lib/business/utils/unit.ts';
-import { DILUTION_BY_METHOD } from '#lib/business/model/dilution.ts';
-
-type StrengthRecipe = {
-	method: TranslatableName | null;
-	lines: readonly Pick<RecipeLine, 'ingredientId' | 'amount' | 'unit'>[];
-};
 
 /** The drink's strength from its ml lines; null with a top-up, no ml line, or a method the table lacks. */
 export function estimateAbv(
 	{ method, lines }: StrengthRecipe,
 	ingredientById: ReadonlyMap<string, Pick<Ingredient, 'strength'>>,
 ): number | null {
-	const dilution = method === null ? undefined : DILUTION_BY_METHOD.get(method.en);
 	const measuredLines = lines.filter((line) => line.unit.en === ML_UNIT);
 
 	if (
-		dilution === undefined ||
+		method === null ||
+		!DILUTION_BY_METHOD.has(method.en) ||
 		measuredLines.length === 0 ||
 		lines.some((line) => line.unit.en === TOP_UP_UNIT)
 	) {
 		return null;
 	}
 
-	const alcohol = sumNumbers(
-		// Own lines name catalogue ingredients, checked on read.
-		measuredLines.map((line) => line.amount * ingredientById.get(line.ingredientId)!.strength),
+	return reckonAbv(
+		{
+			method,
+			lines: measuredLines,
+		},
+		ingredientById,
 	);
-
-	return alcohol / (sumNumbers(measuredLines.map((line) => line.amount)) * dilution);
 }
 
 function isTranslatableName(value: unknown): value is TranslatableName {
