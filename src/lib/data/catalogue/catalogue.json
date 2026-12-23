@@ -74807,7 +74807,7 @@
 				"en": "Bacon Fat-Infused bourbon",
 				"de": "Bourbon mit Speckfett-Infusion"
 			},
-			"strength": 0,
+			"strength": 40,
 			"sugarGramsPerLitre": 0,
 			"tasteDescriptors": [
 				"smoky"
@@ -75902,7 +75902,7 @@
 				"en": "Crème de banane",
 				"de": "Crème de Banane"
 			},
-			"strength": 0,
+			"strength": 25,
 			"sugarGramsPerLitre": 300,
 			"tasteDescriptors": [
 				"fruity",
@@ -76385,7 +76385,7 @@
 				"en": "Fino",
 				"de": "Fino"
 			},
-			"strength": 0,
+			"strength": 15,
 			"sugarGramsPerLitre": 2,
 			"tasteDescriptors": [
 				"complex",
@@ -76559,7 +76559,7 @@
 				"en": "Gentian Liqueur",
 				"de": "Enzianlikör"
 			},
-			"strength": 0,
+			"strength": 16,
 			"sugarGramsPerLitre": 200,
 			"tasteDescriptors": [
 				"astringent",

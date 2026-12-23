@@ -51,6 +51,12 @@ type Upstream = {
 	}[];
 };
 
+/** Our corrections to upstream's ingredients, by id. */
+type Overrides = {
+	parentId: Record<string, string>;
+	strength: Record<string, number>;
+};
+
 /** German by English string, except `ingredient`, which is keyed by id. */
 type Translations = Record<
 	'ingredient' | 'tag' | 'glass' | 'method' | 'unit',
@@ -82,14 +88,15 @@ const UNIT_SPELLINGS = new Map([
 
 export function importCatalogue(
 	upstream: Upstream,
-	overrides: Record<string, string>,
+	overrides: Overrides,
 	translations: Translations,
 ): Catalogue {
 	const ids = new Set(upstream.ingredients.map((ingredient) => ingredient._id));
 
-	const unknownIds = Object.entries(overrides)
-		.flat()
-		.filter((id) => !ids.has(id));
+	const unknownIds = [
+		...Object.entries(overrides.parentId).flat(),
+		...Object.keys(overrides.strength),
+	].filter((id) => !ids.has(id));
 
 	if (unknownIds.length > 0) {
 		throw new Error(`The overrides name ids upstream does not have: ${unknownIds.join(', ')}`);
@@ -104,9 +111,9 @@ export function importCatalogue(
 		),
 		ingredients: upstream.ingredients.map((ingredient) => ({
 			id: ingredient._id,
-			parentId: overrides[ingredient._id] ?? ingredient._parent_id,
+			parentId: overrides.parentId[ingredient._id] ?? ingredient._parent_id,
 			name: createName(ingredient.name, translations.ingredient[ingredient._id]),
-			strength: ingredient.strength,
+			strength: overrides.strength[ingredient._id] ?? ingredient.strength,
 			// Upstream names it per ml, but its values are g/L: simple syrup is 600.
 			sugarGramsPerLitre: ingredient.sugar_g_per_ml,
 			tasteDescriptors: ingredient.taste_descriptors.map((word) => word.toLowerCase()),

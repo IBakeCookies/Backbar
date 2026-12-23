@@ -217,14 +217,18 @@ describe('the catalogue', () => {
 		]),
 	);
 
-	function listBatchedIds(cocktailIds: string[]) {
+	function listCatalogueBatches(cocktailIds: string[]) {
 		return listBatches(
 			cocktailIds.map((id) => ({
 				cocktail: cocktailById.get(id)!,
 				servings: 2,
 			})),
 			catalogueIngredientById,
-		).map(({ cocktail }) => cocktail.id);
+		);
+	}
+
+	function listBatchedIds(cocktailIds: string[]) {
+		return listCatalogueBatches(cocktailIds).map(({ cocktail }) => cocktail.id);
 	}
 
 	it('batches the classics, one at least for every ingredient family', () => {
@@ -246,5 +250,15 @@ describe('the catalogue', () => {
 		expect(
 			listBatchedIds(['amalfi-frappe', 'gin-tonic', 'negroni-sbagliato', 'cafe-racer', 'kir']),
 		).toEqual([]);
+	});
+
+	it('freezes the strong drinks whose bottle upstream lists at 0%, and not Bamboo', () => {
+		const strong = ['bentons-old-fashioned', 'rocinante', 'island-time', 'tobacco-road'];
+
+		expect(
+			listCatalogueBatches([...strong, 'bamboo'])
+				.filter(({ isFreezable }) => isFreezable)
+				.map(({ cocktail }) => cocktail.id),
+		).toEqual(strong);
 	});
 });

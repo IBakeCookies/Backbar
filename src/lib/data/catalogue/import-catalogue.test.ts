@@ -1,6 +1,6 @@
 /* `npm run data:update` turns Bar Assistant's data, at one pinned upstream
-   commit, into one committed catalogue the app reads: the hierarchy with our
-   overrides applied, amounts in ml, one spelling per unit, photos linked at
+   commit, into one committed catalogue the app reads: the hierarchy and bottle
+   strengths with our overrides applied, amounts in ml, one spelling per unit, photos linked at
    that commit, German names, and each recipe once. It then reports what
    changed upstream. */
 
@@ -14,7 +14,11 @@ type UpstreamLine = Upstream['cocktails'][number]['ingredients'][number];
 
 const upstream: Upstream = upstreamJson;
 const COMMIT = '230f2d223eeac45ea29b104cbb464901b823afcc';
-const NO_OVERRIDES = {};
+
+const NO_OVERRIDES = {
+	parentId: {},
+	strength: {},
+};
 
 const NO_TRANSLATIONS = {
 	ingredient: {},
@@ -192,7 +196,10 @@ describe('importCatalogue', () => {
 			const catalogue = importCatalogue(
 				upstream,
 				{
-					'vodka-citron': 'spirits',
+					...NO_OVERRIDES,
+					parentId: {
+						'vodka-citron': 'spirits',
+					},
 				},
 				NO_TRANSLATIONS,
 			);
@@ -204,7 +211,10 @@ describe('importCatalogue', () => {
 			const catalogue = importCatalogue(
 				upstream,
 				{
-					'vodka-citron': 'spirits',
+					...NO_OVERRIDES,
+					parentId: {
+						'vodka-citron': 'spirits',
+					},
 				},
 				NO_TRANSLATIONS,
 			);
@@ -217,7 +227,10 @@ describe('importCatalogue', () => {
 				importCatalogue(
 					upstream,
 					{
-						'retired-gin': 'spirits',
+						...NO_OVERRIDES,
+						parentId: {
+							'retired-gin': 'spirits',
+						},
 					},
 					NO_TRANSLATIONS,
 				),
@@ -229,11 +242,53 @@ describe('importCatalogue', () => {
 				importCatalogue(
 					upstream,
 					{
-						'vodka-citron': 'retired-group',
+						...NO_OVERRIDES,
+						parentId: {
+							'vodka-citron': 'retired-group',
+						},
 					},
 					NO_TRANSLATIONS,
 				),
 			).toThrow(/retired-group/);
+		});
+	});
+
+	describe('strength', () => {
+		const catalogue = () =>
+			importCatalogue(
+				upstream,
+				{
+					...NO_OVERRIDES,
+					strength: {
+						'vodka-citron': 37.5,
+					},
+				},
+				NO_TRANSLATIONS,
+			);
+
+		it('gives a bottle the strength the overrides name', () => {
+			expect(findById(catalogue().ingredients, 'vodka-citron').strength).toBe(37.5);
+		});
+
+		it("keeps upstream's strength for a bottle the overrides leave alone", () => {
+			expect(findById(catalogue().ingredients, 'old-tom-gin').strength).toBe(
+				upstream.ingredients.find(({ _id }) => _id === 'old-tom-gin')!.strength,
+			);
+		});
+
+		it('fails when an override names a bottle upstream does not have', () => {
+			expect(() =>
+				importCatalogue(
+					upstream,
+					{
+						...NO_OVERRIDES,
+						strength: {
+							'retired-gin': 40,
+						},
+					},
+					NO_TRANSLATIONS,
+				),
+			).toThrow(/retired-gin/);
 		});
 	});
 
@@ -561,7 +616,10 @@ describe('reportCatalogue', () => {
 		const catalogue = importCatalogue(
 			upstream,
 			{
-				'agave-syrup': 'syrups',
+				...NO_OVERRIDES,
+				parentId: {
+					'agave-syrup': 'syrups',
+				},
 			},
 			NO_TRANSLATIONS,
 		);
@@ -575,16 +633,18 @@ describe('the committed catalogue', () => {
 		expect(readCommitted('catalogue.json').commit).toMatch(/^[0-9a-f]{40}$/);
 	});
 
-	it('carries every committed hierarchy override', () => {
-		const catalogue = readCommitted('catalogue.json');
-		const overrides: Record<string, string> = readCommitted('override.json');
+	it.each(['parentId', 'strength'])('carries every committed %s override', (field) => {
+		const { ingredients } = readCommitted('catalogue.json');
+		const overrides = Object.entries(readCommitted('override.json')[field]);
 
-		const parentOf = (id: string) =>
-			catalogue.ingredients.find((ingredient: { id: string }) => ingredient.id === id)?.parentId;
+		expect(overrides).not.toEqual([]);
 
 		expect(
-			Object.entries(overrides).filter(([child, parent]) => parentOf(child) !== parent),
-		).toEqual([]);
+			overrides.map(([id]) => [
+				id,
+				ingredients.find((ingredient: { id: string }) => ingredient.id === id)?.[field],
+			]),
+		).toEqual(overrides);
 	});
 
 	it('has no oz amounts left', () => {

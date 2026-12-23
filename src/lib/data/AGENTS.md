@@ -80,7 +80,7 @@ and SvelteKit's `cookies.set`.
 ### The catalogue is upstream at one commit plus our additions, merged on read
 
 `npm run data:update` writes `catalogue/catalogue.json` from Bar Assistant with `catalogue/override.json`
-applied, so each ingredient has one `parentId` that matching and the filters both read. Only oz converts
+(parents and strengths) applied, so matching and the filters read one `parentId` per ingredient. Only oz converts
 (30 ml); every other unit keeps upstream's word, spellings merged. A cocktail with an earlier one's name
 and lines is dropped. Photos stay upstream at that commit (a build has none unless asked: `docs/deployment.md`).
 `$readCatalogue` appends `addition.json` (our drinks, `photo: null`) and reads a word that is no unit as

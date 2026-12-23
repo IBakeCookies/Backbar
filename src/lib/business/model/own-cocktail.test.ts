@@ -6,6 +6,7 @@
 import type { RecipeLine } from '#lib/data/type/catalogue.ts';
 import { describe, expect, it } from 'vitest';
 import upstream from '#lib/data/catalogue/catalogue.json';
+import override from '#lib/data/catalogue/override.json';
 import { estimateAbv, resolveOwnCocktails } from '#lib/business/model/own-cocktail.ts';
 
 const INGREDIENT_BY_ID = new Map(
@@ -79,7 +80,12 @@ describe('estimateAbv', () => {
 				cocktail.id !== 'pistachio-martini' &&
 				cocktail.abv !== null &&
 				cocktail.method !== null &&
-				cocktail.lines.every((recipeLine) => recipeLine.unit.en === 'ml'),
+				cocktail.lines.every(
+					(recipeLine) =>
+						recipeLine.unit.en === 'ml' &&
+						// Upstream's `abv` still counts these bottles at 0 %.
+						!Object.hasOwn(override.strength, recipeLine.ingredientId),
+				),
 		);
 
 		const missed = measured.filter(
