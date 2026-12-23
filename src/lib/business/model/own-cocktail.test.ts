@@ -85,11 +85,15 @@ const ALCOHOLIC_FAMILY_IDS = new Set([
 
 describe('estimateAbv', () => {
 	// The weekly data update fails here when upstream adds a bottle without its strength: give it one in override.json.
-	it('has a strength for every bottle of an alcoholic family', () => {
+	it('has a strength for every bottle of an alcoholic family, and for a family a recipe names', () => {
+		const namedIds = new Set(
+			upstream.cocktails.flatMap(({ lines }) => lines.map(({ ingredientId }) => ingredientId)),
+		);
+
 		const weak = upstream.ingredients.filter(
 			({ id, parentId, strength }) =>
 				strength === 0 &&
-				parentId !== null &&
+				(parentId !== null || namedIds.has(id)) &&
 				!ALCOHOLIC_FAMILY_IDS.isDisjointFrom(traceAncestors([id], INGREDIENT_BY_ID)),
 		);
 

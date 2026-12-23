@@ -2394,7 +2394,7 @@
 		{
 			"id": "amalfi-frappe",
 			"name": "Amalfi Frappe",
-			"abv": 16.28,
+			"abv": 16.61,
 			"tags": [
 				{
 					"en": "Citrusy",
@@ -23837,7 +23837,7 @@
 		{
 			"id": "for-mezcalicus-sake",
 			"name": "For Mezcalicus Sake",
-			"abv": 19.79,
+			"abv": 19.8,
 			"tags": [
 				{
 					"en": "Dry",
@@ -75025,7 +75025,7 @@
 				"en": "Bitters",
 				"de": "Bitters"
 			},
-			"strength": 0,
+			"strength": 44.7,
 			"sugarGramsPerLitre": 5,
 			"tasteDescriptors": [
 				"balanced",
