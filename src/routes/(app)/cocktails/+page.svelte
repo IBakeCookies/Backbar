@@ -41,15 +41,6 @@
 	let query = $derived(address.query);
 	const expandedLists = $state<Record<string, boolean>>({});
 
-	function createEmptyFilter(): ListFilter {
-		return {
-			withIds: [],
-			withoutIds: [],
-			strengths: [],
-			tastes: [],
-		};
-	}
-
 	let filter = $derived(address.filter);
 
 	let isFilterPanelOpen = $state(false);
@@ -102,7 +93,8 @@
 	}
 
 	function clearFilters() {
-		setFilter(createEmptyFilter());
+		// What an address with nothing set reads as.
+		setFilter(shelfStore.readCocktailAddress(new URLSearchParams()).filter);
 	}
 
 	function onQueryChange(value: string) {
@@ -308,9 +300,10 @@
 	</div>
 
 	<div class="flex flex-col gap-grid-xl lg:flex-row lg:items-start">
+		<!-- Taller than a short window, the column scrolls by itself: 6.5rem is top-22 and a gap below. -->
 		<aside
 			aria-label={m.cocktails_filters()}
-			class="z-10 flex card-shell flex-col gap-box-sm rounded-xl p-box-md lg:sticky lg:top-22 lg:w-72 lg:shrink-0"
+			class="nice-scrollbar z-10 flex card-shell flex-col gap-box-sm rounded-xl p-box-md lg:sticky lg:top-22 lg:max-h-[calc(100dvh-6.5rem)] lg:w-72 lg:shrink-0 lg:overflow-y-auto"
 		>
 			<div class="flex items-center justify-between gap-text-sm">
 				<h2 class="hidden text-base font-semibold text-ty-primary lg:block">

@@ -17,6 +17,7 @@ describe('createStartMatcher', () => {
 		['MARGARITA', 'Margarita'],
 		['pina', 'Piña Colada'],
 		['tommys', 'Tommy’s Margarita'],
+		['WEISSER', 'Weißer Rum'],
 	])('reads %o as the start of %o, folded', (query, text) => {
 		expect(createStartMatcher(query)(text)).toBe(true);
 	});

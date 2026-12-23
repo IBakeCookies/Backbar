@@ -34,7 +34,7 @@ const IS_TASTE: Record<Taste, true> = {
 	spicy: true,
 };
 
-/** /cocktails' search and filter from its address, which anyone can edit: an unknown value drops out, a repeated one counts once. */
+/** /cocktails' search and filter from its address, which anyone can edit: an unknown value drops out, a repeated one counts once, and of several strengths the first counts, as the filter offers one. */
 export function readCocktailAddress(
 	searchParams: AddressParams,
 	ingredientIds: ReadonlySet<string>,
@@ -48,7 +48,7 @@ export function readCocktailAddress(
 			withoutIds: readUniqueParams(searchParams, LIST_KEY.withoutIds, isIngredient),
 			strengths: readUniqueParams(searchParams, LIST_KEY.strengths, (value): value is Strength =>
 				Object.hasOwn(IS_STRENGTH, value),
-			),
+			).slice(0, 1),
 			tastes: readUniqueParams(searchParams, LIST_KEY.tastes, (value): value is Taste =>
 				Object.hasOwn(IS_TASTE, value),
 			),

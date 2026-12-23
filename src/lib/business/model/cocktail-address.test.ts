@@ -1,6 +1,7 @@
 /* /cocktails keeps its search and filter in the address, which anyone can
    edit: a value the app does not know drops out, a repeated one counts once,
-   and an address written from the filter reads back as the same filter. */
+   one strength at most, and an address written from the filter reads back as
+   the same filter. */
 
 import { describe, expect, it } from 'vitest';
 import { readCocktailAddress, writeCocktailAddress } from '#lib/business/model/cocktail-address.ts';
@@ -31,6 +32,13 @@ describe('readCocktailAddress', () => {
 			strengths: [],
 			tastes: [],
 		});
+	});
+
+	// The filter offers one strength; a hand-made address can name more.
+	it('keeps the first of several strengths', () => {
+		expect(read('?strength=extreme&strength=weak&strength=strong').filter.strengths).toEqual([
+			'weak',
+		]);
 	});
 
 	it('counts a repeated value once', () => {

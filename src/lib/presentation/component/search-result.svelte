@@ -16,14 +16,17 @@
 </script>
 
 <section aria-labelledby="cocktail-results" class={cn('flex flex-col gap-grid-sm', className)}>
-	<h2 id="cocktail-results" class="text-lg font-semibold tracking-tight text-ty-primary">
+	<h2
+		id="cocktail-results"
+		class="text-lg font-semibold tracking-tight wrap-break-word text-ty-primary"
+	>
 		{m.cocktails_results({
 			count: results.length,
 			query: query.trim(),
 		})}
 	</h2>
 	{#if results.length === 0}
-		<p class="text-sm text-ty-silent">
+		<p class="text-sm wrap-break-word text-ty-silent">
 			{isFiltering
 				? m.cocktails_filtered_nothing()
 				: m.cocktails_no_results({

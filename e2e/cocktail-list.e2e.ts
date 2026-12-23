@@ -8,8 +8,11 @@ import { expect, test, type Page } from '@playwright/test';
 import {
 	getCard,
 	getList,
+	getReadyHeading,
 	getSearchBox,
+	isPageFitting,
 	openCocktails,
+	PHONE,
 	PHOTO_HOST,
 	PIXEL,
 	READY_GIMLET,
@@ -125,11 +128,7 @@ test.describe('the lists', () => {
 	test('Ready now counts the cocktails you can mix', async ({ page }) => {
 		await openCocktails(page, READY_GIMLET);
 
-		await expect(
-			getList(page, /^Ready now\b/).getByRole('heading', {
-				level: 2,
-			}),
-		).toHaveText(/^Ready now\s*2$/);
+		await expect(getReadyHeading(page)).toHaveText(/^Ready now\s*2$/);
 	});
 
 	test('a list shows its first three cocktails', async ({ page }) => {
@@ -301,11 +300,14 @@ test.describe('search', () => {
 		).toHaveText('Gimlet');
 	});
 
-	test('says so when no cocktail matches', async ({ page }) => {
+	test('says so when no cocktail matches, however long the word on a phone', async ({ page }) => {
+		const word = 'z'.repeat(60);
+		await page.setViewportSize(PHONE);
 		await page.goto('/cocktails');
-		await getSearchBox(page).fill('zzzz');
+		await getSearchBox(page).fill(word);
 
-		await expect(page.getByText('No cocktail is called “zzzz”.')).toBeVisible();
+		await expect(page.getByText(`No cocktail is called “${word}”.`)).toBeVisible();
+		expect(await isPageFitting(page)).toBe(true);
 	});
 
 	test('puts the lists aside while it runs', async ({ page }) => {

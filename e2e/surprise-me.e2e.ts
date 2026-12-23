@@ -8,8 +8,8 @@ import { expect, test, type Page } from '@playwright/test';
 import {
 	addFilter,
 	getCard,
-	getFilters,
 	getList,
+	getRemoveFilter,
 	getSearchBox,
 	openCocktails,
 	PHOTO_HOST,
@@ -60,12 +60,7 @@ test('Back from the surprise brings your filters back', async ({ page }) => {
 
 	await page.goBack();
 
-	await expect(
-		getFilters(page).getByRole('button', {
-			name: 'Remove filter Light Rum',
-			exact: true,
-		}),
-	).toBeVisible();
+	await expect(getRemoveFilter(page, 'Light Rum')).toBeVisible();
 });
 
 test('is not shown while you search', async ({ page }) => {

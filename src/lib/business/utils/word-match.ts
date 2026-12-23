@@ -19,10 +19,11 @@ export function createStartMatcher(query: string): (text: string) => boolean {
 	return (text) => foldText(text).startsWith(foldedQuery);
 }
 
-/** Tests a name in English or German: `isMatch` holds every word of the query, `isStart` starts with the query, folded. */
+/** Tests a name in English or German, folded: `isMatch` holds every word of the query, `isStart` starts with the query, `isWhole` is the query. */
 export function createNameMatcher(query: string) {
 	const isWordMatch = createWordMatcher(query);
 	const isStartMatch = createStartMatcher(query);
+	const foldedQuery = foldText(query.trim());
 
 	function listTexts(name: TranslatableName) {
 		return [name.en, name.de].filter((text) => text !== undefined);
@@ -31,5 +32,7 @@ export function createNameMatcher(query: string) {
 	return {
 		isMatch: (name: TranslatableName) => listTexts(name).some(isWordMatch),
 		isStart: (name: TranslatableName) => listTexts(name).some(isStartMatch),
+		isWhole: (name: TranslatableName) =>
+			listTexts(name).some((text) => foldText(text) === foldedQuery),
 	};
 }

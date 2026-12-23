@@ -1,6 +1,6 @@
 /* On /cocktails a user narrows the list without touching their shelf:
-   search by name, "With" these ingredients, "Without" those, and a strength
-   (non-alcoholic, weak, medium, strong). */
+   search by name, "With" these ingredients, "Without" those, a strength
+   (non-alcoholic, weak, medium, strong), and tastes. */
 
 import { describe, expect, it } from 'vitest';
 import { catalogueFixture } from '#lib/business/model/catalogue.fixture.ts';
@@ -175,7 +175,32 @@ describe('filterCocktails', () => {
 		});
 	});
 
-	it('applies every filter together', () => {
+	// What gives a cocktail its tastes: cocktail-taste.test.ts.
+	it('keeps the cocktails that have every chosen taste', () => {
+		const words: Record<string, string> = {
+			'lime-juice': 'sour',
+			'citrus-juice': 'sour',
+			'orange-curacao': 'fruity',
+		};
+
+		const catalogue = {
+			...catalogueFixture,
+			ingredients: catalogueFixture.ingredients.map((ingredient) => ({
+				...ingredient,
+				tasteDescriptors: ingredient.id in words ? [words[ingredient.id]] : [],
+			})),
+		};
+
+		const cocktails = filterCocktails(catalogue, {
+			...NO_FILTER,
+			tastes: ['sour', 'fruity'],
+		});
+
+		// Daiquiri is Sour alone.
+		expect(cocktails.map((cocktail) => cocktail.id)).toEqual(['curacao-sour', 'mai-tai']);
+	});
+
+	it('applies the search and a filter together', () => {
 		expect(
 			filterIds({
 				query: 'sour',

@@ -16,6 +16,7 @@ import {
 	getReadyNames,
 	getRemoveFilter,
 	getSearchBox,
+	getTaste,
 	openCocktails,
 	PHONE,
 	PHOTO_HOST,
@@ -215,6 +216,12 @@ test('the picker speaks German at /de/cocktails', async ({ page }) => {
 });
 
 test('on desktop the filters stay in view while the lists scroll', async ({ page }) => {
+	// A small laptop's window, shorter than the filters.
+	await page.setViewportSize({
+		width: 1366,
+		height: 650,
+	});
+
 	await openCocktails(page, WELL_STOCKED);
 
 	await getList(page, /^1 ingredient away\b/)
@@ -223,13 +230,19 @@ test('on desktop the filters stay in view while the lists scroll', async ({ page
 		})
 		.click();
 
-	await getList(page, /^4\+ ingredients away\b/).scrollIntoViewIfNeeded();
+	// Not the last list: at the page's end the column scrolls up with it.
+	await getList(page, /^2 ingredients away\b/).scrollIntoViewIfNeeded();
 
-	await expect(
-		getFilters(page).getByRole('heading', {
-			name: 'Filters',
-		}),
-	).toBeInViewport();
+	await expect(getFilters(page)).toBeInViewport({
+		ratio: 1,
+	});
+
+	await getFilters(page).hover();
+	await page.mouse.wheel(0, 600);
+
+	await expect(getTaste(page, 'Spicy')).toBeInViewport({
+		ratio: 1,
+	});
 });
 
 test('on a phone the filters fold behind a button that counts them, the ones set in view', async ({

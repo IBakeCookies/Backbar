@@ -84,7 +84,7 @@ function cocktail(id: string, name: string, abv: number | null, lines: FixtureLi
 }
 
 export const catalogueFixture = {
-	// No sugar or words: no test of this fixture presses a taste.
+	// No sugar or words: a test that picks a taste gives its ingredients words.
 	ingredients: Object.entries(PARENTS).map(([id, parentId]) => ({
 		id,
 		parentId,

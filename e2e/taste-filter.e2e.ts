@@ -8,10 +8,13 @@ import {
 	getFilters,
 	getFilterToggle,
 	getList,
+	getReadyHeading,
+	getRemoveFilter,
 	getSearchBox,
 	getTaste,
 	getTastes,
 	openCocktails,
+	PHONE,
 	PHOTO_HOST,
 	pressTaste,
 	unfoldFilters,
@@ -112,11 +115,7 @@ test.describe('a taste', () => {
 			})
 			.click();
 
-		await expect(
-			getList(page, /^Ready now\b/).getByRole('heading', {
-				level: 2,
-			}),
-		).toHaveText(/^Ready now\s*15$/);
+		await expect(getReadyHeading(page)).toHaveText(/^Ready now\s*15$/);
 	});
 });
 
@@ -133,10 +132,7 @@ test('a taste narrows the search results, even with an empty shelf', async ({ pa
 
 test.describe('on a phone', () => {
 	test.use({
-		viewport: {
-			width: 390,
-			height: 844,
-		},
+		viewport: PHONE,
 	});
 
 	test('the Filters button counts each taste you press', async ({ page }) => {
@@ -155,12 +151,7 @@ test.describe('on a phone', () => {
 		await getFilterToggle(page).click();
 		await expect(getCard(page, 'Gimlet')).toHaveCount(0);
 
-		await getFilters(page)
-			.getByRole('button', {
-				name: 'Remove filter Bitter',
-				exact: true,
-			})
-			.click();
+		await getRemoveFilter(page, 'Bitter').click();
 
 		await expect(getCard(page, 'Gimlet', getList(page, /^Ready now\b/))).toBeVisible();
 	});
