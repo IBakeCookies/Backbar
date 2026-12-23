@@ -1,16 +1,10 @@
-// Validates stored party picks on read (src/lib/data/AGENTS.md, R4); /party's Shelf column optional
-// check and Prep counts. Brief: e2e/party-list.e2e.ts.
+/* What a stored party list may still name (src/lib/data/AGENTS.md, R4), and what
+   /party says the list takes: the bottles to buy, the amounts, where each one's
+   bottle stands, and what to prepare (the flow: e2e/party-list.e2e.ts). */
 
-import type { TranslatableName } from '#lib/data/type/catalogue.ts';
+import type { Cocktail, RecipeLine } from '#lib/data/type/catalogue.ts';
 import { describe, expect, it } from 'vitest';
-import { catalogueFixture } from '#lib/business/model/catalogue.fixture.ts';
-import {
-	countPartyServings,
-	findRunningLowIds,
-	findUnfilledOptionalIds,
-	listPartyGarnishes,
-	resolveParty,
-} from '#lib/business/model/party.ts';
+import { planParty, resolveParty } from '#lib/business/model/party.ts';
 
 const CATALOGUE_IDS = new Set(['gimlet', 'margarita', 'negroni']);
 
@@ -82,208 +76,310 @@ describe('resolveParty', () => {
 	});
 });
 
-// What Amounts' Shelf column calls Running low. Brief: e2e/running-low.e2e.ts.
-describe('findRunningLowIds', () => {
-	it('lists the lines a bottle running low fills, an optional one too', () => {
-		const shelf = new Set(['tequila-blanco', 'triple-sec', 'egg-white']);
+function named(en: string) {
+	return {
+		en,
+		de: `${en} (de)`,
+	};
+}
 
-		expect(findRunningLowIds(SOURS, shelf, new Set(['tequila-blanco', 'egg-white']))).toEqual(
-			new Set(['tequila-blanco', 'egg-white']),
-		);
-	});
+const ML = named('ml');
 
-	it('goes by the bottle that fills the line: a low Lemon is what makes Lemon juice', () => {
-		expect(findRunningLowIds(SOURS, new Set(['lemon']), new Set(['lemon']))).toEqual(
-			new Set(['lemon-juice']),
-		);
-	});
+function line(ingredientId: string, change: Partial<RecipeLine> = {}): RecipeLine {
+	return {
+		ingredientId,
+		amount: 30,
+		amountMax: null,
+		unit: ML,
+		isOptional: false,
+		isSpecified: false,
+		substituteIds: [],
+		note: null,
+		...change,
+	};
+}
 
-	it('leaves out a line its own bottle fills, though a stand-in is running low', () => {
-		expect(findRunningLowIds(SOURS, new Set(['lemon', 'lemon-juice']), new Set(['lemon']))).toEqual(
-			new Set(),
-		);
-	});
-
-	it('leaves out a bottle that is out', () => {
-		expect(findRunningLowIds(SOURS, new Set(), new Set(['tequila-blanco']))).toEqual(new Set());
-	});
-});
-
-/** Margarita's optional Agave syrup and Whiskey Sour's optional Egg white. */
-const SOURS = {
-	ingredients: catalogueFixture.ingredients,
-	cocktails: catalogueFixture.cocktails.filter(
-		({ id }) => id === 'margarita' || id === 'whiskey-sour',
-	),
-};
-
-describe('findUnfilledOptionalIds', () => {
-	it('lists the optional lines the shelf does not fill, never a required one', () => {
-		expect(findUnfilledOptionalIds(SOURS, new Set())).toEqual(
-			new Set(['agave-syrup', 'egg-white']),
-		);
-	});
-
-	it('leaves out an optional line the shelf fills', () => {
-		expect(findUnfilledOptionalIds(SOURS, new Set(['egg-white']))).toEqual(
-			new Set(['agave-syrup']),
-		);
-	});
-
-	it('leaves out an optional line a stand-in fills', () => {
-		expect(findUnfilledOptionalIds(SOURS, new Set(['egg']))).toEqual(new Set(['agave-syrup']));
-	});
-
-	it('never lists an optional Water line', () => {
-		expect(
-			findUnfilledOptionalIds(
-				{
-					ingredients: catalogueFixture.ingredients,
-					cocktails: [
-						{
-							id: 'long-sour',
-							lines: [
-								{
-									ingredientId: 'water',
-									isOptional: true,
-									isSpecified: false,
-									substituteIds: [],
-								},
-							],
-						},
-					],
-				},
-				new Set(),
-			),
-		).toEqual(new Set());
-	});
-});
-
-const COUPE = {
-	en: 'Coupe',
-	de: 'Coupette',
-};
-
-const ROCKS = {
-	en: 'Rocks',
-	de: 'Tumbler',
-};
-
-const SHAKE = {
-	en: 'Shake',
-	de: 'Shaken',
-};
-
-const STIR = {
-	en: 'Stir',
-	de: 'Rühren',
-};
-
-function prepPick(
-	glass: TranslatableName | null,
-	method: TranslatableName | null,
-	servings: number,
+/** A cocktail of these lines, picked at these servings. */
+function pick(
+	name: string,
+	lines: RecipeLine[],
+	{ servings = 1, ...change }: Partial<Cocktail> & { servings?: number } = {},
 ) {
 	return {
 		cocktail: {
-			glass,
-			method,
+			id: name.toLowerCase(),
+			name,
+			abv: null,
+			tags: [],
+			glass: null,
+			method: null,
+			garnish: null,
+			instructions: '',
+			description: null,
+			photo: null,
+			lines,
+			...change,
 		},
 		servings,
 	};
 }
 
-describe('countPartyServings', () => {
-	const picks = [prepPick(COUPE, SHAKE, 2), prepPick(ROCKS, STIR, 1), prepPick(COUPE, STIR, 3)];
+const INGREDIENTS = ['gin', 'lemon', 'lemon-juice', 'orange-bitters', 'soda', 'water'].map(
+	(id) => ({
+		id,
+		parentId: id === 'gin' ? 'spirits' : null,
+		name: named(id),
+		strength: id === 'gin' ? 40 : 0,
+		sugarGramsPerLitre: null,
+		tasteDescriptors: [],
+	}),
+);
 
-	it('adds the servings of the picks that share a glass, keyed by its English word', () => {
-		expect(countPartyServings(picks, 'glass')).toEqual(
-			new Map([
-				[
-					'Coupe',
-					{
-						name: COUPE,
-						count: 5,
-					},
-				],
-				[
-					'Rocks',
-					{
-						name: ROCKS,
-						count: 1,
-					},
-				],
-			]),
-		);
+function plan(picks: ReturnType<typeof pick>[], shelf: string[] = [], runningLow: string[] = []) {
+	return planParty(picks, {
+		ingredients: INGREDIENTS,
+		shelf: new Set(shelf),
+		runningLowIds: new Set(runningLow),
 	});
-
-	it('counts by method when asked', () => {
-		expect(countPartyServings(picks, 'method')).toEqual(
-			new Map([
-				[
-					'Shake',
-					{
-						name: SHAKE,
-						count: 2,
-					},
-				],
-				[
-					'Stir',
-					{
-						name: STIR,
-						count: 4,
-					},
-				],
-			]),
-		);
-	});
-
-	it('leaves out a pick without one', () => {
-		expect(
-			countPartyServings([prepPick(null, SHAKE, 2), prepPick(ROCKS, null, 1)], 'glass'),
-		).toEqual(
-			new Map([
-				[
-					'Rocks',
-					{
-						name: ROCKS,
-						count: 1,
-					},
-				],
-			]),
-		);
-	});
-});
-
-function garnishPick(garnish: string | null, servings: number) {
-	return {
-		cocktail: {
-			garnish,
-		},
-		servings,
-	};
 }
 
-describe('listPartyGarnishes', () => {
-	it('lists the picks with a garnish, in their order, each beside it', () => {
-		expect(listPartyGarnishes([garnishPick('Lime wheel', 2), garnishPick('Cherry', 3)])).toEqual([
-			{
-				...garnishPick('Lime wheel', 2),
-				garnish: 'Lime wheel',
-			},
-			{
-				...garnishPick('Cherry', 3),
-				garnish: 'Cherry',
-			},
+describe('planParty', () => {
+	describe('the bottles to buy', () => {
+		const FIZZ = pick('Fizz', [line('gin'), line('lemon-juice'), line('soda')]);
+
+		const SOUR = pick('Sour', [
+			line('lemon-juice', {
+				amount: 20,
+			}),
+			line('orange-bitters', {
+				isOptional: true,
+			}),
+			line('water'),
 		]);
+
+		it('lists each bottle once, beside the picks that lack it and what they need of it', () => {
+			const { picks, missingBottles } = plan([FIZZ, SOUR], ['gin']);
+
+			expect(picks.map((planned) => planned.missing)).toEqual([
+				['lemon-juice', 'soda'],
+				['lemon-juice'],
+			]);
+
+			expect([...missingBottles.keys()]).toEqual(['lemon-juice', 'soda']);
+
+			expect(missingBottles.get('lemon-juice')).toMatchObject({
+				cocktailNames: ['Fizz', 'Sour'],
+				totals: [
+					{
+						amount: 50,
+					},
+				],
+			});
+		});
+
+		it('leaves an optional amount out of what a missing bottle needs', () => {
+			const { missingBottles } = plan([
+				pick('Fizz', [
+					line('gin'),
+					line('gin', {
+						amount: 5,
+						isOptional: true,
+					}),
+				]),
+			]);
+
+			expect(missingBottles.get('gin')!.totals.map((total) => total.amount)).toEqual([30]);
+		});
 	});
 
-	it('leaves out a pick without a garnish', () => {
-		expect(listPartyGarnishes([garnishPick(null, 1), garnishPick('Cherry', 3)])).toEqual([
-			{
-				...garnishPick('Cherry', 3),
-				garnish: 'Cherry',
-			},
+	describe('the amounts', () => {
+		function totalsOf(ingredientId: string, picks: ReturnType<typeof pick>[]) {
+			return plan(picks)
+				.amounts.get(ingredientId)!
+				.map(({ amount, amountMax, unit, isOptional }) => [amount, amountMax, unit.en, isOptional]);
+		}
+
+		it('adds an ingredient up over the picks, each times its servings', () => {
+			expect(
+				totalsOf('gin', [
+					pick('Fizz', [line('gin')], {
+						servings: 3,
+					}),
+					pick('Sour', [
+						line('gin', {
+							amount: 45,
+						}),
+					]),
+				]),
+			).toEqual([[135, null, 'ml', false]]);
+		});
+
+		it('is a range when one of its amounts is', () => {
+			expect(
+				totalsOf('gin', [
+					pick(
+						'Fizz',
+						[
+							line('gin', {
+								amount: 45,
+								amountMax: 60,
+							}),
+						],
+						{
+							servings: 2,
+						},
+					),
+					pick('Sour', [line('gin')]),
+				]),
+			).toEqual([[120, 150, 'ml', false]]);
+		});
+
+		it('totals each unit apart, and an optional amount apart from a required one', () => {
+			expect(
+				totalsOf('orange-bitters', [
+					pick('Fizz', [
+						line('orange-bitters'),
+						line('orange-bitters', {
+							amount: 2,
+							unit: named('dashes'),
+						}),
+					]),
+					pick('Sour', [
+						line('orange-bitters', {
+							isOptional: true,
+						}),
+					]),
+				]),
+			).toEqual([
+				[30, null, 'ml', false],
+				[2, null, 'dashes', false],
+				[30, null, 'ml', true],
+			]);
+		});
+
+		it('totals an ingredient one recipe names twice', () => {
+			expect(totalsOf('gin', [pick('Fizz', [line('gin'), line('gin')])])).toEqual([
+				[60, null, 'ml', false],
+			]);
+		});
+
+		it('counts Water', () => {
+			expect(totalsOf('water', [pick('Toddy', [line('water')])])).toEqual([
+				[30, null, 'ml', false],
+			]);
+		});
+	});
+
+	describe('where an ingredient stands', () => {
+		function statusOf(
+			ingredientId: string,
+			lines: RecipeLine[],
+			shelf: string[] = [],
+			runningLow: string[] = [],
+		) {
+			return plan([pick('Fizz', lines)], shelf, runningLow)
+				.amounts.get(ingredientId)!
+				.map((total) => total.status);
+		}
+
+		const OPTIONAL = {
+			isOptional: true,
+		};
+
+		it('is to buy when a pick lacks it, the optional amount of it too', () => {
+			expect(statusOf('gin', [line('gin'), line('gin', OPTIONAL)])).toEqual(['buy', 'buy']);
+		});
+
+		it('is not on your shelf when only optional and lacking', () => {
+			expect(statusOf('gin', [line('gin', OPTIONAL)])).toEqual(['notOnShelf']);
+		});
+
+		it('is on your shelf when its bottle or a stand-in is', () => {
+			expect(statusOf('gin', [line('gin')], ['gin'])).toEqual(['onShelf']);
+
+			expect(statusOf('lemon-juice', [line('lemon-juice', OPTIONAL)], ['lemon'])).toEqual([
+				'onShelf',
+			]);
+		});
+
+		it('takes Water as there, optional or not', () => {
+			expect(statusOf('water', [line('water'), line('water', OPTIONAL)])).toEqual([
+				'onShelf',
+				'onShelf',
+			]);
+		});
+
+		it('goes by the bottle that fills it: a low Lemon is what makes Lemon juice', () => {
+			expect(statusOf('lemon-juice', [line('lemon-juice')], ['lemon'], ['lemon'])).toEqual([
+				'runningLow',
+			]);
+
+			expect(
+				statusOf('lemon-juice', [line('lemon-juice')], ['lemon', 'lemon-juice'], ['lemon']),
+			).toEqual(['onShelf']);
+		});
+
+		it('says an optional one is running low too', () => {
+			expect(statusOf('gin', [line('gin', OPTIONAL)], ['gin'], ['gin'])).toEqual(['runningLow']);
+		});
+
+		it('is to buy, not running low, once the low bottle is out', () => {
+			expect(statusOf('gin', [line('gin')], [], ['gin'])).toEqual(['buy']);
+		});
+	});
+
+	describe('what to prepare', () => {
+		const COUPE = named('Coupe');
+		const ROCKS = named('Rocks');
+		const STIR = named('Stir');
+
+		const { glasses, methods, garnishes, batches } = plan([
+			pick('Alaska', [line('gin')], {
+				glass: COUPE,
+				method: STIR,
+				garnish: 'Lemon twist',
+				servings: 2,
+			}),
+			pick('Fizz', [line('gin')], {
+				glass: ROCKS,
+			}),
+			pick('Sour', [line('lemon-juice')], {
+				glass: COUPE,
+				method: STIR,
+				servings: 3,
+			}),
+			pick('Toddy', [line('water')]),
 		]);
+
+		it('adds up the servings per glass and per method, leaving out a pick without one', () => {
+			expect([...glasses.values()]).toEqual([
+				{
+					name: COUPE,
+					count: 5,
+				},
+				{
+					name: ROCKS,
+					count: 1,
+				},
+			]);
+
+			expect([...methods.values()]).toEqual([
+				{
+					name: STIR,
+					count: 5,
+				},
+			]);
+		});
+
+		it('lists the picks with a garnish', () => {
+			expect(garnishes.map(({ cocktail, servings }) => [cocktail.garnish, servings])).toEqual([
+				['Lemon twist', 2],
+			]);
+		});
+
+		// Which picks can be bottled: batch.test.ts.
+		it('lists the picks to bottle before the party', () => {
+			expect(batches.map((batch) => batch.cocktail.name)).toEqual(['Alaska']);
+		});
 	});
 });

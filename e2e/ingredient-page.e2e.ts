@@ -192,6 +192,18 @@ test.describe('buying it', () => {
 		await expect.poll(() => readSavedShelf(page)).toContain('cola');
 	});
 
+	test('double-clicking Add stays on the page', async ({ page }) => {
+		await openIngredient(page, 'cointreau', ['vodka']);
+		await expect(getAdd(page, 'Add Cointreau to your shelf')).toBeVisible();
+
+		// The buying part leaves, and a link to a stand-in moves up under the pointer.
+		await getAdd(page, 'Add Cointreau to your shelf').dblclick();
+
+		await expect(getBuying(page)).toHaveCount(0);
+		await expect.poll(() => readSavedShelf(page)).toEqual(['cointreau', 'vodka']);
+		await expect(getName(page, 'Cointreau')).toBeVisible();
+	});
+
 	test('Undo takes it off the shelf again', async ({ page }) => {
 		await openIngredient(page, 'cola', WELL_STOCKED);
 		await expect(getAdd(page, 'Add Cola to your shelf')).toBeVisible();

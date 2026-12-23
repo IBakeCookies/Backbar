@@ -7,6 +7,7 @@
 	import { getShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
 	import SeoHead from '#lib/presentation/component/seo-head.svelte';
 	import ShelfHeader from '#lib/presentation/component/shelf-header.svelte';
+	import { onFirstClick } from '#lib/presentation/utils/double-click.ts';
 	import { cn } from '#lib/presentation/utils/index.ts';
 	import { localizeName } from '#lib/presentation/utils/locale.svelte.ts';
 	import { getShelfGroupName } from '#lib/presentation/utils/shelf-group.ts';
@@ -61,7 +62,7 @@
 			</label>
 			<!-- Always one line tall, so the list does not jump as the hint comes and goes. -->
 			<p class="mt-text-2xs min-h-4 truncate text-xs text-ty-silent">
-				{#if query === ''}
+				{#if query.trim() === ''}
 					{m.shelf_filter_hint()}
 				{:else if firstMatchId !== undefined}
 					{m.shelf_filter_pick({
@@ -172,7 +173,7 @@
 											aria-label={m.shelf_running_low_label({
 												name,
 											})}
-											onclick={() => shelfStore.toggleRunningLow(row.id)}
+											onclick={onFirstClick(() => shelfStore.toggleRunningLow(row.id))}
 											class="flex min-h-11 shrink-0 scroll-mt-68 items-center rounded-md px-text-3xs hover:bg-surface-hover sm:min-h-8"
 										>
 											<span

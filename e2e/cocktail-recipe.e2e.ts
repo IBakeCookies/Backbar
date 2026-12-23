@@ -15,8 +15,9 @@ import {
 	openCocktails,
 	PHOTO_HOST,
 	PIXEL,
+	rate,
 } from '#e2e/cocktail-page.ts';
-import { readSavedShelf, stockShelf } from '#e2e/browser-storage.ts';
+import { readSavedRatings, readSavedShelf, stockShelf } from '#e2e/browser-storage.ts';
 
 // Makes Gimlet, ready.
 const READY_GIMLET = ['gin', 'lime-juice', 'simple-syrup'];
@@ -83,6 +84,27 @@ test.describe('from /cocktails', () => {
 		await expect(page).toHaveURL(/\/cocktails\?q=beton$/);
 	});
 
+	test('double-clicking an Add chip on a card adds only that bottle', async ({ page }) => {
+		// Beton is the only search result; the chip beside the added one slides into its place.
+		await openCocktails(page, ['gin']);
+		await getSearchBox(page).fill('beton');
+		const card = getCard(page, 'Beton');
+
+		await card
+			.getByRole('button', {
+				name: 'Add Tonic to your shelf',
+			})
+			.dblclick();
+
+		await expect(
+			card.getByRole('button', {
+				name: /^Add .+ to your shelf$/,
+			}),
+		).toHaveCount(1);
+
+		await expect.poll(() => readSavedShelf(page)).toEqual(['gin', 'tonic']);
+	});
+
 	test('in German, a card opens the German page', async ({ page }) => {
 		await stockShelf(page, READY_GIMLET);
 		await page.goto('/de/cocktails');
@@ -138,6 +160,27 @@ test.describe('the page', () => {
 			.click();
 
 		await expect(page).toHaveURL(/\/cocktails$/);
+	});
+
+	test('double-clicking an Add chip in the recipe stays on the page', async ({ page }) => {
+		await openCocktail(page, 'negroni', ['gin']);
+
+		const add = page.getByRole('button', {
+			name: 'Add Campari to your shelf',
+			exact: true,
+		});
+
+		await expect(add).toBeVisible();
+
+		// Once added, its chip is gone and the next ingredient's link moves up under the pointer.
+		await add.dblclick();
+
+		await expect.poll(() => readSavedShelf(page)).toEqual(['campari', 'gin']);
+		// Rated after it, so a page that opens late is caught.
+		await rate(page, 'Like');
+		await expect.poll(() => readSavedRatings(page)).toEqual(['negroni']);
+
+		await expect(page).toHaveURL(/\/cocktail\/negroni$/);
 	});
 
 	test('a cocktail that is not in the catalogue says so', async ({ page }) => {

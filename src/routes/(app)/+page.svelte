@@ -18,6 +18,7 @@
 	import ShelfHeader from '#lib/presentation/component/shelf-header.svelte';
 	import { Button } from '#lib/presentation/component/ui/button/index.ts';
 	import { formatDate } from '#lib/presentation/utils/date.ts';
+	import { onFirstClick } from '#lib/presentation/utils/double-click.ts';
 	import { cn } from '#lib/presentation/utils/index.ts';
 	import { localizeName, sortByLocalizedName } from '#lib/presentation/utils/locale.svelte.ts';
 	import {
@@ -43,15 +44,6 @@
 			shelfStore.getName(ingredientId),
 		),
 	);
-
-	// The row leaves on the first click and the next one moves up, so a double-click would take both.
-	function onBoughtClick(event: MouseEvent, ingredientId: string) {
-		if (event.detail <= 1) markIngredientBought(shelfStore, ingredientId);
-	}
-
-	function onRunningLowRemoveClick(event: MouseEvent, ingredientId: string) {
-		if (event.detail <= 1) removeIngredientFromRunningLow(shelfStore, ingredientId);
-	}
 </script>
 
 <SeoHead
@@ -119,7 +111,7 @@
 								aria-label={m.home_running_low_bought_label({
 									name,
 								})}
-								onclick={(event) => onBoughtClick(event, id)}
+								onclick={onFirstClick(() => markIngredientBought(shelfStore, id))}
 								class="h-11 sm:h-8"
 							>
 								{m.home_running_low_bought()}
@@ -129,7 +121,7 @@
 								aria-label={m.home_running_low_remove({
 									name,
 								})}
-								onclick={(event) => onRunningLowRemoveClick(event, id)}
+								onclick={onFirstClick(() => removeIngredientFromRunningLow(shelfStore, id))}
 								class="icon-action"
 							>
 								<X class="size-4" aria-hidden="true" />
@@ -225,6 +217,9 @@
 									)}
 									class="after:absolute after:inset-0">{cocktail.name}</a
 								>
+								{#if shelfStore.getRating(cocktail.id) === 'dislike'}
+									<RatingBadge rating="dislike" />
+								{/if}
 								<span class="text-xs text-ty-silent">· {formatDate(lastMadeAt)}</span>
 							</li>
 						{/each}
@@ -264,7 +259,7 @@
 											aria-label={m.cocktails_add({
 												name,
 											})}
-											onclick={() => addIngredientToShelf(shelfStore, ingredientId)}
+											onclick={onFirstClick(() => addIngredientToShelf(shelfStore, ingredientId))}
 											class="h-11 sm:h-8"
 										>
 											<Plus aria-hidden="true" />{name}
@@ -316,20 +311,7 @@
 			</section>
 		{/if}
 
-		<BarStats
-			likedCocktails={shelfStore.likedCocktails}
-			dislikedCocktails={shelfStore.dislikedCocktails}
-			likedTags={shelfStore.likedTags}
-			dislikedTags={shelfStore.dislikedTags}
-			preferredStrength={shelfStore.preferredStrength}
-			busiestBottles={shelfStore.busiestBottles}
-			mostMade={shelfStore.mostMade}
-			ibaCounts={shelfStore.ibaCounts}
-			readyCount={shelfStore.readyCount}
-			readyShare={shelfStore.readyShare}
-			cocktailCount={shelfStore.cocktailCount}
-			bottleCount={shelfStore.bottleCount}
-		>
+		<BarStats stats={shelfStore.stats}>
 			{#snippet shelf(placement)}
 				<section
 					aria-labelledby="home-owned"
@@ -387,7 +369,7 @@
 												aria-label={m.home_remove({
 													name,
 												})}
-												onclick={() => removeIngredientFromShelf(shelfStore, row.id)}
+												onclick={onFirstClick(() => removeIngredientFromShelf(shelfStore, row.id))}
 												class="flex size-11 items-center justify-center rounded-md text-ty-secondary hover:text-ty-primary sm:size-8"
 											>
 												<X class="size-3.5" aria-hidden="true" />

@@ -14,7 +14,6 @@ import {
 	jsonFile,
 	openOtherBrowser,
 	openShelf,
-	REFUSED,
 } from '#e2e/bar-backup.ts';
 import { openCocktail, openSimilar, PHOTO_HOST } from '#e2e/cocktail-page.ts';
 
@@ -208,38 +207,6 @@ test.describe('your bar file', () => {
 		await importBar(other, file);
 
 		await expect(getNoteBox(other)).toHaveValue('');
-	});
-
-	test('a file from before notes is refused', async ({ page }) => {
-		await openShelf(page);
-
-		await importBar(
-			page,
-			jsonFile({
-				app: 'backbar',
-				version: 2,
-				shelf: ['gin'],
-				ratings: [],
-				cocktails: [],
-			}),
-		);
-
-		await expect(page.getByText(REFUSED)).toBeVisible();
-	});
-
-	test('a file without its notes is refused', async ({ page }) => {
-		await openShelf(page);
-
-		const exported = JSON.parse((await exportBar(page)).buffer.toString()) as Record<
-			string,
-			unknown
-		>;
-
-		delete exported.notes;
-
-		await importBar(page, jsonFile(exported));
-
-		await expect(page.getByText(REFUSED)).toBeVisible();
 	});
 });
 

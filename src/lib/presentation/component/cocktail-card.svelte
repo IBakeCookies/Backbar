@@ -15,6 +15,7 @@
 		formatCocktailMeta,
 		formatIngredientNames,
 	} from '#lib/presentation/utils/cocktail-meta.ts';
+	import { onFirstClick, onLinkClick } from '#lib/presentation/utils/double-click.ts';
 	import { cn } from '#lib/presentation/utils/index.ts';
 	import { localizeName } from '#lib/presentation/utils/locale.svelte.ts';
 	import { TASTE_LABEL } from '#lib/presentation/utils/taste-label.ts';
@@ -44,16 +45,6 @@
 		withBadge = false,
 		class: className,
 	}: Props = $props();
-
-	// A double-clicked Add chip is gone by the second click, which then lands on a card.
-	function onCardLinkClick(event: MouseEvent) {
-		if (event.detail > 1) event.preventDefault();
-	}
-
-	// A double-click's second click would take the cocktail straight back off the party list.
-	function onPartyClick(event: MouseEvent) {
-		if (event.detail <= 1) onPartyToggle?.();
-	}
 </script>
 
 <!-- The name's link stretches over the whole card; the buttons sit above it. -->
@@ -81,7 +72,7 @@
 								id: cocktail.id,
 							}),
 						)}
-						onclick={onCardLinkClick}
+						onclick={onLinkClick}
 						class="after:absolute after:inset-0 hover:underline">{cocktail.name}</a
 					>
 				</h3>
@@ -105,7 +96,7 @@
 								: m.party_add_cocktail({
 										name: cocktail.name,
 									})}
-							onclick={onPartyClick}
+							onclick={onFirstClick(onPartyToggle)}
 							class={cn(
 								'relative flex size-11 items-center justify-center rounded-lg border sm:size-8',
 								isOnParty
@@ -145,7 +136,7 @@
 						aria-label={m.cocktails_add({
 							name,
 						})}
-						onclick={() => onAdd(ingredientId)}
+						onclick={onFirstClick(() => onAdd(ingredientId))}
 						class="relative inline-flex min-h-11 items-center gap-text-3xs rounded-lg border border-warning-tint bg-warning-wash px-text-sm text-sm font-semibold text-warning-strong hover:border-warning-line sm:min-h-8"
 					>
 						<Plus class="size-3" aria-hidden="true" />

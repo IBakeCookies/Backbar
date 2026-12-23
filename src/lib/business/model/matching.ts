@@ -1,20 +1,21 @@
 import type { Cocktail, Ingredient, RecipeLine } from '#lib/data/type/catalogue.ts';
 import { traceReach } from '#lib/business/utils/reach.ts';
 
+type MatchingLine = Pick<
+	RecipeLine,
+	'ingredientId' | 'isOptional' | 'isSpecified' | 'substituteIds'
+>;
+
 export type MatchingCatalogue = {
 	ingredients: readonly Pick<Ingredient, 'id' | 'parentId'>[];
 	cocktails: readonly (Pick<Cocktail, 'id'> & {
-		lines: readonly Pick<
-			RecipeLine,
-			'ingredientId' | 'isOptional' | 'isSpecified' | 'substituteIds'
-		>[];
+		lines: readonly MatchingLine[];
 	})[];
 };
 
-type MatchingLine = MatchingCatalogue['cocktails'][number]['lines'][number];
-
-type FilledLine = {
-	ingredientId: string;
+/** One line of a recipe beside the shelf bottle that fills it, and how when that is a stand-in. */
+type FilledLine<Line extends MatchingLine = MatchingLine> = {
+	line: Line;
 	filledBy: string | null;
 	via: 'make' | 'substitute' | 'instead' | null;
 };
@@ -25,7 +26,7 @@ type CocktailMatch = {
 	lines: FilledLine[];
 };
 
-type StandIn = FilledLine & {
+type StandIn = {
 	filledBy: string;
 	via: NonNullable<FilledLine['via']>;
 };
@@ -133,13 +134,16 @@ export function listBottleStandIns(
 	};
 }
 
-function fillLine(line: MatchingLine, bottleById: ReadonlyMap<string, string>): FilledLine {
+function fillLine<Line extends MatchingLine>(
+	line: Line,
+	bottleById: ReadonlyMap<string, string>,
+): FilledLine<Line> {
 	const { ingredientId } = line;
 	const bottle = bottleById.get(ingredientId);
 
 	if (bottle === ingredientId) {
 		return {
-			ingredientId,
+			line,
 			filledBy: bottle,
 			via: null,
 		};
@@ -147,7 +151,7 @@ function fillLine(line: MatchingLine, bottleById: ReadonlyMap<string, string>): 
 
 	if (line.isSpecified) {
 		return {
-			ingredientId,
+			line,
 			filledBy: null,
 			via: null,
 		};
@@ -155,7 +159,7 @@ function fillLine(line: MatchingLine, bottleById: ReadonlyMap<string, string>): 
 
 	if (bottle !== undefined) {
 		return {
-			ingredientId,
+			line,
 			filledBy: bottle,
 			via: MAKES.get(bottle) === ingredientId ? 'make' : 'instead',
 		};
@@ -166,20 +170,31 @@ function fillLine(line: MatchingLine, bottleById: ReadonlyMap<string, string>): 
 		.find((found) => found !== undefined);
 
 	return {
-		ingredientId,
+		line,
 		filledBy: substitute ?? null,
 		via: substitute === undefined ? null : 'substitute',
 	};
 }
 
-function isStandIn(line: FilledLine): line is StandIn {
-	return line.via !== null;
+function isStandIn(filledLine: FilledLine): filledLine is FilledLine & StandIn {
+	return filledLine.via !== null;
 }
 
-function isMissing(line: MatchingLine, filledLine: FilledLine): boolean {
-	return (
-		filledLine.filledBy === null && !line.isOptional && line.ingredientId !== ASSUMED_INGREDIENT_ID
-	);
+function isMissing({ line, filledBy }: FilledLine): boolean {
+	return filledBy === null && !line.isOptional && line.ingredientId !== ASSUMED_INGREDIENT_ID;
+}
+
+function matchLines<Line extends MatchingLine>(
+	recipeLines: readonly Line[],
+	bottleById: ReadonlyMap<string, string>,
+) {
+	const lines = recipeLines.map((line) => fillLine(line, bottleById));
+	const missing = lines.filter(isMissing).map(({ line }) => line.ingredientId);
+
+	return {
+		missing: [...new Set(missing)],
+		lines,
+	};
 }
 
 export function matchCocktails(
@@ -188,19 +203,10 @@ export function matchCocktails(
 ): CocktailMatch[] {
 	const bottleById = expandShelf(catalogue.ingredients, shelf);
 
-	return catalogue.cocktails.map((cocktail) => {
-		const lines = cocktail.lines.map((line) => fillLine(line, bottleById));
-
-		const missing = cocktail.lines
-			.filter((line, index) => isMissing(line, lines[index]))
-			.map((line) => line.ingredientId);
-
-		return {
-			cocktailId: cocktail.id,
-			missing: [...new Set(missing)],
-			lines,
-		};
-	});
+	return catalogue.cocktails.map((cocktail) => ({
+		cocktailId: cocktail.id,
+		...matchLines(cocktail.lines, bottleById),
+	}));
 }
 
 export function bucketMatches<Match extends CocktailMatch>(matches: readonly Match[]) {
@@ -221,24 +227,16 @@ export function bucketMatches<Match extends CocktailMatch>(matches: readonly Mat
 	};
 }
 
-/** One cocktail's match, each line as its row reads: optional and water lines say so whatever fills them. */
+/** One recipe's match, each line as its row reads: optional and water lines say so whatever fills them. */
 export function matchRecipe<Line extends MatchingLine>(
 	ingredients: MatchingCatalogue['ingredients'],
-	cocktail: Pick<Cocktail, 'id'> & {
-		lines: readonly Line[];
-	},
+	recipeLines: readonly Line[],
 	shelf: ReadonlySet<string>,
 ) {
-	const [{ missing, lines }] = matchCocktails(
-		{
-			ingredients,
-			cocktails: [cocktail],
-		},
-		shelf,
-	);
+	const { missing, lines } = matchLines(recipeLines, expandShelf(ingredients, shelf));
 
-	const rows = cocktail.lines.map((line, index): RecipeRow<Line> => {
-		const filledLine = lines[index];
+	const rows = lines.map((filledLine): RecipeRow<Line> => {
+		const { line } = filledLine;
 
 		if (line.isOptional) {
 			return {
@@ -264,7 +262,7 @@ export function matchRecipe<Line extends MatchingLine>(
 
 		return {
 			line,
-			state: isMissing(line, filledLine) ? 'missing' : 'owned',
+			state: isMissing(filledLine) ? 'missing' : 'owned',
 		};
 	});
 

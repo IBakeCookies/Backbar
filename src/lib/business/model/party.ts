@@ -1,7 +1,17 @@
-import type { Cocktail, RecipeLine, TranslatableName } from '#lib/data/type/catalogue.ts';
-import type { MatchingCatalogue } from '#lib/business/model/matching.ts';
+import type {
+	Cocktail,
+	Ingredient,
+	RecipeLine,
+	TranslatableName,
+} from '#lib/data/type/catalogue.ts';
 import { sumNumbers } from '#lib/business/utils/sum.ts';
+import { listBatches } from '#lib/business/model/batch.ts';
 import { ASSUMED_INGREDIENT_ID, matchCocktails } from '#lib/business/model/matching.ts';
+
+type PartyPick = {
+	cocktail: Cocktail;
+	servings: number;
+};
 
 type PartyLine = {
 	line: RecipeLine;
@@ -33,63 +43,8 @@ export function resolveParty(stored: unknown, cocktailIds: ReadonlySet<string>) 
 	return party;
 }
 
-/** Each bottle the cocktails lack, once, beside the cocktails that lack it, in their order. */
-export function findMissingBottles(catalogue: MatchingCatalogue, shelf: ReadonlySet<string>) {
-	const lacks = matchCocktails(catalogue, shelf).flatMap(({ cocktailId, missing }) =>
-		missing.map((ingredientId) => ({
-			ingredientId,
-			cocktailId,
-		})),
-	);
-
-	return new Map(
-		[...Map.groupBy(lacks, (lack) => lack.ingredientId)].map(([ingredientId, bottleLacks]) => [
-			ingredientId,
-			bottleLacks.map((lack) => lack.cocktailId),
-		]),
-	);
-}
-
-/** The ingredients of the cocktails' optional lines the shelf does not fill, stand-ins counted and Water assumed. */
-export function findUnfilledOptionalIds(catalogue: MatchingCatalogue, shelf: ReadonlySet<string>) {
-	const matches = matchCocktails(catalogue, shelf);
-
-	return new Set(
-		catalogue.cocktails.flatMap((cocktail, index) =>
-			cocktail.lines
-				.filter(
-					(line, lineIndex) =>
-						line.isOptional &&
-						line.ingredientId !== ASSUMED_INGREDIENT_ID &&
-						matches[index].lines[lineIndex].filledBy === null,
-				)
-				.map((line) => line.ingredientId),
-		),
-	);
-}
-
-/** The ingredients of the cocktails' lines that a bottle running low fills, as itself or as a stand-in. */
-export function findRunningLowIds(
-	catalogue: MatchingCatalogue,
-	shelf: ReadonlySet<string>,
-	runningLowIds: ReadonlySet<string>,
-) {
-	return new Set(
-		matchCocktails(catalogue, shelf)
-			.flatMap((match) => match.lines)
-			.filter(({ filledBy }) => filledBy !== null && runningLowIds.has(filledBy))
-			.map((line) => line.ingredientId),
-	);
-}
-
 /** The picks' servings per glass or per method, keyed by its English word; a pick without one is left out. */
-export function countPartyServings(
-	picks: readonly {
-		cocktail: Pick<Cocktail, 'glass' | 'method'>;
-		servings: number;
-	}[],
-	field: 'glass' | 'method',
-) {
+function countServings(picks: readonly PartyPick[], field: 'glass' | 'method') {
 	const counts = new Map<
 		string,
 		{
@@ -112,22 +67,6 @@ export function countPartyServings(
 	return counts;
 }
 
-/** The picks with a garnish, in their order, each beside it. */
-export function listPartyGarnishes<PartyPick extends { cocktail: Pick<Cocktail, 'garnish'> }>(
-	picks: readonly PartyPick[],
-) {
-	return picks.flatMap((pick) =>
-		pick.cocktail.garnish === null
-			? []
-			: [
-					{
-						...pick,
-						garnish: pick.cocktail.garnish,
-					},
-				],
-	);
-}
-
 /** One total for lines of one unit and optional flag; a range only when one of its lines is. */
 function sumPartyLines(partyLines: readonly PartyLine[]) {
 	const [{ line: firstLine }] = partyLines;
@@ -147,12 +86,7 @@ function sumPartyLines(partyLines: readonly PartyLine[]) {
 }
 
 /** Each ingredient's totals for the picks' servings, one per unit (by its English word) and optional flag, in the picks' order. */
-export function sumPartyAmounts(
-	picks: readonly {
-		cocktail: Pick<Cocktail, 'lines'>;
-		servings: number;
-	}[],
-) {
+function sumPartyAmounts(picks: readonly PartyPick[]) {
 	const partyLines = picks.flatMap(({ cocktail, servings }) =>
 		cocktail.lines.map((line) => ({
 			line,
@@ -172,4 +106,97 @@ export function sumPartyAmounts(
 			],
 		),
 	);
+}
+
+/**
+ * What the party takes, every list in the picks' order: each pick beside the bottles it lacks;
+ * each bottle to buy beside the picks that lack it and the totals they need; each ingredient's
+ * totals, each saying where its bottle stands; and the glasses, methods, garnishes and batches.
+ */
+export function planParty(
+	picks: readonly PartyPick[],
+	{
+		ingredients,
+		shelf,
+		runningLowIds,
+	}: {
+		ingredients: readonly Ingredient[];
+		shelf: ReadonlySet<string>;
+		runningLowIds: ReadonlySet<string>;
+	},
+) {
+	const matches = matchCocktails(
+		{
+			ingredients,
+			cocktails: picks.map((pick) => pick.cocktail),
+		},
+		shelf,
+	);
+
+	const missingById = new Map(matches.map((match) => [match.cocktailId, match.missing]));
+
+	const plannedPicks = picks.map((pick) => ({
+		...pick,
+		missing: missingById.get(pick.cocktail.id)!,
+	}));
+
+	const missingIds = new Set(plannedPicks.flatMap((pick) => pick.missing));
+	const filledLines = matches.flatMap((match) => match.lines);
+
+	const unfilledOptionalIds = new Set(
+		filledLines
+			.filter(
+				({ line, filledBy }) =>
+					line.isOptional && line.ingredientId !== ASSUMED_INGREDIENT_ID && filledBy === null,
+			)
+			.map(({ line }) => line.ingredientId),
+	);
+
+	// By the bottle that fills the line: a low Lemon is what makes Lemon juice.
+	const lowIds = new Set(
+		filledLines
+			.filter(({ filledBy }) => filledBy !== null && runningLowIds.has(filledBy))
+			.map(({ line }) => line.ingredientId),
+	);
+
+	function getStatus(ingredientId: string, isOptional: boolean) {
+		if (missingIds.has(ingredientId)) return 'buy';
+
+		if (isOptional && unfilledOptionalIds.has(ingredientId)) return 'notOnShelf';
+
+		return lowIds.has(ingredientId) ? 'runningLow' : 'onShelf';
+	}
+
+	const amounts = new Map(
+		[...sumPartyAmounts(picks)].map(([ingredientId, totals]) => [
+			ingredientId,
+			totals.map((total) => ({
+				...total,
+				status: getStatus(ingredientId, total.isOptional),
+			})),
+		]),
+	);
+
+	return {
+		picks: plannedPicks,
+		missingBottles: new Map(
+			[...missingIds].map((ingredientId) => [
+				ingredientId,
+				{
+					cocktailNames: plannedPicks
+						.filter((pick) => pick.missing.includes(ingredientId))
+						.map((pick) => pick.cocktail.name),
+					totals: amounts.get(ingredientId)!.filter((total) => !total.isOptional),
+				},
+			]),
+		),
+		amounts,
+		glasses: countServings(picks, 'glass'),
+		methods: countServings(picks, 'method'),
+		garnishes: picks.filter((pick) => pick.cocktail.garnish !== null),
+		batches: listBatches(
+			picks,
+			new Map(ingredients.map((ingredient) => [ingredient.id, ingredient])),
+		),
+	};
 }

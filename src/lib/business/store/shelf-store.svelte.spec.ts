@@ -78,6 +78,23 @@ afterEach(() => {
 	IDBDatabase.prototype.transaction = originalTransaction;
 });
 
+describe('before the catalogue has loaded', () => {
+	it('answers with empty lists and no match', () => {
+		let store!: ShelfStore;
+
+		render(Harness, {
+			reportStorageError: vi.fn(),
+			onstore: (created: ShelfStore) => (store = created),
+		});
+
+		expect(store.isLoaded).toBe(false);
+		expect(store.ibaGroups).toEqual([]);
+		expect(store.partyPlan.picks).toEqual([]);
+		expect(store.stats.likedCocktails).toEqual([]);
+		expect(store.matchCocktail('negroni')).toBeUndefined();
+	});
+});
+
 describe('filterBuckets', () => {
 	it('counts each list against the same list unfiltered', async () => {
 		const { store } = await mount();
@@ -349,9 +366,9 @@ describe('party list', () => {
 
 		expect(await store.importBar(file)).toBe(true);
 
-		expect(store.partyPicks.map(({ cocktail, servings }) => [cocktail.name, servings])).toEqual([
-			['Backbar Sour', 2],
-		]);
+		expect(
+			store.partyPlan.picks.map(({ cocktail, servings }) => [cocktail.name, servings]),
+		).toEqual([['Backbar Sour', 2]]);
 	});
 
 	it('leaves the saved party list untouched after a failed read', async () => {

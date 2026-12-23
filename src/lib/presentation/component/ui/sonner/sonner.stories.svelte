@@ -1,7 +1,7 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/sveltekit';
 	import Toaster from './sonner.svelte';
-	import { showToast, TOAST_SEVERITIES } from '#lib/presentation/utils/toast.ts';
+	import { showToast } from '#lib/presentation/utils/toast.ts';
 
 	const { Story } = defineMeta({
 		title: 'UI/Toaster',
@@ -17,7 +17,7 @@
 	// The toaster renders imperatively, so a story has to raise something for the
 	// a11y pass to have anything to check.
 	onMount(() => {
-		for (const severity of TOAST_SEVERITIES) showToast[severity](`A ${severity} message.`);
+		for (const [severity, show] of Object.entries(showToast)) show(`A ${severity} message.`);
 	});
 
 	// <Story name="Every severity"> — Every severity at once, so the theme toolbar shows all four

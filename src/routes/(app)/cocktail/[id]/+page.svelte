@@ -31,6 +31,7 @@
 	import * as Dialog from '#lib/presentation/component/ui/dialog/index.ts';
 	import { formatAbv, formatAmount, formatPercent } from '#lib/presentation/utils/amount.ts';
 	import { formatDate } from '#lib/presentation/utils/date.ts';
+	import { onFirstClick, onLinkClick } from '#lib/presentation/utils/double-click.ts';
 	import { cn } from '#lib/presentation/utils/index.ts';
 	import { localizeName } from '#lib/presentation/utils/locale.svelte.ts';
 	import { addIngredientToShelf, markCocktailMade } from '#lib/presentation/utils/quick-add.ts';
@@ -194,11 +195,16 @@
 		class="field-input leading-relaxed"></textarea>
 {/snippet}
 
-{#snippet rateButton(label: string, Icon: typeof ThumbsUp, isPressed: boolean, onclick: () => void)}
+{#snippet rateButton(
+	label: string,
+	Icon: typeof ThumbsUp,
+	isPressed: boolean,
+	onToggle: () => void,
+)}
 	<button
 		type="button"
 		aria-pressed={isPressed}
-		{onclick}
+		onclick={onFirstClick(onToggle)}
 		class={cn(
 			'inline-flex min-h-11 flex-1 items-center justify-center whitespace-nowrap gap-text-xs rounded-lg border px-text-sm text-sm font-semibold backdrop-blur',
 			isPressed ? 'border-brand-tint bg-brand-wash text-brand-strong' : 'text-ty-primary',
@@ -373,7 +379,7 @@
 				<Button
 					variant="outline"
 					class="h-11 px-box-sm"
-					onclick={() => shelfStore.togglePartyPick(cocktail.id)}
+					onclick={onFirstClick(() => shelfStore.togglePartyPick(cocktail.id))}
 				>
 					<PartyPopper aria-hidden="true" />
 					{isOnParty ? m.cocktail_party_remove() : m.cocktail_party_add()}
@@ -381,7 +387,7 @@
 				<Button
 					variant={missing.length === 0 ? 'default' : 'outline'}
 					class="h-11 px-box-sm backdrop-blur"
-					onclick={() => markCocktailMade(shelfStore, cocktail.id)}
+					onclick={onFirstClick(() => markCocktailMade(shelfStore, cocktail.id))}
 				>
 					<Martini aria-hidden="true" />
 					{m.cocktail_made()}
@@ -397,7 +403,7 @@
 						<button
 							type="button"
 							aria-label={m.cocktail_made_remove_last()}
-							onclick={() => shelfStore.unmarkLastMade(cocktail.id)}
+							onclick={onFirstClick(() => shelfStore.unmarkLastMade(cocktail.id))}
 							class="flex size-11 shrink-0 items-center justify-center rounded-md text-ty-secondary hover:text-ty-primary sm:size-8"
 						>
 							<X class="size-3.5" aria-hidden="true" />
@@ -447,6 +453,7 @@
 													id: row.line.ingredientId,
 												}),
 											)}
+											onclick={onLinkClick}
 											class={cn(
 												'font-semibold hover:underline',
 												row.state === 'optional' ? 'text-ty-secondary' : 'text-ty-primary',

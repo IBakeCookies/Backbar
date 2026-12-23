@@ -20,11 +20,17 @@ function match(shelf: string[], cocktailId: string) {
 }
 
 function matchLine(shelf: string[], cocktailId: string, ingredientId: string) {
-	const found = match(shelf, cocktailId).lines.find((line) => line.ingredientId === ingredientId);
+	const found = match(shelf, cocktailId).lines.find(
+		({ line }) => line.ingredientId === ingredientId,
+	);
 
 	if (!found) throw new Error(`${cocktailId} has no ${ingredientId} line`);
 
-	return found;
+	return {
+		ingredientId,
+		filledBy: found.filledBy,
+		via: found.via,
+	};
 }
 
 describe('matchCocktails', () => {

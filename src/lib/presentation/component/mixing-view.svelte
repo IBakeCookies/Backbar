@@ -2,6 +2,7 @@
 	import * as m from '#lib/paraglide/messages.js';
 	import { Button } from '#lib/presentation/component/ui/button/index.ts';
 	import * as Dialog from '#lib/presentation/component/ui/dialog/index.ts';
+	import { onFirstClick } from '#lib/presentation/utils/double-click.ts';
 	import { cn } from '#lib/presentation/utils/index.ts';
 	import { keepScreenOn } from '#lib/presentation/utils/wake-lock.ts';
 
@@ -112,7 +113,7 @@
 				{m.common_next()}
 			</Button>
 		{:else}
-			<Button class="h-14 text-lg" onclick={onMade}>
+			<Button class="h-14 text-lg" onclick={onFirstClick(onMade)}>
 				{m.cocktail_made()}
 			</Button>
 		{/if}

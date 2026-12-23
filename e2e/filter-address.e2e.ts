@@ -254,3 +254,19 @@ test.describe('the address', () => {
 		await expect(searchBox).toHaveValue('negroni');
 	});
 });
+
+test('double-clicking a filter’s X takes off only that filter', async ({ page }) => {
+	await page.goto('/cocktails?with=campari&with=cointreau&with=gin');
+
+	const removes = page.getByRole('button', {
+		name: /^Remove filter /,
+	});
+
+	await expect(removes).toHaveCount(3);
+
+	// The next filter slides into its place, where the second click lands.
+	await removes.first().dblclick();
+
+	await expect(page).toHaveURL(/\?with=cointreau&with=gin$/);
+	await expect(removes).toHaveCount(2);
+});

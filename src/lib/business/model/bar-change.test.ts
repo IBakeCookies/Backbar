@@ -1,9 +1,9 @@
 /* How many things in the bar differ from the bar last exported: the count the
    export reminder shows (the flow: e2e/bar-backup.e2e.ts, "Export reminder"). */
 
+import type { Bar } from '#lib/data/type/bar.ts';
 import type { MadeEntry } from '#lib/data/type/made-entry.ts';
 import type { OwnCocktail } from '#lib/data/type/own-cocktail.ts';
-import type { Rating } from '#lib/data/type/rating.ts';
 import { describe, expect, it } from 'vitest';
 import { countBarChanges } from '#lib/business/model/bar-change.ts';
 
@@ -35,23 +35,13 @@ const MADE: MadeEntry = {
 };
 
 /** An empty bar with the given parts. */
-function bar(
-	parts: Partial<{
-		shelf: string[];
-		ratings: Map<string, Rating>;
-		ownCocktails: OwnCocktail[];
-		notes: Map<string, string>;
-		party: Map<string, number>;
-		madeLog: MadeEntry[];
-		runningLow: string[];
-	}> = {},
-) {
+function bar(parts: Partial<Bar> = {}): Bar {
 	return {
 		shelf: [],
-		ratings: new Map<string, Rating>(),
+		ratings: new Map(),
 		ownCocktails: [],
-		notes: new Map<string, string>(),
-		party: new Map<string, number>(),
+		notes: new Map(),
+		party: new Map(),
 		madeLog: [],
 		runningLow: [],
 		...parts,

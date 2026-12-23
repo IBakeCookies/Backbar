@@ -21,6 +21,7 @@
 	import SeoHead from '#lib/presentation/component/seo-head.svelte';
 	import ShelfHeader from '#lib/presentation/component/shelf-header.svelte';
 	import { Button } from '#lib/presentation/component/ui/button/index.ts';
+	import { onFirstClick } from '#lib/presentation/utils/double-click.ts';
 	import { cn } from '#lib/presentation/utils/index.ts';
 	import { localizeName } from '#lib/presentation/utils/locale.svelte.ts';
 	import { addIngredientToShelf, addStarterBarToShelf } from '#lib/presentation/utils/quick-add.ts';
@@ -219,7 +220,7 @@
 				name,
 			})}
 			disabled={!shelfStore.isLoaded}
-			onclick={onRemove}
+			onclick={onFirstClick(onRemove)}
 			class="flex size-11 items-center justify-center rounded-md lg:size-8"
 		>
 			<X class="size-3.5" aria-hidden="true" />
@@ -417,7 +418,7 @@
 								type="button"
 								aria-pressed={isPressed}
 								disabled={!shelfStore.isLoaded}
-								onclick={() => toggleTaste(taste)}
+								onclick={onFirstClick(() => toggleTaste(taste))}
 								class={cn(
 									'min-h-11 rounded-lg border px-text-sm text-sm font-semibold lg:min-h-8',
 									isPressed

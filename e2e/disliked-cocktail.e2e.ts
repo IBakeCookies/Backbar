@@ -1,8 +1,8 @@
 /* A user who dislikes a cocktail still sees it everywhere it belongs, marked
    with a thumbs down and in the place it would have unrated, so a friend at
    their bar sees the closest match first: in /cocktails' lists and search,
-   Home's Ready now and Not made in a while, Buy next's names, Similar and an
-   ingredient's page. Similar lists cocktails until five they do not dislike are shown,
+   Home's Ready now, Not made in a while and Most made, Buy next's names, Similar,
+   the IBA list and an ingredient's page. Similar lists cocktails until five they do not dislike are shown,
    each with how alike it is. Buy next still ranks a bottle by the cocktails it
    makes ready that they do not dislike; Surprise me still passes over one they
    dislike. In German at /de. */
@@ -18,7 +18,7 @@ import {
 	WELL_STOCKED,
 	WIDE,
 } from '#e2e/cocktail-page.ts';
-import { stockRatings, stockShelf } from '#e2e/browser-storage.ts';
+import { stockMadeLog, stockRatings, stockShelf } from '#e2e/browser-storage.ts';
 
 type Ratings = Record<string, 'like' | 'dislike'>;
 
@@ -425,6 +425,71 @@ test.describe('Similar cocktails', () => {
 			),
 		).toBeVisible();
 	});
+});
+
+test('a cocktail you dislike and have made is marked Disliked in every list of those you made', async ({
+	page,
+}) => {
+	await stockShelf(page, WELL_STOCKED);
+
+	await stockRatings(page, {
+		negroni: 'dislike',
+		daiquiri: 'like',
+	});
+
+	// Midday in Berlin, over 30 days ago.
+	await stockMadeLog(page, [
+		['negroni', '2026-11-10T12:00:00+01:00'],
+		['daiquiri', '2026-11-11T12:00:00+01:00'],
+	]);
+
+	await page.goto('/');
+
+	for (const list of [
+		getList(page, /^Not made in a while$/),
+		getList(page, /^Your bar in numbers$/).getByRole('region', {
+			name: 'Most made',
+			exact: true,
+		}),
+	]) {
+		const rows = list.getByRole('listitem');
+
+		await expect
+			.soft(
+				getRatingMark(
+					rows.filter({
+						hasText: 'Negroni',
+					}),
+					'Disliked',
+				),
+			)
+			.toBeVisible();
+
+		// Only a dislike is marked, as in Buy next and Similar.
+		await expect.soft(getRatingMark(list, /^(Liked|Disliked)$/)).toHaveCount(1);
+	}
+
+	await page.goto('/iba');
+
+	await expect(
+		page.getByRole('link', {
+			name: 'Negroni',
+			exact: true,
+		}),
+	).toBeVisible();
+
+	await expect
+		.soft(
+			getRatingMark(
+				page.getByRole('main').getByRole('listitem').filter({
+					hasText: 'Negroni',
+				}),
+				'Disliked',
+			),
+		)
+		.toBeVisible();
+
+	await expect.soft(getRatingMark(page.getByRole('main'), /^(Liked|Disliked)$/)).toHaveCount(1);
 });
 
 test.describe('on an ingredient’s page', () => {

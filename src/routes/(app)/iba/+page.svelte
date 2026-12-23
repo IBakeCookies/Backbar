@@ -4,6 +4,7 @@
 	import * as m from '#lib/paraglide/messages.js';
 	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import { getShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
+	import RatingBadge from '#lib/presentation/component/rating-badge.svelte';
 	import ReadinessBadge from '#lib/presentation/component/readiness-badge.svelte';
 	import SeoHead from '#lib/presentation/component/seo-head.svelte';
 	import { formatDate } from '#lib/presentation/utils/date.ts';
@@ -75,6 +76,9 @@
 									class="min-w-0 flex-1 font-semibold text-ty-primary after:absolute after:inset-0 hover:underline"
 									>{cocktail.name}</a
 								>
+								{#if shelfStore.getRating(cocktail.id) === 'dislike'}
+									<RatingBadge rating="dislike" />
+								{/if}
 								{#if lastMadeAt === undefined}
 									<ReadinessBadge {missingCount} />
 								{:else}

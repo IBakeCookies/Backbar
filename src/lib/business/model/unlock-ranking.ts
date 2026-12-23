@@ -22,19 +22,21 @@ export function listUnlocks(
 		cocktails: catalogue.cocktails.toSorted(compareCocktailsByName),
 	};
 
-	const missingCounts = matchCocktails(nameOrdered, shelf).map((match) => match.missing.length);
+	const missingCountById = new Map(
+		matchCocktails(nameOrdered, shelf).map((match) => [match.cocktailId, match.missing.length]),
+	);
 
 	return ingredientIds.map((id) => {
-		const matches = matchCocktails(nameOrdered, new Set([...shelf, id]));
+		const closer = matchCocktails(nameOrdered, new Set([...shelf, id])).filter(
+			(match) => match.missing.length < missingCountById.get(match.cocktailId)!,
+		);
 
 		return {
 			id,
-			readyIds: matches
-				.filter((match, index) => missingCounts[index] > 0 && match.missing.length === 0)
+			readyIds: closer
+				.filter((match) => match.missing.length === 0)
 				.map((match) => match.cocktailId),
-			closerCount: matches.filter(
-				(match, index) => match.missing.length > 0 && match.missing.length < missingCounts[index],
-			).length,
+			closerCount: closer.filter((match) => match.missing.length > 0).length,
 		};
 	});
 }

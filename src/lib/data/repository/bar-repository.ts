@@ -1,6 +1,4 @@
-import type { MadeEntry } from '#lib/data/type/made-entry.ts';
-import type { OwnCocktail } from '#lib/data/type/own-cocktail.ts';
-import type { Rating } from '#lib/data/type/rating.ts';
+import type { Bar } from '#lib/data/type/bar.ts';
 import {
 	EXPORTED_BAR_STORE,
 	MADE_STORE,
@@ -21,15 +19,7 @@ import {
 } from '#lib/data/storage/indexed-db.ts';
 
 /** Replaces the saved shelf, ratings, own cocktails, notes, party list, made log and running-low marks, and records them as the bar last exported, in one transaction, so a write that fails partway keeps the whole old bar. */
-export async function $importBar(
-	shelf: string[],
-	ratings: ReadonlyMap<string, Rating>,
-	ownCocktails: OwnCocktail[],
-	notes: ReadonlyMap<string, string>,
-	party: ReadonlyMap<string, number>,
-	madeLog: readonly MadeEntry[],
-	runningLow: readonly string[],
-): Promise<void> {
+export async function $importBar(bar: Bar): Promise<void> {
 	await withTransaction(
 		[
 			SHELF_STORE,
@@ -59,30 +49,22 @@ export async function $importBar(
 			madeStore.clear();
 			runningLowStore.clear();
 
-			for (const ingredientId of shelf) putIngredientId(shelfStore, ingredientId);
+			for (const ingredientId of bar.shelf) putIngredientId(shelfStore, ingredientId);
 
-			for (const [cocktailId, rating] of ratings) putRating(ratingStore, cocktailId, rating);
+			for (const [cocktailId, rating] of bar.ratings) putRating(ratingStore, cocktailId, rating);
 
-			for (const ownCocktail of ownCocktails) putOwnCocktail(ownCocktailStore, ownCocktail);
+			for (const ownCocktail of bar.ownCocktails) putOwnCocktail(ownCocktailStore, ownCocktail);
 
-			for (const [cocktailId, note] of notes) putNote(noteStore, cocktailId, note);
+			for (const [cocktailId, note] of bar.notes) putNote(noteStore, cocktailId, note);
 
-			for (const [cocktailId, servings] of party) putPartyPick(partyStore, cocktailId, servings);
+			for (const [cocktailId, servings] of bar.party)
+				putPartyPick(partyStore, cocktailId, servings);
 
-			for (const entry of madeLog) putMadeEntry(madeStore, entry);
+			for (const entry of bar.madeLog) putMadeEntry(madeStore, entry);
 
-			for (const ingredientId of runningLow) putIngredientId(runningLowStore, ingredientId);
+			for (const ingredientId of bar.runningLow) putIngredientId(runningLowStore, ingredientId);
 
-			putExportedBar(
-				transaction.objectStore(EXPORTED_BAR_STORE),
-				shelf,
-				ratings,
-				ownCocktails,
-				notes,
-				party,
-				madeLog,
-				runningLow,
-			);
+			putExportedBar(transaction.objectStore(EXPORTED_BAR_STORE), bar);
 		},
 	);
 }

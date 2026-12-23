@@ -23,7 +23,6 @@ import {
 	jsonFile,
 	openOtherBrowser,
 	openShelf,
-	REFUSED,
 } from '#e2e/bar-backup.ts';
 import {
 	getCard,
@@ -281,6 +280,25 @@ test.describe('New cocktail', () => {
 			.click();
 
 		await expect(getField(page, 'Amount of Gin')).toHaveCount(0);
+	});
+
+	test('double-clicking Remove takes out only that ingredient', async ({ page }) => {
+		await openNewCocktail(page);
+
+		for (const ingredient of ['Gin', 'Lemon juice', 'Simple Syrup']) {
+			await pickIngredient(page, ingredient);
+		}
+
+		// The next line moves up under the pointer, where the second click lands.
+		await page
+			.getByRole('button', {
+				name: 'Remove Gin',
+				exact: true,
+			})
+			.dblclick();
+
+		await expect(getIngredientRows(page)).toContainText(['Lemon juice', 'Simple Syrup']);
+		await expect(getIngredientRows(page)).toHaveCount(2);
 	});
 });
 
@@ -1007,37 +1025,6 @@ test.describe('your bar file', () => {
 		await search(other, 'backbar');
 
 		await expect(other.getByText('No cocktail is called “backbar”.')).toBeVisible();
-	});
-
-	test('a file from before own cocktails is refused', async ({ page }) => {
-		await openShelf(page);
-
-		await importBar(
-			page,
-			jsonFile({
-				app: 'backbar',
-				version: 1,
-				shelf: ['gin'],
-				ratings: [],
-			}),
-		);
-
-		await expect(page.getByText(REFUSED)).toBeVisible();
-	});
-
-	test('a file without its cocktails is refused', async ({ page }) => {
-		await addCocktail(page, BACKBAR_SOUR);
-
-		const exported = JSON.parse((await exportBar(page)).buffer.toString()) as Record<
-			string,
-			unknown
-		>;
-
-		delete exported.cocktails;
-
-		await importBar(page, jsonFile(exported));
-
-		await expect(page.getByText(REFUSED)).toBeVisible();
 	});
 });
 

@@ -10,6 +10,7 @@
 	import CocktailListSkeleton from '#lib/presentation/component/cocktail-list-skeleton.svelte';
 	import RatingBadge from '#lib/presentation/component/rating-badge.svelte';
 	import { Button } from '#lib/presentation/component/ui/button/index.ts';
+	import { onLinkClick } from '#lib/presentation/utils/double-click.ts';
 	import { watchGridColumns } from '#lib/presentation/utils/grid-column.ts';
 	import { localizeName, sortByLocalizedName } from '#lib/presentation/utils/locale.svelte.ts';
 	import { addIngredientToShelf } from '#lib/presentation/utils/quick-add.ts';
@@ -32,6 +33,7 @@
 	<li class="flex items-center gap-text-xs">
 		<a
 			{href}
+			onclick={onLinkClick}
 			class="inline-flex min-h-11 items-center rounded-lg bg-surface-inset px-text-sm text-sm font-medium text-ty-primary hover:underline sm:min-h-8"
 			>{text}</a
 		>

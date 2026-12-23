@@ -2,8 +2,7 @@
    party list, made log and running-low marks in one go: a write that fails partway keeps the
    whole old bar, never half of each. */
 
-import type { MadeEntry } from '#lib/data/type/made-entry.ts';
-import type { OwnCocktail } from '#lib/data/type/own-cocktail.ts';
+import type { Bar } from '#lib/data/type/bar.ts';
 import type { Rating } from '#lib/data/type/rating.ts';
 import type * as barRepository from '#lib/data/repository/bar-repository.ts';
 import { IDBFactory } from 'fake-indexeddb';
@@ -32,27 +31,17 @@ async function openBrowserWithABar() {
 }
 
 /** Imports a bar of Gin with these parts; the rest is empty. */
-function importBar(
-	bar: typeof barRepository,
-	parts: Partial<{
-		shelf: string[];
-		ratings: Map<string, Rating>;
-		ownCocktails: OwnCocktail[];
-		notes: Map<string, string>;
-		party: Map<string, number>;
-		madeLog: MadeEntry[];
-		runningLow: string[];
-	}>,
-) {
-	return bar.$importBar(
-		parts.shelf ?? ['gin'],
-		parts.ratings ?? new Map(),
-		parts.ownCocktails ?? [],
-		parts.notes ?? new Map(),
-		parts.party ?? new Map(),
-		parts.madeLog ?? [],
-		parts.runningLow ?? [],
-	);
+function importBar(bar: typeof barRepository, parts: Partial<Bar>) {
+	return bar.$importBar({
+		shelf: ['gin'],
+		ratings: new Map(),
+		ownCocktails: [],
+		notes: new Map(),
+		party: new Map(),
+		madeLog: [],
+		runningLow: [],
+		...parts,
+	});
 }
 
 describe('bar-repository', () => {

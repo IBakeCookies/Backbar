@@ -9,15 +9,7 @@
 
 import { expect, test, type Page } from '@playwright/test';
 import { readSavedMadeLog, refuseStorage, stockRatings, stockShelf } from '#e2e/browser-storage.ts';
-import {
-	bottle,
-	exportBar,
-	importBar,
-	jsonFile,
-	openOtherBrowser,
-	openShelf,
-	REFUSED,
-} from '#e2e/bar-backup.ts';
+import { exportBar, importBar, openOtherBrowser, openShelf } from '#e2e/bar-backup.ts';
 import {
 	getCard,
 	getList,
@@ -144,6 +136,20 @@ test.describe('on a cocktail’s page', () => {
 		await pressMade(page);
 
 		await expect(getMadeLine(page)).toHaveText('Made 2 times, last on Nov 12, 2026');
+	});
+
+	test('a double-click logs it once, and on the X takes back one', async ({ page }) => {
+		await makeOn(page, 'margarita', NOV_10);
+		await page.clock.setFixedTime(NOV_12);
+
+		await getMadeButton(page).dblclick();
+
+		await expect(getMadeLine(page)).toHaveText('Made 2 times, last on Nov 12, 2026');
+		await expect.poll(async () => (await readSavedMadeLog(page)).length).toBe(2);
+
+		await getRemoveLast(page).dblclick();
+
+		await expect(getMadeLine(page)).toHaveText('Made once, last on Nov 10, 2026');
 	});
 
 	test('never made, says nothing about it', async ({ page }) => {
@@ -582,48 +588,6 @@ test.describe('your bar file', () => {
 		await importBar(other, file);
 
 		await expect(getMadeLine(other)).toHaveCount(0);
-	});
-
-	const VERSION_4_FILE = jsonFile({
-		app: 'backbar',
-		version: 4,
-		shelf: ['gin'],
-		ratings: [],
-		cocktails: [],
-		notes: [],
-		party: [],
-	});
-
-	test('a version 4 file still ticks its bottles', async ({ page }) => {
-		await openShelf(page);
-
-		await importBar(page, VERSION_4_FILE);
-
-		await expect(bottle(page, /^Gin\b/)).toBeChecked();
-	});
-
-	test('a version 4 file empties what you made', async ({ page }) => {
-		await stockShelf(page, []);
-		await makeOn(page, 'negroni', NOV_10);
-
-		await importBar(page, VERSION_4_FILE);
-
-		await expect(getMadeLine(page)).toHaveCount(0);
-	});
-
-	test('a file without its log is refused', async ({ page }) => {
-		await openShelf(page);
-
-		const exported = JSON.parse((await exportBar(page)).buffer.toString()) as Record<
-			string,
-			unknown
-		>;
-
-		delete exported.made;
-
-		await importBar(page, jsonFile(exported));
-
-		await expect(page.getByText(REFUSED)).toBeVisible();
 	});
 });
 

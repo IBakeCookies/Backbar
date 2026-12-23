@@ -193,6 +193,21 @@ test.describe('Buy next', () => {
 		await expect.poll(() => readSavedShelf(page)).toContain('club-soda');
 	});
 
+	test('double-clicking a bottle adds only that one', async ({ page }) => {
+		await openHome(page, WELL_STOCKED);
+		const add = getBuyNextAddButton(page, 'Orange Curaçao');
+		await expect(add).toBeVisible();
+
+		// The next row moves up under the pointer, where the second click lands.
+		await add.dblclick();
+
+		await expect(add).toHaveCount(0);
+
+		await expect
+			.poll(() => readSavedShelf(page))
+			.toEqual([...WELL_STOCKED, 'orange-curacao'].sort());
+	});
+
 	test('an added bottle can be undone', async ({ page }) => {
 		await addClubSoda(page);
 		await expect.poll(() => readSavedShelf(page)).toContain('club-soda');

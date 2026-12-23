@@ -52,7 +52,18 @@ const ratings = new Map([
 	['americano', 'dislike'],
 ]);
 
-const bar = writeBarFile(shelf, ratings, [], new Map(), new Map(), [], [], Date.now());
+const bar = writeBarFile(
+	{
+		shelf,
+		ratings,
+		ownCocktails: [],
+		notes: new Map(),
+		party: new Map(),
+		madeLog: [],
+		runningLow: [],
+	},
+	Date.now(),
+);
 
 /** @param {string} url */
 const isServing = (url) =>

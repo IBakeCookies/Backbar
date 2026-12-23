@@ -13,7 +13,6 @@ import {
 	jsonFile,
 	openOtherBrowser,
 	openShelf,
-	REFUSED,
 	unexported,
 } from '#e2e/bar-backup.ts';
 import {
@@ -242,6 +241,17 @@ test('double-clicking Bought or the X takes only that bottle off the list', asyn
 	await expect.poll(() => readSavedRunningLow(page)).toEqual(['sweet-vermouth']);
 });
 
+test('double-clicking Running low on Shelf leaves the bottle marked', async ({ page }) => {
+	await stockShelf(page, NEGRONI);
+	await page.goto('/shelf');
+	await expect(getLowButton(page, 'Gin')).toBeVisible();
+
+	await getLowButton(page, 'Gin').dblclick();
+
+	await expect.poll(() => readSavedRunningLow(page)).toEqual(['gin']);
+	await expect(getLowButton(page, 'Gin')).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('taking a bottle off your shelf on Home leaves it Out, and Undo keeps its mark', async ({
 	page,
 }) => {
@@ -443,21 +453,6 @@ test.describe('your bar file', () => {
 		await expect(page.getByText(IMPORTED)).toBeVisible();
 		await expect(bottle(page, /^Gin\b/)).toBeChecked();
 		await expect(getLowButton(page, 'Vodka')).toHaveAttribute('aria-pressed', 'false');
-	});
-
-	test('without its list is refused', async ({ page }) => {
-		await openShelf(page);
-
-		const exported = JSON.parse((await exportBar(page)).buffer.toString()) as Record<
-			string,
-			unknown
-		>;
-
-		delete exported.runningLow;
-
-		await importBar(page, jsonFile(exported));
-
-		await expect(page.getByText(REFUSED)).toBeVisible();
 	});
 });
 

@@ -46,15 +46,6 @@ async function exportFrom(
 	return exportBar(page);
 }
 
-/** The exported file's content, for a test to tamper with. */
-async function exportJson(page: Page, shelf: string[]) {
-	const file = await exportFrom(page, shelf);
-
-	return JSON.parse(file.buffer.toString()) as {
-		version: number;
-	};
-}
-
 test.describe('Export bar', () => {
 	test('downloads your bar as a dated JSON file', async ({ page }) => {
 		await openShelf(page);
@@ -173,45 +164,6 @@ test.describe('a file that is not a Backbar bar', () => {
 
 		await expect(bottle(page, /^Lemon juice\b/)).toBeChecked();
 	});
-
-	test('from a newer Backbar leaves your bar as it was', async ({ page }) => {
-		const exported = await exportJson(page, ['gin']);
-		await stockShelf(page, ['lemon-juice']);
-		await openShelf(page);
-
-		await importBar(
-			page,
-			jsonFile({
-				...exported,
-				version: exported.version + 1,
-			}),
-		);
-
-		await expect(page.getByText(REFUSED)).toBeVisible();
-
-		await expect(bottle(page, /^Lemon juice\b/)).toBeChecked();
-	});
-
-	// Replace would turn a list that is not there into an empty one.
-	for (const list of ['shelf', 'ratings']) {
-		test(`without its ${list} leaves your bar as it was`, async ({ page }) => {
-			const exported = await exportJson(page, ['gin']);
-			await stockShelf(page, ['lemon-juice']);
-			await openShelf(page);
-
-			await importBar(
-				page,
-				jsonFile({
-					...exported,
-					[list]: undefined,
-				}),
-			);
-
-			await expect(page.getByText(REFUSED)).toBeVisible();
-
-			await expect(bottle(page, /^Lemon juice\b/)).toBeChecked();
-		});
-	}
 });
 
 test.describe('while your bar is still loading', () => {

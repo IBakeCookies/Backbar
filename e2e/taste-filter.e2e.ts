@@ -46,6 +46,20 @@ test.describe('a taste', () => {
 		await expect(getCard(page, 'Whiskey Sour', getList(page, /^Ready now\b/))).toBeVisible();
 	});
 
+	test('stays on when you double-click it', async ({ page }) => {
+		await openCocktails(page, WELL_STOCKED);
+
+		await getTastes(page)
+			.getByRole('button', {
+				name: 'Sour',
+				exact: true,
+			})
+			.dblclick();
+
+		await expect(getCard(page, 'Boulevardier')).toHaveCount(0);
+		await expect(page).toHaveURL(/\?taste=sour$/);
+	});
+
 	test('drops the cocktails that do not', async ({ page }) => {
 		await openCocktails(page, WELL_STOCKED);
 		await pressTaste(page, 'Sour');

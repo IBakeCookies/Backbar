@@ -453,6 +453,11 @@ test.describe('Shelf redesign', () => {
 			await page.goto('/shelf');
 
 			await expect(page.getByText('Enter ticks the top match.')).toBeVisible();
+
+			// Spaces alone narrow nothing and tick nothing, as an empty filter does.
+			await filterBox(page).fill(' ');
+
+			await expect(page.getByText('Enter ticks the top match.')).toBeVisible();
 		});
 
 		test('the hint names the bottle Enter will tick', async ({ page }) => {

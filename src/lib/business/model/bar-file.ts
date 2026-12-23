@@ -1,6 +1,4 @@
-import type { MadeEntry } from '#lib/data/type/made-entry.ts';
-import type { OwnCocktail } from '#lib/data/type/own-cocktail.ts';
-import type { Rating } from '#lib/data/type/rating.ts';
+import type { Bar } from '#lib/data/type/bar.ts';
 import { formatLocalDay } from '#lib/business/utils/day.ts';
 
 const APP = 'backbar';
@@ -12,36 +10,27 @@ const MADELESS_VERSION = 4;
 const PARTYLESS_VERSION = 3;
 
 /** The bar as a file another browser imports, named for the day it was exported. */
-export function writeBarFile(
-	shelf: Iterable<string>,
-	ratings: ReadonlyMap<string, Rating>,
-	ownCocktails: OwnCocktail[],
-	notes: ReadonlyMap<string, string>,
-	party: ReadonlyMap<string, number>,
-	madeLog: readonly MadeEntry[],
-	runningLow: readonly string[],
-	now: number,
-): File {
+export function writeBarFile(bar: Bar, now: number): File {
 	const content = JSON.stringify(
 		{
 			app: APP,
 			version: VERSION,
-			shelf: [...shelf],
-			ratings: [...ratings].map(([cocktailId, rating]) => ({
+			shelf: bar.shelf,
+			ratings: [...bar.ratings].map(([cocktailId, rating]) => ({
 				cocktailId,
 				rating,
 			})),
-			cocktails: ownCocktails,
-			notes: [...notes].map(([cocktailId, note]) => ({
+			cocktails: bar.ownCocktails,
+			notes: [...bar.notes].map(([cocktailId, note]) => ({
 				cocktailId,
 				note,
 			})),
-			party: [...party].map(([cocktailId, servings]) => ({
+			party: [...bar.party].map(([cocktailId, servings]) => ({
 				cocktailId,
 				servings,
 			})),
-			made: madeLog,
-			runningLow,
+			made: bar.madeLog,
+			runningLow: bar.runningLow,
 		},
 		null,
 		'\t',
@@ -52,7 +41,7 @@ export function writeBarFile(
 	});
 }
 
-/** The file's lists, for the resolvers to validate; undefined for a file that is not a Backbar bar. */
+/** The file's lists, for `resolveBar` to check; undefined for a file that is not a Backbar bar. */
 export function readBarFile(text: string) {
 	let file: unknown;
 
@@ -98,10 +87,10 @@ export function readBarFile(text: string) {
 	return {
 		shelf,
 		ratings,
-		cocktails,
+		ownCocktails: cocktails,
 		notes,
 		party: givenParty,
-		made: givenMadeLog,
+		madeLog: givenMadeLog,
 		runningLow: givenRunningLow,
 	};
 }

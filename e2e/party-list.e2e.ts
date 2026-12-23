@@ -12,15 +12,7 @@ import {
 	stockRatings,
 	stockShelf,
 } from '#e2e/browser-storage.ts';
-import {
-	bottle,
-	exportBar,
-	importBar,
-	jsonFile,
-	openOtherBrowser,
-	openShelf,
-	REFUSED,
-} from '#e2e/bar-backup.ts';
+import { exportBar, importBar, openOtherBrowser, openShelf } from '#e2e/bar-backup.ts';
 import {
 	getCard,
 	getList,
@@ -215,6 +207,19 @@ test.describe('on a cocktail’s page', () => {
 		await expect(getEmptyNote(page)).toBeVisible();
 	});
 
+	test('double-clicking Add to party leaves it on your party list', async ({ page }) => {
+		await page.goto('/cocktail/gimlet');
+		await expect(getPartyButton(page, 'Add to party')).toBeVisible();
+
+		await getPartyButton(page, 'Add to party').dblclick();
+
+		await expect(getPartyButton(page, 'Remove from party')).toBeVisible();
+
+		await expect
+			.poll(async () => (await readSavedPicks(page)).map((saved) => saved.cocktailId))
+			.toEqual(['gimlet']);
+	});
+
 	test('in German, the button reads “Zur Party hinzufügen”', async ({ page }) => {
 		await page.goto('/de/cocktail/gimlet');
 
@@ -394,47 +399,6 @@ test.describe('your bar file', () => {
 
 		await expect(getEmptyNote(other)).toBeVisible();
 	});
-
-	const VERSION_3_FILE = jsonFile({
-		app: 'backbar',
-		version: 3,
-		shelf: ['gin'],
-		ratings: [],
-		cocktails: [],
-		notes: [],
-	});
-
-	test('a version 3 file still ticks its bottles', async ({ page }) => {
-		await openShelf(page);
-
-		await importBar(page, VERSION_3_FILE);
-
-		await expect(bottle(page, /^Gin\b/)).toBeChecked();
-	});
-
-	test('a version 3 file empties your party list', async ({ page }) => {
-		await pick(page, 'negroni');
-
-		await importBar(page, VERSION_3_FILE);
-		await openPartyFromNav(page);
-
-		await expect(getEmptyNote(page)).toBeVisible();
-	});
-
-	test('a file without its party list is refused', async ({ page }) => {
-		await openShelf(page);
-
-		const exported = JSON.parse((await exportBar(page)).buffer.toString()) as Record<
-			string,
-			unknown
-		>;
-
-		delete exported.party;
-
-		await importBar(page, jsonFile(exported));
-
-		await expect(page.getByText(REFUSED)).toBeVisible();
-	});
 });
 
 test.describe('in a browser that cannot save', () => {
@@ -545,17 +509,6 @@ test.describe('missing bottles', () => {
 		).toContainText('For Daiquiri, Gimlet');
 	});
 
-	test('never lists Water', async ({ page }) => {
-		// Hot Toddy: Bourbon Whiskey, Honey Syrup, Water.
-		await pick(page, 'hot-toddy');
-		await page.goto('/party');
-
-		await expect(getMissing(page).getByRole('button')).toHaveText([
-			'Bourbon Whiskey',
-			'Honey Syrup',
-		]);
-	});
-
 	test('a cocktail you dislike still counts', async ({ page }) => {
 		// stockShelf creates the database the ratings go in.
 		await stockShelf(page, []);
@@ -619,7 +572,40 @@ test.describe('missing bottles', () => {
 		await page.goto('/party');
 
 		await expect(getAllThere(page)).toBeVisible();
+
+		await expect(getAmounts(page).getByRole('rowheader')).toHaveText([
+			/^Gin/,
+			/^Lime juice/,
+			/^Simple Syrup/,
+		]);
 	});
+});
+
+test('double-clicking Add or Remove takes only that bottle and that cocktail', async ({ page }) => {
+	await pick(page, 'gimlet');
+	await pick(page, 'daiquiri');
+	await page.goto('/party');
+	await expect(getAddButton(page, 'Lime juice')).toBeVisible();
+
+	// Each time the next row moves up under the pointer, where the second click lands.
+	await getAddButton(page, 'Lime juice').dblclick();
+
+	await expect(getMissing(page).getByRole('button')).toHaveText([
+		'Simple Syrup',
+		'Gin',
+		'Light Rum',
+	]);
+
+	await expect.poll(() => readSavedShelf(page)).toEqual(['lime-juice']);
+
+	await page
+		.getByRole('button', {
+			name: 'Remove Daiquiri',
+			exact: true,
+		})
+		.dblclick();
+
+	await expect(getPicks(page)).toHaveText([/Gimlet/]);
 });
 
 test.describe('amounts', () => {
@@ -636,31 +622,6 @@ test.describe('amounts', () => {
 		]);
 	});
 
-	test('still lists them all when nothing is missing', async ({ page }) => {
-		await stockShelf(page, ['gin', 'lime-juice', 'simple-syrup']);
-		await pick(page, 'gimlet');
-		await page.goto('/party');
-
-		await expect(getAmounts(page).getByRole('rowheader')).toHaveText([
-			/^Gin/,
-			/^Lime juice/,
-			/^Simple Syrup/,
-		]);
-	});
-
-	test('adds an ingredient up across your picks', async ({ page }) => {
-		// Lime juice: 15 ml in Gimlet, 22.5 ml in Daiquiri.
-		await pick(page, 'gimlet');
-		await pick(page, 'daiquiri');
-		await page.goto('/party');
-
-		await expect(
-			getAmountRows(page, 'Lime juice').getByText('37.5 ml', {
-				exact: true,
-			}),
-		).toBeVisible();
-	});
-
 	test('multiplies a pick by its servings', async ({ page }) => {
 		await pick(page, 'daiquiri');
 		await page.goto('/party');
@@ -669,32 +630,6 @@ test.describe('amounts', () => {
 
 		await expect(
 			getAmountRows(page, 'Lime juice').getByText('67.5 ml', {
-				exact: true,
-			}),
-		).toBeVisible();
-	});
-
-	test('a total of plain amounts is one number', async ({ page }) => {
-		// Gin: 60 ml in Gimlet, 60 ml in Gin & Tonic.
-		await pick(page, 'gimlet');
-		await pick(page, 'gin-tonic');
-		await page.goto('/party');
-
-		await expect(
-			getAmountRows(page, 'Gin').getByText('120 ml', {
-				exact: true,
-			}),
-		).toBeVisible();
-	});
-
-	test('a total is a range when one of its amounts is', async ({ page }) => {
-		// Light Rum: 45–60 ml in Mojito, 60 ml in Daiquiri.
-		await pick(page, 'mojito');
-		await pick(page, 'daiquiri');
-		await page.goto('/party');
-
-		await expect(
-			getAmountRows(page, 'Light Rum').getByText('105–120 ml', {
 				exact: true,
 			}),
 		).toBeVisible();
@@ -720,49 +655,6 @@ test.describe('amounts', () => {
 
 		await expect(
 			getAmountRows(page, 'Orange bitters').getByText('optional', {
-				exact: true,
-			}),
-		).toBeVisible();
-	});
-
-	test('an optional ingredient is totalled apart from the same one that is not', async ({
-		page,
-	}) => {
-		// Orange bitters: 2 dashes, optional, in Martini; 2 dashes in Boothby.
-		await pick(page, 'martini');
-		await pick(page, 'boothby');
-		await page.goto('/party');
-
-		await expect(getAmountRows(page, 'Orange bitters')).toHaveCount(2);
-	});
-
-	test('each unit of an ingredient has its own row', async ({ page }) => {
-		// Lemon: 2 wedges in Poppa's Pride, 4 slices in Pimm's Cup.
-		await pick(page, 'poppas-pride');
-		await pick(page, 'pimms-cup');
-		await page.goto('/party');
-
-		await expect(getAmountRows(page, 'Lemon')).toHaveCount(2);
-	});
-
-	test('a recipe that names an ingredient twice gives it one total', async ({ page }) => {
-		// Belleville: Sweet Vermouth 7.5 ml, twice.
-		await pick(page, 'belleville');
-		await page.goto('/party');
-
-		await expect(
-			getAmountRows(page, 'Sweet Vermouth').getByText('15 ml', {
-				exact: true,
-			}),
-		).toBeVisible();
-	});
-
-	test('lists Water', async ({ page }) => {
-		await pick(page, 'hot-toddy');
-		await page.goto('/party');
-
-		await expect(
-			getAmountRows(page, 'Water').getByText('120 ml', {
 				exact: true,
 			}),
 		).toBeVisible();
@@ -1031,18 +923,6 @@ test.describe('the Shelf column of amounts', () => {
 			}),
 		).toBeVisible();
 	});
-
-	test('says On your shelf for an optional ingredient you have', async ({ page }) => {
-		await stockShelf(page, ['triple-sec', 'agave-syrup']);
-		await pick(page, 'margarita');
-		await page.goto('/party');
-
-		await expect(
-			getAmountRows(page, 'Agave Syrup').getByText('On your shelf', {
-				exact: true,
-			}),
-		).toBeVisible();
-	});
 });
 
 test.describe('the layout', () => {
@@ -1125,15 +1005,6 @@ test.describe('prep', () => {
 		await addServings(page, 1, 'Servings of Daiquiri');
 
 		await expect(getPrepList(page, 'Garnish')).toHaveText(['Daiquiri ×2 · Lime wedge']);
-	});
-
-	test('leaves out a pick without a garnish', async ({ page }) => {
-		// Espresso Martini has no garnish.
-		await pick(page, 'espresso-martini');
-		await pick(page, 'daiquiri');
-		await page.goto('/party');
-
-		await expect(getPrepList(page, 'Garnish')).toHaveText(['Daiquiri ×1 · Lime wedge']);
 	});
 });
 

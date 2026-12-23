@@ -22,6 +22,7 @@
 		formatCocktailMeta,
 		formatIngredientNames,
 	} from '#lib/presentation/utils/cocktail-meta.ts';
+	import { onFirstClick } from '#lib/presentation/utils/double-click.ts';
 	import { watchGridColumns } from '#lib/presentation/utils/grid-column.ts';
 	import { cn } from '#lib/presentation/utils/index.ts';
 	import {
@@ -36,20 +37,16 @@
 
 	let readyColumnCount = $state(1);
 
-	const picks = $derived(shelfStore.partyPicks);
-	const missingBottles = $derived(shelfStore.partyMissingBottles);
+	const { picks, missingBottles, amounts, glasses, methods, garnishes, batches } = $derived(
+		shelfStore.partyPlan,
+	);
 	const missingOrder = $derived(
 		sortByCountThenLocalizedName(
 			[...missingBottles.keys()],
-			(ingredientId) => missingBottles.get(ingredientId)!.length,
+			(ingredientId) => missingBottles.get(ingredientId)!.cocktailNames.length,
 			getName,
 		),
 	);
-	const amounts = $derived(shelfStore.partyAmounts);
-	const unfilledOptionalIds = $derived(shelfStore.partyUnfilledOptionalIds);
-	const runningLowIds = $derived(shelfStore.partyRunningLowIds);
-	const garnishes = $derived(shelfStore.partyGarnishes);
-	const batches = $derived(shelfStore.partyBatches);
 	const suggestions = $derived(shelfStore.partySuggestions);
 
 	const summary = $derived(
@@ -77,7 +74,7 @@
 	<h3 {id} class="text-sm font-semibold text-ty-primary">{title}</h3>
 {/snippet}
 
-{#snippet prepCounts(id: string, title: string, counts: ShelfStore['partyGlasses'])}
+{#snippet prepCounts(id: string, title: string, counts: ShelfStore['partyPlan']['glasses'])}
 	<div class="flex flex-col gap-text-xs">
 		{@render prepHeading(id, title)}
 		<ul aria-labelledby={id} class="flex flex-wrap gap-text-xs">
@@ -160,8 +157,7 @@
 				class="card-shell rounded-xl px-box-md py-box-xs print:hidden"
 			>
 				{#each picks as pick (pick.cocktail.id)}
-					{@const { cocktail, servings } = pick}
-					{@const { missing } = shelfStore.matchCocktail(cocktail.id)!}
+					{@const { cocktail, servings, missing } = pick}
 					{@const rating = shelfStore.getRating(cocktail.id)}
 					{@const summary = shelfStore.summarizeCocktail(cocktail.id)}
 					<li class="flex flex-wrap items-center gap-x-box-sm gap-y-text-xs divided-row">
@@ -221,7 +217,7 @@
 								aria-label={m.party_remove({
 									name: cocktail.name,
 								})}
-								onclick={() => shelfStore.removePartyPick(cocktail.id)}
+								onclick={onFirstClick(() => shelfStore.removePartyPick(cocktail.id))}
 								class="flex size-11 items-center justify-center rounded-md text-ty-secondary hover:bg-surface-hover hover:text-ty-primary sm:size-8"
 							>
 								<X class="size-4" aria-hidden="true" />
@@ -239,6 +235,7 @@
 					{:else}
 						<ul class="card-shell rounded-xl px-box-md py-box-xs">
 							{#each missingOrder as { id, name } (id)}
+								{@const { cocktailNames, totals } = missingBottles.get(id)!}
 								<li class="flex flex-wrap items-center gap-x-box-sm gap-y-text-xs divided-row">
 									<Button
 										variant="outline"
@@ -246,25 +243,18 @@
 										aria-label={m.cocktails_add({
 											name,
 										})}
-										onclick={() => addIngredientToShelf(shelfStore, id)}
+										onclick={onFirstClick(() => addIngredientToShelf(shelfStore, id))}
 										class="h-11 sm:h-8"
 									>
 										<Plus aria-hidden="true" />{name}
 									</Button>
 									<span class="text-sm text-ty-secondary">
 										<span class="font-semibold text-ty-primary tabular-nums"
-											>{amounts
-												.get(id)!
-												.filter((total) => !total.isOptional)
-												.map((total) => formatAmount(total, 1))
-												.join(', ')}</span
+											>{totals.map((total) => formatAmount(total, 1)).join(', ')}</span
 										>
 										·
 										{m.party_missing_for({
-											names: missingBottles
-												.get(id)!
-												.map((cocktailId) => shelfStore.getCocktail(cocktailId).name)
-												.join(', '),
+											names: cocktailNames.join(', '),
 										})}
 									</span>
 								</li>
@@ -307,14 +297,14 @@
 												>{formatAmount(total, 1)}</td
 											>
 											<td class="py-box-xs">
-												{#if missingBottles.has(id)}
+												{#if total.status === 'buy'}
 													<span
 														class="label-badge border-warning-tint bg-warning-wash text-warning-strong"
 														>{m.party_buy()}</span
 													>
-												{:else if total.isOptional && unfilledOptionalIds.has(id)}
+												{:else if total.status === 'notOnShelf'}
 													<span class="text-ty-silent">{m.party_not_on_shelf()}</span>
-												{:else if runningLowIds.has(id)}
+												{:else if total.status === 'runningLow'}
 													<span class="inline-block label-badge text-ty-secondary"
 														>{m.home_running_low()}</span
 													>
@@ -394,14 +384,14 @@
 						{m.party_prep()}
 					</h2>
 					<div class="flex flex-wrap gap-x-box-lg gap-y-box-sm">
-						{@render prepCounts('party-glasses', m.party_glasses(), shelfStore.partyGlasses)}
-						{@render prepCounts('party-method', m.party_method(), shelfStore.partyMethods)}
+						{@render prepCounts('party-glasses', m.party_glasses(), glasses)}
+						{@render prepCounts('party-method', m.party_method(), methods)}
 					</div>
 					{#if garnishes.length > 0}
 						<div class="flex flex-col gap-text-xs">
 							{@render prepHeading('party-garnish', m.cocktail_garnish())}
 							<ul aria-labelledby="party-garnish" class="flex flex-col gap-text-2xs text-sm">
-								{#each garnishes as { cocktail, servings, garnish } (cocktail.id)}
+								{#each garnishes as { cocktail, servings } (cocktail.id)}
 									<li>
 										<span class="font-semibold text-ty-primary"
 											>{m.party_garnish({
@@ -409,7 +399,7 @@
 												servings,
 											})}</span
 										>
-										<span class="text-ty-secondary">· {garnish}</span>
+										<span class="text-ty-secondary">· {cocktail.garnish}</span>
 									</li>
 								{/each}
 							</ul>

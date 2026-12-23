@@ -1,8 +1,9 @@
+import type { Bar } from '#lib/data/type/bar.ts';
 import type { Catalogue, Cocktail } from '#lib/data/type/catalogue.ts';
 import type { MadeEntry } from '#lib/data/type/made-entry.ts';
 import type { OwnCocktail } from '#lib/data/type/own-cocktail.ts';
 import type { Rating } from '#lib/data/type/rating.ts';
-import type { ComparedBar } from '#lib/business/model/bar-change.ts';
+import type { GivenBar } from '#lib/business/model/bar.ts';
 import type { AddressParams } from '#lib/business/model/cocktail-address.ts';
 import type { CocktailListMatch } from '#lib/business/model/cocktail-list.ts';
 import { getContext, onMount, setContext } from 'svelte';
@@ -34,19 +35,14 @@ import {
 	suggestCocktails,
 	type ListFilter,
 } from '#lib/business/model/cocktail-list.ts';
-import { listBatches } from '#lib/business/model/batch.ts';
+import { resolveBar } from '#lib/business/model/bar.ts';
 import { countBarChanges } from '#lib/business/model/bar-change.ts';
 import { readBarFile, writeBarFile } from '#lib/business/model/bar-file.ts';
 import { readCocktailAddress, writeCocktailAddress } from '#lib/business/model/cocktail-address.ts';
 import { rankBusiestBottles } from '#lib/business/model/busiest-bottle.ts';
 import { IBA_COCKTAIL_COUNT, IBA_GROUPS } from '#lib/business/model/iba-cocktail.ts';
 import { suggestIngredients } from '#lib/business/model/ingredient-suggestion.ts';
-import {
-	listNotMadeInAWhile,
-	rankMostMade,
-	resolveMadeLog,
-	tallyMadeLog,
-} from '#lib/business/model/made-log.ts';
+import { listNotMadeInAWhile, rankMostMade, tallyMadeLog } from '#lib/business/model/made-log.ts';
 import {
 	isTickable,
 	listBottleStandIns,
@@ -54,25 +50,14 @@ import {
 	matchCocktails,
 	matchRecipe,
 } from '#lib/business/model/matching.ts';
-import { resolveNotes } from '#lib/business/model/note.ts';
 import {
 	isOwnCocktailRecord,
 	listRecipeWords,
 	pickOwnCocktail,
 	resolveOwnCocktails,
 } from '#lib/business/model/own-cocktail.ts';
-import {
-	countPartyServings,
-	findMissingBottles,
-	findRunningLowIds,
-	findUnfilledOptionalIds,
-	listPartyGarnishes,
-	resolveParty,
-	sumPartyAmounts,
-} from '#lib/business/model/party.ts';
-import { resolveRatings } from '#lib/business/model/rating.ts';
+import { planParty } from '#lib/business/model/party.ts';
 import { readSharedShelf, writeSharedShelf } from '#lib/business/model/shared-bar.ts';
-import { resolveShelf } from '#lib/business/model/shelf.ts';
 import { listSimilarCocktails } from '#lib/business/model/similar-cocktail.ts';
 import { STARTER_BOTTLE_IDS } from '#lib/business/model/starter-bar.ts';
 import {
@@ -85,11 +70,7 @@ import { listUnlocks, rankUnlocks } from '#lib/business/model/unlock-ranking.ts'
 
 const CONTEXT_KEY = Symbol();
 
-// Until the catalogue loads, every list is empty.
-const EMPTY_CATALOGUE = {
-	ingredients: [],
-	cocktails: [],
-};
+type LoadedCatalogue = Pick<Catalogue, 'ingredients' | 'cocktails'>;
 
 // Changes it takes before the nav reminds the user to export the bar.
 const EXPORT_REMINDER_MINIMUM = 3;
@@ -101,6 +82,8 @@ type ReportStorageError = () => void;
  * The catalogue with the cocktails the user added, the bottles ticked on it, the
  * cocktails rated, the notes on them, the party list, the made log, the bottles running low and the bar last exported. Reads in the browser only:
  * there is no IndexedDB during SSR, so the server paints the loading state. On a shared bar's link it holds that link's bottles instead, and reads none of the stored bar.
+ *
+ * Until `isLoaded` there is no catalogue: its lists are empty and no id is found, so nothing may be rated, picked, logged, added, shared, exported or imported before it.
  */
 export class ShelfStore {
 	#reportStorageError: ReportStorageError;
@@ -110,7 +93,10 @@ export class ShelfStore {
 	#canSave = true;
 	#isSharedBar = $state(false);
 
-	#loadedCatalogue = $state.raw<Catalogue>();
+	#loadedCatalogue = $state.raw<LoadedCatalogue>({
+		ingredients: [],
+		cocktails: [],
+	});
 	#ownCocktails = $state.raw<Cocktail[]>([]);
 	readonly #shelf = new SvelteSet<string>();
 	readonly #ratings = new SvelteMap<string, Rating>();
@@ -121,24 +107,22 @@ export class ShelfStore {
 	// A bottle marked and since taken off the shelf stays: it is out, and still one to buy.
 	readonly #runningLow = new SvelteSet<string>();
 	// What the bar's changes are counted from: the bar last exported or imported, read on load.
-	#exportedBar = $state.raw<ComparedBar>(this.#copyBar());
+	#exportedBar = $state.raw<Bar>(this.#copyBar());
 	#isLoaded = $state(false);
 
 	// Own cocktails join the catalogue, so every list, Buy next, Similar and the stats see them.
-	#catalogue = $derived(
-		this.#loadedCatalogue && {
-			...this.#loadedCatalogue,
-			cocktails: [...this.#loadedCatalogue.cocktails, ...this.#ownCocktails],
-		},
-	);
+	#catalogue = $derived({
+		ingredients: this.#loadedCatalogue.ingredients,
+		cocktails: [...this.#loadedCatalogue.cocktails, ...this.#ownCocktails],
+	});
 
 	#ingredientById = $derived(
 		new SvelteMap(
-			this.#loadedCatalogue?.ingredients.map((ingredient) => [ingredient.id, ingredient]),
+			this.#loadedCatalogue.ingredients.map((ingredient) => [ingredient.id, ingredient]),
 		),
 	);
 
-	#recipeWords = $derived(listRecipeWords(this.#loadedCatalogue?.cocktails ?? []));
+	#recipeWords = $derived(listRecipeWords(this.#loadedCatalogue.cocktails));
 
 	#dislikedIds = $derived(
 		new SvelteSet(
@@ -148,29 +132,78 @@ export class ShelfStore {
 		),
 	);
 
-	#groups = $derived(this.#catalogue ? listShelfGroups(buildShelfTree(this.#catalogue)) : []);
+	#groups = $derived(listShelfGroups(buildShelfTree(this.#catalogue)));
 
 	#nameById = $derived(
 		new SvelteMap(
-			this.#catalogue?.ingredients.map((ingredient) => [ingredient.id, ingredient.name]),
+			this.#catalogue.ingredients.map((ingredient) => [ingredient.id, ingredient.name]),
 		),
 	);
 
 	#cocktailById = $derived(
-		new SvelteMap(this.#catalogue?.cocktails.map((cocktail) => [cocktail.id, cocktail])),
+		new SvelteMap(this.#catalogue.cocktails.map((cocktail) => [cocktail.id, cocktail])),
 	);
 
-	#buckets = $derived(listCocktailBuckets(this.#catalogue ?? EMPTY_CATALOGUE, this.#shelf));
+	#buckets = $derived(listCocktailBuckets(this.#catalogue, this.#shelf));
 
-	#likedCocktails = $derived(this.#listRatedCocktails('like'));
-
-	#dislikedCocktails = $derived(this.#listRatedCocktails('dislike'));
-
-	#unlockRanking = $derived(
-		rankUnlocks(this.#catalogue ?? EMPTY_CATALOGUE, this.#shelf, this.#dislikedIds),
+	#missingCountById = $derived(
+		new SvelteMap(
+			matchCocktails(this.#catalogue, this.#shelf).map((match) => [
+				match.cocktailId,
+				match.missing.length,
+			]),
+		),
 	);
+
+	#unlockRanking = $derived(rankUnlocks(this.#catalogue, this.#shelf, this.#dislikedIds));
 
 	#madeTally = $derived(tallyMadeLog(this.#madeLog));
+
+	#partyPlan = $derived(
+		planParty(
+			[...this.#party]
+				.map(([cocktailId, servings]) => ({
+					cocktail: this.getCocktail(cocktailId),
+					servings,
+				}))
+				.toSorted((first, second) => compareCocktailsByName(first.cocktail, second.cocktail)),
+			{
+				ingredients: this.#catalogue.ingredients,
+				shelf: this.#shelf,
+				runningLowIds: this.#runningLow,
+			},
+		),
+	);
+
+	#stats = $derived.by(() => {
+		const liked = this.#listRatedCocktails('like');
+		const disliked = this.#listRatedCocktails('dislike');
+		const cocktailCount = this.#cocktailById.size;
+
+		return {
+			likedCocktails: this.#countMissing(liked),
+			dislikedCocktails: disliked,
+			likedTags: rankTags(liked),
+			dislikedTags: rankTags(disliked),
+			preferredStrength: getPreferredStrength(liked),
+			busiestBottles: rankBusiestBottles(this.#catalogue, this.#shelf).map((bottle) => ({
+				...bottle,
+				name: this.getName(bottle.ingredientId),
+			})),
+			// Ready or not.
+			mostMade: rankMostMade(this.#madeLog).map(({ cocktailId, count }) => ({
+				cocktail: this.getCocktail(cocktailId),
+				count,
+				isDisliked: this.#dislikedIds.has(cocktailId),
+			})),
+			ibaCounts: this.ibaCounts,
+			readyCount: this.readyCount,
+			readyShare: this.readyCount / cocktailCount,
+			// A disliked one included.
+			cocktailCount,
+			bottleCount: this.bottleCount,
+		};
+	});
 
 	#changeCount = $derived(countBarChanges(this.#exportedBar, this.#copyBar()));
 
@@ -208,68 +241,50 @@ export class ShelfStore {
 		}
 
 		// Storage refused: the visit starts with no ticks, ratings, own cocktails, notes, picks, log or marks, and all still work.
-		const [
-			storedShelf,
-			storedRatings,
-			storedOwnCocktails,
-			storedNotes,
-			storedParty,
-			storedMadeLog,
-			storedRunningLow,
-			storedExportedBar,
-		] = await Promise.all([
-			shelfRepository
-				.$readShelf()
-				.catch((error: unknown) => this.#onReadError('Failed to read the shelf', error)),
-			ratingRepository
-				.$readRatings()
-				.catch((error: unknown) => this.#onReadError('Failed to read the ratings', error)),
-			ownCocktailRepository
-				.$readOwnCocktails()
-				.catch((error: unknown) => this.#onReadError('Failed to read the own cocktails', error)),
-			noteRepository
-				.$readNotes()
-				.catch((error: unknown) => this.#onReadError('Failed to read the notes', error)),
-			partyRepository
-				.$readParty()
-				.catch((error: unknown) => this.#onReadError('Failed to read the party list', error)),
-			madeRepository
-				.$readMadeLog()
-				.catch((error: unknown) => this.#onReadError('Failed to read the made log', error)),
-			runningLowRepository
-				.$readRunningLow()
-				.catch((error: unknown) =>
-					this.#onReadError('Failed to read the running-low marks', error),
-				),
-			exportedBarRepository
-				.$readExportedBar()
-				.catch((error: unknown) => this.#onReadError('Failed to read the last export', error)),
-		]);
+		const [shelf, ratings, ownCocktails, notes, party, madeLog, runningLow, storedExportedBar] =
+			await Promise.all([
+				shelfRepository
+					.$readShelf()
+					.catch((error: unknown) => this.#onReadError('Failed to read the shelf', error)),
+				ratingRepository
+					.$readRatings()
+					.catch((error: unknown) => this.#onReadError('Failed to read the ratings', error)),
+				ownCocktailRepository
+					.$readOwnCocktails()
+					.catch((error: unknown) => this.#onReadError('Failed to read the own cocktails', error)),
+				noteRepository
+					.$readNotes()
+					.catch((error: unknown) => this.#onReadError('Failed to read the notes', error)),
+				partyRepository
+					.$readParty()
+					.catch((error: unknown) => this.#onReadError('Failed to read the party list', error)),
+				madeRepository
+					.$readMadeLog()
+					.catch((error: unknown) => this.#onReadError('Failed to read the made log', error)),
+				runningLowRepository
+					.$readRunningLow()
+					.catch((error: unknown) =>
+						this.#onReadError('Failed to read the running-low marks', error),
+					),
+				exportedBarRepository
+					.$readExportedBar()
+					.catch((error: unknown) => this.#onReadError('Failed to read the last export', error)),
+			]);
 
 		this.#loadedCatalogue = catalogue;
 
-		this.#replaceBar(
-			storedShelf,
-			storedRatings,
-			storedOwnCocktails,
-			storedNotes,
-			storedParty,
-			storedMadeLog,
-			storedRunningLow,
-		);
+		this.#replaceBar({
+			shelf,
+			ratings,
+			ownCocktails,
+			notes,
+			party,
+			madeLog,
+			runningLow,
+		});
 
 		// Never exported (no record) or unreadable: resolves to an empty bar.
-		const exported = (storedExportedBar ?? {}) as Record<string, unknown>;
-
-		const exportedBar = this.#resolveBar(
-			exported.shelf,
-			exported.ratings,
-			exported.ownCocktails,
-			exported.notes,
-			exported.party,
-			exported.madeLog,
-			exported.runningLow,
-		);
+		const exportedBar = resolveBar(storedExportedBar ?? {}, catalogue);
 
 		this.#exportedBar = {
 			...exportedBar,
@@ -279,60 +294,11 @@ export class ShelfStore {
 		this.#isLoaded = true;
 	}
 
-	/** The given bar, stored, imported or last exported, kept to what the loaded catalogue has. */
-	#resolveBar(
-		givenShelf: unknown,
-		givenRatings: unknown,
-		givenOwnCocktails: unknown,
-		givenNotes: unknown,
-		givenParty: unknown,
-		givenMadeLog: unknown,
-		givenRunningLow: unknown,
-	) {
-		const { ingredients, cocktails } = this.#loadedCatalogue!;
-
-		// First, so the ratings, notes, picks and log resolve against a catalogue that has them.
-		const ownCocktails = resolveOwnCocktails(
-			givenOwnCocktails,
-			this.#ingredientById,
-			new SvelteSet(cocktails.map((cocktail) => cocktail.id)),
-		);
-
-		const cocktailIds = new SvelteSet(
-			[...cocktails, ...ownCocktails].map((cocktail) => cocktail.id),
-		);
-
-		const ingredientIds = new SvelteSet(ingredients.map((ingredient) => ingredient.id));
-
-		return {
-			shelf: resolveShelf(givenShelf, ingredientIds),
-			ratings: resolveRatings(givenRatings, cocktailIds),
-			ownCocktails,
-			notes: resolveNotes(givenNotes, cocktailIds),
-			party: resolveParty(givenParty, cocktailIds),
-			madeLog: resolveMadeLog(givenMadeLog, cocktailIds),
-			runningLow: resolveShelf(givenRunningLow, ingredientIds),
-		};
-	}
-
 	/** Holds the given bar, stored or imported, kept to what the loaded catalogue has; hands back a copy of what it now holds. */
-	#replaceBar(
-		givenShelf: unknown,
-		givenRatings: unknown,
-		givenOwnCocktails: unknown,
-		givenNotes: unknown,
-		givenParty: unknown,
-		givenMadeLog: unknown,
-		givenRunningLow: unknown,
-	) {
-		const { shelf, ratings, ownCocktails, notes, party, madeLog, runningLow } = this.#resolveBar(
-			givenShelf,
-			givenRatings,
-			givenOwnCocktails,
-			givenNotes,
-			givenParty,
-			givenMadeLog,
-			givenRunningLow,
+	#replaceBar(given: GivenBar) {
+		const { shelf, ratings, ownCocktails, notes, party, madeLog, runningLow } = resolveBar(
+			given,
+			this.#loadedCatalogue,
 		);
 
 		this.#ownCocktails = ownCocktails;
@@ -497,7 +463,7 @@ export class ShelfStore {
 
 	/** The lists the filter narrows, each beside its unfiltered size for "N of M". */
 	filterBuckets(filter: ListFilter) {
-		return listFilteredBuckets(this.#catalogue ?? EMPTY_CATALOGUE, this.#shelf, filter);
+		return listFilteredBuckets(this.#catalogue, this.#shelf, filter);
 	}
 
 	/** What Surprise me draws from among the ready matches: those not disliked, or every one when none is left. */
@@ -508,10 +474,10 @@ export class ShelfStore {
 	}
 
 	search(query: string, filter?: ListFilter) {
-		return searchCocktails(this.#catalogue ?? EMPTY_CATALOGUE, this.#shelf, query, filter);
+		return searchCocktails(this.#catalogue, this.#shelf, query, filter);
 	}
 
-	/** /cocktails' search and filter from its address; an ingredient counts only once the catalogue has loaded and has it. */
+	/** /cocktails' search and filter from its address; an ingredient the catalogue lacks does not count. */
 	readCocktailAddress(searchParams: AddressParams) {
 		return readCocktailAddress(searchParams, new SvelteSet(this.#nameById.keys()));
 	}
@@ -522,17 +488,12 @@ export class ShelfStore {
 
 	/** What an ingredient picker offers for the typed text, past the ids it already holds. */
 	suggestIngredients(query: string, chosenIds: readonly string[]) {
-		return suggestIngredients(this.#catalogue ?? EMPTY_CATALOGUE, query, chosenIds);
+		return suggestIngredients(this.#catalogue, query, chosenIds);
 	}
 
 	/** What the party page's picker offers for the typed text, past the cocktails already on the list. */
 	suggestCocktails(query: string) {
-		return suggestCocktails(
-			this.#catalogue ?? EMPTY_CATALOGUE,
-			this.#shelf,
-			query,
-			new SvelteSet(this.#party.keys()),
-		);
+		return suggestCocktails(this.#catalogue, this.#shelf, query, new SvelteSet(this.#party.keys()));
 	}
 
 	has(ingredientId: string): boolean {
@@ -558,7 +519,7 @@ export class ShelfStore {
 		return this.#cocktailById.get(cocktailId)!;
 	}
 
-	/** A cocktail with its tastes, the tags that name no taste, and what fills each of its lines; undefined for an id the catalogue lacks, and until it loads. */
+	/** A cocktail with its tastes, the tags that name no taste, and what fills each of its lines; undefined for an id the catalogue lacks. */
 	matchCocktail(cocktailId: string) {
 		const cocktail = this.#cocktailById.get(cocktailId);
 
@@ -568,8 +529,7 @@ export class ShelfStore {
 			cocktail,
 			tastes: getTastes(cocktail.lines, this.#ingredientById),
 			tags: cocktail.tags.filter((tag) => !isTasteTag(tag.en)),
-			// A cocktail is only found once the catalogue has loaded.
-			...matchRecipe(this.#catalogue!.ingredients, cocktail, this.#shelf),
+			...matchRecipe(this.#catalogue.ingredients, cocktail.lines, this.#shelf),
 		};
 	}
 
@@ -585,14 +545,13 @@ export class ShelfStore {
 		};
 	}
 
-	/** A bottle with the cocktails that use it, what buying it makes ready and its stand-ins; undefined for an id the catalogue lacks, and until it loads. */
+	/** A bottle with the cocktails that use it, what buying it makes ready and its stand-ins; undefined for an id the catalogue lacks. */
 	matchIngredient(ingredientId: string) {
 		const ingredient = this.#ingredientById.get(ingredientId);
 
 		if (ingredient === undefined) return undefined;
 
-		// An ingredient is only found once the catalogue has loaded.
-		const { ingredients, cocktails } = this.#catalogue!;
+		const { ingredients, cocktails } = this.#catalogue;
 		const namedIds = listNamedIds(cocktails);
 
 		const filter: ListFilter = {
@@ -602,11 +561,11 @@ export class ShelfStore {
 
 		const isTickableBottle = isTickable(ingredients, namedIds, ingredientId);
 		const isOnShelf = this.#shelf.has(ingredientId);
-		const [{ readyIds }] = listUnlocks(this.#catalogue!, this.#shelf, [ingredientId]);
+		const [{ readyIds }] = listUnlocks(this.#catalogue, this.#shelf, [ingredientId]);
 
 		return {
 			ingredient,
-			matches: searchCocktails(this.#catalogue!, this.#shelf, '', filter),
+			matches: searchCocktails(this.#catalogue, this.#shelf, '', filter),
 			// /cocktails under the same filter, so See all lists these matches.
 			search: writeCocktailAddress('', filter),
 			// A bottle /shelf can't tick is never owned, as `#isOwned` has it for its rows.
@@ -617,31 +576,24 @@ export class ShelfStore {
 		};
 	}
 
-	/** Each cocktail, in its order, beside its missing count as its card counts it. The cocktails come from the loaded catalogue. */
-	#countMissing(cocktails: Cocktail[]) {
-		return matchCocktails(
-			{
-				ingredients: this.#catalogue!.ingredients,
-				cocktails,
-			},
-			this.#shelf,
-		).map((match, index) => ({
-			cocktail: cocktails[index],
-			missingCount: match.missing.length,
+	/** Each cocktail beside its missing count as its card counts it. */
+	#countMissing(cocktails: readonly Cocktail[]) {
+		return cocktails.map((cocktail) => ({
+			cocktail,
+			missingCount: this.#missingCountById.get(cocktail.id)!,
 		}));
 	}
 
 	/** The cocktails most like a found one, each beside its missing count. */
 	listSimilarCocktails(cocktailId: string) {
-		// A cocktail is only found once the catalogue has loaded.
-		const similarCocktails = listSimilarCocktails(this.#catalogue!, cocktailId, this.#dislikedIds);
-		const cocktails = similarCocktails.map((similar) => this.getCocktail(similar.cocktailId));
-
-		return this.#countMissing(cocktails).map((counted, index) => ({
-			...counted,
-			score: similarCocktails[index].score,
-			sharedIds: similarCocktails[index].sharedIds,
-		}));
+		return listSimilarCocktails(this.#catalogue, cocktailId, this.#dislikedIds).map(
+			({ cocktailId: similarId, score, sharedIds }) => ({
+				cocktail: this.getCocktail(similarId),
+				missingCount: this.#missingCountById.get(similarId)!,
+				score,
+				sharedIds,
+			}),
+		);
 	}
 
 	filterGroups(query: string) {
@@ -662,7 +614,7 @@ export class ShelfStore {
 		return this.#ownCocktails.some((cocktail) => cocktail.id === cocktailId);
 	}
 
-	/** The own cocktail as saved, what its editor starts from; undefined for any other id, and until it loads. */
+	/** The own cocktail as saved, what its editor starts from; undefined for any other id. */
 	getOwnCocktail(cocktailId: string): OwnCocktail | undefined {
 		const cocktail = this.#ownCocktails.find((ownCocktail) => ownCocktail.id === cocktailId);
 
@@ -682,7 +634,7 @@ export class ShelfStore {
 		);
 	}
 
-	/** Adds the cocktail as entered and hands back its new id. Needs the catalogue loaded. */
+	/** Adds the cocktail as entered and hands back its new id. */
 	addOwnCocktail(entered: Omit<OwnCocktail, 'id'>): string {
 		const ownCocktail = {
 			id: createId(),
@@ -751,43 +703,9 @@ export class ShelfStore {
 			.toSorted(compareCocktailsByName);
 	}
 
-	/** In name order, each beside its missing count. */
-	get likedCocktails() {
-		return this.#countMissing(this.#likedCocktails);
-	}
-
-	/** In name order. */
-	get dislikedCocktails() {
-		return this.#dislikedCocktails;
-	}
-
-	get likedTags() {
-		return rankTags(this.#likedCocktails);
-	}
-
-	get dislikedTags() {
-		return rankTags(this.#dislikedCocktails);
-	}
-
-	get preferredStrength() {
-		return getPreferredStrength(this.#likedCocktails);
-	}
-
-	get busiestBottles() {
-		return rankBusiestBottles(this.#catalogue ?? EMPTY_CATALOGUE, this.#shelf).map((bottle) => ({
-			...bottle,
-			name: this.getName(bottle.ingredientId),
-		}));
-	}
-
-	/** Every cocktail in the catalogue, a disliked one included. */
-	get cocktailCount() {
-		return this.#cocktailById.size;
-	}
-
-	/** Ready now, of every cocktail in the catalogue. */
-	get readyShare() {
-		return this.readyCount / this.cocktailCount;
+	/** Your likes and dislikes, Your taste and Your bar in numbers. */
+	get stats() {
+		return this.#stats;
 	}
 
 	/** Rates the cocktail, replacing its other rating; the rating it already has is taken back. */
@@ -815,67 +733,14 @@ export class ShelfStore {
 		return this.#party.has(cocktailId);
 	}
 
-	/** The party list in name order, each pick with its servings; a disliked cocktail stays on it. */
-	get partyPicks() {
-		return [...this.#party]
-			.map(([cocktailId, servings]) => ({
-				cocktail: this.getCocktail(cocktailId),
-				servings,
-			}))
-			.toSorted((first, second) => compareCocktailsByName(first.cocktail, second.cocktail));
+	/** What the party list takes, its picks in name order; a disliked cocktail stays on it. */
+	get partyPlan() {
+		return this.#partyPlan;
 	}
 
 	/** Ready now without the cocktails on the party list, in its order. */
 	get partySuggestions() {
 		return this.readyMatches.filter((match) => !this.#party.has(match.cocktailId));
-	}
-
-	/** The catalogue's ingredients with the picks' cocktails. Needs the catalogue loaded. */
-	get #partyCatalogue() {
-		return {
-			ingredients: this.#catalogue!.ingredients,
-			cocktails: this.partyPicks.map((pick) => pick.cocktail),
-		};
-	}
-
-	/** Each bottle a pick lacks, a disliked one's included, beside the picks that lack it in name order. Needs the catalogue loaded. */
-	get partyMissingBottles() {
-		return findMissingBottles(this.#partyCatalogue, this.#shelf);
-	}
-
-	/** The ingredients of the picks' optional lines the shelf does not fill. Needs the catalogue loaded. */
-	get partyUnfilledOptionalIds() {
-		return findUnfilledOptionalIds(this.#partyCatalogue, this.#shelf);
-	}
-
-	/** The ingredients of the picks' lines that a bottle running low fills. Needs the catalogue loaded. */
-	get partyRunningLowIds() {
-		return findRunningLowIds(this.#partyCatalogue, this.#shelf, this.#runningLow);
-	}
-
-	/** The picks' servings per glass, keyed by its English word. */
-	get partyGlasses() {
-		return countPartyServings(this.partyPicks, 'glass');
-	}
-
-	/** The picks' servings per method, keyed by its English word. */
-	get partyMethods() {
-		return countPartyServings(this.partyPicks, 'method');
-	}
-
-	/** The picks with a garnish, in name order, each beside it. */
-	get partyGarnishes() {
-		return listPartyGarnishes(this.partyPicks);
-	}
-
-	/** The picks to bottle before the party, in name order, each beside its batch. */
-	get partyBatches() {
-		return listBatches(this.partyPicks, this.#ingredientById);
-	}
-
-	/** Each ingredient's totals for the picks' servings, a disliked pick's included. */
-	get partyAmounts() {
-		return sumPartyAmounts(this.partyPicks);
 	}
 
 	/** Puts the cocktail on the party list at one serving. */
@@ -935,14 +800,6 @@ export class ShelfStore {
 		if (last) this.unmarkMade(last.id);
 	}
 
-	/** The five made most, ready or not. */
-	get mostMade() {
-		return rankMostMade(this.#madeLog).map(({ cocktailId, count }) => ({
-			cocktail: this.getCocktail(cocktailId),
-			count,
-		}));
-	}
-
 	#countMade(cocktailIds: readonly string[]) {
 		return cocktailIds.filter((cocktailId) => this.#madeTally.has(cocktailId)).length;
 	}
@@ -959,9 +816,11 @@ export class ShelfStore {
 		};
 	}
 
-	/** IBA's groups, each named as its tag, its cocktails in name order with what each lacks and when it was last made. Needs the catalogue loaded. */
+	/** IBA's groups, each named as its tag, its cocktails in name order with what each lacks and when it was last made. */
 	get ibaGroups() {
-		const tags = this.#catalogue!.cocktails.flatMap((cocktail) => cocktail.tags);
+		if (!this.#isLoaded) return [];
+
+		const tags = this.#catalogue.cocktails.flatMap((cocktail) => cocktail.tags);
 
 		return IBA_GROUPS.map(({ tagName, cocktailIds }) => ({
 			// iba-cocktail.test.ts fails when upstream drops the tag or a cocktail.
@@ -1077,33 +936,16 @@ export class ShelfStore {
 		this.#exportedBar = bar;
 
 		this.#runWrite('Failed to save the last export', () =>
-			exportedBarRepository.$updateExportedBar(
-				bar.shelf,
-				bar.ratings,
-				bar.ownCocktails,
-				bar.notes,
-				bar.party,
-				bar.madeLog,
-				bar.runningLow,
-			),
+			exportedBarRepository.$updateExportedBar(bar),
 		);
 
-		return writeBarFile(
-			bar.shelf,
-			bar.ratings,
-			bar.ownCocktails,
-			bar.notes,
-			bar.party,
-			bar.madeLog,
-			bar.runningLow,
-			Date.now(),
-		);
+		return writeBarFile(bar, Date.now());
 	}
 
 	/**
 	 * Replaces the bar with the file's and saves it as a tick does, counting its
 	 * changes from it as from an export; false, the bar left as it was, for a file
-	 * that is not a Backbar bar. Needs the catalogue loaded.
+	 * that is not a Backbar bar.
 	 */
 	async importBar(file: Blob): Promise<boolean> {
 		const bar = await file.text().then(readBarFile, (error: unknown) => {
@@ -1114,29 +956,11 @@ export class ShelfStore {
 
 		if (bar === undefined) return false;
 
-		const imported = this.#replaceBar(
-			bar.shelf,
-			bar.ratings,
-			bar.cocktails,
-			bar.notes,
-			bar.party,
-			bar.made,
-			bar.runningLow,
-		);
+		const imported = this.#replaceBar(bar);
 
 		this.#exportedBar = imported;
 
-		this.#runWrite('Failed to save the imported bar', () =>
-			barRepository.$importBar(
-				imported.shelf,
-				imported.ratings,
-				imported.ownCocktails,
-				imported.notes,
-				imported.party,
-				imported.madeLog,
-				imported.runningLow,
-			),
-		);
+		this.#runWrite('Failed to save the imported bar', () => barRepository.$importBar(imported));
 
 		return true;
 	}

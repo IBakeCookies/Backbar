@@ -12,6 +12,7 @@
  * - exported-bar: the bar as last exported or imported, one record holding the seven stores' records
  */
 
+import type { Bar } from '#lib/data/type/bar.ts';
 import type { MadeEntry } from '#lib/data/type/made-entry.ts';
 import type { OwnCocktail } from '#lib/data/type/own-cocktail.ts';
 import type { Rating } from '#lib/data/type/rating.ts';
@@ -90,25 +91,17 @@ export function putMadeEntry(store: IDBObjectStore, entry: MadeEntry) {
 	return store.put(entry);
 }
 
-export function putExportedBar(
-	store: IDBObjectStore,
-	shelf: readonly string[],
-	ratings: ReadonlyMap<string, Rating>,
-	ownCocktails: readonly OwnCocktail[],
-	notes: ReadonlyMap<string, string>,
-	party: ReadonlyMap<string, number>,
-	madeLog: readonly MadeEntry[],
-	runningLow: readonly string[],
-) {
+export function putExportedBar(store: IDBObjectStore, bar: Bar) {
 	return store.put(
 		{
-			shelf,
-			ratings: [...ratings].map(([cocktailId, rating]) => createRatingRecord(cocktailId, rating)),
-			ownCocktails,
-			notes: [...notes].map(([cocktailId, note]) => createNoteRecord(cocktailId, note)),
-			party: [...party].map(([cocktailId, servings]) => createPartyRecord(cocktailId, servings)),
-			madeLog,
-			runningLow,
+			...bar,
+			ratings: [...bar.ratings].map(([cocktailId, rating]) =>
+				createRatingRecord(cocktailId, rating),
+			),
+			notes: [...bar.notes].map(([cocktailId, note]) => createNoteRecord(cocktailId, note)),
+			party: [...bar.party].map(([cocktailId, servings]) =>
+				createPartyRecord(cocktailId, servings),
+			),
 		},
 		EXPORTED_BAR_KEY,
 	);

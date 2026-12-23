@@ -66,6 +66,16 @@ test.describe('on a cocktail’s page', () => {
 		await expect(getRatingButton(page, 'Like')).toHaveAttribute('aria-pressed', 'false');
 	});
 
+	test('double-clicking Like leaves the cocktail liked', async ({ page }) => {
+		await openCocktail(page, 'gimlet', []);
+		await expect(getRatingButton(page, 'Like')).toBeVisible();
+
+		await getRatingButton(page, 'Like').dblclick();
+
+		await expect.poll(() => readSavedRatings(page)).toContain('gimlet');
+		await expect(getRatingButton(page, 'Like')).toHaveAttribute('aria-pressed', 'true');
+	});
+
 	test('Dislike takes the place of a like', async ({ page }) => {
 		await openCocktail(page, 'gimlet', []);
 		await rate(page, 'Like');

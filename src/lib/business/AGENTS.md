@@ -143,7 +143,7 @@ IndexedDB, as the e2e helpers do, so an injected seam would have one adapter and
 
 ### A party's missing bottles are the plain union of its picks' `missing`
 
-`findMissingBottles` in `model/party.ts` lists each recipe id a pick lacks, so
+`planParty` in `model/party.ts` lists each recipe id a pick lacks, so
 one Add can clear two rows, Lemon and Lemon juice (the user, with Fable; not the
 fewest bottles). Pinned by "one Add clears every row the bottle fills" in
 `e2e/party-list.e2e.ts`.

@@ -54,6 +54,24 @@ async function openDaiquiriForTwo(page: Page) {
 	await expect(getServings(page)).toHaveText('2 servings');
 }
 
+test('double-clicking Next on the step before the last does not log the drink', async ({
+	page,
+}) => {
+	// Beton has two steps, and I made it takes Next's place on the second.
+	await page.goto('/cocktail/beton');
+	const mixing = await startMixing(page, 'Beton');
+
+	await mixing
+		.getByRole('button', {
+			name: 'Next',
+			exact: true,
+		})
+		.dblclick();
+
+	await expect(mixing.getByText('Step 2 of 2')).toBeVisible();
+	await expect(page.getByText(/^Made once/)).toHaveCount(0);
+});
+
 test('leads through the recipe step by step, with the amounts, to I made it', async ({ page }) => {
 	await openDaiquiriForTwo(page);
 	const mixing = await startMixing(page, 'Daiquiri');

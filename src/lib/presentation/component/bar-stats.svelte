@@ -5,6 +5,7 @@
 	import { resolve } from '$app/paths';
 	import * as m from '#lib/paraglide/messages.js';
 	import { localizeHref } from '#lib/paraglide/runtime.js';
+	import RatingBadge from '#lib/presentation/component/rating-badge.svelte';
 	import ReadinessBadge from '#lib/presentation/component/readiness-badge.svelte';
 	import { Button } from '#lib/presentation/component/ui/button/index.ts';
 	import { formatAbv, formatPercent } from '#lib/presentation/utils/amount.ts';
@@ -14,24 +15,15 @@
 	import { STRENGTH_LABEL } from '#lib/presentation/utils/strength-label.ts';
 
 	interface Props {
-		likedCocktails: ShelfStore['likedCocktails'];
-		dislikedCocktails: ShelfStore['dislikedCocktails'];
-		likedTags: ShelfStore['likedTags'];
-		dislikedTags: ShelfStore['dislikedTags'];
-		preferredStrength: ShelfStore['preferredStrength'];
-		busiestBottles: ShelfStore['busiestBottles'];
-		mostMade: ShelfStore['mostMade'];
-		ibaCounts: ShelfStore['ibaCounts'];
-		readyCount: number;
-		readyShare: number;
-		cocktailCount: number;
-		bottleCount: number;
+		stats: ShelfStore['stats'];
 		/** The grid's last card, given the classes that place it. */
 		shelf: Snippet<[string]>;
 		class?: string;
 	}
 
-	let {
+	let { stats, shelf, class: className }: Props = $props();
+
+	const {
 		likedCocktails,
 		dislikedCocktails,
 		likedTags,
@@ -44,9 +36,7 @@
 		readyShare,
 		cocktailCount,
 		bottleCount,
-		shelf,
-		class: className,
-	}: Props = $props();
+	} = $derived(stats);
 
 	let columnCount = $state(1);
 
@@ -115,7 +105,7 @@
 {#snippet tagPart(
 	id: string,
 	title: string,
-	tags: ShelfStore['likedTags'],
+	tags: ShelfStore['stats']['likedTags'],
 	emptyHint: string,
 	chipClass: string,
 )}
@@ -309,11 +299,16 @@
 				{@render hint(m.home_most_made_empty())}
 			{:else}
 				<ol class="mt-text-xs">
-					{#each mostMade as { cocktail, count } (cocktail.id)}
+					{#each mostMade as { cocktail, count, isDisliked } (cocktail.id)}
 						<li
 							class="flex items-center justify-between gap-box-xs border-t border-line-soft py-box-xs"
 						>
-							{@render cocktailLink(cocktail, 'font-semibold text-ty-primary')}
+							<span class="flex min-w-0 items-center gap-text-xs">
+								{@render cocktailLink(cocktail, 'font-semibold text-ty-primary')}
+								{#if isDisliked}
+									<RatingBadge rating="dislike" />
+								{/if}
+							</span>
 							<strong class="tabular-nums">{count}</strong>
 						</li>
 					{/each}
