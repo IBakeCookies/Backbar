@@ -168,8 +168,8 @@ test('with nothing made yet, a cocktail you make from the list is ticked on it',
 	// Home hides its numbers while the shelf is empty; the list still opens at its address.
 	await page.goto('/iba');
 
-	await expect(getTicks(page)).toHaveCount(0);
 	await expect(page.getByRole('main')).toContainText(/0\s*of 95 made/);
+	await expect(getTicks(page)).toHaveCount(0);
 
 	await expect
 		.soft(page.getByText('Press “I made it” on a cocktail’s page to tick it here.'))
