@@ -149,6 +149,27 @@ test('a shelf that is still loading is not called empty', async ({ page }) => {
 	).toHaveCount(0);
 });
 
+test('says so when the cocktails cannot be loaded', async ({ page }) => {
+	// The connection drops on the catalogue's chunk alone, which only its content names.
+	await page.route(/\/immutable\/.+\.js$/, async (route) => {
+		const response = await route.fetch();
+
+		if ((await response.text()).includes('Tom Macy')) await route.abort();
+		else
+			await route.fulfill({
+				response,
+			});
+	});
+
+	const dropped = page.waitForEvent('requestfailed', (request) => request.url().endsWith('.js'));
+	await page.goto('/');
+	await dropped;
+
+	await expect(
+		page.getByText("Couldn't load the cocktails. Check your connection and reload the page."),
+	).toBeVisible();
+});
+
 test('the header says how many cocktails the shelf mixes', async ({ page }) => {
 	await openHome(page, READY_GIMLET);
 

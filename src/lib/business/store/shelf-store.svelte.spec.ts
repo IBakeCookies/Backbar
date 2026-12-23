@@ -164,6 +164,32 @@ function createBarFile(shelf: string[]) {
 	);
 }
 
+describe('bottleCount', () => {
+	it('leaves out a bottle /shelf gives no box, once no recipe uses it', async () => {
+		const { store } = await mount();
+		const entered = enterOwnCocktail(store, 'Spec Sour');
+
+		// No catalogue recipe uses Midori.
+		const id = store.addOwnCocktail({
+			...entered,
+			lines: [
+				{
+					...entered.lines[0],
+					ingredientId: 'midori',
+				},
+			],
+		});
+
+		store.add('gin');
+		store.add('midori');
+		expect(store.bottleCount).toBe(2);
+
+		store.deleteOwnCocktail(id);
+
+		expect(store.bottleCount).toBe(1);
+	});
+});
+
 describe('saving', () => {
 	it('saves ticks and ratings', async () => {
 		const { store, reportStorageError } = await mount();

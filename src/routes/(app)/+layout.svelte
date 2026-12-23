@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { LayoutProps } from './$types';
+	import type { ThemeName } from '#lib/business/model/theme.ts';
 	import { resolve } from '$app/paths';
 	import DatabaseBackup from '@lucide/svelte/icons/database-backup';
 	import Palette from '@lucide/svelte/icons/palette';
@@ -10,7 +11,6 @@
 	import { localizeHref } from '#lib/paraglide/runtime.js';
 	import { logError } from '#lib/logger.ts';
 	import { CATALOGUE_SOURCE_URL } from '#lib/business/catalogue-source.ts';
-	import type { ThemeName } from '#lib/business/model/theme.ts';
 	import { getShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
 	import { getThemeStore } from '#lib/business/store/theme-store.svelte.ts';
 	import Nav from '#lib/presentation/component/nav.svelte';
@@ -62,7 +62,7 @@
 				>
 					<DropdownMenu.RadioGroup
 						value={themeStore.theme}
-						onValueChange={(v) => themeStore.switchTheme(v as ThemeName)}
+						onValueChange={(name) => themeStore.switchTheme(name as ThemeName)}
 					>
 						{#each themeStore.themes as theme (theme.name)}
 							<DropdownMenu.RadioItem value={theme.name} class="cursor-pointer gap-grid-xs">
@@ -172,9 +172,16 @@
 		{/snippet}
 	</Nav>
 	<main class="page-column flex flex-1 flex-col py-page">
+		{#if shelfStore.hasLoadFailed}
+			<p
+				class="mb-grid-md notice-box border-danger-tint bg-danger-wash text-danger-strong print:hidden"
+			>
+				{m.nav_load_failed()}
+			</p>
+		{/if}
 		{#if shelfStore.isSharedBar}
 			<p
-				class="mb-grid-md flex flex-wrap gap-x-text-xs rounded-lg border border-info-tint bg-info-wash px-box-sm py-text-xs text-sm text-info-strong backdrop-blur print:hidden"
+				class="mb-grid-md flex notice-box flex-wrap gap-x-text-xs border-info-tint bg-info-wash text-info-strong print:hidden"
 			>
 				{m.nav_shared_bar()}
 				<!-- A full load, so the store reads the friend's own bar again. -->

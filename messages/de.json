@@ -76,6 +76,7 @@
 	"nav_share_bar": "Bar teilen",
 	"nav_shared_bar": "Du siehst dir eine geteilte Bar an.",
 	"nav_back_to_my_bar": "Zurück zu meiner Bar",
+	"nav_load_failed": "Die Cocktails lassen sich nicht laden. Prüf deine Verbindung und lade die Seite neu.",
 	"nav_unexported_changes": "{count} Änderungen noch nicht exportiert",
 	"theme_reroll_scenery": "Szenerie neu würfeln",
 	"theme_pause_animations": "Animationen pausieren",

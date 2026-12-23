@@ -1,6 +1,6 @@
 import { ASSUMED_INGREDIENT_ID } from '#lib/business/model/matching.ts';
 
-/** The shelf and its running-low marks outlive catalogue updates and hand edits: keep only ids the catalogue still has, and /shelf lists. */
+/** The shelf and its running-low marks outlive catalogue updates and hand edits: keep only ids the catalogue still has, without water, which no shelf holds. */
 export function resolveShelf(stored: unknown, ingredientIds: ReadonlySet<string>): string[] {
 	if (!Array.isArray(stored)) return [];
 

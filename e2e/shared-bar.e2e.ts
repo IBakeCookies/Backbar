@@ -34,6 +34,7 @@ const NOT_SHARED = "Couldn't share the link to your bar.";
 const SHARED_GIMLET = `/#shelf=${READY_GIMLET.join('&shelf=')}`;
 // Makes Daiquiri, and no Gimlet without gin.
 const OWN_DAIQUIRI = ['light-rum', 'lime-juice', 'simple-syrup'];
+const SHARED_DAIQUIRI = `/#shelf=${OWN_DAIQUIRI.join('&shelf=')}`;
 
 // Photos come from GitHub; blocked, no test needs the network.
 test.beforeEach(async ({ page }) => {
@@ -193,10 +194,36 @@ test.describe('A shared bar', () => {
 		await expect.soft(bottle(page, /^Gin\b/)).toBeChecked();
 		await expect.soft(getSharedBanner(page)).toBeVisible();
 
+		// Home, then Back to the link's own address: only the hash changes, and its bar is on screen already.
+		await bottle(page, /^Lime juice\b/).uncheck();
+		await page.goBack();
+
+		await page
+			.getByRole('navigation', {
+				name: 'Main',
+			})
+			.getByRole('link', {
+				name: 'Home',
+			})
+			.click();
+
+		await expect(page).toHaveURL('/');
+		await page.goBack();
+		await getShelfLink(page).click();
+
+		await expect.soft(bottle(page, /^Gin\b/)).toBeChecked();
+		await expect.soft(bottle(page, /^Lime juice\b/)).not.toBeChecked();
+
 		await page.reload();
 
 		await expect.soft(bottle(page, /^Gin\b/)).not.toBeChecked();
 		await expect.soft(getSharedBanner(page)).toBeHidden();
+
+		// The link's address again, now with the friend's own bar on screen.
+		await page.goBack();
+
+		await expect.soft(getSharedBanner(page)).toBeVisible();
+		await expect.soft(getReadyNames(page)).toHaveText(['Gimlet', 'Tom Macy’s Gimlet']);
 	});
 
 	test("keeps a friend's own bar as it was, and gives it back", async ({ page }) => {
@@ -234,5 +261,25 @@ test.describe('A shared bar', () => {
 		await expect.soft(getReadyCard(page, 'Gimlet')).toBeHidden();
 		expect.soft(await readSavedShelf(page)).toEqual(OWN_DAIQUIRI);
 		expect.soft(await readSavedParty(page)).toEqual([]);
+	});
+
+	test('shows in a tab that already has Home open', async ({ page }) => {
+		await stockShelf(page, OWN_DAIQUIRI);
+		await page.goto('/');
+		await expect(getReadyCard(page, 'Daiquiri')).toBeVisible();
+
+		// As in the address bar: only the hash differs, so the browser loads no page.
+		await page.goto(SHARED_GIMLET);
+
+		await expect(getSharedBanner(page)).toBeVisible();
+		await expect.soft(getReadyNames(page)).toHaveText(['Gimlet', 'Tom Macy’s Gimlet']);
+		expect.soft(await readSavedShelf(page)).toEqual(OWN_DAIQUIRI);
+
+		// Another host's link, during the visit.
+		await page.goto(SHARED_DAIQUIRI);
+
+		await expect.soft(getReadyCard(page, 'Daiquiri')).toBeVisible();
+		await expect.soft(getReadyCard(page, 'Gimlet')).toBeHidden();
+		await expect.soft(getSharedBanner(page)).toBeVisible();
 	});
 });

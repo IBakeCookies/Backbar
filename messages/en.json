@@ -76,6 +76,7 @@
 	"nav_share_bar": "Share bar",
 	"nav_shared_bar": "You're looking at a shared bar.",
 	"nav_back_to_my_bar": "Back to my bar",
+	"nav_load_failed": "Couldn't load the cocktails. Check your connection and reload the page.",
 	"nav_unexported_changes": "{count} changes not exported yet",
 	"theme_reroll_scenery": "Reroll scenery",
 	"theme_pause_animations": "Pause animations",

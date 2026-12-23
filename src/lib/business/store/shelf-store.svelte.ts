@@ -57,7 +57,11 @@ import {
 	resolveOwnCocktails,
 } from '#lib/business/model/own-cocktail.ts';
 import { planParty } from '#lib/business/model/party.ts';
-import { readSharedShelf, writeSharedShelf } from '#lib/business/model/shared-bar.ts';
+import {
+	hasSharedShelf,
+	readSharedShelf,
+	writeSharedShelf,
+} from '#lib/business/model/shared-bar.ts';
 import { listSimilarCocktails } from '#lib/business/model/similar-cocktail.ts';
 import { STARTER_BOTTLE_IDS } from '#lib/business/model/starter-bar.ts';
 import {
@@ -75,7 +79,7 @@ type LoadedCatalogue = Pick<Catalogue, 'ingredients' | 'cocktails'>;
 // Changes it takes before the nav reminds the user to export the bar.
 const EXPORT_REMINDER_MINIMUM = 3;
 
-/** Raises the notice that the shelf and ratings are not being saved. */
+/** Raises the notice that the bar is not being saved. */
 type ReportStorageError = () => void;
 
 /**
@@ -109,6 +113,7 @@ export class ShelfStore {
 	// What the bar's changes are counted from: the bar last exported or imported, read on load.
 	#exportedBar = $state.raw<Bar>(this.#copyBar());
 	#isLoaded = $state(false);
+	#hasLoadFailed = $state(false);
 
 	// Own cocktails join the catalogue, so every list, Buy next, Similar and the stats see them.
 	#catalogue = $derived({
@@ -213,7 +218,10 @@ export class ShelfStore {
 		this.#sharedHash = sharedHash;
 
 		onMount(() => {
-			this.#load().catch((error: unknown) => logError('Failed to load the catalogue', error));
+			this.#load().catch((error: unknown) => {
+				logError('Failed to load the catalogue', error);
+				this.#hasLoadFailed = true;
+			});
 		});
 	}
 
@@ -418,6 +426,11 @@ export class ShelfStore {
 		return this.#isLoaded;
 	}
 
+	/** Without the catalogue the page stays on its skeleton until a reload. */
+	get hasLoadFailed() {
+		return this.#hasLoadFailed;
+	}
+
 	/** A visit to a shared bar's link, which saves nothing. */
 	get isSharedBar() {
 		return this.#isSharedBar;
@@ -430,13 +443,19 @@ export class ShelfStore {
 			: 0;
 	}
 
+	/** Whether the hash is a shared bar's link other than the one this page opened with, so its bar is not on screen. */
+	isOtherSharedBar(hash: string): boolean {
+		return hash !== this.#sharedHash && hasSharedShelf(hash);
+	}
+
 	/** The hash of a link that shares the bar's bottles. */
 	writeSharedShelf() {
 		return writeSharedShelf(this.#shelf);
 	}
 
+	/** The bottles ticked on /shelf: one that lost its box, as no recipe uses it any more, stays saved but uncounted. */
 	get bottleCount() {
-		return this.#shelf.size;
+		return this.ownedGroups.flatMap((group) => group.rows).length;
 	}
 
 	get starterBottleIds() {
@@ -568,8 +587,10 @@ export class ShelfStore {
 			matches: searchCocktails(this.#catalogue, this.#shelf, '', filter),
 			// /cocktails under the same filter, so See all lists these matches.
 			search: writeCocktailAddress('', filter),
-			// A bottle /shelf can't tick is never owned, as `#isOwned` has it for its rows.
-			isOwned: isTickableBottle && isOnShelf,
+			isOwned: this.isOwned({
+				id: ingredientId,
+				isHeading: !isTickableBottle,
+			}),
 			canBuy: isTickableBottle && !isOnShelf,
 			readyIds,
 			...listBottleStandIns(ingredients, namedIds, ingredientId),
@@ -850,7 +871,7 @@ export class ShelfStore {
 	}
 
 	/** A heading row is never owned: it has no tick. */
-	#isOwned(row: { id: string; isHeading: boolean }) {
+	isOwned(row: { id: string; isHeading: boolean }): boolean {
 		return !row.isHeading && this.#shelf.has(row.id);
 	}
 
@@ -859,7 +880,7 @@ export class ShelfStore {
 		const rows = this.#groups.find((group) => group.id === groupId)?.rows ?? [];
 
 		return {
-			ownedCount: rows.filter((row) => this.#isOwned(row)).length,
+			ownedCount: rows.filter((row) => this.isOwned(row)).length,
 			tickableCount: rows.filter((row) => !row.isHeading).length,
 		};
 	}
@@ -869,7 +890,7 @@ export class ShelfStore {
 		return this.#groups
 			.map((group) => ({
 				...group,
-				rows: group.rows.filter((row) => this.#isOwned(row)),
+				rows: group.rows.filter((row) => this.isOwned(row)),
 			}))
 			.filter((group) => group.rows.length > 0);
 	}

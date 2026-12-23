@@ -124,7 +124,7 @@
 					<ul>
 						{#each group.rows as row (row.id)}
 							{@const name = localizeName(shelfStore.getName(row.id))}
-							{@const isOwned = !row.isHeading && shelfStore.has(row.id)}
+							{@const isOwned = shelfStore.isOwned(row)}
 							<li
 								class={cn(
 									'flex items-center rounded-md',

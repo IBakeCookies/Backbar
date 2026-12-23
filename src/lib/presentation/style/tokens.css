@@ -269,6 +269,11 @@
 	@apply rounded-2xl border bg-surface-card shadow-card backdrop-blur;
 }
 
+/* A callout above the page's content; the caller adds its state's three colours. */
+@utility notice-box {
+	@apply rounded-lg border px-box-sm py-text-xs text-sm backdrop-blur;
+}
+
 /* The grid cocktail cards sit in, one card wide on a phone. */
 @utility card-grid {
 	--card-grid-min: 18rem;

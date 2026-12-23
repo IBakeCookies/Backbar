@@ -2,6 +2,7 @@
 	import type { LayoutProps } from './$types';
 	import '#lib/presentation/style/app.css';
 	import { browser, dev } from '$app/env';
+	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import { injectSpeedInsights } from '@vercel/speed-insights/sveltekit-next';
 	import * as m from '#lib/paraglide/messages.js';
@@ -27,7 +28,15 @@
 
 	// Outside the {#key} too, so a language switch does not re-read storage. The
 	// hash is read once, so a shared bar's visit outlives client navigation; SSR has none.
-	setShelfStore(() => showToast.warning(m.toast_storage_error()), browser ? location.hash : '');
+	const shelfStore = setShelfStore(
+		() => showToast.warning(m.toast_storage_error()),
+		browser ? location.hash : '',
+	);
+
+	// A shared bar's link opened in a tab already on Home, or gone Back to, loads no page by itself.
+	$effect(() => {
+		if (shelfStore.isOtherSharedBar(page.url.hash)) location.reload();
+	});
 
 	// The /_vercel/* scripts 404 anywhere but Vercel (e2e preview), and in dev
 	// both inject a remote `script.debug.js` that measures nothing locally.
@@ -59,7 +68,7 @@
 	// A language switch is a client-side goto(), so the SSR'd <html lang> would
 	// otherwise keep claiming the language the page was loaded in.
 	$effect(() => {
-		if (browser) document.documentElement.lang = activeLocale.value;
+		document.documentElement.lang = activeLocale.value;
 	});
 </script>
 
