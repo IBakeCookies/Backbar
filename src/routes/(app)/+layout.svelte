@@ -211,4 +211,4 @@
 		</a>
 	</footer>
 </div>
-<Toaster containerAriaLabel={m.toast_region_label()} />
+<Toaster containerAriaLabel={m.toast_region_label()} class="print:hidden" />

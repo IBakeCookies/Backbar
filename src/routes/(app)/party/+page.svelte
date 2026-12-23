@@ -75,17 +75,19 @@
 {/snippet}
 
 {#snippet prepCounts(id: string, title: string, counts: ShelfStore['partyPlan']['glasses'])}
-	<div class="flex flex-col gap-text-xs">
-		{@render prepHeading(id, title)}
-		<ul aria-labelledby={id} class="flex flex-wrap gap-text-xs">
-			{#each sortByCountThenLocalizedName( [...counts.keys()], (key) => counts.get(key)!.count, (key) => counts.get(key)!.name ) as { id: key, name } (key)}
-				<li class="label-badge text-ty-secondary">
-					{name}
-					<span class="font-bold text-ty-primary tabular-nums">{counts.get(key)!.count}</span>
-				</li>
-			{/each}
-		</ul>
-	</div>
+	{#if counts.size > 0}
+		<div class="flex flex-col gap-text-xs">
+			{@render prepHeading(id, title)}
+			<ul aria-labelledby={id} class="flex flex-wrap gap-text-xs">
+				{#each sortByCountThenLocalizedName( [...counts.keys()], (key) => counts.get(key)!.count, (key) => counts.get(key)!.name ) as { id: key, name } (key)}
+					<li class="label-badge text-ty-secondary">
+						{name}
+						<span class="font-bold text-ty-primary tabular-nums">{counts.get(key)!.count}</span>
+					</li>
+				{/each}
+			</ul>
+		</div>
+	{/if}
 {/snippet}
 
 <div class="flex flex-col gap-grid-lg">
@@ -376,36 +378,38 @@
 					</section>
 				{/if}
 
-				<section
-					aria-labelledby="party-prep"
-					class="flex card-shell flex-col gap-box-sm rounded-xl p-box-md"
-				>
-					<h2 id="party-prep" class="card-heading">
-						{m.party_prep()}
-					</h2>
-					<div class="flex flex-wrap gap-x-box-lg gap-y-box-sm">
-						{@render prepCounts('party-glasses', m.party_glasses(), glasses)}
-						{@render prepCounts('party-method', m.party_method(), methods)}
-					</div>
-					{#if garnishes.length > 0}
-						<div class="flex flex-col gap-text-xs">
-							{@render prepHeading('party-garnish', m.cocktail_garnish())}
-							<ul aria-labelledby="party-garnish" class="flex flex-col gap-text-2xs text-sm">
-								{#each garnishes as { cocktail, servings } (cocktail.id)}
-									<li>
-										<span class="font-semibold text-ty-primary"
-											>{m.party_garnish({
-												name: cocktail.name,
-												servings,
-											})}</span
-										>
-										<span class="text-ty-secondary">· {cocktail.garnish}</span>
-									</li>
-								{/each}
-							</ul>
+				{#if glasses.size > 0 || methods.size > 0 || garnishes.length > 0}
+					<section
+						aria-labelledby="party-prep"
+						class="flex card-shell flex-col gap-box-sm rounded-xl p-box-md"
+					>
+						<h2 id="party-prep" class="card-heading">
+							{m.party_prep()}
+						</h2>
+						<div class="flex flex-wrap gap-x-box-lg gap-y-box-sm">
+							{@render prepCounts('party-glasses', m.party_glasses(), glasses)}
+							{@render prepCounts('party-method', m.party_method(), methods)}
 						</div>
-					{/if}
-				</section>
+						{#if garnishes.length > 0}
+							<div class="flex flex-col gap-text-xs">
+								{@render prepHeading('party-garnish', m.cocktail_garnish())}
+								<ul aria-labelledby="party-garnish" class="flex flex-col gap-text-2xs text-sm">
+									{#each garnishes as { cocktail, servings } (cocktail.id)}
+										<li>
+											<span class="font-semibold text-ty-primary"
+												>{m.party_garnish({
+													name: cocktail.name,
+													servings,
+												})}</span
+											>
+											<span class="text-ty-secondary">· {cocktail.garnish}</span>
+										</li>
+									{/each}
+								</ul>
+							</div>
+						{/if}
+					</section>
+				{/if}
 			</div>
 		</div>
 	{/if}

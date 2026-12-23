@@ -180,20 +180,25 @@ export function planParty(
 	return {
 		picks: plannedPicks,
 		missingBottles: new Map(
-			[...missingIds].map((ingredientId) => [
-				ingredientId,
-				{
-					cocktailNames: plannedPicks
-						.filter((pick) => pick.missing.includes(ingredientId))
-						.map((pick) => pick.cocktail.name),
-					totals: amounts.get(ingredientId)!.filter((total) => !total.isOptional),
-				},
-			]),
+			[...missingIds].map((ingredientId) => {
+				const lackingPicks = plannedPicks.filter((pick) => pick.missing.includes(ingredientId));
+
+				return [
+					ingredientId,
+					{
+						cocktailNames: lackingPicks.map((pick) => pick.cocktail.name),
+						totals: sumPartyAmounts(lackingPicks)
+							.get(ingredientId)!
+							.filter((total) => !total.isOptional),
+					},
+				];
+			}),
 		),
 		amounts,
 		glasses: countServings(picks, 'glass'),
 		methods: countServings(picks, 'method'),
-		garnishes: picks.filter((pick) => pick.cocktail.garnish !== null),
+		// Upstream leaves some blank.
+		garnishes: picks.filter((pick) => Boolean(pick.cocktail.garnish)),
 		batches: listBatches(
 			picks,
 			new Map(ingredients.map((ingredient) => [ingredient.id, ingredient])),

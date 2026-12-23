@@ -17,7 +17,9 @@ import {
 	getCard,
 	getList,
 	getRatingMark,
+	getReadyHeading,
 	getReadyNames,
+	isPageFitting,
 	PHONE,
 	PHOTO_HOST,
 	READY_GIMLET,
@@ -420,8 +422,8 @@ test.describe('in a browser that cannot save', () => {
 // Everything Poppa's Pride and Whiskey Sour need but Lemon and Lemon juice.
 const ALL_BUT_LEMON = ['bourbon-whiskey', 'ginger-syrup', 'mint', 'club-soda', 'simple-syrup'];
 
-function getMissing(page: Page, title = /^Missing bottles$/) {
-	return getList(page, title);
+function getMissing(page: Page) {
+	return getList(page, /^Missing bottles$/);
 }
 
 function getAmounts(page: Page, title = /^Amounts$/) {
@@ -691,7 +693,7 @@ test.describe('amounts', () => {
    a summary under the title, Ready or Needs on each pick with its glass,
    strength, method and bottles, how much of each missing bottle, a Shelf column
    in Amounts, Missing bottles and Amounts beside the picks on a desktop, a Prep
-   card, and Print list. Espresso Martini's espresso reads in shots. */
+   card, and Print list. */
 
 function getPick(page: Page, cocktail: string) {
 	return getPicks(page).filter({
@@ -965,11 +967,7 @@ test.describe('the layout', () => {
 			await page.goto('/de/party');
 			await expect(getAmounts(page, /^Mengen$/)).toBeVisible();
 
-			expect(
-				await page.evaluate(
-					() => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
-				),
-			).toBe(true);
+			expect(await isPageFitting(page)).toBe(true);
 		});
 	});
 });
@@ -1004,6 +1002,27 @@ test.describe('prep', () => {
 		await addServings(page, 1, 'Servings of Daiquiri');
 
 		await expect(getPrepList(page, 'Garnish')).toHaveText(['Daiquiri ×2 · Lime wedge']);
+	});
+
+	test('leaves out what your picks do not say, and itself with nothing to say', async ({
+		page,
+	}) => {
+		// Bloody Caesar names no glass, method or garnish; Eggnog no glass.
+		await pick(page, 'bloody-caesar');
+		await page.goto('/party');
+		await expect(getPicks(page)).toHaveText([/Bloody Caesar/]);
+
+		await expect.soft(getPrep(page)).toHaveCount(0);
+
+		await pick(page, 'eggnog');
+		await page.goto('/party');
+		await expect(getPrepList(page, 'Method')).toHaveText(['Build 1']);
+
+		await expect(
+			getPrep(page).getByRole('heading', {
+				level: 3,
+			}),
+		).toHaveText(['Method', 'Garnish']);
 	});
 });
 
@@ -1067,6 +1086,22 @@ test.describe('printing', () => {
 		});
 
 		await expect(getPrep(page)).toBeHidden();
+	});
+
+	test('leaves out the notice of a bottle you just added', async ({ page }) => {
+		await pick(page, 'daiquiri');
+		await page.goto('/party');
+		await addMissing(page, 'Light Rum');
+
+		const notice = page.getByText('Light Rum added to your shelf');
+
+		await expect(notice).toBeVisible();
+
+		await page.emulateMedia({
+			media: 'print',
+		});
+
+		await expect(notice).toBeHidden();
 	});
 
 	test('keeps Missing bottles', async ({ page }) => {
@@ -1242,11 +1277,7 @@ test.describe('batch ahead', () => {
 			await expect.soft(strong.getByText('Ergibt 145 ml. Ab ins Gefrierfach.')).toBeVisible();
 			await expect.soft(strong.getByText('72 ml pro Glas auf Eis einschenken.')).toBeVisible();
 
-			expect(
-				await page.evaluate(
-					() => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
-				),
-			).toBe(true);
+			expect(await isPageFitting(page)).toBe(true);
 		});
 	});
 });
@@ -1313,6 +1344,43 @@ test.describe('adding a cocktail on the party page', () => {
 		await getSuggestions(page, 'Moscow Mule').click();
 
 		await expect(getPicks(page)).toHaveText([/Moscow Mule/]);
+	});
+
+	test.describe('on a phone', () => {
+		test.use({
+			viewport: PHONE,
+		});
+
+		test('double-clicking a suggestion presses nothing under it', async ({ page }) => {
+			// Every mule is after Daiquiri by name, so its row stays where the second click lands.
+			await pick(page, 'daiquiri');
+			await page.goto('/party');
+
+			const daiquiri = getPick(page, 'Daiquiri');
+			const more = getServingsButton(page, 'Daiquiri', 'More servings');
+
+			const link = daiquiri.getByRole('link', {
+				name: 'Daiquiri',
+				exact: true,
+			});
+
+			await expect(more).toBeVisible();
+
+			for (const [index, target] of [more, link].entries()) {
+				await typeIntoAddField(page, 'mule');
+				await expect(getSuggestions(page, 'Moscow Mule')).toBeVisible();
+
+				const box = (await target.boundingBox())!;
+
+				// By position: the suggestion covers the target, which `target.dblclick()` would refuse.
+				await page.mouse.dblclick(box.x + box.width / 2, box.y + box.height / 2);
+
+				await expect.poll(async () => (await readSavedPicks(page)).length).toBe(index + 2);
+				await expect.soft(getServings(page, 'Daiquiri')).toHaveText('1 serving');
+			}
+
+			await expect(page).toHaveURL(/\/party$/);
+		});
 	});
 
 	test('Enter adds the first suggestion', async ({ page }) => {
@@ -1446,11 +1514,7 @@ test.describe('an empty party list', () => {
 	test('counts every cocktail you can make', async ({ page }) => {
 		await openEmptyParty(page, WELL_STOCKED);
 
-		await expect(
-			getReadyNow(page).getByRole('heading', {
-				level: 2,
-			}),
-		).toHaveText(/^Ready now\s*15$/);
+		await expect(getReadyHeading(page)).toHaveText(/^Ready now\s*15$/);
 	});
 
 	test('See all leads to the cocktails', async ({ page }) => {
@@ -1539,11 +1603,7 @@ test.describe('an empty party list', () => {
 			await openEmptyParty(page, WELL_STOCKED, '/de/party');
 			await expect(getReadyNow(page, /^Jetzt mixbar\b/)).toBeVisible();
 
-			expect(
-				await page.evaluate(
-					() => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
-				),
-			).toBe(true);
+			expect(await isPageFitting(page)).toBe(true);
 		});
 	});
 });
@@ -1573,11 +1633,7 @@ test.describe('a started party list', () => {
 	test('still counts every cocktail you can make', async ({ page }) => {
 		await openStartedParty(page, WELL_STOCKED);
 
-		await expect(
-			getReadyNow(page).getByRole('heading', {
-				level: 2,
-			}),
-		).toHaveText(/^Ready now\s*15$/);
+		await expect(getReadyHeading(page)).toHaveText(/^Ready now\s*15$/);
 	});
 
 	test('a card’s Add to party adds it and brings in the next', async ({ page }) => {

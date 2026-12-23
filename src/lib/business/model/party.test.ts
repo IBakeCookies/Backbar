@@ -177,6 +177,30 @@ describe('planParty', () => {
 			});
 		});
 
+		it('leaves out what a pick with a stand-in takes', () => {
+			const { missingBottles } = plan(
+				[
+					FIZZ,
+					pick('Smash', [
+						line('lemon-juice', {
+							amount: 20,
+							substituteIds: ['orange-bitters'],
+						}),
+					]),
+				],
+				['orange-bitters'],
+			);
+
+			expect(missingBottles.get('lemon-juice')).toMatchObject({
+				cocktailNames: ['Fizz'],
+				totals: [
+					{
+						amount: 30,
+					},
+				],
+			});
+		});
+
 		it('leaves an optional amount out of what a missing bottle needs', () => {
 			const { missingBottles } = plan([
 				pick('Fizz', [
@@ -340,8 +364,10 @@ describe('planParty', () => {
 				garnish: 'Lemon twist',
 				servings: 2,
 			}),
+			// Upstream leaves some garnishes blank: Sidecar, Angel Face.
 			pick('Fizz', [line('gin')], {
 				glass: ROCKS,
+				garnish: '',
 			}),
 			pick('Sour', [line('lemon-juice')], {
 				glass: COUPE,
