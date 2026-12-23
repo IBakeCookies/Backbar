@@ -17,7 +17,7 @@
 	import Stepper from '#lib/presentation/component/stepper.svelte';
 	import SuggestionPicker from '#lib/presentation/component/suggestion-picker.svelte';
 	import { Button } from '#lib/presentation/component/ui/button/index.ts';
-	import { formatAmount } from '#lib/presentation/utils/amount.ts';
+	import { formatAmount, formatMillilitres } from '#lib/presentation/utils/amount.ts';
 	import {
 		formatCocktailMeta,
 		formatIngredientNames,
@@ -48,6 +48,7 @@
 	const amounts = $derived(shelfStore.partyAmounts);
 	const unfilledOptionalIds = $derived(shelfStore.partyUnfilledOptionalIds);
 	const garnishes = $derived(shelfStore.partyGarnishes);
+	const batches = $derived(shelfStore.partyBatches);
 	const suggestions = $derived(shelfStore.partySuggestions);
 
 	const summary = $derived(
@@ -149,7 +150,7 @@
 			{/if}
 		</div>
 	{:else}
-		<!-- On a desktop, picks then Prep on the left, Missing bottles and Amounts spanning both rows on the right. -->
+		<!-- On a desktop, picks, then Batch ahead and Prep, on the left, Missing bottles and Amounts spanning both rows on the right. -->
 		<div
 			class="flex flex-col gap-grid-lg lg:grid lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:items-start print:flex"
 		>
@@ -330,36 +331,87 @@
 				</section>
 			</div>
 
-			<section
-				aria-labelledby="party-prep"
-				class="flex min-w-0 card-shell flex-col gap-box-sm rounded-xl p-box-md lg:col-start-1 print:hidden"
-			>
-				<h2 id="party-prep" class="text-2xs font-bold tracking-wide text-ty-silent uppercase">
-					{m.party_prep()}
-				</h2>
-				<div class="flex flex-wrap gap-x-box-lg gap-y-box-sm">
-					{@render prepCounts('party-glasses', m.party_glasses(), shelfStore.partyGlasses)}
-					{@render prepCounts('party-method', m.party_method(), shelfStore.partyMethods)}
-				</div>
-				{#if garnishes.length > 0}
-					<div class="flex flex-col gap-text-xs">
-						{@render prepHeading('party-garnish', m.cocktail_garnish())}
-						<ul aria-labelledby="party-garnish" class="flex flex-col gap-text-2xs text-sm">
-							{#each garnishes as { cocktail, servings, garnish } (cocktail.id)}
-								<li>
-									<span class="font-semibold text-ty-primary"
-										>{m.party_garnish({
+			<div class="flex min-w-0 flex-col gap-grid-lg lg:col-start-1 print:hidden">
+				{#if batches.length > 0}
+					<section
+						aria-labelledby="party-batch"
+						class="flex card-shell flex-col gap-text-xs rounded-xl p-box-md"
+					>
+						<h2 id="party-batch" class="card-heading">
+							{m.party_batch()}
+						</h2>
+						<p class="text-sm text-ty-silent">{m.party_batch_hint()}</p>
+						<div>
+							{#each batches as { cocktail, servings, lines, total, pour, isFreezable, isOverIce } (cocktail.id)}
+								<article class="flex flex-col gap-text-xs divided-row text-sm last:pb-0">
+									<h3 class="font-semibold text-ty-primary">
+										{m.party_garnish({
 											name: cocktail.name,
 											servings,
-										})}</span
-									>
-									<span class="text-ty-secondary">· {garnish}</span>
-								</li>
+										})}
+									</h3>
+									<ul class="flex flex-col gap-text-2xs">
+										{#each lines as line, index (index)}
+											<li class="text-ty-secondary">
+												<span class="font-semibold text-ty-primary tabular-nums"
+													>{formatAmount(line, 1)}</span
+												>
+												{localizeName(getName(line.ingredientId))}
+												{#if line.isOptional}
+													<span class="text-xs text-ty-silent">{m.party_optional()}</span>
+												{/if}
+											</li>
+										{/each}
+									</ul>
+									<div class="text-ty-secondary">
+										<p>
+											{(isFreezable ? m.party_batch_freezer : m.party_batch_fridge)({
+												total: formatMillilitres(total),
+											})}
+										</p>
+										<p>
+											{(isOverIce ? m.party_batch_pour_over_ice : m.party_batch_pour)({
+												pour: formatMillilitres(pour),
+											})}
+										</p>
+									</div>
+								</article>
 							{/each}
-						</ul>
-					</div>
+						</div>
+					</section>
 				{/if}
-			</section>
+
+				<section
+					aria-labelledby="party-prep"
+					class="flex card-shell flex-col gap-box-sm rounded-xl p-box-md"
+				>
+					<h2 id="party-prep" class="card-heading">
+						{m.party_prep()}
+					</h2>
+					<div class="flex flex-wrap gap-x-box-lg gap-y-box-sm">
+						{@render prepCounts('party-glasses', m.party_glasses(), shelfStore.partyGlasses)}
+						{@render prepCounts('party-method', m.party_method(), shelfStore.partyMethods)}
+					</div>
+					{#if garnishes.length > 0}
+						<div class="flex flex-col gap-text-xs">
+							{@render prepHeading('party-garnish', m.cocktail_garnish())}
+							<ul aria-labelledby="party-garnish" class="flex flex-col gap-text-2xs text-sm">
+								{#each garnishes as { cocktail, servings, garnish } (cocktail.id)}
+									<li>
+										<span class="font-semibold text-ty-primary"
+											>{m.party_garnish({
+												name: cocktail.name,
+												servings,
+											})}</span
+										>
+										<span class="text-ty-secondary">· {garnish}</span>
+									</li>
+								{/each}
+							</ul>
+						</div>
+					{/if}
+				</section>
+			</div>
 		</div>
 	{/if}
 	{#if suggestions.length > 0}

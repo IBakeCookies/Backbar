@@ -1,6 +1,6 @@
 import type { RecipeLine } from '#lib/business/type/catalogue.ts';
 import * as m from '#lib/paraglide/messages.js';
-import { TOP_UP_UNIT } from '#lib/business/utils/unit.ts';
+import { ML_UNIT, TOP_UP_UNIT } from '#lib/business/utils/unit.ts';
 import { activeLocale, localizeName } from '#lib/presentation/utils/locale.svelte.ts';
 
 /**
@@ -26,6 +26,20 @@ export function formatAmount(
 	const isOne = new Intl.PluralRules(activeLocale.value).select(high ?? low) === 'one';
 
 	return `${number} ${localizeName(isOne ? unit : (unitPlural ?? unit))}`;
+}
+
+/** "145 ml", "1,440 ml". */
+export function formatMillilitres(amount: number): string {
+	return formatAmount(
+		{
+			amount,
+			amountMax: null,
+			unit: {
+				en: ML_UNIT,
+			},
+		},
+		1,
+	);
 }
 
 /** A cocktail's strength, to the whole percent. */

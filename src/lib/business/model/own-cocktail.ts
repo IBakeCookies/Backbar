@@ -9,16 +9,7 @@ import { addUnitPlurals } from '#lib/data/utils/unit-plural.ts';
 import { sumNumbers } from '#lib/business/utils/sum.ts';
 import { tallyTop } from '#lib/business/utils/tally.ts';
 import { ML_UNIT, TOP_UP_UNIT } from '#lib/business/utils/unit.ts';
-
-// What the method waters a drink down by, as upstream reckons it.
-const DILUTION_BY_METHOD = new Map([
-	['Shake', 1.25],
-	['Blend', 1.25],
-	['Stir', 1.2],
-	['Build', 1.1],
-	['Muddle', 1.1],
-	['Layer', 1],
-]);
+import { DILUTION_BY_METHOD } from '#lib/business/model/dilution.ts';
 
 type StrengthRecipe = {
 	method: TranslatableName | null;

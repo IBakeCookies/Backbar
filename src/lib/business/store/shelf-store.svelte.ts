@@ -33,6 +33,7 @@ import {
 	suggestCocktails,
 	type ListFilter,
 } from '#lib/business/model/cocktail-list.ts';
+import { listBatches } from '#lib/business/model/batch.ts';
 import { countBarChanges } from '#lib/business/model/bar-change.ts';
 import { readBarFile, writeBarFile } from '#lib/business/model/bar-file.ts';
 import { readCocktailAddress, writeCocktailAddress } from '#lib/business/model/cocktail-address.ts';
@@ -825,6 +826,11 @@ export class ShelfStore {
 	/** The picks with a garnish, in name order, each beside it. */
 	get partyGarnishes() {
 		return listPartyGarnishes(this.partyPicks);
+	}
+
+	/** The picks to bottle before the party, in name order, each beside its batch. */
+	get partyBatches() {
+		return listBatches(this.partyPicks, this.#ingredientById);
 	}
 
 	/** Each ingredient's totals for the picks' servings, a disliked pick's included. */

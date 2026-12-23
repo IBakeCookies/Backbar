@@ -300,6 +300,11 @@
 	@apply flex items-center gap-text-sm text-lg font-semibold tracking-tight text-ty-primary;
 }
 
+/* The h2 inside a `card-shell` that holds a whole section. */
+@utility card-heading {
+	@apply text-2xs font-bold tracking-wide text-ty-silent uppercase;
+}
+
 @utility count-badge {
 	@apply min-w-7 rounded-lg bg-control px-text-xs py-text-3xs text-center text-sm whitespace-nowrap tabular-nums backdrop-blur;
 }

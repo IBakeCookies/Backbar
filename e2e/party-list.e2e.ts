@@ -1222,6 +1222,165 @@ test.describe('printing', () => {
 	});
 });
 
+/* A host serving a stirred or built drink to two or more sees on /party how to
+   bottle it before the party: how much of each ingredient and how much water to
+   pour together, whether the bottle goes in the freezer or the fridge, and how
+   much to pour per glass. */
+
+function getBatches(page: Page, title = /^Batch ahead$/) {
+	return getList(page, title);
+}
+
+/** One drink's batch, by its name and servings: "Adonis ×2". */
+function getBatch(page: Page, name: string, batches = getBatches(page)) {
+	return getCard(page, name, batches);
+}
+
+test.describe('batch ahead', () => {
+	test('serving a drink to two or more says how to bottle it', async ({ page }) => {
+		// Daiquiri has juice, so it never gets a batch.
+		await pick(page, 'old-fashioned');
+		await pick(page, 'daiquiri');
+		await page.goto('/party');
+		await addServings(page, 1, 'Servings of Daiquiri');
+
+		await expect(getServings(page, 'Daiquiri')).toHaveText('2 servings');
+		await expect(getBatches(page)).toBeHidden();
+
+		await addServings(page, 1, 'Servings of Old Fashioned');
+
+		await expect(getBatches(page)).toBeVisible();
+		await expect.soft(getBatches(page).getByRole('article')).toHaveCount(1);
+		const batch = getBatch(page, 'Old Fashioned ×2');
+
+		await expect
+			.soft(batch.getByRole('listitem'))
+			.toHaveText([
+				'120 ml Bourbon Whiskey',
+				'2 barspoons Simple Syrup',
+				'4 dashes Angostura aromatic bitters',
+				'2 dashes Orange bitters optional',
+				'13 ml Water',
+			]);
+
+		await expect.soft(batch.getByText('Makes 145 ml. Keep it in the freezer.')).toBeVisible();
+		await expect.soft(batch.getByText('Pour 72 ml a glass, over ice.')).toBeVisible();
+		await expect.soft(getBatches(page).getByText(/thaws on the counter/)).toBeVisible();
+
+		await getServingsButton(page, 'Old Fashioned', 'More servings').click();
+		await expect.soft(getBatch(page, 'Old Fashioned ×3').getByText('20 ml Water')).toBeVisible();
+
+		await getServingsButton(page, 'Old Fashioned', 'Fewer servings').click();
+		await getServingsButton(page, 'Old Fashioned', 'Fewer servings').click();
+		await expect(getBatches(page)).toBeHidden();
+	});
+
+	test('a drink too weak for the freezer goes in the fridge', async ({ page }) => {
+		// With the water in, Adonis has about 14% alcohol and Sazerac about 30%.
+		await pick(page, 'sazerac');
+		await pick(page, 'adonis');
+		await page.goto('/party');
+		await addServings(page, 1, 'Servings of Sazerac');
+		await addServings(page, 1, 'Servings of Adonis');
+
+		await expect(getBatches(page)).toBeVisible();
+
+		await expect
+			.soft(
+				getBatches(page).getByRole('heading', {
+					level: 3,
+				}),
+			)
+			.toHaveText(['Adonis ×2', 'Sazerac ×2']);
+
+		const weak = getBatch(page, 'Adonis ×2');
+		const strong = getBatch(page, 'Sazerac ×2');
+
+		await expect
+			.soft(weak.getByText('Makes 217 ml. Keep it in the fridge: it is too weak for the freezer.'))
+			.toBeVisible();
+
+		await expect.soft(weak.getByText('Pour 109 ml a glass, over ice.')).toBeVisible();
+		await expect.soft(strong.getByText('Makes 175 ml. Keep it in the freezer.')).toBeVisible();
+
+		await expect
+			.soft(
+				strong.getByText('Pour 88 ml a glass.', {
+					exact: true,
+				}),
+			)
+			.toBeVisible();
+
+		await expect.soft(strong.getByText('4–10 dashes Peychauds Bitters')).toBeVisible();
+
+		// The water is no shopping: Amounts leaves it out.
+		await expect.soft(getAmounts(page)).toBeVisible();
+		await expect.soft(getAmountRows(page, 'Water')).toHaveCount(0);
+
+		await expect
+			.soft(
+				page.getByRole('heading', {
+					level: 2,
+				}),
+			)
+			.toHaveText(['Missing bottles', 'Amounts', 'Batch ahead', 'Prep']);
+
+		await page.emulateMedia({
+			media: 'print',
+		});
+
+		await expect(getBatches(page)).toBeHidden();
+	});
+
+	test.describe('on a 320 px phone in German', () => {
+		test.use({
+			viewport: {
+				width: 320,
+				height: 700,
+			},
+		});
+
+		test('it is called “Vorab mixen” and fits', async ({ page }) => {
+			await pick(page, 'adonis');
+			await pick(page, 'old-fashioned');
+			await page.goto('/de/party');
+			await addServings(page, 1, 'Portionen von Adonis', 'Mehr Portionen');
+			await addServings(page, 1, 'Portionen von Old Fashioned', 'Mehr Portionen');
+
+			const batches = getBatches(page, /^Vorab mixen$/);
+			await expect(batches).toBeVisible();
+			const weak = getBatch(page, 'Adonis ×2', batches);
+			const strong = getBatch(page, 'Old Fashioned ×2', batches);
+
+			await expect
+				.soft(weak.getByRole('listitem'))
+				.toHaveText([
+					'120 ml Sherry',
+					'60 ml Süßer Wermut',
+					'4 Spritzer Orangen-Bitters',
+					'36 ml Wasser',
+				]);
+
+			await expect
+				.soft(
+					weak.getByText(
+						'Ergibt 217 ml. Ab in den Kühlschrank, fürs Gefrierfach ist es zu schwach.',
+					),
+				)
+				.toBeVisible();
+
+			await expect.soft(strong.getByText('Ergibt 145 ml. Ab ins Gefrierfach.')).toBeVisible();
+			await expect.soft(strong.getByText('72 ml pro Glas auf Eis einschenken.')).toBeVisible();
+
+			expect(
+				await page.evaluate(
+					() => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+				),
+			).toBe(true);
+		});
+	});
+});
+
 /* A host adds cocktails on /party itself: typing in "Add a cocktail" lists the
    cocktails whose name holds it, past those already on the list, as buttons
    under the field, and a press (Enter, for the first) puts one on at one
