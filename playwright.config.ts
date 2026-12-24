@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 
 const serverTimeout = 60 * 1000;
 const testTimeout = 60 * 1000;
+// Playwright's 5 s ran out while pages were still loading under parallel workers.
+const expectTimeout = 10 * 1000;
 // Absolute: Playwright resolves `outputDir` against this file's directory but
 // a reporter's `outputFolder` against the test root, so a relative path wrote
 // the report twice — once at the root, once under `src/`.
@@ -20,6 +22,9 @@ export default defineConfig({
 		timeout: serverTimeout,
 	},
 	timeout: testTimeout,
+	expect: {
+		timeout: expectTimeout,
+	},
 	outputDir: `${outputDir}/asset`,
 	testMatch: '**/*.e2e.{ts,js}',
 	// Other agents' worktrees live under `.claude/worktrees/`, and their copies of
@@ -29,7 +34,8 @@ export default defineConfig({
 	fullyParallel: true,
 	forbidOnly: Boolean(process.env.CI),
 	retries: process.env.CI ? 2 : 0,
-	workers: process.env.CI ? 1 : 6,
+	// Six left a 16 GB machine with the editor open short of memory, and pages stalled past the expect timeout.
+	workers: process.env.CI ? 1 : 4,
 	reporter: [
 		['list'],
 		[
