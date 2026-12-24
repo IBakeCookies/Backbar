@@ -1,7 +1,8 @@
 /* On /cocktails the filters a user sets (With, Without, Strength, Taste) and
    the search they type live in the address. Back from a cocktail, a reload or
    an opened link brings them back. Filtering changes the address in place, so
-   it adds no Back step. */
+   it adds no Back step. Back and a reload also find a list opened with Show
+   all still open. */
 
 import { expect, test, type Page } from '@playwright/test';
 import {
@@ -46,6 +47,33 @@ async function openCard(page: Page, name: string) {
 }
 
 test.describe('Back from a cocktail', () => {
+	test('a list you opened with Show all is open where you left it', async ({ page }) => {
+		await openCocktails(page, WELL_STOCKED);
+		const list = getList(page, /^1 ingredient away\b/);
+
+		await list
+			.getByRole('button', {
+				name: 'Show all 82',
+			})
+			.click();
+
+		await expect(list.getByRole('article')).toHaveCount(82);
+
+		const lastCard = list.getByRole('article').last();
+
+		const name = await lastCard
+			.getByRole('heading', {
+				level: 3,
+			})
+			.innerText();
+
+		await openCard(page, name);
+		await page.goBack();
+
+		await expect(list.getByRole('article')).toHaveCount(82);
+		await expect(lastCard).toBeInViewport();
+	});
+
 	test('brings your filters back', async ({ page }) => {
 		await openCocktails(page, WELL_STOCKED);
 		await addFilter(page, 'With', 'camp', 'Campari');
@@ -68,6 +96,23 @@ test.describe('Back from a cocktail', () => {
 });
 
 test.describe('a reload keeps', () => {
+	test('a list you opened with Show all', async ({ page }) => {
+		await openCocktails(page, WELL_STOCKED);
+		const list = getList(page, /^1 ingredient away\b/);
+
+		await list
+			.getByRole('button', {
+				name: 'Show all 82',
+			})
+			.click();
+
+		await expect(list.getByRole('article')).toHaveCount(82);
+
+		await page.reload();
+
+		await expect(list.getByRole('article')).toHaveCount(82);
+	});
+
 	test('the narrowed lists', async ({ page }) => {
 		await openCocktails(page, WELL_STOCKED);
 		await addFilter(page, 'With', 'camp', 'Campari');

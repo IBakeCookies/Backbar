@@ -38,7 +38,8 @@
 	// Ingredients show once the catalogue can check them.
 	const address = $derived(shelfStore.readCocktailAddress(page.url.searchParams));
 	let query = $derived(address.query);
-	const expandedLists = $state<Record<string, boolean>>({});
+	// In the history entry, not a snapshot: Back restores its scroll against the open lists.
+	let expandedLists = $derived(page.state.expandedLists ?? {});
 
 	let filter = $derived(address.filter);
 
@@ -53,21 +54,27 @@
 	const isFiltering = $derived(filterCount > 0);
 	const filteredBuckets = $derived(shelfStore.filterBuckets(filter));
 
-	// Written at once, kit's history state kept: goto writes it after an async hop a reload can beat.
-	// goto still runs, replacing, so page.url follows for the language switch.
-	function writeAddress() {
+	// The address is written at once, kit's history state kept: goto writes it after an async hop a
+	// reload can beat. goto still runs, replacing, for the open lists and so page.url follows for
+	// the language switch.
+	function writeHistoryEntry() {
 		const href = page.url.pathname + shelfStore.writeCocktailAddress(query, filter);
 		history.replaceState(history.state, '', href);
 
 		goto(href, {
 			replace: true,
 			reset: false,
+			state: {
+				expandedLists,
+			},
+			// Back reads the state even after a reload, so the reloaded page has to show it too.
+			persistState: true,
 		});
 	}
 
 	function setFilter(nextFilter: ListFilter) {
 		filter = nextFilter;
-		writeAddress();
+		writeHistoryEntry();
 	}
 
 	function addFilterIngredient(section: FilterSection, ingredientId: string) {
@@ -98,7 +105,16 @@
 
 	function onQueryChange(value: string) {
 		query = value;
-		writeAddress();
+		writeHistoryEntry();
+	}
+
+	function toggleList(key: string) {
+		expandedLists = {
+			...expandedLists,
+			[key]: !expandedLists[key],
+		};
+
+		writeHistoryEntry();
 	}
 
 	function openRandomReadyCocktail() {
@@ -164,11 +180,7 @@
 					</Button>
 				{/if}
 				{#if matches.length > cap}
-					<Button
-						variant="outline"
-						class="h-11 px-box-sm"
-						onclick={() => (expandedLists[key] = !isExpanded)}
-					>
+					<Button variant="outline" class="h-11 px-box-sm" onclick={() => toggleList(key)}>
 						{isExpanded
 							? m.cocktails_show_fewer()
 							: m.cocktails_show_all({

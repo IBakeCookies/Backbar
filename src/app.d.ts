@@ -8,6 +8,8 @@ declare global {
 		interface PageState {
 			/** The page load, by its `performance.timeOrigin`, that opened a cocktail's mixing view here. */
 			mixingLoad?: number;
+			/** The lists of /cocktails opened with Show all here, by key. */
+			expandedLists?: Record<string, boolean>;
 		}
 		// interface Platform {}
 	}
