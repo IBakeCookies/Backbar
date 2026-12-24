@@ -132,6 +132,36 @@ test.describe('Import bar', () => {
 
 		await expect(other.getByText(IMPORTED)).toBeVisible();
 	});
+
+	// It would change a bottle of the imported bar.
+	test('takes away the Undo of a change made before it', async ({ page }) => {
+		await stockShelf(page, ['gin']);
+		await page.goto('/');
+
+		const remove = page.getByRole('button', {
+			name: 'Remove Gin from your shelf',
+			exact: true,
+		});
+
+		// The bar is read, so the menu is live.
+		await expect(remove).toBeVisible();
+		const file = await exportBar(page);
+		await remove.click();
+
+		const undo = page.getByRole('button', {
+			name: 'Undo',
+			exact: true,
+		});
+
+		await expect(undo).toBeVisible();
+		await importBar(page, file);
+		await expect(page.getByText(IMPORTED)).toBeVisible();
+
+		// Sooner than the toast leaves by itself.
+		await expect(undo).toBeHidden({
+			timeout: 2000,
+		});
+	});
 });
 
 test.describe('a file that is not a Backbar bar', () => {

@@ -1381,6 +1381,25 @@ test.describe('adding a cocktail on the party page', () => {
 
 			await expect(page).toHaveURL(/\/party$/);
 		});
+
+		test('nor does a third quick click', async ({ page }) => {
+			await pick(page, 'daiquiri');
+			await page.goto('/party');
+
+			const more = getServingsButton(page, 'Daiquiri', 'More servings');
+			await expect(more).toBeVisible();
+			await typeIntoAddField(page, 'mule');
+			await expect(getSuggestions(page, 'Moscow Mule')).toBeVisible();
+
+			const box = (await more.boundingBox())!;
+
+			await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2, {
+				clickCount: 3,
+			});
+
+			await expect(getPicks(page)).toHaveCount(2);
+			await expect(getServings(page, 'Daiquiri')).toHaveText('1 serving');
+		});
 	});
 
 	test('Enter adds the first suggestion', async ({ page }) => {
@@ -1545,8 +1564,18 @@ test.describe('an empty party list', () => {
 	});
 
 	test('Add to party puts that cocktail on your list', async ({ page }) => {
-		await openEmptyParty(page, WELL_STOCKED);
+		await stockShelf(page, WELL_STOCKED);
+
+		await stockRatings(page, {
+			boulevardier: 'like',
+		});
+
+		await page.goto('/party');
 		await expect(getAddToParty(page, 'Boulevardier')).toBeVisible();
+
+		await expect
+			.soft(getRatingMark(getCard(page, 'Boulevardier', getReadyNow(page)), 'Liked'))
+			.toBeVisible();
 
 		await getAddToParty(page, 'Boulevardier').click();
 

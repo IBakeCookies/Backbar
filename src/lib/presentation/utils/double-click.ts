@@ -1,28 +1,23 @@
-/** A click handler that runs on a double-click's first click only: by the second, its row has left and the next one moved up, or the button does the opposite. */
-export function onFirstClick(run: () => void) {
-	return (event: MouseEvent) => {
-		if (event.detail <= 1) run();
-	};
-}
+let firstTarget: Element | null = null;
 
-/** For a button that closes the list it floats over the page in: a double-click's second click does nothing, whatever it lands on. */
-export function ignoreSecondClick() {
-	window.addEventListener(
-		'click',
-		(event) => {
-			if (event.detail <= 1) return;
+/**
+ * The whole app's rule, on the root layout: a double-click's second click does nothing, nor does
+ * any after it. By then a row has left and the next one moved up, a list that lay over the page
+ * has closed, or the button does the opposite. A control marked `data-repeats` takes every click
+ * that follows one of its own.
+ */
+export function ignoreRepeatedClick(event: MouseEvent) {
+	const target = event.target as Element;
 
-			event.preventDefault();
-			event.stopPropagation();
-		},
-		{
-			capture: true,
-			once: true,
-		},
-	);
-}
+	// A click that only closes a menu lands on <html>, so the one after it is the first.
+	if (event.detail <= 1 || firstTarget === document.documentElement) {
+		firstTarget = target;
 
-/** For a link that takes a gone button's place: the double-click that pressed the button does not open it. */
-export function onLinkClick(event: MouseEvent) {
-	if (event.detail > 1) event.preventDefault();
+		return;
+	}
+
+	if (target.closest('[data-repeats]')?.contains(firstTarget)) return;
+
+	event.preventDefault();
+	event.stopPropagation();
 }

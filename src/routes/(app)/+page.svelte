@@ -18,7 +18,6 @@
 	import ShelfHeader from '#lib/presentation/component/shelf-header.svelte';
 	import { Button } from '#lib/presentation/component/ui/button/index.ts';
 	import { formatDate } from '#lib/presentation/utils/date.ts';
-	import { onFirstClick } from '#lib/presentation/utils/double-click.ts';
 	import { cn } from '#lib/presentation/utils/index.ts';
 	import { localizeName, sortByLocalizedName } from '#lib/presentation/utils/locale.svelte.ts';
 	import {
@@ -68,14 +67,11 @@
 
 {#snippet cocktailCard(match: CocktailListMatch, withBadge = false)}
 	<CocktailCard
-		cocktail={shelfStore.getCocktail(match.cocktailId)}
 		{match}
 		summary={shelfStore.summarizeCocktail(match.cocktailId)}
-		rating={shelfStore.getRating(match.cocktailId)}
 		{withBadge}
 		getName={(ingredientId) => shelfStore.getName(ingredientId)}
 		onAdd={(ingredientId) => addIngredientToShelf(shelfStore, ingredientId)}
-		isOnParty={shelfStore.hasPartyPick(match.cocktailId)}
 		onPartyToggle={() => shelfStore.togglePartyPick(match.cocktailId)}
 	/>
 {/snippet}
@@ -111,7 +107,7 @@
 								aria-label={m.home_running_low_bought_label({
 									name,
 								})}
-								onclick={onFirstClick(() => markIngredientBought(shelfStore, id))}
+								onclick={() => markIngredientBought(shelfStore, id)}
 								class="h-11 sm:h-8"
 							>
 								{m.home_running_low_bought()}
@@ -121,7 +117,7 @@
 								aria-label={m.home_running_low_remove({
 									name,
 								})}
-								onclick={onFirstClick(() => removeIngredientFromRunningLow(shelfStore, id))}
+								onclick={() => removeIngredientFromRunningLow(shelfStore, id)}
 								class="icon-action"
 							>
 								<X class="size-4" aria-hidden="true" />
@@ -259,7 +255,7 @@
 											aria-label={m.cocktails_add({
 												name,
 											})}
-											onclick={onFirstClick(() => addIngredientToShelf(shelfStore, ingredientId))}
+											onclick={() => addIngredientToShelf(shelfStore, ingredientId)}
 											class="h-11 sm:h-8"
 										>
 											<Plus aria-hidden="true" />{name}
@@ -369,7 +365,7 @@
 												aria-label={m.home_remove({
 													name,
 												})}
-												onclick={onFirstClick(() => removeIngredientFromShelf(shelfStore, row.id))}
+												onclick={() => removeIngredientFromShelf(shelfStore, row.id)}
 												class="flex size-11 items-center justify-center rounded-md text-ty-secondary hover:text-ty-primary sm:size-8"
 											>
 												<X class="size-3.5" aria-hidden="true" />

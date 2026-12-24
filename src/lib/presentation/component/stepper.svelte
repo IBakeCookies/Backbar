@@ -29,6 +29,7 @@
 <div role="group" aria-label={label} class={cn('inline-flex items-center gap-text-2xs', className)}>
 	<button
 		type="button"
+		data-repeats
 		aria-label={decreaseLabel}
 		disabled={value <= min}
 		onclick={() => value--}
@@ -39,6 +40,7 @@
 	<span class="text-sm font-semibold text-ty-primary tabular-nums">{text}</span>
 	<button
 		type="button"
+		data-repeats
 		aria-label={increaseLabel}
 		onclick={() => value++}
 		class="flex number-step size-11 items-center justify-center rounded-md sm:size-8"

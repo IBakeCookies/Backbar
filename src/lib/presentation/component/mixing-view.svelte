@@ -2,7 +2,6 @@
 	import * as m from '#lib/paraglide/messages.js';
 	import { Button } from '#lib/presentation/component/ui/button/index.ts';
 	import * as Dialog from '#lib/presentation/component/ui/dialog/index.ts';
-	import { onFirstClick } from '#lib/presentation/utils/double-click.ts';
 	import { cn } from '#lib/presentation/utils/index.ts';
 	import { keepScreenOn } from '#lib/presentation/utils/wake-lock.ts';
 
@@ -102,6 +101,7 @@
 	<div class="grid grid-cols-[1fr_2fr] gap-text-sm border-t border-line-soft px-box-md py-box-sm">
 		<Button
 			variant="outline"
+			data-repeats
 			class="h-14 text-lg"
 			disabled={stepIndex === 0}
 			onclick={() => stepIndex--}
@@ -109,11 +109,11 @@
 			{m.common_back()}
 		</Button>
 		{#if stepIndex < steps.length - 1}
-			<Button class="h-14 text-lg" onclick={() => stepIndex++}>
+			<Button data-repeats class="h-14 text-lg" onclick={() => stepIndex++}>
 				{m.common_next()}
 			</Button>
 		{:else}
-			<Button class="h-14 text-lg" onclick={onFirstClick(onMade)}>
+			<Button class="h-14 text-lg" onclick={onMade}>
 				{m.cocktail_made()}
 			</Button>
 		{/if}

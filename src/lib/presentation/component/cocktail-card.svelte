@@ -1,8 +1,7 @@
 <script lang="ts">
 	import type { CocktailListMatch } from '#lib/business/model/cocktail-list.ts';
 	import type { ShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
-	import type { Cocktail, TranslatableName } from '#lib/business/type/catalogue.ts';
-	import type { Rating } from '#lib/business/type/rating.ts';
+	import type { TranslatableName } from '#lib/business/type/catalogue.ts';
 	import { resolve } from '$app/paths';
 	import PartyPopper from '@lucide/svelte/icons/party-popper';
 	import Plus from '@lucide/svelte/icons/plus';
@@ -15,36 +14,31 @@
 		formatCocktailMeta,
 		formatIngredientNames,
 	} from '#lib/presentation/utils/cocktail-meta.ts';
-	import { onFirstClick, onLinkClick } from '#lib/presentation/utils/double-click.ts';
 	import { cn } from '#lib/presentation/utils/index.ts';
 	import { localizeName } from '#lib/presentation/utils/locale.svelte.ts';
 	import { TASTE_LABEL } from '#lib/presentation/utils/taste-label.ts';
 
 	interface Props {
-		cocktail: Cocktail;
 		match: CocktailListMatch;
 		summary: ReturnType<ShelfStore['summarizeCocktail']>;
 		getName: (ingredientId: string) => TranslatableName;
 		onAdd: (ingredientId: string) => void;
-		isOnParty?: boolean;
 		onPartyToggle?: () => void;
-		rating?: Rating;
 		withBadge?: boolean;
 		class?: string;
 	}
 
 	let {
-		cocktail,
 		match,
 		summary,
 		getName,
 		onAdd,
-		isOnParty,
 		onPartyToggle,
-		rating,
 		withBadge = false,
 		class: className,
 	}: Props = $props();
+
+	const { cocktail } = $derived(summary);
 </script>
 
 <!-- The name's link stretches over the whole card; the buttons sit above it. -->
@@ -72,7 +66,6 @@
 								id: cocktail.id,
 							}),
 						)}
-						onclick={onLinkClick}
 						class="after:absolute after:inset-0 hover:underline">{cocktail.name}</a
 					>
 				</h3>
@@ -89,17 +82,17 @@
 					{#if onPartyToggle}
 						<button
 							type="button"
-							title={isOnParty
+							title={summary.isOnParty
 								? m.party_remove_cocktail({
 										name: cocktail.name,
 									})
 								: m.party_add_cocktail({
 										name: cocktail.name,
 									})}
-							onclick={onFirstClick(onPartyToggle)}
+							onclick={onPartyToggle}
 							class={cn(
 								'relative flex size-11 items-center justify-center rounded-lg border sm:size-8',
-								isOnParty
+								summary.isOnParty
 									? 'border-brand-tint bg-brand-wash text-brand-strong'
 									: 'text-ty-secondary hover:bg-surface-hover hover:text-ty-primary',
 							)}
@@ -110,7 +103,7 @@
 				</div>
 			{/if}
 		</div>
-		{#if summary.tastes.length > 0 || rating}
+		{#if summary.tastes.length > 0 || summary.rating}
 			<div class="flex flex-wrap gap-text-xs">
 				{#if summary.tastes.length > 0}
 					<ul aria-label={m.cocktails_taste()} class="flex flex-wrap gap-text-xs">
@@ -121,8 +114,8 @@
 						{/each}
 					</ul>
 				{/if}
-				{#if rating}
-					<RatingBadge {rating} />
+				{#if summary.rating}
+					<RatingBadge rating={summary.rating} />
 				{/if}
 			</div>
 		{/if}
@@ -136,7 +129,7 @@
 						aria-label={m.cocktails_add({
 							name,
 						})}
-						onclick={onFirstClick(() => onAdd(ingredientId))}
+						onclick={() => onAdd(ingredientId)}
 						class="relative inline-flex min-h-11 items-center gap-text-3xs rounded-lg border border-warning-tint bg-warning-wash px-text-sm text-sm font-semibold text-warning-strong hover:border-warning-line sm:min-h-8"
 					>
 						<Plus class="size-3" aria-hidden="true" />

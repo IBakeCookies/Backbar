@@ -1,7 +1,6 @@
 <script lang="ts">
 	import Plus from '@lucide/svelte/icons/plus';
 	import * as m from '#lib/paraglide/messages.js';
-	import { ignoreSecondClick } from '#lib/presentation/utils/double-click.ts';
 	import { cn } from '#lib/presentation/utils/index.ts';
 
 	type Suggestion = {
@@ -40,11 +39,6 @@
 		query = '';
 	}
 
-	function onSuggestionClick(id: string) {
-		ignoreSecondClick();
-		pick(id);
-	}
-
 	function onKeydown(event: KeyboardEvent) {
 		const first = suggestions.at(0);
 
@@ -73,7 +67,7 @@
 				<!-- The first is what Enter adds. -->
 				<button
 					type="button"
-					onclick={() => onSuggestionClick(suggestion.id)}
+					onclick={() => pick(suggestion.id)}
 					class={cn(
 						'flex min-h-11 items-center justify-between gap-text-sm rounded-md px-text-sm text-left text-sm text-ty-primary hover:bg-surface-hover lg:min-h-9',
 						index === 0 && 'bg-control hover:bg-control-hover',

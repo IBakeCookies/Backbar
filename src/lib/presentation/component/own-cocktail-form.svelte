@@ -9,7 +9,6 @@
 	import * as m from '#lib/paraglide/messages.js';
 	import SuggestionPicker from '#lib/presentation/component/suggestion-picker.svelte';
 	import { Button } from '#lib/presentation/component/ui/button/index.ts';
-	import { onFirstClick } from '#lib/presentation/utils/double-click.ts';
 	import { cn } from '#lib/presentation/utils/index.ts';
 	import { localizeName } from '#lib/presentation/utils/locale.svelte.ts';
 
@@ -224,7 +223,7 @@
 								aria-label={m.new_cocktail_remove({
 									name: ingredientName,
 								})}
-								onclick={onFirstClick(() => draft.lines.splice(index, 1))}
+								onclick={() => draft.lines.splice(index, 1)}
 								class="icon-action"
 							>
 								<X class="size-4" aria-hidden="true" />

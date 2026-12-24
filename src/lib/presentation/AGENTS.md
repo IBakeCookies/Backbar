@@ -76,6 +76,8 @@ the wrong file.
 - **A seeded editor copies its seed at mount**, so every re-opening must be a
   fresh mount (`{#key}` on the draft, or an `{#if}` inside a keyed `{#each}`),
   never a re-seed of a live one.
+- **A double-click's second click does nothing, app-wide** (`double-click.ts`,
+  on the root layout). A control pressed in quick succession takes `data-repeats`.
 - **Every form control carries an `id` or a `name`**; `$props.id()` wherever
   the component can mount twice (STYLE.md).
 - Storybook stories live **beside their component** (`*.stories.svelte`), one
@@ -107,13 +109,11 @@ the wrong file.
   (R5); in `presentation/utils` it reaches `cocktail-address.ts` only through
   `ShelfStore` (`presentation-not-to-business-model`). The draft's checks
   already live in `isOwnCocktailRecord`.
-- **`CocktailCard`'s wiring repeats per route rather than wrapping**: a wrapper
-  would read the store, which a component does not.
-- **Every card shows the same thing on every page**: required ingredients,
-  tastes, rating, a party toggle. Not made in a while is five links at most at
-  any width; on a phone, On my shelf starts folded each visit. Pinned by
-  `cocktail-card.e2e.ts`, `made-it-log.e2e.ts` "lists five at most",
-  `home.e2e.ts` "On my shelf on a phone".
+- **Every `CocktailCard` shows the same on every page**, from
+  `summarizeCocktail`; each route wires it, as a wrapper would read the store.
+  Not made in a while is five links at most at any width; on a phone, On my
+  shelf starts folded each visit. Pinned by `cocktail-card.e2e.ts`, `home.e2e.ts`
+  "On my shelf on a phone", `made-it-log.e2e.ts` "lists five at most".
 - **A shared bar's link keeps its bottles in the hash, which no server sees**
   (`#shelf=…`, the user); both Vercel scripts' `beforeSend` drop it. Pinned by
   `shared-bar.e2e.ts` "copies a link to your bar" and `url.test.ts`.

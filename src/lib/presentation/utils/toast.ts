@@ -30,3 +30,10 @@ export function showUndoToast(message: string, undoLabel: string, onUndo: () => 
 		},
 	});
 }
+
+/** Takes away every toast still offering an Undo; any other stays. */
+export function dismissUndoToasts() {
+	for (const { id, action } of toast.getActiveToasts()) {
+		if (action) toast.dismiss(id);
+	}
+}

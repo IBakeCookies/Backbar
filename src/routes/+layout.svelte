@@ -11,6 +11,7 @@
 	import { readClientAppearance } from '#lib/business/appearance.ts';
 	import { setShelfStore } from '#lib/business/store/shelf-store.svelte.ts';
 	import { setThemeStore } from '#lib/business/store/theme-store.svelte.ts';
+	import { ignoreRepeatedClick } from '#lib/presentation/utils/double-click.ts';
 	import { activeLocale } from '#lib/presentation/utils/locale.svelte.ts';
 	import { sceneryStyle } from '#lib/presentation/utils/scenery-seed.ts';
 	import { dataSceneryStyle, nowInTimeZone } from '#lib/presentation/utils/scenery-time.ts';
@@ -87,6 +88,8 @@
 		document.documentElement.lang = activeLocale.value;
 	});
 </script>
+
+<svelte:window onclickcapture={ignoreRepeatedClick} />
 
 <!-- The active locale, not the load-time one: an install after a language switch opens in the new language -->
 <svelte:head>

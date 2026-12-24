@@ -34,6 +34,16 @@ test('a first visit has nothing ticked', async ({ page }) => {
 	).toHaveCount(0);
 });
 
+test('double-clicking a bottle leaves it ticked', async ({ page }) => {
+	await page.goto('/shelf');
+	await expect(bottle(page, /^Gin\b/)).toBeVisible();
+
+	await bottle(page, /^Gin\b/).dblclick();
+
+	await expect(bottle(page, /^Gin\b/)).toBeChecked();
+	await expect.poll(() => readSavedShelf(page)).toEqual(['gin']);
+});
+
 test('a ticked bottle is still ticked after a reload', async ({ page }) => {
 	await page.goto('/shelf');
 	await bottle(page, /^Gin\b/).check();

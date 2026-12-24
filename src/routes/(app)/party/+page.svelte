@@ -22,7 +22,6 @@
 		formatCocktailMeta,
 		formatIngredientNames,
 	} from '#lib/presentation/utils/cocktail-meta.ts';
-	import { onFirstClick } from '#lib/presentation/utils/double-click.ts';
 	import { watchGridColumns } from '#lib/presentation/utils/grid-column.ts';
 	import { cn } from '#lib/presentation/utils/index.ts';
 	import {
@@ -160,7 +159,6 @@
 			>
 				{#each picks as pick (pick.cocktail.id)}
 					{@const { cocktail, servings, missing } = pick}
-					{@const rating = shelfStore.getRating(cocktail.id)}
 					{@const summary = shelfStore.summarizeCocktail(cocktail.id)}
 					<li class="flex flex-wrap items-center gap-x-box-sm gap-y-text-xs divided-row">
 						<CocktailPhoto
@@ -190,8 +188,8 @@
 									})}
 									class="shrink whitespace-normal"
 								/>
-								{#if rating}
-									<RatingBadge {rating} />
+								{#if summary.rating}
+									<RatingBadge rating={summary.rating} />
 								{/if}
 							</div>
 							<p class="text-xs text-ty-silent">{formatCocktailMeta(cocktail, true)}</p>
@@ -219,7 +217,7 @@
 								aria-label={m.party_remove({
 									name: cocktail.name,
 								})}
-								onclick={onFirstClick(() => shelfStore.removePartyPick(cocktail.id))}
+								onclick={() => shelfStore.removePartyPick(cocktail.id)}
 								class="flex size-11 items-center justify-center rounded-md text-ty-secondary hover:bg-surface-hover hover:text-ty-primary sm:size-8"
 							>
 								<X class="size-4" aria-hidden="true" />
@@ -245,7 +243,7 @@
 										aria-label={m.cocktails_add({
 											name,
 										})}
-										onclick={onFirstClick(() => addIngredientToShelf(shelfStore, id))}
+										onclick={() => addIngredientToShelf(shelfStore, id)}
 										class="h-11 sm:h-8"
 									>
 										<Plus aria-hidden="true" />{name}
@@ -443,13 +441,10 @@
 			>
 				{#each suggestions.slice(0, readyColumnCount) as match (match.cocktailId)}
 					<CocktailCard
-						cocktail={shelfStore.getCocktail(match.cocktailId)}
 						{match}
 						summary={shelfStore.summarizeCocktail(match.cocktailId)}
-						rating={shelfStore.getRating(match.cocktailId)}
 						{getName}
 						onAdd={(ingredientId) => addIngredientToShelf(shelfStore, ingredientId)}
-						isOnParty={shelfStore.hasPartyPick(match.cocktailId)}
 						onPartyToggle={() => shelfStore.togglePartyPick(match.cocktailId)}
 					/>
 				{/each}

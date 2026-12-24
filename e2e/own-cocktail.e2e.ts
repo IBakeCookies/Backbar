@@ -472,6 +472,28 @@ test.describe('Delete cocktail', () => {
 		await expect(page.getByText('No cocktail is called “backbar”.')).toBeVisible();
 	});
 
+	test('Back skips a deleted cocktail after a reload while mixing it', async ({ page }) => {
+		await addCocktail(page, BACKBAR_SOUR);
+		await waitUntilSaved(page, 1);
+
+		await page
+			.getByRole('button', {
+				name: 'Start mixing',
+				exact: true,
+			})
+			.click();
+
+		// The full-screen view covers the page, so its reload closes it.
+		await expect(page.getByRole('dialog')).toBeVisible();
+		await page.reload();
+		await startDelete(page);
+		await confirmDelete(page, 'Backbar Sour');
+		await expect(page).toHaveURL(/\/cocktails$/);
+		await page.goBack();
+
+		await expect(page).toHaveURL(/\/cocktail\/new$/);
+	});
+
 	test('a deleted cocktail’s page is gone after a reload', async ({ page }) => {
 		await addCocktail(page, BACKBAR_SOUR);
 		const address = page.url();
@@ -918,6 +940,16 @@ test.describe('Ingredient order', () => {
 		await move(page, 'Gin', 'down');
 
 		await expect(getIngredientRows(page)).toContainText(['Lemon juice', 'Gin', 'Simple Syrup']);
+	});
+
+	test('double-clicking Move up moves it one place', async ({ page }) => {
+		await openSourDraft(page);
+		await expect(getMove(page, 'Simple Syrup', 'up')).toBeVisible();
+
+		// The line it swapped with takes its place, where the second click lands.
+		await getMove(page, 'Simple Syrup', 'up').dblclick();
+
+		await expect(getIngredientRows(page)).toContainText(SYRUP_MOVED_UP);
 	});
 
 	test('a moved ingredient keeps its amount', async ({ page }) => {

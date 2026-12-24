@@ -18,7 +18,7 @@
 	import { Toaster } from '#lib/presentation/component/ui/sonner/index.ts';
 	import { downloadFile } from '#lib/presentation/utils/download.ts';
 	import { shareLink } from '#lib/presentation/utils/share-link.ts';
-	import { showToast } from '#lib/presentation/utils/toast.ts';
+	import { dismissUndoToasts, showToast } from '#lib/presentation/utils/toast.ts';
 
 	let { children }: LayoutProps = $props();
 
@@ -34,8 +34,11 @@
 
 		if (!file) return;
 
-		if (await shelfStore.importBar(file)) showToast.success(m.toast_bar_imported());
-		else showToast.danger(m.toast_bar_refused());
+		if (await shelfStore.importBar(file)) {
+			// An Undo still open would change the bar just imported.
+			dismissUndoToasts();
+			showToast.success(m.toast_bar_imported());
+		} else showToast.danger(m.toast_bar_refused());
 	}
 
 	function onShareBarClick() {
@@ -88,6 +91,7 @@
 					<DropdownMenu.Item
 						class="cursor-pointer gap-grid-xs"
 						closeOnSelect={false}
+						data-repeats
 						onclick={() => themeStore.rerollScenery()}
 					>
 						<Dices class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -139,7 +143,7 @@
 					</DropdownMenu.Item>
 					<DropdownMenu.Item
 						class="cursor-pointer"
-						disabled={!shelfStore.isLoaded}
+						disabled={!shelfStore.isLoaded || shelfStore.isSharedBar}
 						onclick={() => barFileInput?.click()}
 					>
 						{m.nav_import_bar()}

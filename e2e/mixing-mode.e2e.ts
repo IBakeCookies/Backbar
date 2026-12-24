@@ -72,6 +72,20 @@ test('double-clicking Next on the step before the last does not log the drink', 
 	await expect(page.getByText(/^Made once/)).toHaveCount(0);
 });
 
+test('two quick presses on Next go two steps', async ({ page }) => {
+	await page.goto('/cocktail/daiquiri');
+	const mixing = await startMixing(page, 'Daiquiri');
+
+	await mixing
+		.getByRole('button', {
+			name: 'Next',
+			exact: true,
+		})
+		.dblclick();
+
+	await expect(mixing.getByText('Step 3 of 4')).toBeVisible();
+});
+
 test('leads through the recipe step by step, with the amounts, to I made it', async ({ page }) => {
 	await openDaiquiriForTwo(page);
 	const mixing = await startMixing(page, 'Daiquiri');

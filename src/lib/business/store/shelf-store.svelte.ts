@@ -564,15 +564,26 @@ export class ShelfStore {
 		};
 	}
 
-	/** What a cocktail's card says of it: the ingredients of its required lines, in recipe order, its tastes, and the glass drawn in place of its photo with its liquid's colour. */
+	/** What a cocktail's card says of it: the ingredients of its required lines, in recipe order, its tastes, the glass drawn in place of its photo with its liquid's colour, its rating, and whether it is on the party list. */
 	summarizeCocktail(cocktailId: string) {
-		const { lines, glass } = this.getCocktail(cocktailId);
+		const cocktail = this.getCocktail(cocktailId);
+		const { lines, glass } = cocktail;
+		const readRating = () => this.getRating(cocktailId);
+		const readIsOnParty = () => this.hasPartyPick(cocktailId);
 
+		// The last two are getters, so that one like or pick does not work out every card on the page again.
 		return {
+			cocktail,
 			ingredientIds: listRequiredIngredientIds(lines),
 			tastes: getTastes(lines, this.#ingredientById),
 			glassShape: getGlassShape(glass),
 			liquidColor: getLiquidColor(lines),
+			get rating() {
+				return readRating();
+			},
+			get isOnParty() {
+				return readIsOnParty();
+			},
 		};
 	}
 

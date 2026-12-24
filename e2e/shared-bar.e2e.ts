@@ -1,7 +1,7 @@
 /* A user shares their bar as a link from the nav's bar menu, so friends see
    what it makes before they come over. A friend who opens the link uses the
-   whole app on that shelf, under a banner with a way back to their own bar;
-   nothing they do is saved, and their own bar is untouched. */
+   whole app but Import bar on that shelf, under a banner with a way back to
+   their own bar; nothing they do is saved, and their own bar is untouched. */
 
 import { expect, test, type Page } from '@playwright/test';
 import {
@@ -249,6 +249,11 @@ test.describe('A shared bar', () => {
 
 		await getShelfLink(page).click();
 		await bottle(page, /^Lime juice\b/).uncheck();
+
+		// An import on a visit would not be saved.
+		await openBarMenu(page);
+		await expect.soft(getMenuItem(page, 'Import bar')).toBeDisabled();
+		await page.keyboard.press('Escape');
 
 		await page
 			.getByRole('link', {

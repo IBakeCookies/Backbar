@@ -6,8 +6,16 @@
    name each one. */
 
 import { describe, expect, it } from 'vitest';
+import addition from '#lib/data/catalogue/addition.json';
+import upstream from '#lib/data/catalogue/catalogue.json';
 import { catalogueFixture } from '#lib/business/model/catalogue.fixture.ts';
-import { bucketMatches, expandShelf, matchCocktails } from '#lib/business/model/matching.ts';
+import {
+	bucketMatches,
+	expandShelf,
+	INTERCHANGEABLE_GROUPS,
+	MAKES,
+	matchCocktails,
+} from '#lib/business/model/matching.ts';
 
 function match(shelf: string[], cocktailId: string) {
 	const found = matchCocktails(catalogueFixture, new Set(shelf)).find(
@@ -208,4 +216,15 @@ describe('expandShelf', () => {
 
 		expect(bottleById.get('creme-de-cacao-white')).toBe('creme-de-cacao-dark');
 	});
+});
+
+// The weekly data update fails here, naming the id, when upstream renames one.
+it('every bottle that stands in for another or makes one is in the catalogue', () => {
+	const ids = new Set(
+		[...upstream.ingredients, ...addition.ingredients].map((ingredient) => ingredient.id),
+	);
+
+	expect(
+		[...INTERCHANGEABLE_GROUPS.flat(), ...[...MAKES].flat()].filter((id) => !ids.has(id)),
+	).toEqual([]);
 });

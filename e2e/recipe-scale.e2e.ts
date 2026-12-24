@@ -4,6 +4,7 @@
    Each cocktail's page opens at one serving. In German at /de/cocktail/<id>. */
 
 import { expect, test, type Page } from '@playwright/test';
+import { getMenuItem, openBarMenu } from '#e2e/bar-backup.ts';
 import { getRow, openCocktail, PHOTO_HOST } from '#e2e/cocktail-page.ts';
 
 function getServings(page: Page, name = 'Servings') {
@@ -51,6 +52,57 @@ test('More servings multiplies every millilitre amount', async ({ page }) => {
 
 	await expect(getRow(page, 'Light Rum')).toContainText('180 ml');
 	await expect(getRow(page, 'Lime juice')).toContainText('67.5 ml');
+});
+
+test('quick presses on More servings all count', async ({ page }) => {
+	await openCocktail(page, 'daiquiri', []);
+
+	const more = getServings(page).getByRole('button', {
+		name: 'More servings',
+		exact: true,
+	});
+
+	await expect(more).toBeVisible();
+
+	await more.click({
+		clickCount: 3,
+	});
+
+	await expect(getServings(page)).toHaveText('4 servings');
+});
+
+test('the click after one that only closed a menu counts', async ({ page }) => {
+	await openCocktail(page, 'daiquiri', []);
+
+	const more = getServings(page).getByRole('button', {
+		name: 'More servings',
+		exact: true,
+	});
+
+	await more.scrollIntoViewIfNeeded();
+	const box = (await more.boundingBox())!;
+	await openBarMenu(page);
+	await expect(getMenuItem(page, 'Export bar')).toBeVisible();
+
+	// By position, as one quick series: an open menu takes the page's clicks.
+	// Again until it closes: the menu ignores a click in the instant it opens.
+	await expect(async () => {
+		await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+
+		await expect(page.locator('body')).not.toHaveCSS('pointer-events', 'none', {
+			timeout: 1500,
+		});
+	}).toPass();
+
+	await page.mouse.down({
+		clickCount: 2,
+	});
+
+	await page.mouse.up({
+		clickCount: 2,
+	});
+
+	await expect(getServings(page)).toHaveText('2 servings');
 });
 
 test('the count says how many servings the amounts are for', async ({ page }) => {
