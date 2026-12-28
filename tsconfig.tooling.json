@@ -1,7 +1,7 @@
 {
-	// tsconfig.json's `include` leaves out `scripts/` and `e2e/`, so
-	// without this `npm run check` would not type-check the theme tooling or the
-	// specs that drive the app.
+	// tsconfig.json's `include` leaves out `scripts/`, `e2e/` and `.storybook/`, so
+	// without this `npm run check` would not type-check the theme tooling, the
+	// specs that drive the app or the setup every story renders in.
 	"extends": "./tsconfig.json",
 	"compilerOptions": {
 		// `@types/node`: scripts and Playwright specs read the filesystem and
@@ -10,5 +10,5 @@
 		"types": ["node", "vite/client"],
 		"noEmit": true
 	},
-	"include": ["scripts/**/*.ts", "scripts/**/*.mjs", "e2e/**/*.ts"]
+	"include": ["scripts/**/*.ts", "scripts/**/*.mjs", "e2e/**/*.ts", ".storybook/*.ts"]
 }

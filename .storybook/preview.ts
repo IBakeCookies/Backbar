@@ -6,10 +6,10 @@ import {
 	type ThemeName,
 } from '#lib/business/model/theme.ts';
 import { sceneryStyle } from '#lib/presentation/utils/scenery-seed.ts';
-import { dataSceneryStyle } from '#lib/presentation/utils/scenery-time.ts';
 import '#lib/presentation/style/app.css';
 
-/* Fixed, so a story's background is identical on every run. */
+/* Fixed, so a story's background is identical on every run. The clock's vars are
+   left out for the same reason: each has a CSS fallback that shows its theme. */
 const SCENERY_SEED = 42;
 
 /* The decorative layers normally come from the root layout, which no story
@@ -71,10 +71,7 @@ const preview: Preview = {
 		document.body.style.pointerEvents = '';
 		document.body.style.overflow = '';
 
-		mountScenery().setAttribute(
-			'style',
-			`${sceneryStyle(SCENERY_SEED)}; ${dataSceneryStyle(new Date())}`,
-		);
+		mountScenery().setAttribute('style', sceneryStyle(SCENERY_SEED));
 	},
 
 	parameters: {

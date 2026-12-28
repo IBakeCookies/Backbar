@@ -155,8 +155,8 @@ the file you ran; do not report a green tree you never saw.
 
 Notes on `check`:
 
-- `tsconfig.tooling.json` type-checks `scripts/` and `e2e/`, which
-  `tsconfig.json`'s `include` leaves out.
+- `tsconfig.tooling.json` type-checks `scripts/`, `e2e/` and `.storybook/`,
+  which `tsconfig.json`'s `include` leaves out.
 - `tsconfig.worker.json` type-checks `src/service-worker.ts` with worker
   globals; `tsconfig.json` excludes it, as Kit 3 requires.
 - There is no `svelte.config.js`: Kit 3 refuses to build with one. svelte-check
