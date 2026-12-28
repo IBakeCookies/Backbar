@@ -114,14 +114,15 @@ Read this before touching markup, classes, or anything under
 - Checkboxes use `appearance-auto accent-brand`, not the `@tailwindcss/forms`
   look: the plugin paints a hardcoded white checkmark over `currentColor`,
   which needs a dark fill — impossible on dark themes, where every accent is
-  light. `accent-color` hands checkmark contrast to the browser.
+  light. `accent-color` hands checkmark contrast to the browser; the unticked
+  box follows `color-scheme`, which `:root` and `.dark` declare.
 - **A composite field rings on its wrapper, not on the input**
   (`has-focus-visible:ring-2 has-focus-visible:ring-ring`); the field keeps
   `outline-none focus:ring-0` to drop the UA outline and the forms plugin's
   non-token ring.
 - **An overflowing panel scrolls with `nice-scrollbar` (`base.css`), never the
-  native bar** — no palette reaches a UA scrollbar. A region that only scrolls
-  also needs `tabindex="0"` (axe `scrollable-region-focusable`), with a scoped
+  native bar**; the page's own takes `scrollbar-color` on `html`. A region that
+  only scrolls also needs `tabindex="0"` (axe `scrollable-region-focusable`), with a scoped
   `svelte-ignore` for `a11y_no_noninteractive_tabindex`.
 - **A general-purpose class cluster becomes an `@utility` at its first use
   (AGENTS.md §0), not a wrapper component** —

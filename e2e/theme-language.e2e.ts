@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openWithTheme } from '#e2e/theme.ts';
 
 test('theme switch applies the chosen theme to <html>', async ({ page }) => {
 	await page.goto('/');
@@ -18,6 +19,33 @@ test('theme switch applies the chosen theme to <html>', async ({ page }) => {
 
 	await expect(html).toHaveClass(/terminal/);
 });
+
+/* What the browser paints itself, such as an unticked box, follows `color-scheme`,
+   never a token. Both halves run against the opposite OS setting. */
+for (const { theme, scheme, system } of [
+	{
+		theme: 'noir',
+		scheme: 'dark',
+		system: 'light',
+	},
+	{
+		theme: 'parchment',
+		scheme: 'light',
+		system: 'dark',
+	},
+] as const) {
+	test.describe(`the ${theme} theme on a ${system} OS`, () => {
+		test.use({
+			colorScheme: system,
+		});
+
+		test(`has the browser draw its own controls ${scheme}`, async ({ page }) => {
+			await openWithTheme(page, theme);
+
+			await expect(page.locator('html')).toHaveCSS('color-scheme', scheme);
+		});
+	});
+}
 
 test('language switch moves between the unprefixed and the /de URL', async ({ page }) => {
 	await page.goto('/');
