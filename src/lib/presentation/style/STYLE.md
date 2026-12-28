@@ -29,10 +29,10 @@ Read this before touching markup, classes, or anything under
   against this theme's own background_: lighter on every dark theme, darker on
   every light one. Never use it as a fill under light-coloured content.
 - **A state colour has three roles and three rungs; picking the wrong one is
-  the usual contrast bug.** Bare (`bg-danger`, `border-danger`) is the fill.
-  `-strong` (`text-danger-strong`) is text on a _tinted_ background — the
-  `bg-danger-wash` + `text-danger-strong` + `border-danger-tint` recipe every
-  callout uses, and the right choice for anything longer than a label. `-ink`
+  the usual contrast bug.** Bare (`bg-danger`, `border-danger`) is the fill,
+  and otherwise only an icon. `-strong` (`text-danger-strong`) is the accent as
+  **text**, on a card or on a _tinted_ background — the `bg-danger-wash` +
+  `text-danger-strong` + `border-danger-tint` recipe every callout uses. `-ink`
   (`text-danger-ink`) is text on the _solid_ fill, and exists only for short
   bold labels: chips, badges. `-strong` on a solid fill is the same hue twice
   and reads as mush. `-ink` is derived in `base.css` from the fill's own
@@ -63,8 +63,10 @@ Read this before touching markup, classes, or anything under
 - **`--surface-inset` is derived from the card, and its direction flips with the
   page** — darker on a light theme, lighter on a dark one. One rule per side in
   `base.css`; `node scripts/inset-contrast.mjs` (Storybook on :6006) measures
-  each theme's well against its own card, and the text ladder over page, card
-  and well.
+  each theme's well against its own card, the text ladder over page, card and
+  well, and each `-strong` on the card and on its own wash. It samples one spot
+  near the top of the page, so look at a translucent card over a picture or
+  scenery rendered.
 - **`--ring` is the primary's `-line` rung, and the class is bare
   `ring-ring`.** A `/50` on the class halves it again.
 - **`bg-control` is the neutral control fill; `bg-input` is a form field.** They

@@ -66,6 +66,12 @@
 	/* harmonize with the green-yellow gouache backdrop; dark enough for white label text */
 	--primary: oklch(0.55 0.15 155 / 0.95);
 	--primary-foreground: var(--color-white);
+
+	/* a rung under the shared inks: the picture shows through the card, and its far
+	   corner is dark enough to take a badge under AA */
+	--warning-strong: var(--color-amber-900);
+	--success-strong: var(--color-emerald-900);
+	--brand-strong: var(--color-indigo-800);
 }
 
 .glass-dark {
@@ -312,7 +318,7 @@
 	--primary-foreground: var(--color-white);
 
 	--brand: oklch(0.62 0.21 350);
-	--brand-strong: oklch(0.54 0.2 350);
+	--brand-strong: oklch(0.49 0.2 350);
 }
 
 .ukiyo {
@@ -328,16 +334,7 @@
 	--radius: 0.375rem;
 
 	--surface-page: oklch(0.94 0.02 72);
-	--surface-card: oklch(0.98 0.012 90 / 0.6);
-	/* The one theme that cannot take the catalogue's 0.1 light step (base.css):
-	   its card is translucent on paper, but at L 0.98 over a 0.94 page the alpha
-	   buys nothing, so the lightness channel is the only one that moves and 0.1
-	   measured 1.007 against its own card — invisible. 0.14 is the same recipe
-	   with the step this theme needs; `node scripts/inset-contrast.mjs ukiyo`
-	   reads 1.112. */
-	--surface-inset: oklch(
-		from var(--surface-card) calc(l - 0.14) c h / calc(alpha + (1 - alpha) * 0.4)
-	);
+	--surface-card: oklch(0.98 0.012 90 / 0.7);
 	--ty-primary: oklch(0.28 0.045 255);
 
 	--input: oklch(1 0 0 / 0.55);
@@ -351,7 +348,7 @@
 	--brand-strong: oklch(0.38 0.09 255);
 	/* vermilion, like the sun */
 	--danger: oklch(0.55 0.19 30);
-	--danger-strong: oklch(0.48 0.18 30);
+	--danger-strong: oklch(0.42 0.16 30);
 }
 
 .abyss {
@@ -663,6 +660,9 @@
 
 	--brand: oklch(0.56 0.15 42);
 	--brand-strong: oklch(0.46 0.15 40);
+
+	/* a rung under the shared ink: the sand shows through the card behind a badge */
+	--warning-strong: var(--color-amber-900);
 }
 .synthwave {
 	/* neon dusk: deep violet sky sinking to near-black, a sunset glow low at
@@ -717,6 +717,9 @@
 
 	--brand: oklch(0.45 0.11 245);
 	--brand-strong: oklch(0.38 0.11 248);
+
+	/* under the shared ink: the Ready badge sits on the deepest of the sky */
+	--success-strong: oklch(0.35 0.08 166);
 }
 
 .eclipse {
@@ -992,6 +995,9 @@
 
 	--brand: oklch(0.5 0.09 225);
 	--brand-strong: oklch(0.42 0.09 230);
+
+	/* a rung under the shared ink: the water shows through the card behind a badge */
+	--warning-strong: var(--color-amber-900);
 }
 
 .breath {
@@ -1358,7 +1364,7 @@
 	--danger-strong: oklch(0.36 0.16 25);
 
 	--brand: oklch(0.72 0.16 60);
-	--brand-strong: oklch(0.6 0.16 50);
+	--brand-strong: oklch(0.45 0.12 50);
 }
 
 .riso {
@@ -1392,7 +1398,7 @@
 
 	/* ink 2: fluorescent pink — the whole accent budget */
 	--brand: oklch(0.62 0.24 5);
-	--brand-strong: oklch(0.53 0.23 5);
+	--brand-strong: oklch(0.49 0.2 5);
 	/* two inks can still say "wrong" and "right": pink runs hot, blue cool */
 	--danger: oklch(0.57 0.24 15);
 	--danger-strong: oklch(0.48 0.22 15);
@@ -1488,9 +1494,9 @@
 /* Solarized is a transcription, not an interpretation: Ethan
    Schoonover's published hex values, converted to oklch so the rest of
    this file's arithmetic still applies to them. Three deviations, each
-   forced and each marked below — the third surface rung (the palette
-   stops at two paper tones), `--ty-primary` (the ladder here derives
-   DOWN from it at 70/55/40%, so starting at the palette's own text tone
+   forced — the `-strong` rungs (the palette publishes one tone per accent,
+   and none of them reads as text on its own paper), `--ty-primary` (the
+   ladder derives DOWN from it, so starting at the palette's own text tone
    puts body copy under AA), and the primary. Only the light half is in
    the catalogue; the dark one is `base03`/`base02` with the accents
    lifted, if it is ever wanted. */
@@ -1523,9 +1529,9 @@
 	--warning: oklch(0.581 0.173 40); /* orange */
 	--warning-strong: oklch(0.5 0.16 40);
 	--success: oklch(0.644 0.151 119); /* green */
-	--success-strong: oklch(0.55 0.14 122);
+	--success-strong: oklch(0.45 0.115 122);
 	--info: oklch(0.644 0.102 187); /* cyan */
-	--info-strong: oklch(0.55 0.095 190);
+	--info-strong: oklch(0.45 0.08 190);
 
 	--brand: oklch(0.592 0.202 356); /* magenta */
 	--brand-strong: oklch(0.5 0.19 356);

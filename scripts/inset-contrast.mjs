@@ -31,6 +31,8 @@
 //   cr, and five more — `--ty-secondary` and `--ty-silent` composited over
 //   the inset, the card and the page, plus the primary/secondary and
 //   secondary/silent rung steps composited on each of those three surfaces
+//   strong — each `-strong` accent as text, on the card and on its own `-wash`
+//   over the card, where a badge puts it
 //
 // step is a ratio and not a difference of luminances for the reason
 // hover-contrast.mjs gives at length: relative luminance is compressed near
@@ -60,6 +62,7 @@ const THEMES = [
 
 const MIN_STEP = 1.03;
 const MIN_CR = 4.5;
+const ACCENTS = ['danger', 'warning', 'success', 'info', 'brand'];
 
 /** @param {number[]} rgb */
 const lum = ([r, g, b]) => {
@@ -154,7 +157,7 @@ const median = (values) => {
 };
 
 const fails = [];
-/** @type {{ theme: string; step: number; cr: number; secPageCr: number; secCardCr: number; silPageCr: number; silCardCr: number; silInsetCr: number; rung: Record<'page' | 'card' | 'inset', { ps: number; ss: number }> }[]} */
+/** @type {{ theme: string; strong: { accent: string; card: number; wash: number }[]; step: number; cr: number; secPageCr: number; secCardCr: number; silPageCr: number; silCardCr: number; silInsetCr: number; rung: Record<'page' | 'card' | 'inset', { ps: number; ss: number }> }[]} */
 const results = [];
 
 for (const theme of THEMES) {
@@ -251,6 +254,35 @@ for (const theme of THEMES) {
 		},
 	};
 
+	const strong = [];
+
+	for (const accent of ACCENTS) {
+		const css = await card.evaluate((n, a) => {
+			const style = getComputedStyle(n);
+
+			return {
+				ink: style.getPropertyValue(`--${a}-strong`),
+				wash: style.getPropertyValue(`--${a}-wash`),
+			};
+		}, accent);
+
+		const washPx = await composite(css.wash, cardPx);
+
+		const reading = {
+			accent,
+			card: ratio(await composite(css.ink, cardPx), cardPx),
+			wash: ratio(await composite(css.ink, washPx), washPx),
+		};
+
+		strong.push(reading);
+
+		if (reading.card < MIN_CR)
+			fails.push(`${theme}: ${accent}-strong ${reading.card.toFixed(2)}:1 on the card`);
+
+		if (reading.wash < MIN_CR)
+			fails.push(`${theme}: ${accent}-strong ${reading.wash.toFixed(2)}:1 on its wash`);
+	}
+
 	console.log(
 		`${theme.padEnd(14)} step=${step.toFixed(3)} cr=${cr.toFixed(2)} ` +
 			`sec(page=${secPageCr.toFixed(2)} card=${secCardCr.toFixed(2)}) ` +
@@ -262,6 +294,7 @@ for (const theme of THEMES) {
 
 	results.push({
 		theme,
+		strong,
 		step,
 		cr,
 		secPageCr,
@@ -333,6 +366,14 @@ for (const well of /** @type {const} */ (['page', 'card', 'inset'])) {
 			`  ${well} ${label} step: min=${Math.min(...values).toFixed(3)} under ${MIN_STEP}: ${under.length ? under.join(', ') : 'none'}`,
 		);
 	}
+}
+
+for (const surface of /** @type {const} */ (['card', 'wash'])) {
+	const readings = results.flatMap((r) => r.strong.map((s) => s[surface]));
+
+	console.log(
+		`  strong/${surface}: min=${Math.min(...readings).toFixed(2)} median=${median(readings).toFixed(2)} under ${MIN_CR}: ${readings.filter((r) => r < MIN_CR).length}/${readings.length}`,
+	);
 }
 
 if (fails.length) {
