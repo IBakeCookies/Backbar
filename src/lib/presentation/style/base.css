@@ -53,6 +53,14 @@
 	   focal scenery is drawn — STYLE.md, the scenery gutter. */
 	--spacer-layout: 90rem; /* 1440px */
 	--spacer-gutter: calc(50% + var(--spacer-layout) / 2 - var(--spacer-page) + 1rem);
+	/* The nav bar's bottom edge, for scenery drawn just under it: its row
+	   (`py-box-md` around the controls) plus the border, and on a phone a second
+	   row, where the links wrap. e2e/scenery.e2e.ts holds this to the rendered bar. */
+	--spacer-bar: calc(4.5rem + 1px);
+
+	@media (width < 48rem) {
+		--spacer-bar: calc(7.625rem + 1px);
+	}
 
 	--spacer-section: 2.5rem; /* 40px */
 	--spacer-section-lg: 4rem; /* 64px */
@@ -140,8 +148,8 @@
 
 	/* The smallest alphas at which `--ty-secondary` and `--ty-silent` clear
 	   4.5:1 on every theme's card and inset with adjacent rungs still ≥ 1.03
-	   apart, per side, read by `scripts/inset-contrast.mjs`. `blueprint` and
-	   `eclipse` set their own pair (themes.css). */
+	   apart, per side, read by `scripts/inset-contrast.mjs`. `blueprint` alone
+	   sets its own pair (themes.css). */
 	--ty-secondary: color-mix(in oklch, var(--ty-primary) 80%, transparent);
 	--ty-silent: color-mix(in oklch, var(--ty-primary) 75%, transparent);
 	--ty-ghost: color-mix(in oklch, var(--ty-primary) 40%, transparent);
@@ -386,6 +394,11 @@
 	   carry c≈0.05), where a hue nothing is saturated enough to show is no gap at
 	   all. A theme with no hue to rotate overrides it — see `eink`. */
 	--brand-counter: oklch(from var(--brand) l max(c, 0.09) calc(h + 150));
+}
+
+/* The error page has no bar. */
+:root:not(:has(header)) {
+	--spacer-bar: 0px;
 }
 
 /* ============================================================

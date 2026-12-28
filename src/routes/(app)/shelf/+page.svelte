@@ -39,9 +39,9 @@
 		<p class="mt-text-sm text-sm leading-relaxed lg:hidden">{m.shelf_rule()}</p>
 	</div>
 
-	<!-- Floats a hair under the nav (123px tall below md, 73px from md). -->
+	<!-- Floats a hair under the nav. -->
 	<div
-		class="sticky top-33 z-10 rounded-xl border border-line-soft bg-surface-float px-box-sm pt-box-sm pb-box-xs backdrop-blur md:top-20 lg:flex lg:items-start lg:gap-grid-xl"
+		class="sticky top-[calc(var(--spacer-bar)+0.5rem)] z-10 rounded-xl border border-line-soft bg-surface-float px-box-sm pt-box-sm pb-box-xs backdrop-blur lg:flex lg:items-start lg:gap-grid-xl"
 	>
 		<div class="max-w-md lg:w-md lg:shrink-0">
 			<label class="relative block">

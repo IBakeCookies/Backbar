@@ -186,7 +186,9 @@ var(--color-x)`: it resolves only by import order and silently becomes a
   object anchored top-centre is drawn under the nav and the first card. Its
   left edge is `--spacer-gutter` in `base.css`. **Below the width where the
   gutter fits the object, do not draw it** — shrinking it loses what it was
-  drawn to carry. A soft low-alpha wash with no edge may overlap the column.
+  drawn to carry. A soft low-alpha wash with no edge may overlap the column, and
+  a band of light may lie in the gap between the nav and the page's first line
+  (`--spacer-bar`): `cathedral` always, `eclipse` below that width.
 - `theme-screenshots.mjs` (dev server on :5173) screenshots every theme plus
   its open theme menu into `screenshots/` — run it after any theme or token
   change and look at the images.
