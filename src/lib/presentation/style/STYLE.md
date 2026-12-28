@@ -8,12 +8,12 @@ Read this before touching markup, classes, or anything under
   `app.css` is the only entry (imported by the root layout); its import order
   is the cascade order and is load-bearing:
 
-  | File            | Owns                                                       |
-  | --------------- | ---------------------------------------------------------- |
-  | `scenery/*.css` | one decorative layer per animated theme                    |
-  | `tokens.css`    | `@custom-variant` + `@theme inline` — what utilities exist |
-  | `base.css`      | `:root` defaults, `@layer base`, `.dark`                   |
-  | `themes.css`    | one palette class per theme, overriding `base.css`         |
+  | File            | Owns                                                |
+  | --------------- | --------------------------------------------------- |
+  | `scenery/*.css` | one decorative layer per animated theme             |
+  | `tokens.css`    | `@theme inline` + `@utility` — what utilities exist |
+  | `base.css`      | `:root` defaults, `@layer base`, `.dark`            |
+  | `themes.css`    | one palette class per theme, overriding `base.css`  |
 
 - **The theme system came from Fallow.** A feature that needs a domain colour
   adds it under its own name, as the glass drawing's `liquid-*` tints do.
@@ -164,10 +164,11 @@ var(--color-x)`: it resolves only by import order and silently becomes a
 - **A length two files both draw from is a custom property on the theme
   class**, and anything that must follow it is a `calc()` off it. A colour that
   is another dimmed is a `color-mix`.
-- Adding a theme touches four places: the catalogue in
-  `business/model/theme.ts`, a `@custom-variant` in `tokens.css`, a palette
-  block in `themes.css`, and (if animated) a file under `style/scenery/`. A
-  scenery file that reads a seeded var needs a fifth: its own PRNG stream in
+- Adding a theme touches three places: the catalogue in
+  `business/model/theme.ts`, a palette block in `themes.css`, and (if animated)
+  a file under `style/scenery/`. A theme gets no `@custom-variant`: a per-theme
+  class in a component is the `dark:` mistake above, one theme at a time. A
+  scenery file that reads a seeded var needs a fourth: its own PRNG stream in
   `presentation/utils/scenery-seed.ts` — `themeRandom(seed, '<name>')`, one
   per theme, so retuning one theme never reshuffles another's arrangement. The
   stream key is a string kept equal to the theme name; renaming a theme is a
